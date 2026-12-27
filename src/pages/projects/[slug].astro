@@ -1,0 +1,79 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PublicationItem from '../../components/PublicationItem.astro';
+import { getPublicationById, type Publication } from '../../data/publications';
+import { withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const featuredPubs = entry.data.featuredPapers
+  .map((id) => getPublicationById(id))
+  .filter((pub): pub is Publication => Boolean(pub));
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.summary}>
+  <nav class="reveal mb-6 font-mono-meta text-[0.78rem]">
+    <a href={withBase('/projects')} class="text-[var(--ink-subtle)] transition-colors hover:text-[var(--ink)]">
+      ← All projects
+    </a>
+  </nav>
+
+  <header class="reveal pb-7 border-b border-[var(--border)]">
+    <div class="font-mono-meta text-[0.78rem] text-[var(--ink-subtle)]">
+      {entry.data.period}
+    </div>
+    <h1 class="mt-1.5 text-[2rem] sm:text-[2.25rem] font-normal leading-tight">
+      {entry.data.title}
+    </h1>
+    <p class="mt-3 text-[0.98rem] leading-relaxed text-[var(--ink-muted)]">
+      {entry.data.summary}
+    </p>
+
+    <div class="mt-4 flex flex-wrap gap-1.5">
+      {entry.data.tags.map((tag) => (
+        <span class="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono-meta text-[0.7rem] text-[var(--ink-muted)]">
+          {tag}
+        </span>
+      ))}
+    </div>
+
+    {entry.data.links.length > 0 && (
+      <div class="mt-5 flex flex-wrap items-center gap-2">
+        {entry.data.links.map((link) => (
+          <a href={link.url} target="_blank" rel="noopener noreferrer" class="social-pill">
+            <span>{link.label}</span>
+            <span class="text-[var(--ink-subtle)]">↗</span>
+          </a>
+        ))}
+      </div>
+    )}
+  </header>
+
+  <div class="prose-academic reveal reveal-delay-1 mt-8">
+    <Content />
+  </div>
+
+  {featuredPubs.length > 0 && (
+    <section class="mt-12 pt-8 border-t border-[var(--border)]">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-[1.4rem] font-normal">Related Publications</h2>
+        <span class="font-mono-meta text-[0.72rem] text-[var(--ink-subtle)]">
+          * Equal contribution
+        </span>
+      </div>
+      <div class="mt-3">
+        {featuredPubs.map((pub) => <PublicationItem pub={pub} compact />)}
+      </div>
+    </section>
+  )}
+</BaseLayout>

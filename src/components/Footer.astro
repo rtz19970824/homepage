@@ -1,0 +1,48 @@
+---
+import { PROFILE } from '../data/profile';
+---
+
+<footer class="mt-auto border-t border-[var(--border)] bg-[var(--bg)]">
+  <div
+    class="mx-auto flex max-w-[780px] flex-wrap items-center justify-between gap-3 px-6 py-7 text-[0.8rem] text-[var(--ink-subtle)]"
+  >
+    <p class="font-mono-meta">© {new Date().getFullYear()} {PROFILE.name}</p>
+    <div class="flex flex-wrap items-center gap-4 font-mono-meta">
+      <a
+        href={PROFILE.scholarUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-[var(--ink)]"
+      >
+        Google Scholar
+      </a>
+      {
+        PROFILE.linkedinUrl && (
+          <a
+            href={PROFILE.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition-colors hover:text-[var(--ink)]"
+          >
+            LinkedIn
+          </a>
+        )
+      }
+      {
+        PROFILE.xUrl && (
+          <a
+            href={PROFILE.xUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition-colors hover:text-[var(--ink)]"
+          >
+            X
+          </a>
+        )
+      }
+      <a href="#top" class="transition-colors hover:text-[var(--ink)]">
+        Top ↑
+      </a>
+    </div>
+  </div>
+</footer>

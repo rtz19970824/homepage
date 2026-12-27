@@ -1,0 +1,131 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { PROFILE } from '../data/profile';
+import { withBase } from '../utils/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = `${PROFILE.name} — Research Scientist at Google DeepMind. Machine learning theory, optimization, statistics, online learning, and reinforcement learning.`,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${PROFILE.name}` : PROFILE.name;
+const siteOrigin = Astro.site ?? new URL('https://rtz19970824.github.io');
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).href;
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
+---
+
+<!doctype html>
+<html lang="en" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={PROFILE.name} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <meta name="color-scheme" content="light dark" />
+    {googleVerification && (
+      <meta name="google-site-verification" content={googleVerification} />
+    )}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={PROFILE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    {PROFILE.xHandle && <meta name="twitter:creator" content={PROFILE.xHandle} />}
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (function () {
+        let stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch {}
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = stored === 'dark' || (!stored && prefersDark);
+        const root = document.documentElement;
+        root.classList.toggle('dark', isDark);
+        root.dataset.theme = isDark ? 'dark' : 'light';
+        root.style.colorScheme = isDark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <Header />
+    <main class="mx-auto w-full max-w-[780px] flex-1 px-6 py-11 sm:py-16">
+      <slot />
+    </main>
+    <Footer />
+    <script is:inline>
+      document.addEventListener('click', async (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+
+        const themeBtn = target.closest('#theme-toggle');
+        if (themeBtn) {
+          const root = document.documentElement;
+          const isDark = !root.classList.contains('dark');
+          root.classList.toggle('dark', isDark);
+          root.dataset.theme = isDark ? 'dark' : 'light';
+          root.style.colorScheme = isDark ? 'dark' : 'light';
+          try {
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          } catch {}
+          return;
+        }
+
+        const toggleBtn = target.closest('[data-bib-toggle]');
+        if (toggleBtn) {
+          const targetId = toggleBtn.getAttribute('data-bib-toggle');
+          const el = targetId ? document.getElementById(targetId) : null;
+          if (el) {
+            const willOpen = el.classList.contains('hidden');
+            el.classList.toggle('hidden');
+            toggleBtn.setAttribute('aria-expanded', String(willOpen));
+            toggleBtn.classList.toggle('text-[var(--accent)]', willOpen);
+          }
+          return;
+        }
+        const btn = target.closest('[data-copy-text]');
+        if (!btn) return;
+        const text = btn.getAttribute('data-copy-text');
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = btn.getAttribute('data-copied-label') || 'Copied';
+          btn.classList.add('text-[var(--accent)]');
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove('text-[var(--accent)]');
+          }, 1400);
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,119 @@
+---
+import type { Publication } from '../data/publications';
+import { formatBibtex, getArxivUrl, getPrimaryUrl } from '../data/publications';
+
+interface Props {
+  pub: Publication;
+  compact?: boolean;
+}
+
+const { pub, compact = false } = Astro.props;
+const primaryUrl = getPrimaryUrl(pub);
+const arxivUrl = getArxivUrl(pub);
+const bibtex = formatBibtex(pub);
+const searchHaystack = `${pub.title} ${pub.authors.join(' ')} ${pub.venueShort} ${pub.venueFull} ${pub.year}`.toLowerCase();
+---
+
+<article
+  class="pub-item editorial-row -mx-3 border-b border-[var(--border)] px-3 py-4 last:border-b-0"
+  data-type={pub.type}
+  data-topics={pub.topics.join('|')}
+  data-year={pub.year}
+  data-search={searchHaystack}
+>
+  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+    <span class="venue-badge">
+      {pub.venueShort}
+    </span>
+    {
+      pub.note && (
+        <span class="font-mono-meta text-[0.72rem] text-[var(--ink-subtle)]">
+          {pub.note}
+        </span>
+      )
+    }
+    {
+      !compact && (
+        <span class="ml-auto hidden font-mono-meta text-[0.69rem] text-[var(--ink-subtle)] sm:inline">
+          {pub.topics.join(' · ')}
+        </span>
+      )
+    }
+  </div>
+
+  <h3 class="mt-1.5 font-sans text-[0.98rem] font-medium leading-snug tracking-normal text-[var(--ink)]">
+    {
+      primaryUrl ? (
+        <a
+          href={primaryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="transition-colors hover:text-[var(--accent)]"
+        >
+          {pub.title}
+        </a>
+      ) : (
+        pub.title
+      )
+    }
+  </h3>
+
+  <p class="mt-1 text-[0.87rem] leading-relaxed text-[var(--ink-muted)]">
+    {
+      pub.authors.map((author, idx) => {
+        const isSelf = author.startsWith('Tongzheng Ren');
+        return (
+          <>
+            {idx > 0 && ', '}
+            <span class={isSelf ? 'font-medium text-[var(--ink)]' : undefined}>{author}</span>
+          </>
+        );
+      })
+    }
+  </p>
+
+  <div class="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-mono-meta text-[0.74rem]">
+    {
+      pub.venueUrl && (
+        <a href={pub.venueUrl} target="_blank" rel="noopener noreferrer" class="editorial-link">
+          {pub.venueLabel || 'Paper'} ↗
+        </a>
+      )
+    }
+    {
+      arxivUrl && (
+        <a href={arxivUrl} target="_blank" rel="noopener noreferrer" class="editorial-link">
+          arXiv ↗
+        </a>
+      )
+    }
+    {
+      pub.codeUrl && (
+        <a href={pub.codeUrl} target="_blank" rel="noopener noreferrer" class="editorial-link">
+          Code ↗
+        </a>
+      )
+    }
+    <button
+      type="button"
+      data-bib-toggle={`bib-${pub.id}`}
+      aria-expanded="false"
+      class="cursor-pointer text-[var(--ink-subtle)] transition-colors hover:text-[var(--ink)]"
+    >
+      BibTeX
+    </button>
+    <button
+      type="button"
+      data-copy-text={bibtex}
+      data-copied-label="Copied ✓"
+      class="cursor-pointer text-[var(--ink-subtle)] transition-colors hover:text-[var(--ink)]"
+    >
+      Copy BibTeX
+    </button>
+  </div>
+
+  <pre
+    id={`bib-${pub.id}`}
+    class="mt-3 hidden overflow-x-auto rounded-md border border-[var(--border)] bg-[var(--surface)] p-3.5 font-mono-meta text-[0.735rem] leading-relaxed text-[var(--ink-muted)]"
+  ><code>{bibtex}</code></pre>
+</article>

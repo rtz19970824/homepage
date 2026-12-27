@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import { PROFILE } from '../data/profile';
+import {
+  PUBLICATIONS,
+  PUB_TOPICS,
+  getPublicationCounts,
+  type Publication,
+} from '../data/publications';
+
+const counts = getPublicationCounts();
+
+const byYear = new Map<number, Publication[]>();
+for (const pub of PUBLICATIONS) {
+  const list = byYear.get(pub.year) ?? [];
+  list.push(pub);
+  byYear.set(pub.year, list);
+}
+const years = Array.from(byYear.keys()).sort((a, b) => b - a);
+
+const typeFilters = [
+  { value: 'all', label: `All (${counts.total})` },
+  { value: 'journal', label: `Journal (${counts.journal})` },
+  { value: 'conference', label: `Conference (${counts.conference})` },
+  { value: 'preprint', label: `Preprint (${counts.preprint})` },
+];
+---
+
+<BaseLayout
+  title="Publications"
+  description={`Complete publication list of ${PROFILE.name} (${counts.total} papers across journals, conferences, and preprints).`}
+>
+  <header class="reveal pb-7 border-b border-[var(--border)]">
+    <h1 class="text-[2.1rem] font-normal leading-tight">Publications</h1>
+    <div class="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 font-mono-meta text-[0.78rem] text-[var(--ink-subtle)]">
+      <span>
+        {counts.total} papers · {counts.journal} journal · {counts.conference} conference · {counts.preprint} preprints
+      </span>
+      <span class="flex items-center gap-4">
+        <span>* Equal contribution</span>
+        <a
+          href={PROFILE.scholarUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="editorial-link"
+        >
+          Google Scholar ↗
+        </a>
+      </span>
+    </div>
+
+    <!-- Filter & Search Controls -->
+    <div class="mt-6 space-y-3 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by publication type">
+        {
+          typeFilters.map((f, idx) => (
+            <button
+              type="button"
+              data-filter-type={f.value}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'pub-pill cursor-pointer rounded-md border px-2.5 py-1 font-mono-meta text-[0.74rem] transition-all',
+                idx === 0
+                  ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
+                  : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]',
+              ]}
+            >
+              {f.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by research topic">
+        <button
+          type="button"
+          data-filter-topic="all"
+          aria-pressed="true"
+          class="pub-topic-pill cursor-pointer rounded-md border border-[var(--ink)] bg-[var(--ink)] px-2.5 py-0.5 font-mono-meta text-[0.71rem] text-[var(--bg)] transition-all"
+        >
+          All topics
+        </button>
+        {
+          PUB_TOPICS.map((topic) => (
+            <button
+              type="button"
+              data-filter-topic={topic}
+              aria-pressed="false"
+              class="pub-topic-pill cursor-pointer rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 font-mono-meta text-[0.71rem] text-[var(--ink-muted)] transition-all hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+            >
+              {topic}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <div class="relative w-full max-w-sm">
+          <svg
+            class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-subtle)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="pub-search"
+            type="search"
+            placeholder="Search title, author, venue, or year..."
+            aria-label="Search publications"
+            class="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] py-1.5 pl-8 pr-3 text-[0.85rem] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] transition-colors focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+        <span id="pub-status" class="font-mono-meta text-[0.74rem] text-[var(--ink-subtle)]">
+          Showing {counts.total} of {counts.total}
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div id="pub-list" class="reveal reveal-delay-1 mt-4">
+    {
+      years.map((year) => (
+        <section class="pub-year-group pt-6" data-year-group={year}>
+          <h2 class="pb-1 font-mono-meta text-[0.82rem] font-medium tracking-wider text-[var(--ink-subtle)] border-b border-[var(--border)]">
+            {year}
+          </h2>
+          <div>
+            {(byYear.get(year) ?? []).map((pub) => <PublicationItem pub={pub} />)}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <div id="pub-empty" class="hidden py-12 text-center">
+    <p class="text-[0.95rem] text-[var(--ink-muted)]">No publications match the current filters.</p>
+    <button
+      id="pub-reset"
+      type="button"
+      class="mt-3 cursor-pointer rounded border border-[var(--border)] px-3 py-1.5 font-mono-meta text-[0.78rem] text-[var(--ink)] transition-colors hover:border-[var(--ink-subtle)] hover:bg-[var(--surface)]"
+    >
+      Reset filters
+    </button>
+  </div>
+
+  <script is:inline define:vars={{ totalCount: counts.total }}>
+    (function () {
+      let activeType = 'all';
+      let activeTopic = 'all';
+      const searchEl = document.getElementById('pub-search');
+      const statusEl = document.getElementById('pub-status');
+      const emptyEl = document.getElementById('pub-empty');
+      const resetBtn = document.getElementById('pub-reset');
+      const typeBtns = Array.from(document.querySelectorAll('[data-filter-type]'));
+      const topicBtns = Array.from(document.querySelectorAll('[data-filter-topic]'));
+      const items = Array.from(document.querySelectorAll('.pub-item'));
+      const groups = Array.from(document.querySelectorAll('.pub-year-group'));
+
+      function setActive(btns, attr, val) {
+        btns.forEach((btn) => {
+          const on = btn.getAttribute(attr) === val;
+          btn.setAttribute('aria-pressed', String(on));
+          btn.classList.toggle('border-[var(--ink)]', on);
+          btn.classList.toggle('bg-[var(--ink)]', on);
+          btn.classList.toggle('text-[var(--bg)]', on);
+          btn.classList.toggle('border-[var(--border)]', !on);
+          btn.classList.toggle('bg-[var(--bg)]', !on);
+          btn.classList.toggle('text-[var(--ink-muted)]', !on);
+        });
+      }
+
+      function apply() {
+        const q = (searchEl?.value || '').trim().toLowerCase();
+        let visible = 0;
+        items.forEach((el) => {
+          const okType = activeType === 'all' || el.dataset.type === activeType;
+          const topics = (el.dataset.topics || '').split('|');
+          const okTopic = activeTopic === 'all' || topics.includes(activeTopic);
+          const okSearch = !q || (el.dataset.search || '').includes(q);
+          const show = okType && okTopic && okSearch;
+          el.classList.toggle('hidden', !show);
+          if (show) visible += 1;
+        });
+        groups.forEach((g) => {
+          const anyShown = g.querySelector('.pub-item:not(.hidden)') !== null;
+          g.classList.toggle('hidden', !anyShown);
+        });
+        if (statusEl) statusEl.textContent = `Showing ${visible} of ${totalCount}`;
+        if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+      }
+
+      typeBtns.forEach((b) => b.addEventListener('click', () => {
+        activeType = b.getAttribute('data-filter-type') || 'all';
+        setActive(typeBtns, 'data-filter-type', activeType);
+        apply();
+      }));
+      topicBtns.forEach((b) => b.addEventListener('click', () => {
+        activeTopic = b.getAttribute('data-filter-topic') || 'all';
+        setActive(topicBtns, 'data-filter-topic', activeTopic);
+        apply();
+      }));
+      searchEl?.addEventListener('input', apply);
+      resetBtn?.addEventListener('click', () => {
+        activeType = 'all';
+        activeTopic = 'all';
+        if (searchEl) searchEl.value = '';
+        setActive(typeBtns, 'data-filter-type', 'all');
+        setActive(topicBtns, 'data-filter-topic', 'all');
+        apply();
+      });
+    })();
+  </script>
+</BaseLayout>

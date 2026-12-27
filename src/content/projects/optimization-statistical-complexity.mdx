@@ -1,0 +1,27 @@
+---
+title: "Statistical & Computational Complexity of Modern Optimization"
+period: "2020 – 2024"
+summary: "Analyzing how local curvature, Polyak and adaptive step sizes, quasi-Newton (BFGS) methods, and parameterization geometry jointly govern statistical rates and runtime in non-convex and over-specified models."
+tags:
+  - "Optimization Theory"
+  - "Statistical Complexity"
+  - "Quasi-Newton & Curvature"
+  - "Implicit Regularization"
+order: 3
+featuredPapers:
+  - "akbarian2024curvature"
+  - "jin2024bfgs"
+  - "ren2022polyak"
+  - "ren2022beyond-em"
+  - "ho2022exponential"
+  - "wu2020weight-norm"
+---
+
+Classical optimization analysis treats sample-level population landscapes as fixed and evaluates worst-case convergence to stationary points, whereas statistical estimation cares about how fast iterates enter a statistically optimal neighborhood of the ground-truth parameter $\theta^\star$. When statistical models are **over-specified** or **singular** (such as over-parameterized Gaussian mixtures or phase-retrieval / low-rank settings), the population Fisher information becomes degenerate around $\theta^\star$, causing standard constant-step first-order methods to slow down from linear to polynomial rates.
+
+## Key Contributions
+
+- **Adaptive & Polyak Step Sizes for Singular Statistical Models** (*AISTATS 2022; arXiv 2022*): Analyzed Polyak step-size gradient descent and exponentially increasing step-size schedules on both regular and singular statistical models, showing how adaptively scaling the step size as the gradient vanishes accelerates convergence to the minimax statistical radius without knowing the degeneracy order in advance.
+- **Local Curvature & BFGS Quasi-Newton Complexity** (*ICML 2024; TMLR 2024*): Characterized the joint statistical and computational complexity of curvature-aware updates—including normalized/regularized Newton steps and BFGS quasi-Newton methods for generalized linear models—demonstrating substantial reductions in iteration complexity in low-signal-to-noise and ill-conditioned regimes.
+- **Beyond EM on Over-Specified Mixtures** (*arXiv 2022*): Investigated curvature-informed alternatives to Expectation-Maximization on over-specified two-component location-scale Gaussian mixtures, addressing the slow sublinear convergence of vanilla EM.
+- **Implicit Regularization of Weight Normalization** (*NeurIPS 2020*): Established convergence and implicit bias properties of gradient-based optimization under weight normalization reparameterization, clarifying how decoupled scale-direction geometry shapes generalization.

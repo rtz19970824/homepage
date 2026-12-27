@@ -1,0 +1,30 @@
+---
+title: "Functional & Particle-Based Bayesian Inference"
+period: "2019 – 2021"
+summary: "Particle-based variational and sampling methods operating directly in function and dual spaces—spanning Bayesian neural networks, Stein self-repulsive dynamics, and scalable quasi-Bayesian instrumental variable regression."
+tags:
+  - "Bayesian Inference"
+  - "Particle Methods"
+  - "Stein Dynamics"
+  - "Quasi-Bayesian IV"
+links:
+  - label: "Code (FPOVI)"
+    url: "https://github.com/thu-ml/fpovi"
+  - label: "Code (Stein Repulsive)"
+    url: "https://github.com/lushleaf/Stein-Repulsive-Dynamics"
+  - label: "Code (QBDIV)"
+    url: "https://github.com/meta-inf/qbdiv"
+order: 4
+featuredPapers:
+  - "wang2021qbdiv"
+  - "ye2020stein"
+  - "wang2019fspo"
+---
+
+Standard parametric variational inference and Markov chain Monte Carlo (MCMC) often struggle with high-dimensional, non-identifiable, or intractable posteriors—such as over-parameterized neural networks and conditional moment models. This line of work develops **particle-based** and **kernelized** inference dynamics that directly approximate target distributions with improved sample diversity and computational scalability.
+
+## Key Contributions
+
+- **Function-Space Particle Optimization for Bayesian Neural Networks** (*ICLR 2019*): Formulated Bayesian neural network inference directly in function space rather than over heavily redundant weight-space parameters. By combining kernelized Stein-style particle updates with functional prior gradient estimation, FPOVI yields calibrated uncertainty estimates and improved out-of-distribution behavior.
+- **Stein Self-Repulsive Dynamics** (*NeurIPS 2020*): Introduced a non-Markovian Langevin sampling scheme in which the current particle is repelled from its own historical trajectory via a Stein repulsive force. This self-repulsion reduces autocorrelation and improves asymptotic variance relative to standard Langevin dynamics while preserving the target stationary distribution.
+- **Scalable Quasi-Bayesian Dual Instrumental Variable Regression** (*NeurIPS 2021*): Formulated nonparametric instrumental variable regression through a saddle-point quasi-Bayesian posterior in dual space, enabling scalable approximate posterior inference with principled uncertainty quantification under endogeneity.

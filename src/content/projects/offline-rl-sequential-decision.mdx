@@ -1,0 +1,30 @@
+---
+title: "Foundations of Offline RL, Evaluation & Sequential Decision-Making"
+period: "2019 – 2022"
+summary: "Sharp statistical and computational guarantees for horizon-free offline RL, kernelized off-policy evaluation, robust MDPs, sublinear-time linear bandits, and imperfect-information games."
+tags:
+  - "Offline RL"
+  - "Off-Policy Evaluation"
+  - "Robust MDPs"
+  - "Bandits & Games"
+order: 2
+featuredPapers:
+  - "ren2021horizon-free"
+  - "feng2020kernel-ope"
+  - "li2022robust-mdp"
+  - "yang2022sublinear"
+  - "yang2021combinatorial"
+  - "zou2021reward-shaping"
+  - "li2020stochastic-games"
+  - "zhou2020lazy-cfr"
+  - "li2019robust-games"
+---
+
+Sequential decision-making in real-world domains frequently precludes unconstrained online exploration—either because historical logs are fixed (offline RL), simulators differ from deployment dynamics (robust MDPs), action spaces are vast (bandits), or opponents act strategically (multi-agent games). This line of work establishes tight statistical and computational limits across these regimes.
+
+## Key Contributions
+
+- **Nearly Horizon-Free Offline Reinforcement Learning** (*NeurIPS 2021*): Proved that when total cumulative reward is bounded in $[0, 1]$, offline RL does not inherently suffer polynomial dependence on the planning horizon $H$. By coupling variance-aware pessimism with trajectory-level concentration, we established nearly horizon-free sample complexity bounds up to logarithmic factors.
+- **Accountable Off-Policy Evaluation via Kernel Bellman Statistics** (*ICML 2020*): Constructed non-asymptotic confidence intervals for off-policy evaluation using reproducing kernel Hilbert space (RKHS) Bellman residuals, enabling reliable uncertainty quantification without requiring known behavior policies.
+- **Robust & Meta-Learned Control** (*AAAI 2021, AAAI 2022*): Analyzed policy learning for robust MDPs under mismatched generative models, and developed meta-learning methods for reward shaping across task distributions.
+- **Computational Efficiency in Bandits & Imperfect-Information Games** (*AAMAS 2019, ICLR 2020, UAI 2020, ICML 2022*): Designed **Lazy-CFR** for near-optimal regret minimization with drastically reduced per-iteration tree traversals in extensive-form games, analyzed exploration in turn-based stochastic games, and introduced linear bandit algorithms achieving sublinear per-round time complexity in the number of arms.

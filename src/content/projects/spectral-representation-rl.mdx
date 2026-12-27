@@ -1,0 +1,46 @@
+---
+title: "Spectral & Representation Learning for RL, Control, and Causality"
+period: "2022 – 2025"
+summary: "Operator-theoretic and spectral representations bridging provable linear/latent MDPs with practical deep RL, stochastic nonlinear control, POMDPs, and causal estimation."
+tags:
+  - "Reinforcement Learning"
+  - "Spectral Representations"
+  - "Nonlinear Control"
+  - "POMDPs"
+  - "Causal Inference"
+order: 1
+links:
+  - label: "GitHub: spectral-rl/spectral-rl"
+    url: "https://github.com/spectral-rl/spectral-rl"
+  - label: "GitHub: CoNG-harvard/repr_control"
+    url: "https://github.com/CoNG-harvard/repr_control"
+featuredPapers:
+  - "ren2025sdec-tac"
+  - "sun2025spectral-causal"
+  - "zhang2024provable-porl"
+  - "ren2023sdec-cdc"
+  - "zhang2023ebpr"
+  - "ren2023lvrep"
+  - "ren2023spectral"
+  - "ren2022noise"
+  - "zhang2022contrastive-mdp"
+---
+
+A central tension in modern reinforcement learning is the gap between **provably sample-efficient theory** (such as linear MDPs and low-rank MDPs with known features) and **scalable deep RL algorithms** operating in continuous, high-dimensional, or partially observable environments.
+
+## Core Idea: Spectral Decomposition of Transition Operators
+
+Rather than assuming a hand-crafted feature map $\phi(s, a)$, this research program extracts finite-dimensional representations directly from the spectral structure of the environment's Markov transition operator:
+
+$$
+P(s' \mid s, a) = \langle \phi(s, a), \mu(s') \rangle_{\mathcal{H}}.
+$$
+
+When $P$ admits an exact or approximate low-rank decomposition, the state-action value function $Q^\pi(s, a)$ for *any* policy $\pi$ lies in the linear span of $\phi(s, a)$ (together with the immediate reward). This converts intractable Bellman backup and exploration problems into structured linear estimation over learned spectral features.
+
+## Key Contributions
+
+- **From Noise and Contrastive Learning to Spectral Deep RL** (*ICML 2022, UAI 2022, ICLR 2023*): Showed how energy-based noise-contrastive estimation, stochastic transition noise (*Free Lunch from the Noise*), and variational latent-variable models (*LV-Rep*) recover spectral representations that make linear-MDP-style exploration and actor-critic updates practical on continuous-control benchmarks.
+- **Stochastic Nonlinear Control via Spectral Dynamics Embedding (SDEC)** (*IEEE CDC 2023; IEEE TAC 2025*): Extended finite-dimensional spectral embeddings to continuous-state stochastic nonlinear dynamical systems, using random Fourier features and spectral approximations of transition kernels to enable tractable planning and control with finite-sample guarantees.
+- **Partially Observable RL (POMDPs)** (*UAI 2023, ICML 2024*): Generalized spectral and energy-based predictive representations to history-dependent observation processes, yielding provable representation learning coupled with computationally efficient planning.
+- **Causal Estimation with Hidden Confounders** (*AISTATS 2025*): Connected spectral operator representations to nonparametric instrumental-variable and proximal causal estimation, enabling flexible neural representations without restrictive parametric assumptions.
