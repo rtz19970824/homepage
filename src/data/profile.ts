@@ -12,6 +12,10 @@ export interface EducationItem {
   degree: string;
   location: string;
   note?: string;
+  advisor?: {
+    name: string;
+    url: string;
+  };
 }
 
 export interface ServiceItem {
@@ -31,8 +35,12 @@ export const PROFILE = {
   linkedinUrl: 'https://www.linkedin.com/in/tongzheng-ren-2269b2103/',
   xUrl: 'https://x.com/rtz19970824',
   xHandle: '@rtz19970824',
-  bioShort:
-    'I am a Research Scientist at Google DeepMind in Mountain View, California, where I am currently working on the Gemini Science Area. Previously, I was a Quantitative Researcher at Citadel Securities, and I received my Ph.D. in Computer Science from The University of Texas at Austin, advised by Prof. Sujay Sanghavi.',
+  collaborators: {
+    sujay: { name: 'Sujay Sanghavi', url: 'https://sites.utexas.edu/sanghavi/' },
+    nhat: { name: 'Nhat Ho', url: 'https://nhatptnk8912.github.io/' },
+    bo: { name: 'Bo Dai', url: 'https://bo-dai.github.io/' },
+    dale: { name: 'Dale Schuurmans', url: 'https://sites.ualberta.ca/~daes/' },
+  },
   bioInterests:
     'My research focuses on machine learning theory, with broad interests in optimization, statistics, and online learning. In particular, I study the statistical and computational foundations of reinforcement learning, sequential decision-making, representation learning, and probabilistic inference.',
   experience: [
@@ -74,7 +82,10 @@ export const PROFILE = {
       institution: 'The University of Texas at Austin',
       degree: 'Ph.D. in Computer Science',
       location: 'Austin, TX',
-      note: 'Advisor: Prof. Sujay Sanghavi',
+      advisor: {
+        name: 'Prof. Sujay Sanghavi',
+        url: 'https://sites.utexas.edu/sanghavi/',
+      },
     },
     {
       period: '2014 – 2018',

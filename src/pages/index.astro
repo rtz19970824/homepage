@@ -52,7 +52,47 @@ const personJsonLd = {
     </h1>
 
     <div class="mt-5 max-w-[66ch] space-y-3.5 text-[0.985rem] leading-[1.78] text-[var(--ink)]">
-      <p>{PROFILE.bioShort}</p>
+      <p>
+        I am a Research Scientist at Google DeepMind in Mountain View, California, where I am
+        currently working on the Gemini Science Area. Previously, I was a Quantitative Researcher
+        at Citadel Securities, and I received my Ph.D. in Computer Science from The University of
+        Texas at Austin, advised by{' '}
+        <a
+          href={PROFILE.collaborators.sujay.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="editorial-link"
+        >
+          {PROFILE.collaborators.sujay.name}
+        </a>. I have also collaborated closely with{' '}
+        <a
+          href={PROFILE.collaborators.nhat.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="editorial-link"
+        >
+          {PROFILE.collaborators.nhat.name}
+        </a>{' '}
+        at UT Austin, as well as{' '}
+        <a
+          href={PROFILE.collaborators.bo.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="editorial-link"
+        >
+          {PROFILE.collaborators.bo.name}
+        </a>{' '}
+        and{' '}
+        <a
+          href={PROFILE.collaborators.dale.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="editorial-link"
+        >
+          {PROFILE.collaborators.dale.name}
+        </a>{' '}
+        at Google Brain.
+      </p>
       <p class="text-[var(--ink-muted)]">{PROFILE.bioInterests}</p>
     </div>
 
@@ -239,6 +279,19 @@ const personJsonLd = {
                 />
                 <div class="font-medium text-[var(--ink)]">{item.institution}</div>
                 <div class="text-[var(--ink-muted)]">{item.degree}</div>
+                {item.advisor && (
+                  <div class="text-[0.84rem] text-[var(--ink-muted)]">
+                    Advisor:{' '}
+                    <a
+                      href={item.advisor.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="editorial-link"
+                    >
+                      {item.advisor.name}
+                    </a>
+                  </div>
+                )}
                 {item.note && (
                   <div class="text-[0.84rem] text-[var(--ink-muted)]">{item.note}</div>
                 )}
