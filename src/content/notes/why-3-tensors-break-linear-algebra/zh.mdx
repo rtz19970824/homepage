@@ -289,9 +289,9 @@ $$
 
 远超 [Strassen（1969）](#ref-strassen-1969)著名的 $7$ 次乘法界 $\log_2 7 \approx 2.8074$。
 
-## 3. Strassen 渐近谱：作为广义影子价格的极小极大对偶
+## 3. Strassen 渐近谱：极小极大对偶与谱估值
 
-Border rank 与直和打包给出了惊人的渐近复杂度**上界**，却把另一半问题留成了悬念：究竟什么决定了**下界**，多份 $T$ 又在何时能渐近模拟多份 $S$？Strassen 的答案是用一整片**渐近谱**取代单一矩阵秩——其中每个谱点都是赋予张量资源的正值度量，宛如经济学里的**影子价格**，在直和与张量幂下严格守恒计价。正如线性规划对偶将原问题成本与对偶价格配对，在这些影子价格上取极小与极大便构成精确的**极小极大对偶**，同时锁定 $\widetilde{\operatorname{Q}}(T)$ 与 $\widetilde{\operatorname{R}}(T)$。
+Border rank 与直和打包给出了惊人的渐近复杂度**上界**，却把另一半问题留成了悬念：究竟什么决定了**下界**，多份 $T$ 又在何时能渐近模拟多份 $S$？Strassen 的答案是用一整片**渐近谱**取代单一矩阵秩——其中每个谱点都是赋予张量资源的正值**谱估值（spectral valuations）**（恰似线性规划对偶中的影子价格），在直和与张量幂下严格守恒计价。正如线性规划对偶将原问题成本与对偶价格配对，在这些谱估值上取极小与极大便构成精确的**极小极大对偶**，同时锁定 $\widetilde{\operatorname{Q}}(T)$ 与 $\widetilde{\operatorname{R}}(T)$。
 
 为将其严格化，我们定义**渐近限制** $S \lesssim T$：存在亚指数因子序列 $(r_N)$，使得
 
@@ -329,17 +329,17 @@ $$
 
 <SpectrumSandwichFigure lang="zh" />
 
-从凸优化视角看，取以 $2$ 为底的对数就把每个谱点变成了**对数影子价格**——它在张量幂下严格线性累加，并在限制下保持单调：
+从凸优化视角看，取以 $2$ 为底的对数就把每个谱点变成了**对数谱估值**（如同可加的对偶价格）——它在张量幂下严格线性累加，并在限制下保持单调：
 
 $$
 L_\phi(T) := \log_2 \phi(T), \qquad L_\phi(T^{\otimes N}) = N\,L_\phi(T).
 $$
 
-Strassen 对偶定理本质上是 **Farkas 引理**（线性规划对偶定理：任何无解线性系统都存在一个分离对偶价格向量作为凭证）在张量代数上的乘法版非线性推广。在此语境下，任何不可行的渐近转化 $S \not\lesssim T$，都必然存在一个分离影子价格 $\phi \in \Delta(\mathcal{T})$ 满足 $\phi(S) > \phi(T)$（现代综述参见 [Wigderson 与 Zuiddam, 2023](#ref-wz-2023)）。但关键悬念在于：Strassen 的存在性证明依赖非构造性的选择公理 **Zorn 引理**——它只保证必然存在最优见证谱点 $\phi^* \in \Delta(\mathcal{T})$ 达到 $\phi^*(\langle 2,2,2\rangle) = 2^\omega$，却没有给出可用于实际评估 $\omega$ 下界或 $\widetilde{\operatorname{Q}}(W)$ 上界的显式公式！
+Strassen 对偶定理本质上是 **Farkas 引理**（线性规划对偶定理：任何无解线性系统都存在一个分离对偶价格向量作为凭证）在张量代数上的乘法版非线性推广。在此语境下，任何不可行的渐近转化 $S \not\lesssim T$，都必然存在一个分离谱点 $\phi \in \Delta(\mathcal{T})$ 满足 $\phi(S) > \phi(T)$（现代综述参见 [Wigderson 与 Zuiddam, 2023](#ref-wz-2023)）。但关键悬念在于：Strassen 的存在性证明依赖非构造性的选择公理 **Zorn 引理**——它只保证必然存在最优见证谱点 $\phi^* \in \Delta(\mathcal{T})$ 达到 $\phi^*(\langle 2,2,2\rangle) = 2^\omega$，却没有给出可用于实际评估 $\omega$ 下界或 $\widetilde{\operatorname{Q}}(W)$ 上界的显式公式！
 
 ## 4. 显式谱点：支集泛函、量子泛函，以及为何唯独 Shannon 熵幸存
 
-Zorn 引理保证了最优影子价格的存在，但我们究竟该如何亲手写出一个显式公式？手头仅有的三个显式谱点——三条腿的 flattening rank $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3 \in \Delta(\mathcal{T})$——过于粗糙，在 $\langle 2\rangle$ 与 $W$ 上读出的全是 $(2, 2, 2)$。本节将在三个模态之间构造两族显式连续谱点——Strassen 基于组合稀疏性的**支集泛函** $\zeta^\theta$，以及复数域上借助白化谱的**量子泛函** $F^\theta$——并揭示**为何只有 Shannon 熵能经受住谱空间的直和加性考验**。
+Zorn 引理保证了最优谱点的存在，但我们究竟该如何亲手写出一个显式公式？手头仅有的三个显式谱点——三条腿的 flattening rank $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3 \in \Delta(\mathcal{T})$——过于粗糙，在 $\langle 2\rangle$ 与 $W$ 上读出的全是 $(2, 2, 2)$。本节将在三个模态之间构造两族显式连续谱点——Strassen 基于组合稀疏性的**支集泛函** $\zeta^\theta$，以及复数域上借助白化谱的**量子泛函** $F^\theta$——并揭示**为何只有 Shannon 熵能经受住谱空间的直和加性考验**。
 
 核心钥匙是将矩阵的非零奇异值 $(\sigma_i)$ 归一化为奇异值平方概率分布 $p$，用平滑的**连续有效秩** $2^{H(p)}$（$H(p)$ 为 Shannon 熵）取代离散支集计数 $|\operatorname{supp}(p)| = \operatorname{rank}(M)$：它在均匀谱上还原为基数 $r$，且在乘积分布下天然可乘：
 
@@ -385,7 +385,7 @@ $$
 \end{gathered}
 $$
 
-简言之，每个固定的 $\theta$ 都给出一个合法影子价格，而在概率单纯形 $\Delta_2$ 上扫描 $\theta$ 则从两端收紧极小极大夹逼。
+简言之，每个固定的 $\theta$ 都给出一个合法谱点，而在概率单纯形 $\Delta_2$ 上扫描 $\theta$ 则从两端收紧极小极大夹逼。
 
 </div>
 
@@ -465,9 +465,9 @@ $$
   \end{gathered}
   $$
 
-## 5. 方阵壁垒与通向几何影子价格的桥梁
+## 5. 方阵壁垒与通向几何谱空间的桥梁
 
-第 4 节在复数域 $\mathbb{C}$ 上化解了显式构造难题：量子泛函 $F^\theta$ 提供了全域合法的显式影子价格，甚至精确锁定了 $\widetilde{\operatorname{Q}}(W)$。接下来最自然的试金石，便是第 1 节的旗舰基准——方阵乘法 $\langle n,n,n\rangle$——检验 $F^\theta$ 能否为 $\omega$ 证出非平凡下界。然而我们将迎头撞上一道坚硬的**方阵壁垒**（$\omega \ge 2$），从而不得不跳出边缘熵框架，转向真正的**几何影子价格**。
+第 4 节在复数域 $\mathbb{C}$ 上化解了显式构造难题：量子泛函 $F^\theta$ 提供了显式而普适的谱点，甚至精确锁定了 $\widetilde{\operatorname{Q}}(W)$。接下来最自然的试金石，便是第 1 节的旗舰基准——方阵乘法 $\langle n,n,n\rangle$——检验 $F^\theta$ 能否为 $\omega$ 证出非平凡下界。然而我们将迎头撞上一道坚硬的**方阵壁垒**（$\omega \ge 2$），从而不得不跳出边缘熵框架，转向真正的**几何谱空间**。
 
 回顾第 1 节的矩阵乘法张量 $\langle a,b,c\rangle$。由于每条腿的边缘熵 $S(\rho_m(v))$ 恒不超过对应矩阵 flattening rank 的对数 $\log_2 \operatorname{R}_m(T)$，所有量子泛函都受限于一条普适的 flattening 上界——而 $\langle a,b,c\rangle$ 上的均匀态（其 $abc$ 个非零点均匀投影到三条腿上分别占据 $ab, bc, ca$ 个等概率索引）恰好精确触顶：
 
@@ -495,7 +495,7 @@ $$
 \langle n,n,n\rangle \cong \langle n,1,1\rangle \otimes \langle 1,n,1\rangle \otimes \langle 1,1,n\rangle.
 $$
 
-由于 $F^\theta$ 只读取三条腿各自的边缘熵，这三条导线以 $n$ 为底的对数影子价格之和恒被锁死为 $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$（将 $L_{F^\theta}(\langle n,n,n\rangle)$ 锁死在 $2\log_2 n$），对任意 $\theta$ 皆无法捕捉三条腿之间真正的三方度量几何耦合。在下一篇笔记中，我们将彻底跳出边缘熵框架，为 **placed tensor**（各条腿锚定在度量空间诸点上的张量）直接构造几何影子价格（[OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)）。它们脱胎于**欧氏高斯平均宽度**（点云沿随机高斯方向的平均跨度）与**负曲率 $\mathrm{CAT}(0)$ 度量空间几何**（三角形不比欧氏三角形更“胖”的度量空间），适用于任意域，并开启突破 $\omega \ge 2$ 壁垒的几何路线。
+由于 $F^\theta$ 只读取三条腿各自的边缘熵，这三条导线以 $n$ 为底的对数谱估值之和恒被锁死为 $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$（将 $L_{F^\theta}(\langle n,n,n\rangle)$ 锁死在 $2\log_2 n$），对任意 $\theta$ 皆无法捕捉三条腿之间真正的三方度量几何耦合。在下一篇笔记中，我们将彻底跳出边缘熵框架，为 *placed tensor*（各条腿锚定在度量空间诸点上的张量）构造谱泛函（[OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)）。它们脱胎于**欧氏高斯平均宽度**（点云沿随机高斯方向的平均跨度）与**负曲率 $\mathrm{CAT}(0)$ 度量空间几何**（三角形不比欧氏三角形更“胖”的度量空间），适用于任意域，并开启突破 $\omega \ge 2$ 壁垒的几何路线。
 
 [^ghz-w]: 两个名称均源自量子信息理论——在那里，每个 $2 \times 2 \times 2$ 复 $3$ 阶张量恰好代表一个三量子比特纯态。**GHZ** 取自 Daniel Greenberger、Michael Horne 与 Anton Zeilinger（1989）三人姓氏首字母，他们提出纯态 $\mathrm{GHZ} = (1/\sqrt{2})(|000\rangle + |111\rangle)$ 以非统计方式检验定域实在论；**$W$** 则得名于 Wolfgang Dür——Dür、Vidal 与 Cirac（2000，*Three qubits can be entangled in two inequivalent ways*, Phys. Rev. A **62**, 062314，[arXiv](https://arxiv.org/abs/quant-ph/0005115)）的第一作者，该文证明真正三体纠缠在随机局域操作与经典通信（SLOCC）下恰好分裂为 $\mathrm{GHZ}$ 与 $W = (1/\sqrt{3})(|100\rangle + |010\rangle + |001\rangle)$ 两个互不等价的纠缠类。
 

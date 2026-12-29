@@ -289,9 +289,9 @@ $$
 
 far sharper than [Strassen's (1969)](#ref-strassen-1969) famous $7$-product bound $\log_2 7 \approx 2.8074$.
 
-## 3. Strassen's Asymptotic Spectrum: Duality as Generalized Shadow Prices
+## 3. Strassen's Asymptotic Spectrum: Minimax Duality and Spectral Valuations
 
-Border rank and direct-sum packing deliver surprising *upper bounds* on asymptotic complexity, leaving the flip side wide open: what certifies *lower bounds*, and when can many copies of $T$ simulate many copies of $S$? Strassen's answer replaces single-copy rank with an entire **asymptotic spectrum** of positive valuations acting like **shadow prices** on tensor resources—measuring how much resource value every tensor carries under direct sums and tensor powers. Just as linear-programming duality pairs primal costs with dual prices, maximizing and minimizing these shadow prices yields an exact **minimax duality** pinning down both $\widetilde{\operatorname{Q}}(T)$ and $\widetilde{\operatorname{R}}(T)$.
+Border rank and direct-sum packing deliver surprising *upper bounds* on asymptotic complexity, leaving the flip side wide open: what certifies *lower bounds*, and when can many copies of $T$ simulate many copies of $S$? Strassen's answer replaces single-copy rank with an entire **asymptotic spectrum** of positive **spectral valuations** (analogous to shadow prices in linear-programming duality) on tensor resources—measuring how much resource value every tensor carries under direct sums and tensor powers. Just as linear-programming duality pairs primal costs with dual prices, maximizing and minimizing these spectral valuations yields an exact **minimax duality** pinning down both $\widetilde{\operatorname{Q}}(T)$ and $\widetilde{\operatorname{R}}(T)$.
 
 To make this precise, formalize asymptotic convertibility by writing $S \lesssim T$ (**asymptotic restriction**) if there exists a subexponential overhead sequence $(r_N)$ such that
 
@@ -329,17 +329,17 @@ $$
 
 <SpectrumSandwichFigure lang="en" />
 
-Through the lens of convex optimization, taking base-$2$ logarithms turns every spectral point into a **logarithmic shadow price** that is additive under tensor powers and monotone under restrictions:
+Through the lens of convex optimization, taking base-$2$ logarithms turns every spectral point into a **logarithmic spectral valuation** (acting like an additive dual price) that is additive under tensor powers and monotone under restrictions:
 
 $$
 L_\phi(T) := \log_2 \phi(T), \qquad L_\phi(T^{\otimes N}) = N\,L_\phi(T).
 $$
 
-Strassen's duality theorem is a multiplicative nonlinear analogue on tensor algebra of **Farkas' lemma**—the linear-programming duality certificate stating that any infeasible linear system admits a separating dual price vector. Here, any infeasible asymptotic conversion $S \not\lesssim T$ is certified by a separating shadow price $\phi \in \Delta(\mathcal{T})$ with $\phi(S) > \phi(T)$ (see [Wigderson and Zuiddam, 2023](#ref-wz-2023), for a modern exposition). Crucially, however, Strassen's existence proof relies on the non-constructive choice axiom **Zorn's Lemma**: it guarantees that an optimal witness $\phi^* \in \Delta(\mathcal{T})$ attaining $\phi^*(\langle 2,2,2\rangle) = 2^\omega$ exists, without handing us an explicit formula to evaluate concrete lower bounds on $\omega$ or upper bounds on $\widetilde{\operatorname{Q}}(W)$!
+Strassen's duality theorem is a multiplicative nonlinear analogue on tensor algebra of **Farkas' lemma**—the linear-programming duality certificate stating that any infeasible linear system admits a separating dual price vector. Here, any infeasible asymptotic conversion $S \not\lesssim T$ is certified by a separating spectral point $\phi \in \Delta(\mathcal{T})$ with $\phi(S) > \phi(T)$ (see [Wigderson and Zuiddam, 2023](#ref-wz-2023), for a modern exposition). Crucially, however, Strassen's existence proof relies on the non-constructive choice axiom **Zorn's Lemma**: it guarantees that an optimal witness $\phi^* \in \Delta(\mathcal{T})$ attaining $\phi^*(\langle 2,2,2\rangle) = 2^\omega$ exists, without handing us an explicit formula to evaluate concrete lower bounds on $\omega$ or upper bounds on $\widetilde{\operatorname{Q}}(W)$!
 
 ## 4. Explicit Spectral Points: Support Functionals, Quantum Functionals, and Why Only Shannon Entropy Survives
 
-Zorn's Lemma guarantees that optimal shadow prices exist, but how do we actually write one down? The only explicit spectral points we have so far—the three flattening ranks $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3 \in \Delta(\mathcal{T})$—are too blunt, returning $(2, 2, 2)$ on both $\langle 2\rangle$ and $W$. In this section we build continuous spectral points interpolating *between* the three modes via two explicit families—Strassen's combinatorial **support functionals** $\zeta^\theta$ and the complex analytic **quantum functionals** $F^\theta$—and prove **why only Shannon entropy survives** the spectrum's direct-sum additivity axiom.
+Zorn's Lemma guarantees that optimal spectral points exist, but how do we actually write one down? The only explicit spectral points we have so far—the three flattening ranks $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3 \in \Delta(\mathcal{T})$—are too blunt, returning $(2, 2, 2)$ on both $\langle 2\rangle$ and $W$. In this section we build continuous spectral points interpolating *between* the three modes via two explicit families—Strassen's combinatorial **support functionals** $\zeta^\theta$ and the complex analytic **quantum functionals** $F^\theta$—and prove **why only Shannon entropy survives** the spectrum's direct-sum additivity axiom.
 
 The key is to lift a matrix's nonzero singular values $(\sigma_i)$ into a probability distribution $p$ of normalized squared singular values, replacing the discrete support count $|\operatorname{supp}(p)| = \operatorname{rank}(M)$ by the smooth **continuous effective rank** $2^{H(p)}$ (with Shannon entropy $H(p)$), which recovers $r$ on uniform spectra and multiplies cleanly on product distributions:
 
@@ -385,7 +385,7 @@ $$
 \end{gathered}
 $$
 
-In short, each fixed $\theta$ delivers a valid shadow price, and scanning $\theta$ across the probability simplex $\Delta_2$ tightens both ends of the minimax bracket.
+In short, each fixed $\theta$ delivers a valid spectral point, and scanning $\theta$ across the probability simplex $\Delta_2$ tightens both ends of the minimax bracket.
 
 </div>
 
@@ -465,9 +465,9 @@ Dragging $q$ across the slider exposes the sharp phase transition at $q = 1$:
   \end{gathered}
   $$
 
-## 5. The Square-Matrix Barrier and a Bridge to Geometric Shadow Prices
+## 5. The Square-Matrix Barrier and a Bridge to Geometric Spectral Spaces
 
-Section 4 solved the constructibility problem over $\mathbb{C}$: the quantum functionals $F^\theta$ give explicit, universal shadow prices that even pin down $\widetilde{\operatorname{Q}}(W)$ exactly. The natural next test is our flagship benchmark from Section 1—square matrix multiplication $\langle n,n,n\rangle$—to see whether $F^\theta$ can prove a nontrivial lower bound on $\omega$. Instead, we hit a hard **Square-Matrix Barrier** at $\omega \ge 2$, forcing a shift from marginal entropies to genuinely **Geometric Shadow Prices**.
+Section 4 solved the constructibility problem over $\mathbb{C}$: the quantum functionals $F^\theta$ give explicit, universal spectral points that even pin down $\widetilde{\operatorname{Q}}(W)$ exactly. The natural next test is our flagship benchmark from Section 1—square matrix multiplication $\langle n,n,n\rangle$—to see whether $F^\theta$ can prove a nontrivial lower bound on $\omega$. Instead, we hit a hard **Square-Matrix Barrier** at $\omega \ge 2$, forcing a shift from marginal entropies to genuinely **Geometric Spectral Spaces**.
 
 Recall the matrix multiplication tensor $\langle a,b,c\rangle$ from Section 1. Because each mode's marginal entropy $S(\rho_m(v))$ is bounded above by $\log_2 \operatorname{R}_m(T)$, every quantum functional obeys a universal flattening ceiling—which the uniform state on $\langle a,b,c\rangle$ (whose $abc$ nonzero entries project uniformly onto $ab$, $bc$, and $ca$ indices along the three modes) attains with equality:
 
@@ -495,7 +495,7 @@ $$
 \langle n,n,n\rangle \cong \langle n,1,1\rangle \otimes \langle 1,n,1\rangle \otimes \langle 1,1,n\rangle.
 $$
 
-Because $F^\theta$ reads only individual *marginal* entropies, the base-$n$ logarithmic shadow prices of those three wires are forced to sum to $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$ (fixing $L_{F^\theta}(\langle n,n,n\rangle) = 2\log_2 n$) for every $\theta$, blind to genuine tripartite metric coupling among the sites. In the next note, we step outside marginal entropies altogether by building shadow prices for *placed tensors*—tensors whose legs sit at points in a metric space ([OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)). They arise directly from *Euclidean Gaussian mean width* (average width of a point cloud along random Gaussian directions) and *negatively curved $\mathrm{CAT}(0)$ metric-space geometry* (spaces whose triangles are no fatter than Euclidean ones), operating over arbitrary fields to open a geometric route beyond the $\omega \ge 2$ barrier.
+Because $F^\theta$ reads only individual *marginal* entropies, the base-$n$ logarithmic valuations of those three wires are forced to sum to $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$ (fixing $L_{F^\theta}(\langle n,n,n\rangle) = 2\log_2 n$) for every $\theta$, blind to genuine tripartite metric coupling among the sites. In the next note, we step outside marginal entropies altogether by building spectral functionals for *placed tensors*—tensors whose legs sit at points in a metric space ([OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)). They arise directly from *Euclidean Gaussian mean width* (average width of a point cloud along random Gaussian directions) and *negatively curved $\mathrm{CAT}(0)$ metric-space geometry* (spaces whose triangles are no fatter than Euclidean ones), operating over arbitrary fields to open a geometric route beyond the $\omega \ge 2$ barrier.
 
 [^ghz-w]: Both names originate in quantum information theory, where a $2 \times 2 \times 2$ complex $3$-tensor represents a three-qubit pure state. **GHZ** honors Daniel Greenberger, Michael Horne, and Anton Zeilinger (1989), who introduced $\mathrm{GHZ} = (1/\sqrt{2})(|000\rangle + |111\rangle)$ to exhibit non-statistical violations of local realism; **$W$** is named after Wolfgang Dür—first author of Dür, Vidal, and Cirac (2000), *Three qubits can be entangled in two inequivalent ways*, Phys. Rev. A **62**, 062314 ([arXiv](https://arxiv.org/abs/quant-ph/0005115)), who proved that genuine three-qubit entanglement splits into two inequivalent stochastic local operations and classical communication (SLOCC) classes represented by $\mathrm{GHZ}$ and $W = (1/\sqrt{3})(|100\rangle + |010\rangle + |001\rangle)$.
 

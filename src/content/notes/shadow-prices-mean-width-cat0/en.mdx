@@ -1,5 +1,5 @@
 ---
-title: "Shadow Prices, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature"
+title: "Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature"
 date: 2026-12-29
 tags: ["Mathematics", "Tensor Geometry", "Convex Geometry"]
 draft: false
@@ -17,7 +17,7 @@ How can a theorem from high-dimensional Euclidean convex geometry—the **Gaussi
 
 From an applied mathematician's viewpoint—anchored in linear algebra, convex geometry, and high-dimensional probability—the story unfolds in four crisp acts:
 
-- **Rescaling Strassen's spectrum** replaces dimensionless rank invariants with spatial *shadow prices* whose wire costs automatically satisfy the triangle inequality.
+- **Rescaling Strassen's spectrum** replaces dimensionless rank invariants with spatially localized *logarithmic spectral functionals* whose wire costs automatically satisfy the triangle inequality.
 - **Gaussian mean width** $W(S)$ emerges as the unique, dimension-independent shared-label price compatible with Euclidean wire lengths.
 - **Behrend packing and Minkowski symmetrization** lock flat Euclidean geometry into the exact law $\delta(\triangle) = 3/2$, trapping every flat triangle bound at $\omega \ge 2$.
 - **Nonpositive-curvature $\mathrm{CAT}(0)$ norm rigidity** rules out every non-Euclidean vector norm ($L_1$, $L_4$, etc.), leaving curved or tree-like metric spaces—epitomized by the unit-arm tripod—as the sole geometric route to $\omega = 9/4$.
@@ -30,7 +30,7 @@ $$
 \langle n, n, n \rangle = E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n).
 $$
 
-Tensor rank $\le R$ means $\langle n, n, n \rangle$ reduces by local linear restriction $\le$ to the $R$-label shared diagonal tensor $\Delta_{\{a,b,c\}}(R)$ (Note 1's $\langle R \rangle$, formalized right below), while logarithmic shadow prices are additive under tensor products and scale with $\log_2 q$ on $q$-dimensional diagonals. Beating $\omega \ge 2$ therefore requires a *single coherent ledger* $H$ that prices **both** $2$-party wires $E_{ab}$ and the $3$-party shared diagonal $\Delta_{\{a,b,c\}}$ simultaneously so that the three pairwise wires cost strictly more than twice the $3$-party diagonal:
+Tensor rank $\le R$ means $\langle n, n, n \rangle$ reduces by local linear restriction $\le$ to the $R$-label shared diagonal tensor $\Delta_{\{a,b,c\}}(R)$ (Note 1's $\langle R \rangle$, formalized right below), while logarithmic spectral functionals are additive under tensor products and scale with $\log_2 q$ on $q$-dimensional diagonals. Beating $\omega \ge 2$ therefore requires a *single coherent ledger* $H$ that prices **both** $2$-party wires $E_{ab}$ and the $3$-party shared diagonal $\Delta_{\{a,b,c\}}$ simultaneously so that the three pairwise wires cost strictly more than twice the $3$-party diagonal:
 
 $$
 H(E_{ab}(2)) + H(E_{bc}(2)) + H(E_{ca}(2)) > 2\,H(\Delta_{\{a,b,c\}}(2)).
@@ -70,7 +70,7 @@ $$
 
 with $E_{ab}(2)$ the single-bit binary wire. Replacing rigid unit normalization by the free **diagonal scale factor** $\delta(S) := H(\Delta_S(2)) \ge 0$ defines a **spectral space** $(\mathcal{X}, H)$ over $k$:
 
-- Every nonzero tensor $T$ placed at site tuple $x = (x_1, \dots, x_r)$ with finite support $S \subset \mathcal{X}$ receives a non-negative logarithmic shadow price $H(T; x)$ invariant under adjoining unused sites or merging coincident legs (with the convention $H(0; x) = -\infty$).
+- Every nonzero tensor $T$ placed at site tuple $x = (x_1, \dots, x_r)$ with finite support $S \subset \mathcal{X}$ receives a non-negative logarithmic spectral value $H(T; x)$ invariant under adjoining unused sites or merging coincident legs (with the convention $H(0; x) = -\infty$).
 - Whenever $\delta(S) > 0$, the rescaled functional is a genuine Strassen spectral point on $S$:
 
 $$
@@ -186,7 +186,7 @@ $$
 \end{aligned}
 $$
 
-whose total wire price is $H(\langle n, n, n \rangle) = 3\log_2 n$, whereas $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$. Comparing the two produces a two-sided squeeze that pins $\delta(\triangle) = 3/2$:
+whose total wire cost is $H(\langle n, n, n \rangle) = 3\log_2 n$, whereas $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$. Comparing the two produces a two-sided squeeze that pins $\delta(\triangle) = 3/2$:
 
 - **Upper bound $\delta(\triangle) \le 3/2$ via Behrend's 3-AP-free set ([Behrend, 1946](#ref-behrend-1946))**: To cap $\delta(\triangle) \le 3/2$, we pack a near-quadratic diagonal $\Delta_\triangle(M) \le \langle n, n, n \rangle$ ($M = n^{2 - o(1)}$) by locally zeroing out basis vectors on each leg to kill off-diagonal cross-terms. Writing the step differences $u := j - i$ and $w := k - j$ gives the additive lock $k - i = u + w$: keeping $u, w \in B$ and $u + w \in 2B$ preserves all equal-step triples ($u = w \in B$) while ruling out cross-terms ($u \neq w$) precisely when $B$ has no nonconstant three-term arithmetic progression ($u + w = 2v \implies u = v = w$). Pick such a Behrend subset $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$ of size $|B| = n^{1 - o(1)}$ and project locally to $j - i \in B$ at $b$, $k - j \in B$ at $c$, and $k - i \in 2B$ at $a$. This leaves $M \ge \lfloor n/3 \rfloor |B| = n^{2 - o(1)}$ surviving triples $(i, i + u, i + 2u)$ with $i \in \{1, \dots, \lfloor n/3 \rfloor\}$ and $u \in B$ (so $i + 2u \le n$), each uniquely determined by *any* of its three local pairs—hence $\Delta_\triangle(M) \le \langle n, n, n \rangle$:
 
@@ -288,7 +288,7 @@ Because **every normed vector space other than $L_2$ fails $\mathrm{CAT}(0)$**, 
 
 <FlatVsTripodFigure lang="en" />
 
-On the unit-arm tripod, the three terminals $A, B, C$ satisfy $d(A, B) = d(B, C) = d(C, A) = 2$, so the wire-cycle perimeter of matrix multiplication $\langle n, n, n \rangle$ jumps to $P = 6$. Behrend's upper bound $\delta \le P/2 = 3$ still holds—matching the flat Euclidean triangle of side $2$, where the forced mean-width law locks $\delta = P/2 = 3$ and traps the ratio at $6/3 = 2$. On the unit-arm tripod, however, **Section 3's Minkowski-symmetrization lower bound $\delta \ge P/2$ breaks down**: a negatively curved metric tree has no vector addition or flat parallelogram structure, and all three geodesics pinch together at hub $O$ ($\kappa = -\infty$). Freed from that flat obstruction, a nontrivial spectral-space construction in [OpenAI (2026b)](#ref-openai-2026b)—going beyond the tripod metric alone—realizes a contracted **diagonal shadow price** $\delta(\{A, B, C\}) = 8/3 < 3$. Taking the ratio of wire cycle to diagonal shadow price breaks cleanly through the quadratic wall and matches the exact matrix multiplication exponent proved in [OpenAI (2026b)](#ref-openai-2026b):
+On the unit-arm tripod, the three terminals $A, B, C$ satisfy $d(A, B) = d(B, C) = d(C, A) = 2$, so the wire-cycle perimeter of matrix multiplication $\langle n, n, n \rangle$ jumps to $P = 6$. Behrend's upper bound $\delta \le P/2 = 3$ still holds—matching the flat Euclidean triangle of side $2$, where the forced mean-width law locks $\delta = P/2 = 3$ and traps the ratio at $6/3 = 2$. On the unit-arm tripod, however, **Section 3's Minkowski-symmetrization lower bound $\delta \ge P/2$ breaks down**: a negatively curved metric tree has no vector addition or flat parallelogram structure, and all three geodesics pinch together at hub $O$ ($\kappa = -\infty$). Freed from that flat obstruction, a nontrivial spectral-space construction in [OpenAI (2026b)](#ref-openai-2026b)—going beyond the tripod metric alone—realizes a contracted **diagonal spectral cost** $\delta(\{A, B, C\}) = 8/3 < 3$. Taking the ratio of wire cycle to diagonal spectral cost breaks cleanly through the quadratic wall and matches the exact matrix multiplication exponent proved in [OpenAI (2026b)](#ref-openai-2026b):
 
 $$
 \omega \ge \frac{P}{\delta(\{A, B, C\})} = \frac{6}{8/3} = \frac{9}{4} = 2.25.

@@ -1,5 +1,5 @@
 ---
-title: "影子价格、高斯平均宽度，以及为什么矩阵乘法需要负曲率"
+title: "谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率"
 date: 2026-12-29
 tags: ["Mathematics", "Tensor Geometry", "Convex Geometry"]
 draft: false
@@ -17,7 +17,7 @@ import Cat0TriangleWidget from '../../../components/notes/Cat0TriangleWidget.ast
 
 从应用数学家的视角出发——以线性代数、凸几何与高维概率为锚点——这条逻辑链条可以拆解为清晰递进的四幕：
 
-- **重标度 Strassen 谱点**将无量纲的秩不变量升级为带空间位置的*影子价格*，导线中继自动导出三角不等式。
+- **重标度 Strassen 谱点**将无量纲的秩不变量升级为带空间位置的*对数谱泛函*，导线中继自动导出三角不等式。
 - **高斯平均宽度 $W(S)$** 成为唯一与欧氏导线长度相容且维度无关的多方共享标签代价。
 - **Behrend 堆积与 Minkowski 对称化**将平坦欧氏三角形的共享代价精确夹逼为 $\delta(\triangle) = 3/2$，从而将所有平坦下界锁定在 $\omega \ge 2$。
 - **非正曲率 $\mathrm{CAT}(0)$ 范数刚性定理**彻底阻断了更换向量范数（如 $L_1$、$L_4$）的退路，只留下真正弯曲或树状的度量空间（以 unit-arm tripod 为原型）通往 $\omega = 9/4$。
@@ -30,7 +30,7 @@ $$
 \langle n, n, n \rangle = E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n).
 $$
 
-张量秩 $\le R$ 意味着 $\langle n, n, n \rangle$ 可经局域线性限制 $\le$ 归约到 $R$ 标签共享对角张量 $\Delta_{\{a,b,c\}}(R)$（即上一篇笔记中的 $\langle R \rangle$，下文随即严格定义），而对数影子价格对张量积可加且在 $q$ 维对角张量上按 $\log_2 q$ 缩放。因此，要想突破 $\omega \ge 2$，必须建立一套*统一协调的账本* $H$，能**同时**为两方导线 $E_{ab}$ 与三方共享对角张量 $\Delta_{\{a,b,c\}}$ 定价，并使三条两两导线之和严格大于三方对角代价的两倍：
+张量秩 $\le R$ 意味着 $\langle n, n, n \rangle$ 可经局域线性限制 $\le$ 归约到 $R$ 标签共享对角张量 $\Delta_{\{a,b,c\}}(R)$（即上一篇笔记中的 $\langle R \rangle$，下文随即严格定义），而对数谱泛函对张量积可加且在 $q$ 维对角张量上按 $\log_2 q$ 缩放。因此，要想突破 $\omega \ge 2$，必须建立一套*统一协调的账本* $H$，能**同时**为两方导线 $E_{ab}$ 与三方共享对角张量 $\Delta_{\{a,b,c\}}$ 定价，并使三条两两导线之和严格大于三方对角代价的两倍：
 
 $$
 H(E_{ab}(2)) + H(E_{bc}(2)) + H(E_{ca}(2)) > 2\,H(\Delta_{\{a,b,c\}}(2)).
@@ -70,7 +70,7 @@ $$
 
 其中 $E_{ab}(2)$ 为单比特二元导线。用自由的**对角代价因子** $\delta(S) := H(\Delta_S(2)) \ge 0$ 取代刚性的单位归一化，便定义了域 $k$ 上的**谱空间（spectral space）** $(\mathcal{X}, H)$：
 
-- 对置于站点元组 $x = (x_1, \dots, x_r)$（有限支集 $S \subset \mathcal{X}$）上的任意非零张量 $T$，赋予非负对数影子价格 $H(T; x)$（约定 $H(0; x) = -\infty$），增删未用站点或合并重合腿时不改变价格。
+- 对置于站点元组 $x = (x_1, \dots, x_r)$（有限支集 $S \subset \mathcal{X}$）上的任意非零张量 $T$，赋予非负对数谱值 $H(T; x)$（约定 $H(0; x) = -\infty$），增删未用站点或合并重合腿时不改变其值。
 - 每当 $\delta(S) > 0$，重标度泛函都是 $S$ 上真正的 Strassen 谱点：
 
 $$
@@ -186,7 +186,7 @@ $$
 \end{aligned}
 $$
 
-其导线圈总影子价格为 $H(\langle n, n, n \rangle) = 3\log_2 n$，而 $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$。上下双向夹逼将 $\delta(\triangle)$ 精确锁定在 $3/2$：
+其导线圈总代价为 $H(\langle n, n, n \rangle) = 3\log_2 n$，而 $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$。上下双向夹逼将 $\delta(\triangle)$ 精确锁定在 $3/2$：
 
 - **上界 $\delta(\triangle) \le 3/2$（Behrend 无 3-AP 集合；[Behrend, 1946](#ref-behrend-1946)）**：要压低上界 $\delta(\triangle) \le 3/2$，我们需要通过各腿上的局域坐标归零，从 $\langle n, n, n \rangle$ 的 $n^3$ 项中无串扰地抽出近二次规模的对角张量 $\Delta_\triangle(M)$（$M = n^{2 - o(1)}$）。记步长差 $u := j - i$、$w := k - j$，三腿指标自动满足加法恒等式 $k - i = u + w$：限定 $u, w \in B$ 且 $u + w \in 2B$ 会保留全部等步三元组（$u = w \in B$），而杜绝交叉项（$u \neq w$）恰好等价于 $B$ 不含非平凡三项等差数列（$u + w = 2v \implies u = v = w$）。取这样的 Behrend 子集 $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$（大小 $|B| = n^{1 - o(1)}$），在站点 $b$ 局域投影保留 $j - i \in B$，在 $c$ 保留 $k - j \in B$，在 $a$ 保留 $k - i \in 2B$。这会留下 $M \ge \lfloor n/3 \rfloor |B| = n^{2 - o(1)}$ 个存活三元组 $(i, i + u, i + 2u)$（满足 $i \in \{1, \dots, \lfloor n/3 \rfloor\}$ 与 $u \in B$，从而 $i + 2u \le n$），且每个三元组都由其任意一对局域指标唯一恢复，故 $\Delta_\triangle(M) \le \langle n, n, n \rangle$：
 
@@ -288,7 +288,7 @@ $$
 
 <FlatVsTripodFigure lang="zh" />
 
-在 unit-arm tripod 上，三个端点 $A, B, C$ 之间的两两距离为 $d(A, B) = d(B, C) = d(C, A) = 2$，因此矩阵乘法 $\langle n, n, n \rangle$ 的导线圈周长跃升至 $P = 6$。Behrend 上界 $\delta \le P/2 = 3$ 在此依然成立——正如边长为 $2$ 的平坦欧氏正三角形上，平均宽度定律将对角影子价格锁定在 $\delta = P/2 = 3$，使比值停留在 $6/3 = 2$。但在 unit-arm tripod 上，**第 3 节的 Minkowski 对称化下界 $\delta \ge P/2$ 彻底失效**：负曲率度量树既没有向量加法也没有平坦平行四边形结构，三条测地线全部在中央枢纽 $O$ 处收束汇合（$\kappa = -\infty$）。摆脱这一平坦障碍后，[OpenAI (2026b)](#ref-openai-2026b) 借助超越 tripod 度量本身的非平凡谱空间构造，实现了被压缩的**对角影子价格** $\delta(\{A, B, C\}) = 8/3 < 3$。将导线圈周长除以对角影子价格，一举击穿二次壁垒，并恰好吻合 [OpenAI (2026b)](#ref-openai-2026b) 证明的精确矩阵乘法指数：
+在 unit-arm tripod 上，三个端点 $A, B, C$ 之间的两两距离为 $d(A, B) = d(B, C) = d(C, A) = 2$，因此矩阵乘法 $\langle n, n, n \rangle$ 的导线圈周长跃升至 $P = 6$。Behrend 上界 $\delta \le P/2 = 3$ 在此依然成立——正如边长为 $2$ 的平坦欧氏正三角形上，平均宽度定律将对角谱代价锁定在 $\delta = P/2 = 3$，使比值停留在 $6/3 = 2$。但在 unit-arm tripod 上，**第 3 节的 Minkowski 对称化下界 $\delta \ge P/2$ 彻底失效**：负曲率度量树既没有向量加法也没有平坦平行四边形结构，三条测地线全部在中央枢纽 $O$ 处收束汇合（$\kappa = -\infty$）。摆脱这一平坦障碍后，[OpenAI (2026b)](#ref-openai-2026b) 借助超越 tripod 度量本身的非平凡谱空间构造，实现了被压缩的**对角谱代价** $\delta(\{A, B, C\}) = 8/3 < 3$。将导线圈周长除以对角谱代价，一举击穿二次壁垒，并恰好吻合 [OpenAI (2026b)](#ref-openai-2026b) 证明的精确矩阵乘法指数：
 
 $$
 \omega \ge \frac{P}{\delta(\{A, B, C\})} = \frac{6}{8/3} = \frac{9}{4} = 2.25.
