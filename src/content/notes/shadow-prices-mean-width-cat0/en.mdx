@@ -36,10 +36,13 @@ $$
 H(E_{ab}(2)) + H(E_{bc}(2)) + H(E_{ca}(2)) > 2\,H(\Delta_{\{a,b,c\}}(2)).
 $$
 
-Classical Strassen theory cannot express this comparison: pinning $\log_2 \Phi(\Delta_S(2)) = 1$ on every subset $S$ erases the difference between "near" and "far" and gives no common scale linking $2$-leg wires to $3$-leg diagonals. Assigning each tensor leg an external site $x_i \in \mathcal{X}$ and letting each finite subset $S \subset \mathcal{X}$ carry its own diagonal scale factor $\delta(S) := H(\Delta_S(2))$ turns binary wire values $d(a, b) := H(E_{ab}(2))$ into spatial distances—translating "beat $\omega \ge 2$" into finding a geometry whose triangle perimeter exceeds $2\,\delta(\{a, b, c\})$:
+Classical Strassen theory cannot express this comparison: pinning $\log_2 \Phi(\Delta_S(2)) = 1$ on every subset $S$ erases the difference between "near" and "far" and gives no common scale linking $2$-leg wires to $3$-leg diagonals. Assigning each tensor leg an external site $x_i \in \mathcal{X}$ and letting each finite subset $S \subset \mathcal{X}$ carry its own diagonal scale factor $\delta(S) := H(\Delta_S(2))$ turns binary wire values $d(a, b) := H(E_{ab}(2))$ into spatial distances. Applying $H$ to any rank-$R$ algorithm $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$ when $\delta(\{a, b, c\}) > 0$—equivalently, applying weak duality $\omega \ge \log_2 \Phi_{\{a,b,c\}}(\langle 2, 2, 2 \rangle)$ from [Why 3-Tensors Break Linear Algebra](/notes/why-3-tensors-break-linear-algebra)—immediately translates "beat $\omega \ge 2$" into finding a geometry whose triangle perimeter $P := d(a, b) + d(b, c) + d(c, a)$ exceeds $2\,\delta(\{a, b, c\})$:
 
 $$
-\omega \;\ge\; \frac{P}{\delta(\{a, b, c\})}, \qquad P := d(a, b) + d(b, c) + d(c, a).
+\begin{gathered}
+P\,\log_2 n = H\bigl(\langle n, n, n \rangle\bigr) \;\le\; H\bigl(\Delta_{\{a, b, c\}}(R)\bigr) = \delta(\{a, b, c\})\,\log_2 R, \\[6pt]
+\frac{\log_2 R}{\log_2 n} \;\ge\; \frac{P}{\delta(\{a, b, c\})} \;\Longrightarrow\; \omega \;\ge\; \frac{P}{\delta(\{a, b, c\})}.
+\end{gathered}
 $$
 
 Every theorem in this note is a battle over this single ratio: in flat Euclidean space we will prove $P / \delta = 3 / (3/2) = 2$ (trapping every flat bound at $\omega \ge 2$), whereas on a negatively curved unit-arm tripod (three length-$1$ arms meeting at a hub, giving pairwise distance $2$) we reach $P / \delta = 6 / (8/3) = 9/4$ (breaking past $2$ to $\omega \ge 9/4$). Keeping the resulting algebraic, spectral, and geometric layers strictly separated makes the entire framework transparent.

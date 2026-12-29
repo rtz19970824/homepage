@@ -36,10 +36,13 @@ $$
 H(E_{ab}(2)) + H(E_{bc}(2)) + H(E_{ca}(2)) > 2\,H(\Delta_{\{a,b,c\}}(2)).
 $$
 
-经典 Strassen 理论无法表达这种比较：对每个子集 $S$ 强行固定 $\log_2 \Phi(\Delta_S(2)) = 1$ 抹平了“近”与“远”的差别，也缺乏连接两腿导线与三腿对角张量的统一尺度。为张量的每条腿赋予外部站点坐标 $x_i \in \mathcal{X}$，并允许每个有限子集 $S \subset \mathcal{X}$ 携带各自的对角尺度因子 $\delta(S) := H(\Delta_S(2))$，二元导线取值 $d(a, b) := H(E_{ab}(2))$ 便自然化作空间距离——“突破 $\omega \ge 2$”由此转译为寻找一种几何，使三角形周长严格超过 $2\,\delta(\{a, b, c\})$：
+经典 Strassen 理论无法表达这种比较：对每个子集 $S$ 强行固定 $\log_2 \Phi(\Delta_S(2)) = 1$ 抹平了“近”与“远”的差别，也缺乏连接两腿导线与三腿对角张量的统一尺度。为张量的每条腿赋予外部站点坐标 $x_i \in \mathcal{X}$，并允许每个有限子集 $S \subset \mathcal{X}$ 携带各自的对角尺度因子 $\delta(S) := H(\Delta_S(2))$，二元导线取值 $d(a, b) := H(E_{ab}(2))$ 便自然化作空间距离。当 $\delta(\{a, b, c\}) > 0$ 时，对任意秩 $R$ 算法 $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$ 两端取 $H$（等价于直接套用[《为什么 3-张量击穿了线性代数》](/notes/zh/why-3-tensors-break-linear-algebra)中的弱对偶 $\omega \ge \log_2 \Phi_{\{a,b,c\}}(\langle 2, 2, 2 \rangle)$），便立即可将“突破 $\omega \ge 2$”转译为寻找一种几何，使三角形周长 $P := d(a, b) + d(b, c) + d(c, a)$ 严格超过 $2\,\delta(\{a, b, c\})$：
 
 $$
-\omega \;\ge\; \frac{P}{\delta(\{a, b, c\})}, \qquad P := d(a, b) + d(b, c) + d(c, a).
+\begin{gathered}
+P\,\log_2 n = H\bigl(\langle n, n, n \rangle\bigr) \;\le\; H\bigl(\Delta_{\{a, b, c\}}(R)\bigr) = \delta(\{a, b, c\})\,\log_2 R, \\[6pt]
+\frac{\log_2 R}{\log_2 n} \;\ge\; \frac{P}{\delta(\{a, b, c\})} \;\Longrightarrow\; \omega \;\ge\; \frac{P}{\delta(\{a, b, c\})}.
+\end{gathered}
 $$
 
 本篇笔记里的每一条定理，本质上都在围绕这一个比值展开较量：在平坦欧氏空间中，我们将证明 $P / \delta = 3 / (3/2) = 2$（把所有平坦下界锁死在 $\omega \ge 2$）；而在负曲率 unit-arm tripod（三条长度为 $1$ 的臂汇合于中央枢纽、端点两两间距为 $2$）上，这一比值跃升至 $P / \delta = 6 / (8/3) = 9/4$（一举突破 $2$，达到 $\omega \ge 9/4$）。把由此产生的代数、谱与几何三层严格区隔开，整套理论便一目了然。
