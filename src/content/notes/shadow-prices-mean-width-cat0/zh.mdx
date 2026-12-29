@@ -88,6 +88,23 @@ $$
 
 **导线中继就是三角不等式。** 任何谱空间都天然是一个度量（或允许不同站点间距为 $0$ 的伪度量）空间。
 
+### 点集索引与导线度量几何如何组织 Strassen 谱点
+
+初读这套框架时，一个很自然的问题是：这里的几何究竟定义在*哪里*，两点距离又如何过渡到三阶乃至 $m$ 阶张量？我们并**没有**在 Strassen 渐近谱 $\Delta(k, S)$ 内部去度量两个不同谱点之间的距离，也不是由孤立的两点矩阵秩自底向上拼出三阶谱点；相反，整套构造是**自顶向下**的——直觉上好比在地图上摆出一组坐标点，便立刻按这套几何排布从全局泛函中切出一个专属谱点：
+
+- **有限点集从全局 $H$ 中切出真正的谱点**：单个谱空间 $(\mathcal{X}, H)$ 同时给 $\mathcal{X}$ 上任意有限子集 $S$ 对应的*所有*阶数张量赋值（$m$ 个点指定 $m$ 阶张量的 $m$ 条腿所在位置）。任取直径为正的有限点集 $S \subset \mathcal{X}$（对某对站点 $u, v \in S$ 有 $d(u, v) > 0$；在其余每个站点 $s \in S \setminus \{u, v\}$ 上令两个基向量 $e_1, e_2 \mapsto 1$ 并消去残留的一维平凡因子即可得 $E_{uv}(2) \le \Delta_S(2)$，故必有 $\delta(S) \ge d(u, v) > 0$）。将 $H$ 限制到 $S$ 上的张量（各条腿均位于 $S$ 中），按 $\delta(S)$ 归一化并取指数，便切出一个真正的归一化 Strassen 谱点 $\Phi_S = 2^{H / \delta(S)} \in \Delta(k, S)$。
+- **两两导线把 $\mathcal{X}$ 的度量编码进 $\Phi_S$**：借助增删未用站点不变性，每条二元导线 $E_{uv}(2)$ 都可在 $S \setminus \{u, v\}$ 上补以一维平凡腿而嵌入为 $S$ 上的高阶张量（例如三角形上的 $\langle 2, 1, 1 \rangle = E_{uv}(2) \otimes 1^{(w)}$）。因此在 $\Phi_S$ 中，它的对数取值按共同尺度因子 $\delta(S)$ 精确记录了距离 $d(u, v)$（自环情形 $u = v$ 平凡取 $0$）：
+
+$$
+\log_2 \Phi_S\bigl(E_{uv}(2)\bigr) = \frac{d(u, v)}{\delta(S)} \qquad (u, v \in S).
+$$
+
+  若只看孤立的两元站点集 $S = \{u, v\}$（满足 $d(u, v) > 0$），任意秩为 $r$ 的矩阵在局域限制下都等价于 $r \times r$ 单位阵 $\Delta_{\{u, v\}}(r)$，从而单调性、$\oplus$-可加性与归一化唯一确定矩阵秩为唯一的 Strassen 谱点，此时 $\log_2 \Phi_{\{u, v\}}(E_{uv}(2)) = 1$ 不携带距离信息。非平凡距离之所以出现，正是因为增删未用站点不变性把 $\{u, v\}$ 与所有包含它的更大有限子集 $S \supset \{u, v\}$ 相容地耦合在一起，确保 $\delta(S)\,\log_2 \Phi_S(E_{uv}(2))$ 一致地还原同一个 $d(u, v)$。
+- **在 $\mathbb{R}^2$ 中移动三个点，就是在 $\Delta(k, 3)$ 中游走**：将有序三点组与标准三阶张量的三条腿对应，记 $\Delta(k, 3) := \Delta(k, \{1, 2, 3\})$，考察满足 $d(u, v) = \|u - v\|_2$ 的欧氏谱空间 $(\mathbb{R}^2, H)$（第 2–3 节将证明，平面三角形的 $\delta(S)$ 恰好等于周长之半）。**单位正三角形** $(1, 1, 1)$ 对应 $\delta(S) = 3/2$，切出的三阶谱点 $\Phi_S \in \Delta(k, 3)$ 给每条嵌入导线赋对数值 $\log_2 \Phi_S(\langle 2, 1, 1 \rangle) = 2/3$，给矩阵乘法赋 $\log_2 \Phi_S(\langle 2, 2, 2 \rangle) = 2$，给对角张量赋 $\log_2 \Phi_S(\langle 2 \rangle) = 1$。若将其拉成边长 $(1, 1, 1/5)$ 的**等腰三角形**（周长 $11/5$、$\delta(S') = 11/10$），便切出*另一个*谱点 $\Phi_{S'} \in \Delta(k, 3)$，三条导线的对数取值变为 $10/11,\, 10/11,\, 2/11$，精确保持 $5 : 5 : 1$ 的边长比例。
+- **度量几何与诱导拓扑的精确分工**：需要区分两者的作用。支配 $\Phi_S$ 中两两导线取值 $d(u, v) / \delta(S)$（并在平坦欧氏空间上唯一确定 $\delta(S) = W(S)$）与曲率刚性的是定量的**度量几何**（即距离 $d(u, v)$ 本身，而不仅仅是拓扑——例如 $L_1$ 与 $L_2$ 在 $\mathbb{R}^2$ 上诱导完全相同的拓扑，但第 4 节将表明唯有 $L_2$ 满足 $\mathrm{CAT}(0)$）；而**由距离 $d$ 诱导的拓扑与 Cauchy 完备化**则提供连续性与极限结构，使我们能从有限点集过渡到凸包、测地线中点与完备度量空间。
+
+简言之，一旦域 $k$（哪怕是二元域 $\mathbb{F}_2$）上存在以精确欧氏距离 $d(u, v) = \|u - v\|_2$ 为导线度量的谱空间 $(\mathbb{R}^D, H)$，每一个至少含两点的有限欧氏点集 $S \subset \mathbb{R}^D$（$|S| \ge 2$）就都切出一个真正的 Strassen 谱点 $\Phi_S \in \Delta(k, S)$，其两两导线的对数取值按共同尺度因子 $\delta(S)$ 精确复现欧氏距离。
+
 ## 2. 高斯平均宽度 $W(S)$ 与五个精确基准值
 
 第 1 节将二元导线取值转化为站点空间 $\mathcal{X}$ 上的度量 $d(a, b)$，接下来需要确定多方对角尺度因子 $\delta(S)$。最自然的试验场是 **spectral flat**——即等距嵌入谱空间的欧氏空间 $\mathbb{R}^D$，其中任意二元导线取值都严格等于欧氏距离 $d(u, v) = \|u - v\|_2$。此时，放在有限点集 $S \subset \mathbb{R}^D$ 上的多方共享比特 $\Delta_S(2)$ 应当取值几何？正如开篇预告，与欧氏导线相容的典范候选正是凸包 $K = \operatorname{conv}(S)$ 的**归一化高斯平均宽度** $W(S)$：
@@ -161,7 +178,10 @@ $$
 给定张量站点集合的任意非空二分划 $S = A \sqcup B$，把 $A$ 中所有指标腿合并为行指标、$B$ 中所有指标腿合并为列指标，将张量 $T$ 拉平成一张普通矩阵 $M_{A \mid B}(T)$；这张矩阵的普通秩即称为跨越 cut $A \sqcup B$ 的**展平 cut-rank**：
 
 $$
-M_{A \mid B}(T) \in \Bigl(\bigotimes_{a \in A} V_a\Bigr) \otimes \Bigl(\bigotimes_{b \in B} V_b\Bigr), \qquad \operatorname{rk}_{A \mid B}(T) := \operatorname{rank}\bigl(M_{A \mid B}(T)\bigr).
+\begin{gathered}
+M_{A \mid B}(T) \in \Bigl(\bigotimes_{a \in A} V_a\Bigr) \otimes \Bigl(\bigotimes_{b \in B} V_b\Bigr), \\[6pt]
+\operatorname{rk}_{A \mid B}(T) := \operatorname{rank}\bigl(M_{A \mid B}(T)\bigr).
+\end{gathered}
 $$
 
 直观上，$\operatorname{rk}_{A \mid B}(T)$ 度量了有多少条独立通道穿过该 cut：对一根二元导线 $E_{ab}(2)$，若 cut 把 $a, b$ 分开在两侧，则 $\operatorname{rk}_{A \mid B} = 2$；若 $a, b$ 留在同侧，则 $\operatorname{rk}_{A \mid B} = 1$。但试图直接用 cut-rank 构造对数谱泛函的两条自然思路都会失败：
@@ -202,7 +222,7 @@ $$
 \delta(\triangle)\log_2\!\left(n^{2 - o(1)}\right) \le 3\log_2 n \implies \delta(\triangle) \le \frac{3}{2}.
 $$
 
-- **下界 $\delta(\triangle) \ge 3/2$（Minkowski 对称化）**：回顾 Minkowski 和定义为 $K + L := \{x + y : x \in K,\, y \in L\}$，并将 $\delta$ 从有限点集延拓到任意紧凸多胞体 $K$（按其有限顶点集求值）。在测地 spectral flat（即最短路径实现度量距离，第 4 节将严格定义）上，[OpenAI (2026a)](#ref-openai-2026a) 证明了两条核心引理：联合凸性使 $\delta$ 对 Minkowski 和次可加（$\delta(K + L) \le \delta(K) + \delta(L)$），而增量标签复制的次模性（新增站点时边际收益递减）使附加一条线段精确增加线段长度（$\delta(K + [0, v]) = \delta(K) + \|v\|_2$）。线段精确可加性可以立刻定出任何 **zonotope**（线段的 Minkowski 和，必然中心对称）的 $\delta$ 值，但三角形 $\triangle$ 并不中心对称，因而本身不是 zonotope；将其对称化为 $\triangle + (-\triangle)$ 恰好得到边长为 $1$ 的中心对称正六边形。记有向边向量 $u_1 = b - a$、$u_2 = c - b$、$u_3 = a - c$（满足 $u_1 + u_2 + u_3 = 0$），两者的有限 Minkowski 和均生成完全相同的七个点 $0, \pm u_1, \pm u_2, \pm u_3$（其凸包同以 $\pm u_1, \pm u_2, \pm u_3$ 为六个顶点、以 $0$ 为中心），因此该正六边形严格相等地就是三条有向单位边生成的 zonotope：
+- **下界 $\delta(\triangle) \ge 3/2$（Minkowski 对称化）**：回顾 Minkowski 和定义为 $K + L := \{x + y : x \in K,\, y \in L\}$，并将 $\delta$ 从有限点集延拓到任意紧凸多胞体 $K$（按其有限顶点集求值）。在测地 spectral flat（即最短路径实现度量距离，第 4 节将严格定义）上，[OpenAI (2026a)](#ref-openai-2026a) 证明了两条核心引理：联合凸性使 $\delta$ 对 Minkowski 和次可加（$\delta(K + L) \le \delta(K) + \delta(L)$），而增量标签复制的次模性（新增站点时边际收益递减）使附加一条线段精确增加线段长度（$\delta(K + [0, v]) = \delta(K) + \|v\|_2$）。线段精确可加性可以立刻定出任何 **zonotope**（线段的 Minkowski 和，必然中心对称）的 $\delta$ 值，但三角形 $\triangle$ 并不中心对称，因而本身不是 zonotope；将其对称化为 $\triangle + (-\triangle)$ 恰好得到边长为 $1$ 的中心对称正六边形。记有向边向量 $u_1 = b - a$、$u_2 = c - b$、$u_3 = a - c$（满足 $u_1 + u_2 + u_3 = 0$），两者的有限 Minkowski 和均生成完全相同的七个点 $0, \pm u_1, \pm u_2, \pm u_3$（其凸包同以 $\pm u_1, \pm u_2, \pm u_3$ 为六个顶点、以 $0$ 为中心），因此该正六边形恰好就是三条有向单位边生成的 zonotope：
 
 $$
 \triangle + (-\triangle) = [0, u_1] + [0, u_2] + [0, u_3].

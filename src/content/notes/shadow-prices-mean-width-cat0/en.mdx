@@ -88,6 +88,23 @@ $$
 
 In one line, **wire relay is the triangle inequality**. Every spectral space is automatically a metric (or pseudometric, allowing distinct sites at distance $0$) space!
 
+### How Point Configurations and Wire Geometry Index Strassen Spectral Points
+
+A natural point of confusion is *where* this geometry actually lives—and how $2$-point distances reach $3$-tensors or $m$-tensors. We are **not** putting a metric between points of Strassen's spectrum $\Delta(k, S)$, nor assembling a $3$-tensor spectral point bottom-up out of isolated $2$-site matrix ranks. Instead, the construction runs **top-down**—intuitively like placing pins on a map and reading off a custom spectral point for that geometric configuration:
+
+- **Finite point configurations slice genuine spectral points out of one global $H$**: A single spectral space $(\mathcal{X}, H)$ scores tensors of *all* orders simultaneously on arbitrary finite subsets $S \subset \mathcal{X}$ (an $m$-point set $S$ specifies the $m$ leg locations of an $m$-tensor). Pick any finite set $S \subset \mathcal{X}$ of positive diameter ($d(u, v) > 0$ for some $u, v \in S$, which forces $\delta(S) \ge d(u, v) > 0$ because mapping both basis vectors $e_1, e_2 \mapsto 1$ at every $s \in S \setminus \{u, v\}$ and dropping the resulting $1$-dimensional dummy factors gives $E_{uv}(2) \le \Delta_S(2)$). Restricting $H$ to tensors on $S$ (whose legs lie in $S$), normalizing by $\delta(S)$, and exponentiating slices out a genuine normalized Strassen spectral point $\Phi_S = 2^{H / \delta(S)} \in \Delta(k, S)$.
+- **Pairwise wires encode the metric of $\mathcal{X}$ inside $\Phi_S$**: By unused-site invariance, each pairwise wire $E_{uv}(2)$ embeds inside $S$ as a higher-order tensor padded with trivial $1$-dimensional legs on $S \setminus \{u, v\}$ (such as $\langle 2, 1, 1 \rangle = E_{uv}(2) \otimes 1^{(w)}$ on a triangle). Inside $\Phi_S$, its logarithmic value therefore records the distance $d(u, v)$ up to the common scale factor $\delta(S)$ (with the self-wire $u = v$ trivially giving $0$):
+
+$$
+\log_2 \Phi_S\bigl(E_{uv}(2)\bigr) = \frac{d(u, v)}{\delta(S)} \qquad (u, v \in S).
+$$
+
+  On a standalone two-site set $S = \{u, v\}$ with $d(u, v) > 0$, every rank-$r$ matrix is restriction-equivalent to the $r \times r$ identity $\Delta_{\{u, v\}}(r)$, so matrix rank is the unique Strassen spectral point and $\log_2 \Phi_{\{u, v\}}(E_{uv}(2)) = 1$ carries no distance information. Non-trivial distances appear only because unused-site invariance couples $\{u, v\}$ coherently across all larger subsets $S \supset \{u, v\}$, ensuring $\delta(S)\,\log_2 \Phi_S(E_{uv}(2))$ consistently recovers the same $d(u, v)$.
+- **Moving three points in $\mathbb{R}^2$ moves $\Phi_S$ across $\Delta(k, 3)$**: Identifying an ordered triple of sites with the three standard tensor legs—writing $\Delta(k, 3) := \Delta(k, \{1, 2, 3\})$—consider a Euclidean spectral space $(\mathbb{R}^2, H)$ with $d(u, v) = \|u - v\|_2$ (where Sections 2–3 prove $\delta(S)$ equals half the triangle's perimeter). A **unit equilateral triangle** $(1, 1, 1)$ has $\delta(S) = 3/2$ and slices out a $3$-tensor spectral point $\Phi_S \in \Delta(k, 3)$ scoring $\log_2 \Phi_S(\langle 2, 1, 1 \rangle) = 2/3$ on each wire, $\log_2 \Phi_S(\langle 2, 2, 2 \rangle) = 2$ on matrix multiplication, and $\log_2 \Phi_S(\langle 2 \rangle) = 1$ on the diagonal tensor. Stretching it into an **isosceles triangle** $(1, 1, 1/5)$ (perimeter $11/5$, $\delta(S') = 11/10$) slices out a *different* spectral point $\Phi_{S'} \in \Delta(k, 3)$ whose three wires score $10/11,\, 10/11,\, 2/11$—preserving the exact side-length ratio $5 : 5 : 1$.
+- **Metric geometry vs. induced topology**: Note the precise division of labor. Quantitative **metric geometry** ($d(u, v)$ itself, not merely topology) governs the pairwise wire coordinates $d(u, v) / \delta(S)$ inside $\Phi_S$ (and on a Euclidean flat, uniquely forces $\delta(S) = W(S)$) as well as curvature rigidity (for example, $L_1$ and $L_2$ induce the same topology on $\mathbb{R}^2$, yet Section 4 will show that only $L_2$ survives $\mathrm{CAT}(0)$); meanwhile, the **topology and Cauchy completion induced by $d$** supply the continuity and limit structure needed to pass from finite point sets to convex hulls, geodesic midpoints, and complete metric spaces.
+
+In short, once a spectral space $(\mathbb{R}^D, H)$ with exact Euclidean wire distances $d(u, v) = \|u - v\|_2$ exists over a field $k$ (even $\mathbb{F}_2$), every finite Euclidean point cloud $S \subset \mathbb{R}^D$ with $|S| \ge 2$ slices out a genuine Strassen spectral point $\Phi_S \in \Delta(k, S)$ whose pairwise logarithmic wire values recover exact Euclidean distances up to the common scale factor $\delta(S)$.
+
 ## 2. Gaussian Mean Width $W(S)$ and Exact Landmarks
 
 Section 1 turned binary wire values into a metric $d(a, b)$ on the site space $\mathcal{X}$, leaving the multi-party diagonal scale factors $\delta(S)$ to be determined. The most natural testbed is a **spectral flat**—an isometric copy of Euclidean space $\mathbb{R}^D$ inside a spectral space, where every binary wire takes exact Euclidean distance $d(u, v) = \|u - v\|_2$. What should a multi-party shared bit $\Delta_S(2)$ on a finite set $S \subset \mathbb{R}^D$ score? As we previewed, the canonical Euclidean candidate is the **normalized Gaussian mean width** $W(S)$ of the convex hull $K = \operatorname{conv}(S)$:
@@ -161,10 +178,13 @@ sitting strictly between the constant cut-rank floor $1$ (flattening cut-rank, d
 Given any bipartition $S = A \sqcup B$ of a tensor's sites into two nonempty groups, reshape $T$ into an ordinary matrix $M_{A \mid B}(T)$ whose rows group the legs in $A$ and whose columns group the legs in $B$; its ordinary matrix rank is the **flattening cut-rank** across $A \sqcup B$:
 
 $$
-M_{A \mid B}(T) \in \Bigl(\bigotimes_{a \in A} V_a\Bigr) \otimes \Bigl(\bigotimes_{b \in B} V_b\Bigr), \qquad \operatorname{rk}_{A \mid B}(T) := \operatorname{rank}\bigl(M_{A \mid B}(T)\bigr).
+\begin{gathered}
+M_{A \mid B}(T) \in \Bigl(\bigotimes_{a \in A} V_a\Bigr) \otimes \Bigl(\bigotimes_{b \in B} V_b\Bigr), \\[6pt]
+\operatorname{rk}_{A \mid B}(T) := \operatorname{rank}\bigl(M_{A \mid B}(T)\bigr).
+\end{gathered}
 $$
 
-Intuitively, $\operatorname{rk}_{A \mid B}(T)$ counts how many independent channels cross the cut: for a single binary wire $E_{ab}(2)$, $\operatorname{rk}_{A \mid B} = 2$ if the cut separates $a$ from $b$, and $\operatorname{rk}_{A \mid B} = 1$ if $a, b$ stay on the same side. Yet two natural attempts to build a shadow price from cut-ranks fail:
+Intuitively, $\operatorname{rk}_{A \mid B}(T)$ counts how many independent channels cross the cut: for a single binary wire $E_{ab}(2)$, $\operatorname{rk}_{A \mid B} = 2$ if the cut separates $a$ from $b$, and $\operatorname{rk}_{A \mid B} = 1$ if $a, b$ stay on the same side. Yet two natural attempts to build a logarithmic spectral functional from cut-ranks fail:
 
 <strong>1. Blindness to 3-way sharing:</strong> Every bipartition $A \sqcup B$ of a triangle $\{a, b, c\}$ isolates one vertex from two, so every flattening cut-rank $\operatorname{rk}_{A \mid B}$ and Terence Tao's slice rank $\operatorname{sr}$ (the minimum number of summands $v^{(s)} \otimes T'$ splitting off a single leg; [Tao, 2016](#ref-tao-2016)) scores $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = \log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$, missing the true Euclidean cost $3/2$.
 <br />
