@@ -30,19 +30,20 @@ $$
 \langle n, n, n \rangle = E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n).
 $$
 
-Tensor rank $\le R$ means $\langle n, n, n \rangle$ reduces by local linear restriction $\le$ to the $R$-label shared diagonal tensor $\Delta_{\{a,b,c\}}(R)$ (the $R$-term diagonal $\langle R \rangle$, formalized right below), while logarithmic spectral functionals are additive under tensor products and scale with $\log_2 q$ on $q$-dimensional diagonals. Beating $\omega \ge 2$ therefore requires a *single coherent spectral functional* $H$—intuitively analogous to a unified shadow-price ledger—that scores **both** $2$-party wires $E_{ab}$ and the $3$-party shared diagonal $\Delta_{\{a,b,c\}}$ simultaneously so that the three pairwise wires outweigh twice the $3$-party diagonal:
+Tensor rank $\le R$ means $\langle n, n, n \rangle$ reduces by local linear restriction $\le$ to the $R$-label shared diagonal tensor $\Delta_{\{a,b,c\}}(R)$ (the $R$-term diagonal $\langle R \rangle$, formalized right below). Each pairwise wire $E_{ab}(n)$ is itself a $2$-site diagonal $\Delta_{\{a,b\}}(n)$; because logarithmic spectral functionals are additive under tensor products and scale with $\log_2 q$ on $q$-dimensional diagonals, $H(E_{ab}(n)) = H(E_{ab}(2))\log_2 n$. Beating $\omega \ge 2$ therefore requires a *single coherent spectral functional* $H$—intuitively analogous to a unified shadow-price ledger in LP duality—that scores **both** $2$-party wires $E_{ab}$ and the $3$-party shared diagonal $\Delta_{\{a,b,c\}}$ simultaneously so that the three pairwise wires outweigh twice the $3$-party diagonal:
 
 $$
 H(E_{ab}(2)) + H(E_{bc}(2)) + H(E_{ca}(2)) > 2\,H(\Delta_{\{a,b,c\}}(2)).
 $$
 
-Classical Strassen theory cannot express this comparison: pinning $\log_2 \Phi(\Delta_S(2)) = 1$ on every subset $S$ erases the difference between "near" and "far" and gives no common scale linking $2$-leg wires to $3$-leg diagonals. Assigning each tensor leg an external site $x_i \in \mathcal{X}$ and letting each finite subset $S \subset \mathcal{X}$ carry its own diagonal scale factor $\delta(S) := H(\Delta_S(2))$ turns binary wire values $d(a, b) := H(E_{ab}(2))$ into spatial distances. Applying $H$ to any rank-$R$ algorithm $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$ when $\delta(\{a, b, c\}) > 0$—equivalently, applying weak duality $\omega \ge \log_2 \Phi_{\{a,b,c\}}(\langle 2, 2, 2 \rangle)$ from [Why 3-Tensors Break Linear Algebra](/notes/why-3-tensors-break-linear-algebra)—immediately translates "beat $\omega \ge 2$" into finding a geometry whose triangle perimeter $P := d(a, b) + d(b, c) + d(c, a)$ exceeds $2\,\delta(\{a, b, c\})$:
+Classical Strassen theory cannot express this comparison: pinning $\log_2 \Phi(\Delta_S(2)) = 1$ on every leg subset $S$ erases the difference between "near" and "far" and gives no common scale linking $2$-leg wires to $3$-leg diagonals. Assigning each tensor leg an external site $x_i \in \mathcal{X}$ and letting each finite subset $S \subset \mathcal{X}$ carry its own diagonal scale factor $\delta(S) := H(\Delta_S(2))$ turns binary wire values $d(a, b) := H(E_{ab}(2))$ into spatial distances, giving $H(E_{ab}(n)) = d(a, b)\log_2 n$ and $H(\langle n, n, n \rangle) = P\,\log_2 n$ for the triangle perimeter $P := d(a, b) + d(b, c) + d(c, a)$. Putting $S := \{a, b, c\}$ with $\delta(S) > 0$, applying $H$ to any rank-$R$ algorithm $\langle n, n, n \rangle \le \Delta_S(R)$—equivalently, applying weak duality $\omega \ge \log_2 \Phi_S(\langle 2, 2, 2 \rangle)$ from [Why 3-Tensors Break Linear Algebra](/notes/why-3-tensors-break-linear-algebra), formalized via $\Phi_S := 2^{H / \delta(S)}$ below—and taking $n \to \infty$ (since optimal rank satisfies $R = n^{\omega + o(1)}$) translates "beat $\omega \ge 2$" into finding a geometry whose triangle perimeter $P$ exceeds $2\,\delta(S)$:
 
 $$
-\begin{gathered}
-P\,\log_2 n = H\bigl(\langle n, n, n \rangle\bigr) \;\le\; H\bigl(\Delta_{\{a, b, c\}}(R)\bigr) = \delta(\{a, b, c\})\,\log_2 R, \\[6pt]
-\frac{\log_2 R}{\log_2 n} \;\ge\; \frac{P}{\delta(\{a, b, c\})} \;\Longrightarrow\; \omega \;\ge\; \frac{P}{\delta(\{a, b, c\})}.
-\end{gathered}
+\begin{aligned}
+P\log_2 n = H(\langle n,n,n\rangle) &\le H(\Delta_S(R)) = \delta(S)\log_2 R, \\[6pt]
+\frac{\log_2 R}{\log_2 n} &\ge \frac{P}{\delta(S)}, \\[6pt]
+\omega &\ge \frac{P}{\delta(S)} \qquad (n \to \infty).
+\end{aligned}
 $$
 
 Every theorem in this note is a battle over this single ratio: in flat Euclidean space we will prove $P / \delta = 3 / (3/2) = 2$ (trapping every flat bound at $\omega \ge 2$), whereas on a negatively curved unit-arm tripod (three length-$1$ arms meeting at a hub, giving pairwise distance $2$) we reach $P / \delta = 6 / (8/3) = 9/4$ (breaking past $2$ to $\omega \ge 9/4$). Keeping the resulting algebraic, spectral, and geometric layers strictly separated makes the entire framework transparent.
@@ -51,7 +52,7 @@ Every theorem in this note is a battle over this single ratio: in flat Euclidean
 
 <div class="sidenote">
 <strong>Conceptual Trap 1 — Why $H$ Is Not a Vector Norm (and Sites Are Not Vectors).</strong>
-Local restriction $T \le T'$ means $T = (A_1 \otimes \dots \otimes A_r)(T')$ for linear maps $A_i$ on each leg. Because any nonzero scalar rescaling is invertible (hence bidirectional restriction), $H(cT) = H(T)$ for all $c \in k^\times$ (e.g., $H(100T) = H(T)$ over $\mathbb{R}$): $H$ is a complexity functional, <em>not</em> a vector norm on $T$. Likewise, the coordinates $x_1, \dots, x_r \in \mathcal{X}$ are external network locations—never elements of the algebraic spaces $V_i$.
+For a tensor $T \in V_1 \otimes \dots \otimes V_r$, local restriction $T \le T'$ means $T = (A_1 \otimes \dots \otimes A_r)(T')$ for linear maps $A_i$ on each leg. Because any nonzero scalar rescaling is invertible (hence bidirectional restriction), $H(cT) = H(T)$ for all $c \in k^\times$ (e.g., $H(100T) = H(T)$ over $\mathbb{R}$): $H$ is a complexity functional, <em>not</em> a vector norm on $T$. Likewise, the coordinates $x_1, \dots, x_r \in \mathcal{X}$ are external network locations—never elements of the algebraic spaces $V_i$.
 </div>
 
 ### Why Rescaling Creates Distance
@@ -89,7 +90,7 @@ $$
 E_{ac}(2) \le E_{ab}(2) \otimes E_{bc}(2) \quad \Longrightarrow \quad d(a, c) \le d(a, b) + d(b, c).
 $$
 
-In one line, **wire relay is the triangle inequality**. Every spectral space is automatically a metric (or pseudometric, allowing distinct sites at distance $0$) space!
+In one line, **wire relay is the triangle inequality**. Every spectral space is automatically a metric (or pseudometric, allowing distinct sites at distance $0$) space.
 
 ### How Point Configurations and Wire Geometry Index Strassen Spectral Points
 
@@ -104,7 +105,7 @@ $$
 
   On a standalone two-site set $S = \{u, v\}$ with $d(u, v) > 0$, every rank-$r$ matrix is restriction-equivalent to the $r \times r$ identity $\Delta_{\{u, v\}}(r)$, so matrix rank is the unique Strassen spectral point and $\log_2 \Phi_{\{u, v\}}(E_{uv}(2)) = 1$ carries no distance information. Non-trivial distances appear only because unused-site invariance couples $\{u, v\}$ coherently across all larger subsets $S \supset \{u, v\}$, ensuring $\delta(S)\,\log_2 \Phi_S(E_{uv}(2))$ consistently recovers the same $d(u, v)$.
 - **Moving three points in $\mathbb{R}^2$ moves $\Phi_S$ across $\Delta(k, 3)$**: Identifying an ordered triple of sites with the three standard tensor legs—writing $\Delta(k, 3) := \Delta(k, \{1, 2, 3\})$—consider a Euclidean spectral space $(\mathbb{R}^2, H)$ with $d(u, v) = \|u - v\|_2$ (where Sections 2–3 prove $\delta(S)$ equals half the triangle's perimeter). A **unit equilateral triangle** $(1, 1, 1)$ has $\delta(S) = 3/2$ and slices out a $3$-tensor spectral point $\Phi_S \in \Delta(k, 3)$ scoring $\log_2 \Phi_S(\langle 2, 1, 1 \rangle) = 2/3$ on each wire, $\log_2 \Phi_S(\langle 2, 2, 2 \rangle) = 2$ on matrix multiplication, and $\log_2 \Phi_S(\langle 2 \rangle) = 1$ on the diagonal tensor. Stretching it into an **isosceles triangle** $(1, 1, 1/5)$ (perimeter $11/5$, $\delta(S') = 11/10$) slices out a *different* spectral point $\Phi_{S'} \in \Delta(k, 3)$ whose three wires score $10/11,\, 10/11,\, 2/11$—preserving the exact side-length ratio $5 : 5 : 1$.
-- **Metric geometry vs. induced topology**: Note the precise division of labor. Quantitative **metric geometry** ($d(u, v)$ itself, not merely topology) governs the pairwise wire coordinates $d(u, v) / \delta(S)$ inside $\Phi_S$ (and on a Euclidean flat, uniquely forces $\delta(S) = W(S)$) as well as curvature rigidity (for example, $L_1$ and $L_2$ induce the same topology on $\mathbb{R}^2$, yet Section 4 will show that only $L_2$ survives $\mathrm{CAT}(0)$); meanwhile, the **topology and Cauchy completion induced by $d$** supply the continuity and limit structure needed to pass from finite point sets to convex hulls, geodesic midpoints, and complete metric spaces.
+- **Metric geometry vs. induced topology**: Note the precise division of labor. Quantitative **metric geometry** ($d(u, v)$ itself, not merely topology) governs both the pairwise wire coordinates $d(u, v) / \delta(S)$ inside $\Phi_S$ (uniquely forcing $\delta(S) = W(S)$ on a Euclidean flat) and curvature rigidity (for example, $L_1$ and $L_2$ induce the same topology on $\mathbb{R}^2$, yet Section 4 shows that only $L_2$ survives $\mathrm{CAT}(0)$). Meanwhile, the **topology and Cauchy completion induced by $d$** supply the continuity and limit structure needed to pass from finite point sets to convex hulls, geodesic midpoints, and complete metric spaces.
 
 In short, once a spectral space $(\mathbb{R}^D, H)$ with exact Euclidean wire distances $d(u, v) = \|u - v\|_2$ exists over a field $k$ (even $\mathbb{F}_2$), every finite Euclidean point cloud $S \subset \mathbb{R}^D$ with $|S| \ge 2$ slices out a genuine Strassen spectral point $\Phi_S \in \Delta(k, S)$ whose pairwise logarithmic wire values recover exact Euclidean distances up to the common scale factor $\delta(S)$.
 
@@ -132,16 +133,17 @@ $$
 
 <div class="sidenote">
 <strong>Conceptual Trap 2 — Finite-Dimensional $L_2$, Not Infinite-Dimensional $L^2(\Omega)$.</strong>
-Even when the ambient spectral space is a real Hilbert space $\mathcal{H}$, any concrete tensor $T$ has only finitely many legs $r$. Their coordinates $x_1, \dots, x_r \in \mathcal{H}$ span at most an $(r - 1)$-dimensional affine subspace! In the flat case we only ever need the finite-dimensional Euclidean $L_2$ norm on $\mathbb{R}^{r-1}$—never measure-theoretic function spaces $L^2(\Omega)$.
+Even when the ambient spectral space is a real Hilbert space $\mathcal{H}$, any concrete tensor $T$ has only finitely many legs $r$. Their coordinates $x_1, \dots, x_r \in \mathcal{H}$ span at most an $(r - 1)$-dimensional affine subspace. In the flat case we only ever need the finite-dimensional Euclidean $L_2$ norm on $\mathbb{R}^{r-1}$—never measure-theoretic function spaces $L^2(\Omega)$.
 </div>
 
 Working out five concrete geometries makes $W(S)$ immediately tangible:
 
 - **Line segment of length $L$**: $W(\{a, b\}) = L = \|b - a\|_2$.
-- **Any 2D convex polygon $K \subset \mathbb{R}^2$**: Write $g = r u_\theta$ in polar coordinates with $u_\theta = (\cos\theta, \sin\theta)$, Rayleigh radius $\mathbb{E}[r] = \sqrt{\pi/2}$, and $\theta \sim \operatorname{Unif}[0, 2\pi)$, letting $w_K(\theta)$ denote the directional projection width. Along direction $\theta$, $w_K(\theta)$ splits $\partial K$ into two monotone chains (with $\alpha_e$ the direction angle of edge $e$), and symmetry of $g$ together with averaging over $\theta$ yields Cauchy's perimeter formula:
+- **Any 2D convex polygon $K \subset \mathbb{R}^2$**: Write $g = r u_\theta$ in polar coordinates with $u_\theta = (\cos\theta, \sin\theta)$, Rayleigh radius $\mathbb{E}[r] = \sqrt{\pi/2}$, and $\theta \sim \operatorname{Unif}[0, 2\pi)$, letting $w_K(\theta)$ denote the directional projection width. Along direction $\theta$, $w_K(\theta)$ splits $\partial K$ into two monotone chains (with $\ell_e$ the length and $\alpha_e$ the direction angle of edge $e$, and perimeter $\operatorname{per}(K)$), and symmetry of $g$ together with averaging over $\theta$ yields Cauchy's perimeter formula:
 
 $$
 \begin{aligned}
+\operatorname{per}(K) &:= \sum_{e \in \partial K} \ell_e, \\[6pt]
 w_K(\theta)
   &:= \max_{s \in K}\langle u_\theta, s \rangle - \min_{s \in K}\langle u_\theta, s \rangle \\[4pt]
   &\phantom{:}= \frac{1}{2}\sum_{e \in \partial K} \ell_e |\cos(\theta - \alpha_e)|, \\[6pt]
@@ -154,11 +156,11 @@ W(K) &= \frac{\sqrt{2\pi}}{2}\sqrt{\frac{\pi}{2}}\cdot\frac{1}{\pi}\operatorname
 $$
 
 - **Unit equilateral triangle $\triangle$**: Three unit edges give perimeter $P = 3$, hence $W(\triangle) = 3/2$.
-- **Unit regular tetrahedron $T_3 \subset \mathbb{R}^3$**: Expanding the volume of the $r$-thickened body $K + rB$ as a polynomial in $r$ (Steiner's intrinsic-volume formula) extracts the first intrinsic volume $V_1$—the normalized $r^{D-1}$ coefficient (the $r^2$ term in $\mathbb{R}^3$, scaling linearly with $K$)—as an edge-length times exterior-angle sum. Applying it to six unit edges with exterior dihedral angle $\beta(e) = \pi - \theta_{\mathrm{int}}(e)$ (the angle between outward face normals, here $\pi - \arccos(1/3) = \arccos(-1/3)$) gives:
+- **Unit regular tetrahedron $T_3 \subset \mathbb{R}^3$**: Expanding the volume of the $r$-thickened body $K + rB$ (where $B$ is the unit Euclidean ball) as a polynomial in $r$ (Steiner's intrinsic-volume formula) extracts the first intrinsic volume $V_1$—the normalized $r^{D-1}$ coefficient (the $r^2$ term in $\mathbb{R}^3$, scaling linearly with $K$)—as an edge-length times exterior-angle sum. Applying it to six unit edges with exterior dihedral angle $\beta(e) = \pi - \theta_{\mathrm{int}}(e)$ (the angle between outward face normals, here $\pi - \arccos(1/3) = \arccos(-1/3)$) gives:
 
 $$
 \begin{aligned}
-V_1(K) &= \frac{1}{2\pi}\sum_e \ell(e)\beta(e), \\[6pt]
+V_1(K) &= \frac{1}{2\pi}\sum_e \ell_e\,\beta(e), \\[6pt]
 W(T_3) &= \frac{6}{2\pi}\arccos\!\left(-\frac{1}{3}\right) \\[4pt]
   &= \frac{3}{\pi}\arccos\!\left(-\frac{1}{3}\right) \approx 1.825.
 \end{aligned}
@@ -173,7 +175,7 @@ W(T_{m-1}) &= \sqrt{\pi}\,\mathbb{E}\!\left[\max_{1 \le i \le m} Z_i\right] \\[4
 \end{aligned}
 $$
 
-sitting strictly between the constant cut-rank floor $1$ (flattening cut-rank, defined in the sidenote below) and the linear spanning-tree ceiling $m - 1$.
+sitting strictly between the constant cut-rank floor $1$ (flattening cut-rank, defined in the sidenote below) and the linear spanning-tree ceiling $m - 1$ (since an $(m - 1)$-edge spanning tree of wires covers $\Delta_S(2)$).
 
 <div class="sidenote">
 <strong>Conceptual Trap 3 — Flattening Cut-Rank, and Why Naive Averages Fail.</strong>
@@ -182,26 +184,32 @@ Given any bipartition $S = A \sqcup B$ of a tensor's sites into two nonempty gro
 
 $$
 \begin{gathered}
-M_{A \mid B}(T) \in \Bigl(\bigotimes_{a \in A} V_a\Bigr) \otimes \Bigl(\bigotimes_{b \in B} V_b\Bigr), \\[6pt]
+M_{A \mid B}(T) \in \Bigl(\bigotimes_{s \in A} V_s\Bigr) \otimes \Bigl(\bigotimes_{t \in B} V_t\Bigr), \\[6pt]
 \operatorname{rk}_{A \mid B}(T) := \operatorname{rank}\bigl(M_{A \mid B}(T)\bigr).
 \end{gathered}
 $$
 
 Intuitively, $\operatorname{rk}_{A \mid B}(T)$ counts how many independent channels cross the cut: for a single binary wire $E_{ab}(2)$, $\operatorname{rk}_{A \mid B} = 2$ if the cut separates $a$ from $b$, and $\operatorname{rk}_{A \mid B} = 1$ if $a, b$ stay on the same side. Yet two natural attempts to build a logarithmic spectral functional from cut-ranks fail:
 
-<strong>1. Blindness to 3-way sharing:</strong> Every bipartition $A \sqcup B$ of a triangle $\{a, b, c\}$ isolates one vertex from two, so every flattening cut-rank $\operatorname{rk}_{A \mid B}$ and Terence Tao's slice rank $\operatorname{sr}$ (the minimum number of summands $v^{(s)} \otimes T'$ splitting off a single leg; [Tao, 2016](#ref-tao-2016)) scores $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = \log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$, missing the true Euclidean cost $3/2$.
-<br />
-<strong>2. Averaging log cut-ranks breaks $\oplus$-additivity:</strong> Integrating $\log_2 \operatorname{rk}_{A \mid B}$ over random hyperplanes matches $W(S)$ on diagonals by the Cauchy–Crofton formula (the measure of random hyperplanes cutting a convex body is proportional to its mean width). Yet averaging $\log_2 \operatorname{rk}_V$ and $\log_2 \operatorname{rk}_H$ yields $\log_2 G(T)$—a geometric mean of Strassen points that destroys direct-sum additivity! On a 4-corner square with vertical cut $V$ and horizontal cut $H$, a horizontal binary wire $U$ has cut-ranks $(2, 1)$ and a vertical binary wire $U_V$ has $(1, 2)$, so $U \oplus U_V$ has $(3, 3)$. Defining the geometric mean $G(T)$ gives:
+<ol class="list-decimal pl-5 space-y-2.5 my-2">
+<li>
+<strong>Blindness to 3-way sharing:</strong> Every bipartition $A \sqcup B$ of a triangle $\{a, b, c\}$ isolates one vertex from two, so every flattening cut-rank $\operatorname{rk}_{A \mid B}$ and Terence Tao's slice rank $\operatorname{sr}$ (the minimum number of summands $v^{(s)} \otimes T'$ splitting off a single leg; [Tao, 2016](#ref-tao-2016)) scores $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = \log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$, missing the true Euclidean cost $3/2$.
+</li>
+<li>
+<strong>Averaging log cut-ranks breaks $\oplus$-additivity:</strong> Integrating $\log_2 \operatorname{rk}_{A \mid B}$ over random hyperplanes matches $W(S)$ on diagonals by the Cauchy–Crofton formula (the measure of random hyperplanes cutting a convex body is proportional to its mean width). Yet averaging $\log_2 \operatorname{rk}_{\mathrm{v}}$ and $\log_2 \operatorname{rk}_{\mathrm{h}}$ yields $\log_2 G(T)$—a geometric mean of Strassen points that destroys direct-sum additivity. On a 4-corner square with vertical cut $C_{\mathrm{v}}$ and horizontal cut $C_{\mathrm{h}}$, a horizontal binary wire $U_{\mathrm{h}}$ crossing $C_{\mathrm{v}}$ has cut-ranks $(2, 1)$ and a vertical binary wire $U_{\mathrm{v}}$ crossing $C_{\mathrm{h}}$ has $(1, 2)$, so $U_{\mathrm{h}} \oplus U_{\mathrm{v}}$ has $(3, 3)$. Defining the geometric mean $G(T)$ gives:
 
 $$
 \begin{aligned}
-G(T) &:= \sqrt{\operatorname{rk}_V(T)\operatorname{rk}_H(T)}, \\[6pt]
-G(U) &= G(U_V) = \sqrt{2}, \\[6pt]
-G(U \oplus U_V) &= \sqrt{3 \cdot 3} = 3 \neq 2\sqrt{2} = G(U) + G(U_V).
+G(T) &:= \sqrt{\operatorname{rk}_{\mathrm{v}}(T)\operatorname{rk}_{\mathrm{h}}(T)}, \\[6pt]
+G(U_{\mathrm{h}}) &= G(U_{\mathrm{v}}) = \sqrt{2}, \\[6pt]
+G(U_{\mathrm{h}} \oplus U_{\mathrm{v}}) &= \sqrt{3 \cdot 3} = 3 \neq 2\sqrt{2} = G(U_{\mathrm{h}}) + G(U_{\mathrm{v}}).
 \end{aligned}
 $$
 
-Thus true spectral points cannot be manufactured by simply averaging log cut-ranks.
+</li>
+</ol>
+
+<p>Thus true spectral points cannot be manufactured by simply averaging log cut-ranks.</p>
 </div>
 
 ## 3. The Forced Mean-Width Law and the Flat $\omega \ge 2$ Pinch
@@ -212,14 +220,14 @@ Place the $n \times n$ matrix multiplication tensor at the vertices of a unit eq
 
 $$
 \begin{aligned}
-\langle n, n, n \rangle &= \sum_{i,j,k=1}^n e_{ki}^{(a)} \otimes e_{ij}^{(b)} \otimes e_{jk}^{(c)} \\[6pt]
+\langle n, n, n \rangle &= \sum_{i,j,\ell=1}^n e_{\ell i}^{(a)} \otimes e_{ij}^{(b)} \otimes e_{j\ell}^{(c)} \\[6pt]
   &= E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n),
 \end{aligned}
 $$
 
 whose total wire cost is $H(\langle n, n, n \rangle) = 3\log_2 n$, whereas $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$. Comparing the two produces a two-sided squeeze that pins $\delta(\triangle) = 3/2$:
 
-- **Upper bound $\delta(\triangle) \le 3/2$ via Behrend's 3-AP-free set ([Behrend, 1946](#ref-behrend-1946))**: To cap $\delta(\triangle) \le 3/2$, we pack a near-quadratic diagonal $\Delta_\triangle(M) \le \langle n, n, n \rangle$ ($M = n^{2 - o(1)}$) by locally zeroing out basis vectors on each leg to kill off-diagonal cross-terms. Writing the step differences $u := j - i$ and $w := k - j$ gives the additive lock $k - i = u + w$: keeping $u, w \in B$ and $u + w \in 2B$ preserves all equal-step triples ($u = w \in B$) while ruling out cross-terms ($u \neq w$) precisely when $B$ has no nonconstant three-term arithmetic progression ($u + w = 2v \implies u = v = w$). Pick such a Behrend subset $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$ of size $|B| = n^{1 - o(1)}$ and project locally to $j - i \in B$ at $b$, $k - j \in B$ at $c$, and $k - i \in 2B$ at $a$. This leaves $M \ge \lfloor n/3 \rfloor |B| = n^{2 - o(1)}$ surviving triples $(i, i + u, i + 2u)$ with $i \in \{1, \dots, \lfloor n/3 \rfloor\}$ and $u \in B$ (so $i + 2u \le n$), each uniquely determined by *any* of its three local pairs—hence $\Delta_\triangle(M) \le \langle n, n, n \rangle$:
+- **Upper bound $\delta(\triangle) \le 3/2$ via Behrend's 3-AP-free set ([Behrend, 1946](#ref-behrend-1946))**: To cap $\delta(\triangle) \le 3/2$, we pack a near-quadratic diagonal $\Delta_\triangle(M) \le \langle n, n, n \rangle$ ($M = n^{2 - o(1)}$) by locally zeroing out basis vectors on each leg to kill off-diagonal cross-terms. Writing the step differences $u := j - i$ and $w := \ell - j$ gives the additive lock $\ell - i = u + w$: keeping $u, w \in B$ and $u + w \in 2B$ preserves all equal-step triples ($u = w \in B$) while ruling out cross-terms ($u \neq w$) precisely when $B$ has no nonconstant three-term arithmetic progression ($u + w = 2v \implies u = v = w$). Pick such a Behrend subset $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$ of size $|B| = n^{1 - o(1)}$ and project locally to $j - i \in B$ at $b$, $\ell - j \in B$ at $c$, and $\ell - i \in 2B$ at $a$. This leaves $M \ge \lfloor n/3 \rfloor |B| = n^{2 - o(1)}$ surviving triples $(i, i + u, i + 2u)$ with $i \in \{1, \dots, \lfloor n/3 \rfloor\}$ and $u \in B$ (so $i + 2u \le n$), each uniquely determined by *any* of its three local pairs—hence $\Delta_\triangle(M) \le \langle n, n, n \rangle$:
 
 $$
 \delta(\triangle)\log_2\!\left(n^{2 - o(1)}\right) \le 3\log_2 n \implies \delta(\triangle) \le \frac{3}{2}.
@@ -240,16 +248,25 @@ $$
 \end{aligned}
 $$
 
-Equality throughout forces $\delta(\triangle) = 3/2 = W(\triangle)$, and the exact same squeeze on *any* flat triangle with side lengths $\ell_1, \ell_2, \ell_3$ gives $\delta(\triangle) = P/2 = W(\triangle)$. Consider the support function of a convex body $K$, which turns Minkowski addition into pointwise addition and makes $W(K)$ linear in $h_K$:
+Equality throughout forces $\delta(\triangle) = 3/2 = W(\triangle)$, and the exact same squeeze on *any* flat triangle with side lengths $\ell_1, \ell_2, \ell_3$ gives $\delta(\triangle) = P/2 = W(\triangle)$. Consider the support function $h_K : \mathbb{R}^D \to \mathbb{R}$ of a convex body $K$ (uniquely determined by its values on the unit sphere $\mathbb{S}^{D-1}$), which turns Minkowski addition into pointwise addition and makes $W(K)$ linear in $h_K$:
 
 $$
 \begin{gathered}
-h_K(u) := \max_{x \in K} \langle u, x \rangle, \qquad h_{K + L}(u) = h_K(u) + h_L(u), \\[6pt]
-W(K) = \sqrt{2\pi}\,\mathbb{E}\bigl[h_K(g)\bigr].
+h_K(u) := \max_{x \in K} \langle u, x \rangle \quad (u \in \mathbb{R}^D), \\[6pt]
+h_{K + L}(u) = h_K(u) + h_L(u), \qquad W(K) = \sqrt{2\pi}\,\mathbb{E}\bigl[h_K(g)\bigr].
 \end{gathered}
 $$
 
-Because the support functions of triangles span a uniformly dense subspace of the continuous functions $C(\mathbb{S}^{D-1})$ on the unit sphere ([Schneider, 2014](#ref-schneider-2014)), this squeeze locks **every** finite subset $S \subset \mathbb{R}^D$ to the **forced mean-width law** $\delta(S) = W(S)$ ([OpenAI, 2026a](#ref-openai-2026a)).
+Because the support functions of triangles span a uniformly dense subspace of $C(\mathbb{S}^{D-1})$ ([Schneider, 2014](#ref-schneider-2014)), any $h_K$ can be approximated arbitrarily closely as a difference $h_K \approx h_{T_1} - h_{T_2}$ of finite sums of triangles (equivalently $K + T_2 \approx T_1$ in **Hausdorff distance**—the worst-case boundary gap between two shapes, equal to the uniform distance $\|h_{K + T_2} - h_{T_1}\|_\infty$ on $\mathbb{S}^{D-1}$). Adding reflected triangles turns $Z_1 := T_1 + (-T_1)$ and $Z_2 := T_2 + (-T_2)$ into finite Minkowski sums of symmetric hexagons—**zonotopes** where segment additivity gives $\delta(Z_i) = 2W(T_i)$ and $\delta(K + Z_2) = \delta(K) + 2W(T_2)$ exactly. Combining this with subadditivity ($\delta(\pm T_i) \le W(T_i)$) and Hausdorff continuity squeezes $\delta(K)$ from both sides:
+
+$$
+\begin{aligned}
+2W(T_1) = \delta(Z_1) &\approx \delta\bigl(K + T_2 + (-T_1)\bigr) \le \delta(K) + W(T_2) + W(T_1), \\[6pt]
+\delta(K) + 2W(T_2) = \delta(K + Z_2) &\approx \delta\bigl(T_1 + (-T_2)\bigr) \le W(T_1) + W(T_2).
+\end{aligned}
+$$
+
+Subtracting $W(T_1) + W(T_2)$ from the first line and $2W(T_2)$ from the second forces both $\delta(K) \ge W(T_1) - W(T_2) \approx W(K)$ and $\delta(K) \le W(T_1) - W(T_2) \approx W(K)$ in the limit, locking **every** finite subset $S \subset \mathbb{R}^D$ to the **forced mean-width law** $\delta(S) = W(S)$ ([OpenAI, 2026a](#ref-openai-2026a)).
 
 Look at what this does to the matrix multiplication exponent:
 
@@ -266,7 +283,7 @@ P\log_2 n = H(\langle n, n, n \rangle) \le H(\Delta_\triangle(R)) = \delta(\tria
 \end{gathered}
 $$
 
-so $P$ cancels completely and $\omega \ge 2$. Flat Euclidean geometry reproduces the trivial quadratic barrier $\omega \ge 2$ and can **never** beat it, no matter how cleverly we arrange or scale the triangle!
+so $P$ cancels completely and $\omega \ge 2$. Flat Euclidean geometry reproduces the trivial quadratic barrier $\omega \ge 2$ and can **never** beat it, no matter how cleverly we arrange or scale the triangle.
 
 ## 4. Why Swapping Vector Norms Cannot Escape $\omega = 2$ ($\mathrm{CAT}(0)$ Rigidity)
 
@@ -276,13 +293,13 @@ An applied mathematician's immediate instinct is: *if Euclidean $L_2$ traps us a
 
 You do not need smooth manifolds or Riemann tensors to define curvature. In a general metric space $(X, d)$, a **metric geodesic** is simply an isometric path $\gamma : [0, L] \to X$ satisfying $d_X(\gamma(s), \gamma(t)) = |s - t|$ for all $s, t \in [0, L]$. Take any geodesic triangle $\triangle(A, B, C)$ in $X$, and build a **comparison triangle** $\bar{\triangle}(\bar{A}, \bar{B}, \bar{C})$ with the *exact same side lengths* in the constant-curvature model surface $M_\kappa^2$ (a sphere for $\kappa > 0$, the Euclidean plane $\mathbb{R}^2$ for $\kappa = 0$, or the hyperbolic plane for $\kappa < 0$).
 
-We say $(X, d)$ is a **$\mathrm{CAT}(\kappa)$ space** (Cartan–Alexandrov–Toponogov; [Bridson and Haefliger, 1999](#ref-bh-1999)) if every geodesic triangle in $X$ is **at least as thin** as its comparison triangle in $M_\kappa^2$: for any points $P$ on side $AB$ and $Q$ on side $AC$, with corresponding points $\bar{P}, \bar{Q}$ at the same distances along $\bar{A}\bar{B}$ and $\bar{A}\bar{C}$,
+We say $(X, d)$ is a **$\mathrm{CAT}(\kappa)$ space** (Cartan–Alexandrov–Toponogov; [Bridson and Haefliger, 1999](#ref-bh-1999)) if every geodesic triangle in $X$ is **at least as thin** as its comparison triangle in $M_\kappa^2$: for any points $U$ on side $AB$ and $V$ on side $AC$, with corresponding points $\bar{U}, \bar{V}$ at the same distances along $\bar{A}\bar{B}$ and $\bar{A}\bar{C}$,
 
 $$
-d_X(P, Q) \le d_{M_\kappa^2}(\bar{P}, \bar{Q}).
+d_X(U, V) \le d_{M_\kappa^2}(\bar{U}, \bar{V}).
 $$
 
-In particular, **$\mathrm{CAT}(0)$** means triangles are *no fatter than Euclidean triangles*. Compare chord distances $d(P, Q)$ across positive, zero, and $-\infty$ curvature below:
+In particular, **$\mathrm{CAT}(0)$** means triangles are *no fatter than Euclidean triangles*. Compare chord distances $d(U, V)$ across positive, zero, and $-\infty$ curvature below:
 
 <Cat0TriangleWidget lang="en" />
 
@@ -319,11 +336,7 @@ Because **every normed vector space other than $L_2$ fails $\mathrm{CAT}(0)$**, 
 
 <FlatVsTripodFigure lang="en" />
 
-On the unit-arm tripod, the three terminals $A, B, C$ satisfy $d(A, B) = d(B, C) = d(C, A) = 2$, so the wire-cycle perimeter of matrix multiplication $\langle n, n, n \rangle$ jumps to $P = 6$. Behrend's upper bound $\delta \le P/2 = 3$ still holds—matching the flat Euclidean triangle of side $2$, where the forced mean-width law locks $\delta = P/2 = 3$ and traps the ratio at $6/3 = 2$. On the unit-arm tripod, however, **Section 3's Minkowski-symmetrization lower bound $\delta \ge P/2$ breaks down**: a negatively curved metric tree has no vector addition or flat parallelogram structure, and all three geodesics pinch together at hub $O$ ($\kappa = -\infty$). Freed from that flat obstruction, a nontrivial spectral-space construction in [OpenAI (2026b)](#ref-openai-2026b)—going beyond the tripod metric alone—realizes a contracted **diagonal scale factor** $\delta(\{A, B, C\}) = 8/3 < 3$. Taking the ratio of wire cycle to diagonal scale factor breaks cleanly through the quadratic wall and matches the exact matrix multiplication exponent proved in [OpenAI (2026b)](#ref-openai-2026b):
-
-$$
-\omega \ge \frac{P}{\delta(\{A, B, C\})} = \frac{6}{8/3} = \frac{9}{4} = 2.25.
-$$
+On the unit-arm tripod, Behrend's upper bound $\delta \le P/2$ still applies—just as on a flat triangle of side $2$, where Section 3's forced mean-width law pins $\delta = P/2$ and keeps the ratio stuck at $2$. Crucially, however, **Section 3's Minkowski-symmetrization lower bound $\delta \ge P/2$ breaks down** on a metric tree: without vector addition or flat parallelogram structure, all three geodesics pinch together at hub $O$ ($\kappa = -\infty$) and cannot be symmetrized into a Euclidean zonotope. Freed from that flat obstruction, a nontrivial spectral-space construction in [OpenAI (2026b)](#ref-openai-2026b)—going beyond the tripod metric alone—contracts $\delta(\{A, B, C\})$ from $3$ down to $8/3$, lifting the lower bound cleanly past the quadratic wall to $\omega \ge 9/4$ (matching the exact matrix multiplication exponent proved there).
 
 <div class="sidenote">
 <strong>Classical Foundations vs. 2026 Preprints and Lean 4 Audits.</strong>
@@ -332,7 +345,7 @@ Strassen's asymptotic spectrum ([1988](#ref-strassen-1988)), Behrend's 3-AP-free
 
 ## 5. Looking Ahead: Curvature $-\infty$ and the Road to $p$-Adic Geometry
 
-A single three-arm tripod already shatters the flat $\omega = 2$ barrier. What happens when we push negative curvature all the way to $\kappa = -\infty$—not just on one finite tripod, but on an **infinite regular tree**? While the path metric *inside* the tree stays additive along geodesics, every geodesic triangle collapses into a tripod. Meanwhile, the metric on its **boundary at infinity**—together with the $p$-adic norms parametrized by the tree's vertices—obeys the *strong triangle inequality* (an ultrametric, where every side of a triangle is bounded by the larger of the other two). That infinite tree—the **Bruhat–Tits tree**, which parametrizes $p$-adic norms on a 2D space—is the exact geometric home of **$p$-adic valuations** (measuring divisibility by powers of a prime $p$, where higher powers of $p$ have smaller norm). In [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees), we follow this metric thread from Archimedean Euclidean flats to non-Archimedean $p$-adic trees (where adding $1$ to itself grows without bound vs. stays trapped inside the unit ball), unlocking the bridge between tensor complexity and modern number theory.
+A single three-arm tripod already shatters the flat $\omega = 2$ barrier. What happens when we push negative curvature all the way to $\kappa = -\infty$—not just on one finite tripod, but on an **infinite regular tree**? While the path metric *inside* the tree stays additive along geodesics (not an ultrametric), every geodesic triangle collapses into a tripod. Meanwhile, the metric on its **boundary at infinity**—together with the $p$-adic norms parametrized by the tree's vertices—obeys the *strong triangle inequality* (an ultrametric, where every side of a triangle is bounded by the larger of the other two). That infinite tree—the **Bruhat–Tits tree**, which parametrizes $p$-adic norms on a 2D space—is the exact geometric home of **$p$-adic valuations** (measuring divisibility by powers of a prime $p$, where higher powers of $p$ have smaller norm). In [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees), we follow this metric thread from Archimedean Euclidean flats to non-Archimedean $p$-adic trees (where adding $1$ to itself grows without bound vs. stays trapped inside the unit ball), unlocking the bridge between tensor complexity and modern number theory.
 
 ## References
 

@@ -138,9 +138,9 @@ const kOrigin = k('(0,0,0)');
 
       <div class="text-center text-[0.74rem] text-[var(--ink-muted)] mb-1">
         {isZh ? (
-          <>三个非零块紧抱空角 <span set:html={kOrigin} /></>
+          <>三个非零块呈三足环绕空角 <span set:html={kOrigin} /></>
         ) : (
-          <>Three L-blocks hugging empty <span set:html={kOrigin} /></>
+          <>Three tripod blocks around empty <span set:html={kOrigin} /></>
         )}
       </div>
 
@@ -213,9 +213,9 @@ const kOrigin = k('(0,0,0)');
 
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
-      <><span set:html={kTwo} />（GHZ）与 <span set:html={kW} />-张量的 <span set:html={kDim} /> 三维支集与第三模态切片对比：GHZ 的两个非零块分离于对角两端，而 <span set:html={kW} /> 的三个非零块紧扣原点形成互锁 L-形。</>
+      <><span set:html={kTwo} />（GHZ）与 <span set:html={kW} />-张量的 <span set:html={kDim} /> 三维支集与第三模态切片对比：GHZ 的两个非零块分离于对角两端，而 <span set:html={kW} /> 的三个非零块环绕空原点 <span set:html={kOrigin} /> 形成三维三足结构。</>
     ) : (
-      <>3D <span set:html={kDim} /> support and mode-<span set:html={kMode3} /> slices of <span set:html={kTwo} /> (GHZ) versus <span set:html={kW} />: GHZ separates into two opposite corners, whereas <span set:html={kW} />’s three nonzero entries interlock around the origin into an L-shape.</>
+      <>3D <span set:html={kDim} /> support and mode-<span set:html={kMode3} /> slices of <span set:html={kTwo} /> (GHZ) versus <span set:html={kW} />: GHZ separates into two opposite corners, whereas <span set:html={kW} />’s three nonzero entries form a 3D tripod around the empty origin <span set:html={kOrigin} />.</>
     )}
   </figcaption>
 </figure>
