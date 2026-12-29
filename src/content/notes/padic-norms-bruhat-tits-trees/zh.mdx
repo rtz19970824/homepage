@@ -1,0 +1,322 @@
+---
+title: '从 $p$-adic 范数到曲率 $-\infty$ 的树：数论如何接入张量几何'
+date: 2026-12-29
+tags: ["Mathematics", "Tensor Geometry", "Number Theory"]
+draft: false
+order: 3
+summary: '从复数乘法张量出发，阐明 $p$-adic 超度量范数如何把素数整除性几何化为曲率 $-\infty$ 的 Bruhat–Tits 树，以及全局 adelic 账本如何用单一 $L_2$ 高度为所有素数上的谱损失买单。'
+---
+
+import UltrametricVsRealFigure from '../../../components/notes/UltrametricVsRealFigure.astro';
+import AdelicLedgerFigure from '../../../components/notes/AdelicLedgerFigure.astro';
+import BruhatTitsTreeWidget from '../../../components/notes/BruhatTitsTreeWidget.astro';
+
+*本文与 Gemini Neon 协作撰写。*
+
+## 1. 数论里的张量究竟藏在哪里？
+
+在上一篇笔记的结尾，$\mathrm{CAT}(0)$ 范数刚性将我们推离平坦的 $L_2$ 空间，指向曲率 $-\infty$ 的度量树。出人意料的是，数学中最典范的无限曲率 $-\infty$ 树恰恰诞生于**数论**之中。乍看之下，数论（素数分布与丢番图方程）与张量几何（高维数组与多线性秩）似乎分属数学两端，但在本质上，**任何数系里的乘法运算本身就是一个三阶张量**。
+
+以最熟悉的复数乘法为例：
+
+$$(a + bi)(c + di) = (ac - bd) + (ad + bc)i.$$
+
+在标准实基 $\{1, i\}$ 下，它是双线性映射 $\mathbb{R}^2 \times \mathbb{R}^2 \to \mathbb{R}^2$，其结构常数恰好构成一个 $2 \times 2 \times 2$ 实三阶张量 $T_{\mathbb{C}}$，由两片 $2 \times 2$ 矩阵切片拼成：
+
+$$M_1 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad M_2 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.$$
+
+按定义展开需要 $4$ 次实数乘法（$ac, bd, ad, bc$），但高斯早已发现只需 $3$ 次乘法：
+
+$$p_1 = ac, \qquad p_2 = bd, \qquad p_3 = (a + b)(c + d),$$
+
+随后只需加减即可通过 $ac - bd = p_1 - p_2$ 与 $ad + bc = p_3 - p_1 - p_2$ 还原结果。翻译成张量语言，高斯技巧正是 $T_{\mathbb{C}}$ 的一个秩-$3$ 分解，说明 $\operatorname{R}_{\mathbb{R}}(T_{\mathbb{C}}) = 3 < 4$。
+
+这一构造对**任意数域** $K/\mathbb{Q}$（设其次数 $n = [K:\mathbb{Q}]$，即 $K$ 作为 $\mathbb{Q}$-向量空间的维数为 $n$，如取基 $\{1, \sqrt{2}\}$ 的 $K = \mathbb{Q}(\sqrt{2})$）皆成立：
+
+- 选定一组 $\mathbb{Q}$-基后，域乘法 $K \times K \to K$ 就对应一个有理 $n \times n \times n$ 乘法张量 $T_K$。
+- 更一般地，丢番图几何中的算术障碍都可以编码为 **placed tensor**
+
+  $$T \in \bigotimes_{x \in S} V_x,$$
+
+  它的元素是有理数或代数整数（首一整系数多项式的根，例如 $\sqrt{2}$），各个指标“腿”被安放在欧氏平面点集 $S \subset \mathbb{R}^2$ 上。
+
+### 一个可口算的数论锚点：从 $2 \times 2$ 矩阵看多素数账本
+
+在数论中，加法与乘法天然互相掣肘：如果两个互素正整数 $a, b$ 仅由很小的素因子搭成，它们的和 $c = a + b$ 几乎不可能突然坍缩成单个巨大的素数幂（像 $3 + 5^3 = 128 = 2^7$ 这样的等式极其稀罕）。著名的 **$abc$ 猜想**定量预言：对互素正整数 $a + b = c$，和 $c$ 不可能大幅超过整除 $abc$ 的不同素因子乘积 $\operatorname{rad}(abc)$（精确地说，对任意 $\varepsilon > 0$，仅有有限组满足 $c > \operatorname{rad}(abc)^{1 + \varepsilon}$）。更广义地，**丢番图几何**追问的正是：整数或有理数在多个素数幂模意义下能同时发生多紧密的整除巧合，而不迫使其算术大小——对整数即绝对值 $|x|$，对最简分数 $u/v$ 即分子与分母绝对值 $|u|, |v|$ 中的较大者，对整数矩阵或张量即欧氏 Frobenius 范数——急剧膨胀？
+
+只需五秒钟，一个 $2 \times 2$ 整数矩阵就能把这种多素数账本的张力摊开在眼前：
+
+$$
+\begin{gathered}
+M = \begin{pmatrix} 1 & 25 \\ 1 & 1 \end{pmatrix} = \underbrace{\begin{pmatrix} 1 \\ 1 \end{pmatrix}\begin{pmatrix} 1 & 1 \end{pmatrix}}_{\text{rank } 1} + 24 \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \\[8pt]
+\det(M) = -24 = -2^3 \cdot 3.
+\end{gathered}
+$$
+
+同时从复数、素数模算术与欧氏几何视角审视 $M$：
+
+- **特征 $0$（在 $\mathbb{C}$ 上）**：在特征 $0$（将 $1$ 反复自加永不回绕为 $0$，如 $\mathbb{Q}, \mathbb{R}, \mathbb{C}$）下，右上角的 $+24$ 项打破了前面的秩-$1$ 外积（$\det(M) = -24 \neq 0$），令 $M$ 保持满秩 $2$。
+- **素数 $p = 2$（模 $2^3 = 8$）**：$24$ 这一项彻底消失（$24 = 8 \times 3 \equiv 0 \pmod 8$），令 $M$ 精准坍缩成上面的秩-$1$ 外积——我们称之为**素数局域降秩**（第 2 节用 $p$-adic 范数、第 3 节用 Bruhat–Tits 树将其严格化）。按二进制对数尺度——用二进制信息长度 $\log_2 N$ 比特来衡量任意整数因子 $N$——因子 $2^3 = 8$ 贡献了 $\log_2 8 = 3$ 比特。
+- **素数 $p = 3$（模 $3$）**：同一个 $24$ 项再次归零（$24 = 3 \times 8 \equiv 0 \pmod 3$），使 $M$ 在 $p = 3$ 处同样坍缩为秩 $1$，再叠加 $\log_2 3 \approx 1.585$ 比特。
+- **全局 $L_2$ 账单（Hadamard 不等式）**：$p = 2$ 与 $p = 3$ 两处合计 $\log_2 24 \approx 3 + 1.585 = 4.585$ 比特的素数局域降秩（预告了第 2 节的乘积公式比特预算与第 4 节的同时 adelic 账本），必须同时由 $M$ 的两行向量 $r_1 = (1, 25)$ 与 $r_2 = (1, 1)$ 的欧氏 $L_2$ 长度统一买单。几何上，$|\det(M)|$ 正是 $r_1$ 与 $r_2$ 张成的平行四边形面积，它绝不可能超过两条边长之积：
+
+  $$|\det(M)| = 2^3 \cdot 3 = 24 \;\le\; \|r_1\|_2 \|r_2\|_2 = \sqrt{626} \cdot \sqrt{2} \approx 35.38.$$
+
+同理，把 $abc$ 等式 $3 + 5^3 = 2^7$ 编码为行向量分别是 $r_1 = (3, -5^3)$ 与 $r_2 = (1, 1)$ 的 $2 \times 2$ 矩阵，其行列式恰为 $2^7$：在模 $2^7$ 下坍缩成秩 $1$，直接迫使其两行向量的 $L_2$ 长度乘积满足 $\|r_1\|_2\|r_2\|_2 \ge 128$（即 $\|r_1\|_2 \ge 128/\sqrt{2} \approx 90.5$，此处实际取到 $\|r_1\|_2 \approx 125.04$）。
+
+对二阶张量（矩阵），行列式与 Smith 标准型（揭示各素数幂因子的整数矩阵对角化）一行就能结清这本多素数总账。然而更深层的数论结构——数域乘法、零点估计里的多元辅助多项式，以及椭圆曲线和高维代数簇上的多重线性型——本质上都是**三阶（乃至更高阶）张量**，它们既没有行列式，也不存在 Smith 标准型。算术张量几何所做的，正是用 $p$-adic Bruhat–Tits 谱泛函取代“模 $p^k$ 行列式”，并用全局 $L_2$ 高度 $h_\infty(T)$ 取代 Hadamard 不等式里的行向量 $L_2$ 长度。
+
+高阶张量的根本障碍也正源于此：复数域上的 Strassen 渐近谱与欧氏影子价格完全基于光滑的 $L_2$ 几何，它们**对素数整除性彻底失明**。给一个整数张量 $T$ 逐元素加上一个同形状的巨幅扰动张量 $G$（即同空间逐坐标加法 $T + G$，其中 $G$ 的每个坐标元素都属于 $2^{100}\mathbb{Z} := \{2^{100}k : k \in \mathbb{Z}\}$——全体 $2^{100}$ 的整数倍），其 Frobenius 范数 $\|G\|_F$ 可以大到天文数字，在模 $2^{100}$ 意义下却等于零。把实数轴卷尺换成一整套按素数调谐的新尺子，既能让张量几何探测素数局域降秩，也恰好将我们带到天然的曲率 $-\infty$ 树上。
+
+## 2. $p$-adic 标尺与超度量不相交性
+
+要治愈第 1 节里欧氏几何对 $2^{100}\mathbb{Z}$ 扰动的失明，我们必须反转“大小”的定义：不再丈量实数轴上的长度，而是构造按素数调谐的绝对值 $|x|_p$，将素数幂 $p^k$ 映射为 $p^{-k}$，让高次素数幂变得*极小*。这一反转把实数轴上彼此咬合的区间替换成了**超度量不相交性**——任意两个球要么严格嵌套，要么彻底分离。
+
+固定一个素数 $p \in \{2, 3, 5, \dots\}$。任意非零有理数 $x \in \mathbb{Q}^\times$ 都可以唯一分解为 $x = p^k \cdot (a/b)$，其中 $k \in \mathbb{Z}$，整数 $a, b$ 均不被 $p$ 整除。我们定义 **$p$-adic 赋值** $v_p(x) := k$（约定 $v_p(0) := +\infty$），以及 **$p$-adic 绝对值**
+
+$$|x|_p := p^{-v_p(x)} \quad (x \neq 0), \qquad |0|_p := 0.$$
+
+普通实绝对值 $|x|_\infty$ 只服从三角不等式 $|x+y|_\infty \le |x|_\infty + |y|_\infty$，而 $p$-adic 绝对值服从更强的**超度量（强三角）不等式**：
+
+$$|x + y|_p \;\le\; \max\bigl(|x|_p,\, |y|_p\bigr).$$
+
+证明只需提取较小的素数幂 $p^k$：
+
+$$
+\begin{aligned}
+k &:= \min\bigl(v_p(x),\, v_p(y)\bigr), \\[6pt]
+x &= p^k \frac{a_1}{b_1}, \qquad y = p^k \frac{a_2}{b_2} \quad (p \nmid b_1 b_2), \\[8pt]
+x + y &= p^k \frac{a_1 b_2 + a_2 b_1}{b_1 b_2} \;\implies\; v_p(x + y) \ge k, \\[8pt]
+|x + y|_p &= p^{-v_p(x + y)} \;\le\; p^{-k} = \max\bigl(|x|_p,\, |y|_p\bigr).
+\end{aligned}
+$$
+
+在度量 $d_p(x,y) = |x-y|_p$ 下对 $\mathbb{Q}$ 作完备化（添入所有柯西序列的极限），即得 **$p$-adic 数域** $\mathbb{Q}_p$。这也划出了**阿基米德**与**非阿基米德**绝对值的分水岭：在 $\mathbb{R}$ 上，把 $1$ 反复自加可以突破任意边界（$|n|_\infty = n \to \infty$，即**阿基米德性质**），因此区间 $[-1, 1]$ 对加法不封闭。相比之下，在 $|\cdot|_p$ 下，强三角不等式把所有正整数都锁在半径 $1$ 以内（$|n|_p = |1 + \dots + 1|_p \le 1$，即**非阿基米德**），因此闭单位球 $\mathbb{Z}_p = \{x \in \mathbb{Q}_p : |x|_p \le 1\}$ 天然对加法封闭，构成 $p$-adic 整数环。
+
+单个素数 $p$ 只看得见 $p$-整除深度，无法独自约束实数大小。为了在第 4 节里用单一全局 $L_2$ 预算为**所有**素数上的局域退化同时买单，我们需要两条经典定理，确保这族标尺——其等价类称为**位点（places）**——毫无遗漏且服从精确守恒律：
+
+- **Ostrowski 定理（[Ostrowski, 1918](#ref-ostrowski-1918)）**：$\mathbb{Q}$ 上任意非平凡绝对值，要么等价于（仅相差一个正幂次 $|\cdot|^s$，$s > 0$）通常的阿基米德实标尺 $|\cdot|_\infty$，要么等价于某个唯一素数 $p$ 对应的 $|\cdot|_p$，不存在其他隐蔽的位点。
+- **乘积公式（Product Formula）**：对任意非零有理数 $x \in \mathbb{Q}^\times$，所有位点上的绝对值连乘恒等于 $1$：
+
+$$|x|_\infty \prod_{p} |x|_p = 1.$$
+
+对任意非零整数 $x \in \mathbb{Z}\setminus\{0\}$ 取 $-\log_2$，乘积公式化为精确的**二进制比特预算守恒律**：
+
+$$\sum_{p} v_p(x)\log_2 p \;=\; \log_2 |x|_\infty.$$
+
+以 $x = 24 = 2^3 \cdot 3^1$ 为例（对一切 $p \ge 5$ 有 $|24|_p = 1$），两边逐比特精确守恒：
+
+$$
+\begin{aligned}
+|24|_\infty \cdot |24|_2 \cdot |24|_3 &= 24 \cdot \frac{1}{8} \cdot \frac{1}{3} = 1, \\[8pt]
+3\log_2 2 + 1\log_2 3 &= \log_2 24 \approx 3.000 + 1.585 = 4.585.
+\end{aligned}
+$$
+
+你在有限素数上赢得的每一比特整除深度，都必须由实数轴上的比特长度 $\log_2 |x|_\infty$ 买单。
+
+<div class="sidenote">
+<strong>整除深度不等于实数大小。</strong> $|24|_2 = 1/8$ <em>绝不</em>意味着 $24$ 在实数轴上靠近 $0$；它意味着 $24$ 能被 $2^3$ 整除（二进制 $24 = 11000_2$ 末尾有 $3$ 个连续的 $0$）。$p$-adic 范数是一台对准素数 $p$ 的整除显微镜，而 $|\cdot|_\infty$ 丈量的是欧氏长度。
+</div>
+
+在几何上，强三角不等式彻底颠覆了实数轴直觉。实数轴上的闭球像奥运五环那样彼此部分重叠，允许误差逐步漂移并走出闭环；而在 $\mathbb{Q}_2$ 中，任意两个球要么**完全不相交**，要么**大球整吞小球**，永不部分相交：若 $z \in B(a, r_1) \cap B(b, r_2)$ 且 $r_1 \le r_2$，则对任意 $w \in B(a, r_1)$ 皆有
+
+$$|w - b|_2 \;\le\; \max\bigl(|w - a|_2,\, |a - z|_2,\, |z - b|_2\bigr) \;\le\; r_2,$$
+
+从而迫使 $B(a, r_1) \subseteq B(b, r_2)$。把每个半径为 $2^{-k}$ 的闭球（即模 $2^k$ 同余类）视作一个节点，并与它内部两个互不相交、半径为 $2^{-(k+1)}$ 的子球相连，$\mathbb{Z}_2$ 便天然成为一棵零闭环的二叉树——这正是第 3 节无限 $3$-正则范数树的标量预演。
+
+<UltrametricVsRealFigure lang="zh" />
+
+## 3. Bruhat–Tits 树：实值超度量范数、条件数距离与曲率 $-\infty$
+
+第 2 节的标量标尺 $|\cdot|_p$ 只丈量 $\mathbb{Q}_p$ 中的单个数字，而张量栖居于向量空间 $\mathbb{Q}_p^d$ 的张量积里。从标量走向二维平面 $\mathbb{Q}_2^2$，便用**实值超度量范数**与**对数条件数距离**取代了单个 $p$-adic 球。由于超度量球永不部分重叠，这些范数构成的连续空间天然坍缩为一棵无限无环树——**曲率 $-\infty$ 的 Bruhat–Tits 树**。
+
+在 $\mathbb{R}^2$ 上，切换坐标基会把单位圆拉成 $L_2$ 椭球，对应点在非正曲率（$\mathrm{CAT}(0)$）对称空间 $\mathrm{GL}_2(\mathbb{R})/O(2)$（$2 \times 2$ 可逆实线性变换模去保持单位圆不变的旋转与反射群 $O(2)$）中连续移动。在 $\mathbb{Q}_2^2$ 上，我们从标准超度量范数出发：
+
+$$\|(x, y)\|_0 := \max\bigl(|x|_2,\, |y|_2\bigr),$$
+
+它的闭单位球是标准格 $\mathbb{Z}_2^2$（落在整数坐标上就是完整网格 $\mathbb{Z}^2$）。如果要把这个格的密度精确减半（取一个指数为 $2$ 的子格，即只保留一半格点的子网格，对应走一步到相邻顶点），在模 $2$ 意义下 $\mathbb{F}_2^2 = (\mathbb{Z}/2\mathbb{Z})^2$ 上的非零线性约束恰有 $p + 1 = 3$ 种选法：
+
+- **切半 1（`x偶`）**：只保留 $x \equiv 0 \pmod{2}$。
+- **切半 2（`y偶`）**：只保留 $y \equiv 0 \pmod{2}$。
+- **切半 3（`x+y偶`）**：只保留 $x + y \equiv 0 \pmod{2}$。
+
+这三种指数为 $2$ 的相邻子格分别对应三个加权超度量范数：
+
+$$\max\bigl(2|x|_2,\, |y|_2\bigr), \qquad \max\bigl(|x|_2,\, 2|y|_2\bigr), \qquad \max\bigl(|x|_2,\, 2|x+y|_2\bigr).$$
+
+直接核验第一个加权范数即可看出：
+
+$$\max\bigl(2|x|_2,\, |y|_2\bigr) \le 1 \;\Longleftrightarrow\; |x|_2 \le \frac{1}{2}, \quad |y|_2 \le 1,$$
+
+落在 $\mathbb{Z}^2$ 上恰好就是 $2 \mid x$（其余两个范数同理）。给范数整体乘以正标量只会把所有向量等比例缩放，而不改变方向比值或条件数——这正是 $\mathrm{GL}_2(\mathbb{R})/(\mathbb{R}^\times O(2))$（可逆实变换同时模去非零标量缩放与旋转反射）中射影形状等价的 $p$-adic 对应物——因此把任意格 $L$ 整体缩放 $2$ 倍仍属同一等价类（$\mathbb{Z}_2$-格的位似类）。于是对 `x偶` 再沿 $y$ 方向切半会得到 $2\mathbb{Z}^2 = 2L_0 \sim L_0$——恰好退回父节点——而另两种切半则向外分出两条新枝；又因任意不包含于 $2\mathbb{Z}_2^2$ 的子格 $L' \subset \mathbb{Z}_2^2$ 从 $\mathbb{Z}_2^2$ 向下都只有唯一一条指数-$2$ 细化链，故每个顶点度数恒为 $p + 1 = 3$ 且**永不形成闭环**。这棵无限 $3$-正则树正是射影群
+
+$$\mathrm{PGL}_2(\mathbb{Q}_2) = \mathrm{GL}_2(\mathbb{Q}_2) / \mathbb{Q}_2^\times$$
+
+的 **Bruhat–Tits 树** $\mathcal{B}(\mathrm{PGL}_2(\mathbb{Q}_2))$（[Goldman 与 Iwahori, 1963](#ref-gi-1963)；[Bruhat 与 Tits, 1972](#ref-bt-1972)）。
+
+<BruhatTitsTreeWidget lang="zh" />
+
+观察上方交互图中连接 $\mathbb{Z}^2$（$t = 0$）与 `x偶`（$t = 1$）的那条连续树边。对任意实数 $t \in [0, 1]$，定义
+
+$$\|(x, y)\|_t := \max\bigl(2^t |x|_2,\, |y|_2\bigr).$$
+
+<div class="sidenote">
+<strong>离散世界里怎么会长出连续测地线？</strong> 整数 $\mathbb{Z}$ 与有理数 $\mathbb{Q}$ 确实是离散且充满空隙的。关键在于（[Goldman 与 Iwahori, 1963](#ref-gi-1963)）：Bruhat–Tits 树上的点<em>并不是整数</em>，而是 $\mathbb{Q}_2^2$ 上的<strong>实值超度量范数</strong>（差正实数倍视为同一点）。尽管 $|x|_2$ 只取 $\{0, 2^k\}$，上方加权范数 $\|(x,y)\|_t$ 对<em>任意实数</em> $t \in [0, 1]$——哪怕 $t = 0.30$——都是货真价实的超度量范数！
+</div>
+
+如何度量 $\mathbb{Q}_2^2$ 上任意两个超度量范数 $A = \|\cdot\|_A$ 与 $B = \|\cdot\|_B$ 之间的距离？[Goldman 与 Iwahori（1963）](#ref-gi-1963)给出了精确的**对数条件数距离**——它正是数值线性代数里谱条件数在非阿基米德世界的孪生兄弟：
+
+$$d(A, B) := \log_2 \frac{\max_{v \neq 0}\bigl(\|v\|_B / \|v\|_A\bigr)}{\min_{v \neq 0}\bigl(\|v\|_B / \|v\|_A\bigr)}.$$
+
+把它代入 $A = \|\cdot\|_0$ 与 $B = \|\cdot\|_t$（$0 \le t \le 1$）立刻可以手算验证：沿 $v = (1, 0)$ 比值取到最大值 $2^t$，沿 $v = (0, 1)$ 比值取到最小值 $1$，于是
+
+$$d\bigl(\|\cdot\|_0,\, \|\cdot\|_t\bigr) = \log_2 \frac{2^t}{1} = t,$$
+
+与树边上的连续路径长度精确吻合。
+
+为什么这棵度量树的**曲率等于 $-\infty$**？任取树上三点 $A, B, C$ 并连出测地三角形 $\triangle ABC$（可在上方模式 2 中切换 Y-tripod）。由于树没有任何闭环，三条最短路 $AB$、$BC$、$CA$ 围不出任何内部面积——它们必然坍缩成一个在唯一枢纽 $O$ 汇合的 **Y-tripod**，边 $BC$ 上的每一点都直接落在 $AB \cup AC$ 上。按 Alexandrov 比较几何（[Bridson 与 Haefliger, 1999](#ref-bh-1999)），$\triangle ABC$ 不比常曲率 $\kappa$ 模型曲面上任何比较三角形（$\kappa < 0$）更“胖”（非退化时严格更瘦），因此树对**所有** $\kappa \in \mathbb{R}$ 都满足 $\mathrm{CAT}(\kappa)$，从而具有全局曲率 $-\infty$。
+
+至此，上一篇笔记留下的伏笔严丝合缝地收拢：在张量各条指标腿 $V_x$ 上变动实 $L_2$ 范数，对应在 $\mathrm{GL}_d(\mathbb{R})/O(d)$ 中移动（控制阿基米德高度）；而变动 $V_x$ 上的超度量范数，则对应在 Bruhat–Tits 树（以及 $d \ge 3$ 时其高维 $\mathrm{CAT}(0)$ 推广——**Bruhat–Tits building**）中移动以探测模 $p^k$ 降秩，天然提供了欧氏赋范空间永远无法触及的负曲率 $\mathrm{CAT}(0)$ 几何。
+
+| 几何要素 | 实空间 $\mathbb{R}^d$ | $p$-adic 空间 $\mathbb{Q}_p^d$ |
+| :--- | :--- | :--- |
+| **范数空间的点** | $L_2$ 椭球（$\mathrm{GL}_d(\mathbb{R})/O(d)$） | 实值超度量范数（Bruhat–Tits building） |
+| **球体与拓扑** | 彼此部分重叠的区间/椭球（存在闭环） | 非离即套的超度量球（$d = 2$ 为无环树） |
+| **测地距离** | 对数奇异值 $L_2$ 范数（黎曼测地线） | 对数条件数跨度 $d(A, B)$ |
+| **曲率上界** | 光滑 $\mathrm{CAT}(0)$（非正曲率） | $d = 2$ 时为 $\mathrm{CAT}(-\infty)$（Y-tripod） |
+| **在张量几何中的角色** | 阿基米德 Frobenius 高度 $h_\infty(T)$ | 有限素数局域谱泛函 $P_\lambda(T)$ |
+
+## 4. 全局 adelic 账本与双误差保护
+
+第 3 节在同一向量空间上搭起了两套截然不同的几何世界：一边是 $\mathrm{GL}_d(\mathbb{R})/O(d)$ 中光滑的实 $L_2$ 椭球，另一边是曲率 $-\infty$ 的 Bruhat–Tits 树（及 building）。那么，怎样把这两个世界锁在同一个代数张量 $T$ 上，从而证出具体的数论障碍？
+
+在数论中，核心试金石正是**丢番图逼近（Diophantine approximation）**：追问一个简单的有理对象（例如分母受控的分数 $u/v$，或低复杂度的有理张量 $Z$），究竟能在多高的精度上同时在实数轴和素数幂模意义下逼近一个有结构的代数目标（如无理数 $\sqrt{2}$ 或高复杂度张量 $Y$）。我们分两步从单个素数攀升到全体素数：
+
+- **双误差保护（单个素数对比 $\mathbb{R}$）**：当有理 witness $Z$ 试图冒充高复杂度目标 $Y$ 时，对手可以把两者的偏差同时藏进**两个盲区**——巨大的 $2^q$ 整数倍（$2$-adic 标尺看不见）与微小的实数低位舍入误差（粗粒度 $L_2$ 大小看不见）。双误差保护证明：只要这两类误差之间还夹着一段干净的二进制中间比特带，$Z$ 就不可能暗中降低复杂度。
+- **全局 adelic 账本（全体素数对比 $\mathbb{R}$）**：数论里的 **adelic** 一词，指的就是**同时盘点所有位点**——将实阿基米德标尺 $|\cdot|_\infty$ 与每一个有限素数的 $|\cdot|_p$ 绑在一起统一记账。全局 adelic 账本把第 2 节的标量乘积公式推广到高阶张量，迫使单一的实 $L_2$ 高度预算为所有素数上的 Bruhat–Tits 谱损失总和统一买单。
+
+在写出具体不等式之前，先厘清上面两类范数空间如何同时作用于同一个固定的代数张量 $T$：
+
+<div class="sidenote">
+<strong>adelic 账本中的三重角色。</strong>
+<ul class="mt-2 mb-0 list-disc pl-5 space-y-1.5">
+<li>研究对象始终是固定的代数张量 $T$ 本身。</li>
+<li>在 $\mathrm{GL}_d(\mathbb{R})/O(d)$ 的实 $L_2$ 椭球上优化指标腿伸缩控制着全局阿基米德高度 $h_\infty(T)$；而在 Bruhat–Tits building 的 $p$-adic 超度量范数上优化伸缩，则探测模 $p^k$ 降秩并产出局域谱泛函 $P_\lambda(T)$。</li>
+<li>在全局账本中，$L_2$ 从未退场——$h_\infty(T)$ 稳坐不等式右端，充当为所有有限素数同时买单的总预算。</li>
+</ul>
+</div>
+
+### 双误差稳定性：守住中间干净比特带
+
+为了把上述“双盲区攻击”严格化，考虑安放在平面点集 $S \subset \mathbb{R}^2$ 上的共享指标 placed tensor $Y$，其中每个因子 $D_I(d)$ 将点集 $I$ 上的指标腿绑定到同一 $d$ 态标签，整体几何导线成本记为 $w(Y)$，其中 $\Delta(I)$ 为凸包 $\operatorname{conv}(I)$ 的半周长（恰为上一篇笔记中的二维高斯平均宽度 $W(I)$）：
+
+$$
+\begin{gathered}
+Y = \bigotimes_m D_{I_m}(d_m), \qquad D_I(d) := \sum_{j=1}^d \bigotimes_{x \in I} e_j, \\[8pt]
+w(Y) = \sum_m \Delta(I_m)\log_2 d_m.
+\end{gathered}
+$$
+
+将其写为双误差分解
+
+$$Y = Z + G + L,$$
+
+其中按元素取值，有理 witness $Z$ 的元素取自 $2^{-b}\mathbb{Z}$（形如 $k/2^b$ 的二进有理数，分母位深 $b \ge 0$），高位同余误差 $G$ 的元素取自 $2^q\mathbb{Z}$（$2^q$ 的整数倍，$q \ge 1$），允许欧氏范数 $\|G\|_F$ 任意巨大但在模 $2^q$ 下归零，低位欧氏噪声 $L$ 具有较小的相对 Frobenius 误差 $\epsilon = \|L\|_F / \|Y\|_F$。令
+
+$$\alpha := \log_2(1 + 3\epsilon), \qquad \beta := \frac{b}{b + q}, \qquad \theta := 1 - \alpha - \beta.$$
+
+不妨把每个张量元素想象成一条从高位（MSB）到低位（LSB）排列的二进制比特带：高位同余噪声 $G$ 占据 $2^q$ 以上，低位实噪声 $L$ 模糊了低位端的比例 $\alpha$，而 $Z$ 位于 $2^0$ 以下的分母小数位吃掉了 $[2^{-b}, 2^q)$ 这段 $(b+q)$ 比特窗口中的比例 $\beta = b/(b+q)$，余下的 $\theta = 1 - \alpha - \beta$ 正是夹在 $G$ 与 $L$ 之间未被污染的**中间干净比特带**。
+
+记 $\mathcal{P}$ 为 $S \subset \mathbb{R}^2$ 上的平面 Strassen 影子价格泛函，按 $\mathcal{P}(D_I(d)) = \Delta(I)\log_2 d$ 归一化，使得 $\mathcal{P}(Y) = w(Y)$。**双误差定理**（[OpenAI, 2026b](#ref-openai-2026b)）表明：只要**中间干净比特带**仍留有正宽度（$\theta > 0$），无论高位同余噪声 $G$ 多大、低位实噪声 $L$ 如何扰动，都无法抹去 $Z$ 的几何复杂度 $\mathcal{P}(Z)$：
+
+$$\theta\bigl(w(Y) - \mathcal{P}(Z)\bigr) \;\le\; \alpha K_L + \beta K_G + \Delta(S)\,\mathsf{h}(\theta, \alpha, \beta),$$
+
+其中 $K_A$ 度量 $A \in \{L, G\}$ 超出基线 $w(Y)$ 的多余复杂度，$\mathsf{h}$ 为三元 Shannon 熵：
+
+$$
+\begin{gathered}
+K_A := \max\bigl\{0,\, \mathcal{P}(A) - w(Y)\bigr\}, \\[6pt]
+\mathsf{h}(\theta, \alpha, \beta) := -\theta\log_2\theta - \alpha\log_2\alpha - \beta\log_2\beta.
+\end{gathered}
+$$
+
+只要 $K_L, K_G$ 受控（尤其是 $b = 0$ 的纯整数 witness 情形，此时 $\beta = 0$），上式就迫使 $\mathcal{P}(Z)$ 紧贴 $w(Y)$。更重要的是，这一障碍能分辨一切矩阵展平（cut-rank）都看不见的真正多方张量几何：在单位等边三角形上，三方共享张量 $D_{\{x,w,y\}}(d)$ 与 little Coppersmith–Winograd 张量（三条秩为 $d-1$ 的两两导线之和）在每个二分切口上的矩阵秩完全相同（均为 $d$），但 $\mathcal{P}$ 在二者之间拉开的严格差距满足
+
+$$\frac{1}{2}\log_2 d - O(1) \;\longrightarrow\; \infty.$$
+
+借助逐元素**域迹提升** $T \mapsto \operatorname{Tr}_{K/\mathbb{Q}}(\xi T)$——其中 $\operatorname{Tr}_{K/\mathbb{Q}}(u)$ 是数域 $K \cong \mathbb{Q}^n$ 上“乘以 $u$”线性映射的迹，并配合合适乘子 $\xi \in K$——数域 $K$ 上的多位点丢番图逼近可直接转化为双误差分解。
+
+### 同时 adelic 比较：单一 $L_2$ 高度为所有素数买单
+
+双误差界一次只让单个模数与单个实嵌入对决——然而一个丢番图对象完全可以把轻微的降秩薄薄地摊到**许多个素数**上，令任意单个素数处都不显著掉秩，而全部素数累积起来的总损失却极其巨大（正如第 2 节的乘积公式将所有素数累加起来与单一实数大小对账）。随后出现的**同时 adelic 比较定理**（[OpenAI, 2026d](#ref-openai-2026d)）把**全部素数 $p$** 与**全部赋值尺度 $\lambda > 0$** 统一进一条全局不等式。具体而言，存在定义在全体代数数构成的域 $\overline{\mathbb{Q}}$ 上的特征-$0$ 基准复杂度泛函 $H$（使得 $H(T) - P_\lambda(T)$ 刻画素数 $p$ 上的谱损失），并为每个素数 $p$ 配备关于二元组 $(v, P_1)$ 的概率律（其中 $v \mid p$ 为 $|\cdot|_p$ 到 $K$ 的延拓位点，尺度-$1$ 泛函 $P_1$ 度量残存的 $p$-局域复杂度）。这里 $\lambda > 0$ 充当 $p$-adic 赋值深度与几何导线长度之间的汇率旋钮，通过沿指标腿坐标 $\mathbf{x} \in (\mathbb{R}^2)^{|S|}$ 的一致伸缩实现：
+
+$$P_\lambda(T; \mathbf{x}) := \lambda P_1(T; \mathbf{x}/\lambda).$$
+
+经 $\mathbb{E}_{\lambda, p}$ 对数域 $K$ 中的素数分裂（即有理素数 $p$ 在 $K$ 中如何分解为延拓位点 $v \mid p$）与 Strassen 谱中的 $P_1$ 凸混合取平均——并按数论高度惯例从二进制 $\log_2$（比特）切换为自然对数 $\ln$（奈特）——对任意元素取自数域 $K$ 代数整数环的非零 placed tensor $T$ 皆成立
+
+$$
+\begin{gathered}
+\sum_{p} \mathbb{E}_{\lambda, p}\!\bigl[H(T) - P_\lambda(T)\bigr] \;\le\; \lambda\, h_\infty(T), \\[8pt]
+h_\infty(T) := \frac{1}{[K:\mathbb{Q}]} \sum_{\sigma: K \hookrightarrow \mathbb{C}} \ln \|\sigma T\|_F,
+\end{gathered}
+$$
+
+其中求和遍历全部域嵌入 $\sigma: K \hookrightarrow \mathbb{C}$（例如对 $K = \mathbb{Q}(\sqrt{2})$，即两个嵌入 $a + b\sqrt{2} \mapsto a \pm b\sqrt{2}$）。
+
+不妨把这条不等式读成高维张量版的乘积公式：
+
+- **标量特例（$1 \times 1$ 张量 $T = x \in \mathbb{Z}\setminus\{0\}$）**：不等式直接退化为经典的乘积公式：
+
+  $$\sum_{p} v_p(x)\ln p \;=\; \ln |x|_\infty.$$
+- **矩阵特例（单位距离上的两条腿）**：若 $T$ 是秩为 $q$ 的非零整数矩阵，其 **Smith 标准型**相当于整数版 SVD $T = UDV$（$\det U, \det V = \pm 1$），对角不变因子为 $d_1, \dots, d_q$（只要 $p \mid d_j$，就有 $|d_j|_p \le 1/p < 1$ 拉低 $p$-局域贡献）。此时 $H(T) = \ln q$，且
+
+  $$
+  \begin{gathered}
+  P_\lambda(T) = \ln \sum_{j=1}^q |d_j|_p^\lambda, \\[8pt]
+  \sum_{p} \ln\!\left(\frac{q}{\sum_{j=1}^q |d_j|_p^\lambda}\right) \;\le\; \lambda \ln \|T\|_F,
+  \end{gathered}
+  $$
+
+  用 Frobenius 范数同时压住所有素数上的模 $p$ 降秩损失。
+- **高阶张量（三阶及更高阶）**：高阶张量不存在 Smith 标准型；只模 $p$ 约化又会丢失更深的整除信息（$p^2, \dots, p^L$），而 Strassen 渐近谱依赖域结构，在环 $R/p^L R$ 上会因零因子 $p$ 与非线性 $p$ 进制进位而失效。为把特征 $p$（其中 $p \cdot 1 = 0$，如 $\mathbb{F}_p$）的张量几何顺滑桥接回深度 $p^L$ 的算术结构，必须动用**截断 Witt 向量** $W_L$（[Witt, 1937](#ref-witt-1937)）与 **Fontaine 典范满射** $\theta_{\mathrm{Fon}}$（文献中常简记为 $\theta$；[Fontaine, 1994](#ref-fontaine-1994)）：
+
+  $$\theta_{\mathrm{Fon}} : W_L(R^\flat) \twoheadrightarrow R / p^L R, \qquad R^\flat := \varprojlim_{x \mapsto x^p} R / pR,$$
+
+  其中 $R$ 为模 $p$ 上 Frobenius 映射 $x \mapsto x^p$（因 $(a+b)^p \equiv a^p + b^p \pmod{p}$ 交叉项消去，故为模 $p$ 环同态）满射的 $p$-adic 完备环。直观上，**tilt** $R^\flat$ 收集所有相容的 $p$ 次根序列，而 $W_L$ 用普适多项式进位法则把长度 $L$ 的 $p$ 进制数字元组装备成环：
+
+  $$
+  \begin{gathered}
+  R^\flat = \bigl\{(x_0, x_1, \dots) : x_{n+1}^p = x_n\bigr\}, \\[6pt]
+  R = \mathbb{Z}_p \;\implies\; R^\flat = \mathbb{F}_p,\;\; W_L(\mathbb{F}_p) \cong \mathbb{Z}/p^L\mathbb{Z}.
+  \end{gathered}
+  $$
+
+  这里 $\mathbb{Z}_p$ 的剩余域 $\mathbb{F}_p$（将元素模 $p$ 约化所得）本身已完美——每个元素都有唯一的 $p$ 次根，使 Frobenius 映射成为双射。转向 $R = \mathcal{O}_{\mathbb{C}_p}$（完备代数闭包 $\mathbb{C}_p$ 中的闭单位球 $\{|x|_p \le 1\}$，即同时对多项式求根与 $p$-adic 极限封闭的 $\mathbb{C}$ 之 $p$-adic 对应物），$\theta_{\mathrm{Fon}}$ 便能将特征 $p$ 几何顺滑提升为模 $p^L$ 的多项式 jet（模 $p^L$ 截断的长度-$L$ 展开，类比泰勒多项式）。
+
+<div class="sidenote">
+<strong>同行评审与 Lean 4 形式化审计边界。</strong> 本文引用的经典基石（Ostrowski、Witt、Goldman–Iwahori、Bruhat–Tits、Fontaine、Bridson–Haefliger）均为经过长期检验的同行评审定理。2026 年 11–12 月的张量几何预印本（[OpenAI, 2026a](#ref-openai-2026a)–[d](#ref-openai-2026d)；其中 [2026b](#ref-openai-2026b)、[c](#ref-openai-2026c)、[d](#ref-openai-2026d) 为 12 月的算术张量几何系列）尚未完成期刊同行评审。独立多内核 Lean 4 审计（[Sutherland, 2026](#ref-sutherland-2026)）已对若干下游数论挑战包（如超越数论包及椭圆曲线 / BSD 秩相关形式化包）完成机械验证，但核心双误差张量界与同时 adelic 比较定理本身目前仍属未形式化的预印本。
+</div>
+
+这为何直指经典数论前沿？三大核心纲领——$abc$ 猜想与 Vojta 的高维丢番图高度不等式、数域 zeta 函数的广义黎曼猜想无零点区域（Dedekind ERH），以及预言椭圆曲线有理点秩及其 Tate–Shafarevich 障碍群（$\mathrm{Sha}$）有限性的 Birch–Swinnerton-Dyer（BSD）纲领——面对的都是同一个瓶颈。它们追问的本质上是同一个问题：*一个代数对象在全部有限素数上最多能累积多少局域 $p$-adic 退化，才不至于撑破它的全局阿基米德高度 $h_\infty$？* 把曲率 $-\infty$ 的 Bruhat–Tits 树几何与光滑 $L_2$ 高度装进同一本 adelic 账本，算术张量几何便将这一数论追问转化为凸谱几何问题。
+
+<AdelicLedgerFigure lang="zh" />
+
+## 参考文献
+
+### 经典同行评审基石
+
+1. <span id="ref-ostrowski-1918" class="scroll-mt-20"></span>**Ostrowski, A. (1918).** Über einige Lösungen der Funktionalgleichung $\psi(x)\cdot\psi(y)=\psi(xy)$. *Acta Mathematica* **41**, 271–284. [Project Euclid](https://projecteuclid.org/journals/acta-mathematica/volume-41/issue-none/%C3%9Cber-einige-L%C3%B6sungen-der-Funktionalgleichung-%CF%88x-%CF%88xy/10.1007/BF02422947.full)
+2. <span id="ref-witt-1937" class="scroll-mt-20"></span>**Witt, E. (1937).** Zyklische Körper und Algebren der Charakteristik $p$ vom Grad $p^n$. *Journal für die reine und angewandte Mathematik* **176**, 126–140. [EuDML](https://eudml.org/doc/149985)
+3. <span id="ref-gi-1963" class="scroll-mt-20"></span>**Goldman, O. and Iwahori, N. (1963).** The space of $\mathfrak{p}$-adic norms. *Acta Mathematica* **109**, 137–177. [Project Euclid](https://projecteuclid.org/journals/acta-mathematica/volume-109/issue-none/The-space-of-p-adic-norms/acta/1485888258.full)
+4. <span id="ref-bt-1972" class="scroll-mt-20"></span>**Bruhat, F. and Tits, J. (1972).** Groupes réductifs sur un corps local. I. Données radicielles valuées. *Publications Mathématiques de l'IHÉS* **41**, 5–251. [Numdam](https://www.numdam.org/item/PMIHES_1972__41__5_0/)
+5. <span id="ref-fontaine-1994" class="scroll-mt-20"></span>**Fontaine, J.-M. (1994).** Le corps des périodes $p$-adiques. *Astérisque* **223**, 59–101. [Numdam](https://www.numdam.org/item/AST_1994__223__59_0/)
+6. <span id="ref-bh-1999" class="scroll-mt-20"></span>**Bridson, M. R. and Haefliger, A. (1999).** *Metric Spaces of Non-Positive Curvature*. Grundlehren der mathematischen Wissenschaften **319**, Springer-Verlag.
+
+### 2026 年预印本与形式化审计
+
+7. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** *Euclidean geometry in the asymptotic spectrum of tensors*. Preprint (`openai/math`, Family 379), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026)
+8. <span id="ref-openai-2026b" class="scroll-mt-20"></span>**OpenAI (2026b).** *Arithmetic tensor geometry*. Preprint (`openai/math`, Family 382), December 11, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026)
+9. <span id="ref-openai-2026c" class="scroll-mt-20"></span>**OpenAI (2026c).** *Adelic comparison for tensors and Hodge filtrations*. Preprint (`openai/math`, Family 382), December 11, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026)
+10. <span id="ref-openai-2026d" class="scroll-mt-20"></span>**OpenAI (2026d).** *Simultaneous adelic comparison and arithmetic tensor geometry*. Preprint (`openai/math`, Family 385), December 14, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026)
+11. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland, A. V. (2026).** 2026 年多项数论 Lean 4 形式化发布包的独立多内核复验（仅依赖标准公理 $\mathcal{A}_{\mathrm{std}}$，2026 年 12 月）。[MIT Audit Pages](https://math.mit.edu/~drew/)（[ERH](https://math.mit.edu/~drew/erh/)，[BSD](https://math.mit.edu/~drew/openai-bsd/)）。注：审计覆盖特定公开的 Lean 4 挑战包，上述核心张量比较预印本本身尚未形式化。

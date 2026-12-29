@@ -19,7 +19,6 @@ export default defineConfig({
     }),
     sitemap({
       filter: (page) => {
-        if (page.endsWith('/notes/') || page.endsWith('/notes')) return false;
         if (normalizedBase !== '/' && page === new URL(normalizedBase, siteUrl).href) return false;
         return true;
       },

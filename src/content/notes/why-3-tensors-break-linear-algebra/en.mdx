@@ -1,0 +1,514 @@
+---
+title: "Why 3-Tensors Break Linear Algebra: Border Rank, Asymptotic Spectra, and Effective Rank"
+date: "2026-12-29"
+tags: ["Mathematics", "Tensor Geometry", "Linear Algebra"]
+draft: false
+order: 1
+summary: "Matrices enjoy a single rank governed by the SVD, whereas 3-tensors shatter rank into a hierarchy of invariants bridged by Strassen's asymptotic spectrum and Shannon-entropy effective rank."
+---
+
+import GhzVsWFigure from '../../../components/notes/GhzVsWFigure.astro';
+import SpectrumSandwichFigure from '../../../components/notes/SpectrumSandwichFigure.astro';
+import RenyiCounterexampleWidget from '../../../components/notes/RenyiCounterexampleWidget.astro';
+
+*Written in collaboration with Gemini Neon.*
+
+In applied mathematics, the singular value decomposition (SVD) spoils us. For matrices, every structural question—compressibility, low-rank approximation, bilinear complexity, and reducibility under two-sided linear maps—collapses onto a single integer: the matrix rank $\operatorname{rank}(M)$. Three miracles happen simultaneously for order-$2$ arrays:
+
+- **Total-order collapse**: A matrix $A$ can be obtained from $B$ by two-sided linear maps ($A = P B Q^\top$) if and only if $\operatorname{rank}(A) \le \operatorname{rank}(B)$; any two matrices are comparable.
+- **Topological closedness**: The bounded-rank set $\{M : \operatorname{rank}(M) \le r\}$ is closed (cut out by vanishing $(r+1)\times(r+1)$ minors), so a sequence of rank-$r$ matrices never converges to a matrix of rank $r + 1$.
+- **Axiomatic uniqueness**: Up to invertible basis changes and zero-padding, $\operatorname{rank}$ is the *unique* invariant that is monotone under two-sided maps, additive on block-diagonal sums, multiplicative on Kronecker products, and normalized by $\operatorname{rank}(I_r) = r$.
+
+The moment we step from order-$2$ matrices to order-$3$ tensors—viewed equivalently as $d_1 \times d_2 \times d_3$ arrays $(T_{ijk})$ or bilinear maps $(x, y) \mapsto z$,
+
+$$
+T \in \mathbb{F}^{d_1} \otimes \mathbb{F}^{d_2} \otimes \mathbb{F}^{d_3}, \qquad z_k = \sum_{i,j} T_{ijk}\, x_i y_j,
+$$
+
+all three miracles break at once. Understanding *how* they break, and how Volker Strassen's asymptotic spectrum repairs them via continuous effective rank and duality, is the gateway to modern arithmetic tensor geometry.
+
+## 1. When the SVD Stops Working: Five Notions of Rank
+
+Why care about $3$-tensor algebra at all? Consider multiplying two $n \times n$ matrices. Schoolbook multiplication takes $n^3$ scalar products—$8$ products for a $2 \times 2$ block. In 1969, [Strassen](#ref-strassen-1969) found a bilinear identity multiplying two $2 \times 2$ matrices with only $7$ scalar products; applied recursively to $2^N \times 2^N$ block matrices, that single saving ($7 < 8$) cuts runtime from $O(n^3)$ to $O(n^{2.8074})$ (exponent $\log_2 7 \approx 2.8074$). Pinning down the true **matrix multiplication exponent** $\omega$—the smallest exponent for which $n \times n$ multiplication costs $O(n^{\omega + \varepsilon})$ operations—is literally a question about the rank and asymptotic powers of a single $3$-tensor.
+
+On raw $3$-tensors, linear restriction $S \le T$ is a **preorder** (reflexive and transitive, where two tensors need not be comparable) whose mutual-restriction equivalence ($S \le T$ and $T \le S$) is precisely invertible basis changes and zero-padding. Quotienting by that equivalence equips $\mathcal{T}(\mathbb{F})$ with two operations and a partial order $\le$. Two benchmark families recur throughout—the *diagonal unit tensor* ($r$ independent scalar multiplications) and the *matrix multiplication tensor* (encoding the product of an $a\times b$ matrix with a $b\times c$ matrix, with cyclic-trace output indexing $e_{ki}$—equivalently $(XY)^\top$—making three-mode cyclic symmetry manifest):
+
+$$
+\begin{aligned}
+\langle r\rangle &:= \sum_{i=1}^r e_i^{\otimes 3} \in \mathbb{F}^{r\times r\times r}, \\
+\langle a,b,c\rangle &:= \sum_{i=1}^a \sum_{j=1}^b \sum_{k=1}^c e_{ij}\otimes e_{jk}\otimes e_{ki} \in \mathbb{F}^{ab\times bc\times ca}.
+\end{aligned}
+$$
+
+For two tensors $S$ and $T$ of shapes $a_1 \times a_2 \times a_3$ and $b_1 \times b_2 \times b_3$, respectively:
+
+- **Direct sum ($S \oplus T$)**: Places $S$ in the leading $(1,1,1)$ corner block, $T$ in the opposite $(2,2,2)$ corner block, and zeros in all six off-diagonal cross-blocks—modeling two independent bilinear tasks run in parallel (for instance, executing $x_1 y_1$ and $x_2 y_2$ side by side):
+
+  $$
+  \begin{aligned}
+  \oplus &: \mathbb{F}^{a_1 \times a_2 \times a_3} \times \mathbb{F}^{b_1 \times b_2 \times b_3} \longrightarrow \mathbb{F}^{(a_1+b_1) \times (a_2+b_2) \times (a_3+b_3)}, \\
+  \langle 1\rangle \oplus \langle 1\rangle &= e_1^{\otimes 3} + e_2^{\otimes 3} = \langle 2\rangle \in \mathbb{F}^{2 \times 2 \times 2}.
+  \end{aligned}
+  $$
+
+- **Kronecker product ($S \otimes T$)**: Multiplies entries pairwise to model recursive block nesting (nesting two $4 \times 4 \times 4$ copies of $2 \times 2$ matrix multiplication yields $4 \times 4$ matrix multiplication, while tensoring with a diagonal unit tensor $\langle m\rangle \otimes X \cong X^{\oplus m}$ spawns $m$ independent parallel copies of $X$):
+
+  $$
+  \begin{aligned}
+  \otimes &: \mathbb{F}^{a_1 \times a_2 \times a_3} \times \mathbb{F}^{b_1 \times b_2 \times b_3} \longrightarrow \mathbb{F}^{(a_1 b_1) \times (a_2 b_2) \times (a_3 b_3)}, \\
+  (S \otimes T)_{(i,i'),(j,j'),(k,k')} &= S_{ijk}\, T_{i'j'k'}, \\
+  \langle 2\rangle \otimes \langle 3\rangle &\cong \langle 6\rangle, \qquad \langle m\rangle \otimes X \cong X^{\oplus m}, \\
+  \langle 2,2,2\rangle \otimes \langle 2,2,2\rangle &\cong \langle 4,4,4\rangle \in \mathbb{F}^{16 \times 16 \times 16}.
+  \end{aligned}
+  $$
+
+- **Restriction ($S \le T$)**: Holds if there exist three linear maps acting on the three modes *(often pictured as the tensor's three **legs**)* (where each output dimension $a_m$ may be larger than, equal to, or smaller than $b_m$), written compactly as $S = (A \otimes B \otimes C)(T)$:
+
+  $$
+  \begin{gathered}
+  A \in \mathbb{F}^{a_1 \times b_1}, \qquad B \in \mathbb{F}^{a_2 \times b_2}, \qquad C \in \mathbb{F}^{a_3 \times b_3}, \\
+  S_{i'j'k'} = \sum_{i,j,k} A_{i'i} B_{j'j} C_{k'k}\, T_{ijk}.
+  \end{gathered}
+  $$
+
+  This is the order-$3$ analogue of two-sided matrix restriction $M' = A M B^\top$ for order-$2$ matrices $M, M'$ (which guarantees $\operatorname{rank}(M') \le \operatorname{rank}(M)$).
+
+Concretely, view $T$ as a black-box bilinear subroutine taking two vectors $(x, y)$ and returning $T(x, y)$. Then $S = (A \otimes B \otimes C)(T)$ is the operator identity
+
+$$
+\begin{gathered}
+T : \mathbb{F}^{b_1} \times \mathbb{F}^{b_2} \longrightarrow \mathbb{F}^{b_3}, \\
+S(u, v) = C\bigl(T(A^\top u,\, B^\top v)\bigr) \qquad (u \in \mathbb{F}^{a_1},\; v \in \mathbb{F}^{a_2}).
+\end{gathered}
+$$
+
+In other words, $S \le T$ says that a single call to a black box for $T$, wrapped only in free linear preprocessing ($A^\top, B^\top$) on the inputs and free linear postprocessing ($C$) on the output, simulates $S$ with zero additional multiplications. Three concrete instances immediately unlock everything below:
+
+- **Coordinate projection (i)**: dropping unused coordinates via a selector matrix restricts a larger diagonal tensor to a smaller one.
+- **Rank-$r$ decomposition (ii)**: taking the $\ell$-th columns of $A, B, C$ to be $u_\ell, v_\ell, w_\ell$ identifies rank-$r$ decompositions with restrictions from $\langle r\rangle$, so Strassen's $2 \times 2$ algorithm is literally $\langle 2,2,2\rangle \le \langle 7\rangle$.
+- **Folding direct sum (iii)**: summing matching coordinates folds a block-diagonal direct sum $X \oplus Y$ into the ordinary entrywise sum $X + Y$.
+
+$$
+\begin{aligned}
+\text{(i)} \quad & \langle 1\rangle \le \langle 2\rangle, & A = B = C &= \begin{pmatrix} 1 & 0 \end{pmatrix} \in \mathbb{F}^{1 \times 2}, \\
+\text{(ii)} \quad & T \le \langle r\rangle \iff T = \sum_{\ell=1}^r u_\ell \otimes v_\ell \otimes w_\ell, \\
+\text{(iii)} \quad & X + Y \le X \oplus Y, & A = B = C &= \begin{pmatrix} I & I \end{pmatrix}.
+\end{aligned}
+$$
+
+<div class="sidenote">
+
+**Conceptual trap: $X \oplus Y$ is not ordinary addition $X + Y$.** For two same-shaped tensors $X$ and $Y$, entrywise addition $X + Y$ stays inside the *same* ambient space, where cancellations can slash rank arbitrarily (for example, $T + (-T) = 0$). By contrast, $X \oplus Y$ doubles every mode dimension and places $X$ and $Y$ in disjoint blocks—the exact $3$D lift of block-diagonal matrices $\operatorname{diag}(M_1, M_2)$:
+
+$$
+\begin{gathered}
+X + Y \in \mathbb{F}^{d_1 \times d_2 \times d_3}, \qquad X \oplus Y \in \mathbb{F}^{2d_1 \times 2d_2 \times 2d_3}, \\
+\operatorname{diag}(M_1, M_2) = \begin{pmatrix} M_1 & 0 \\ 0 & M_2 \end{pmatrix}.
+\end{gathered}
+$$
+
+Even then, tensor rank can still drop strictly below $\operatorname{R}(X) + \operatorname{R}(Y)$ through cross-block reuse—a phenomenon impossible for matrices.
+
+</div>
+
+Using $\langle r\rangle$ as the order-$3$ lift of $I_r$, measuring any tensor $T$ from above (cost to build $T$) and below (diagonal yield extractable from $T$) splits matrix rank into five distinct invariants:
+
+- **Tensor rank** $\operatorname{R}(T)$: the minimum number of rank-$1$ outer products $u \otimes v \otimes w$ summing to $T$ (equivalently, the exact scalar-multiplication complexity of the bilinear map):
+
+  $$
+  \operatorname{R}(T) := \min\{r : T \le \langle r\rangle\}.
+  $$
+
+- **Border rank** $\underline{\operatorname{R}}(T)$: the smallest $r$ for which there exist polynomial vectors $u_\ell(\varepsilon), v_\ell(\varepsilon), w_\ell(\varepsilon)$ ($\ell = 1, \dots, r$) and an integer $h \ge 0$ such that
+
+  $$
+  \begin{gathered}
+  u_\ell(\varepsilon) \in \mathbb{F}[\varepsilon]^{d_1}, \qquad v_\ell(\varepsilon) \in \mathbb{F}[\varepsilon]^{d_2}, \qquad w_\ell(\varepsilon) \in \mathbb{F}[\varepsilon]^{d_3}, \\
+  \sum_{\ell=1}^r u_\ell(\varepsilon) \otimes v_\ell(\varepsilon) \otimes w_\ell(\varepsilon) = \varepsilon^h\, T + O(\varepsilon^{h+1}).
+  \end{gathered}
+  $$
+
+  Over $\mathbb{R}$ or $\mathbb{C}$, dividing by $\varepsilon^h$ exhibits a curve $T(\varepsilon) = T + O(\varepsilon)$ of rank-$\le r$ tensors converging to $T$ as $\varepsilon \to 0$; keeping $\varepsilon^h$ on the right makes the same definition work purely algebraically over finite fields (such as $\mathbb{F}_2$) where no real limit $\varepsilon \to 0$ exists. *Intuition*: unlike matrices—where vanishing minors keep bounded-rank sets closed so $\underline{\operatorname{R}} = \operatorname{R}$—for $3$-tensors, $r$ rank-$1$ terms with $O(\varepsilon^{-h})$ amplitudes can cancel their leading giants and leave behind a higher-rank "derivative" tensor $T$ on the topological *border* of the rank-$\le r$ set (just as a finite difference approaches a tangent vector; see $W$ in Section 2).
+
+- **Subrank** $\operatorname{Q}(T)$: the largest number of independent scalar multiplications extractable from a single copy of $T$:
+
+  $$
+  \operatorname{Q}(T) := \max\{q : \langle q\rangle \le T\}.
+  $$
+
+- **Asymptotic rank** and **asymptotic subrank**: Unlike matrices—where Kronecker powers scale rigidly as $\operatorname{rank}(M^{\otimes N}) = \operatorname{rank}(M)^N$—recursively nesting $3$-tensors into larger block problems (such as $\langle 2,2,2\rangle^{\otimes N} \cong \langle 2^N, 2^N, 2^N\rangle$) can strictly beat single-copy scaling, so the $N$-th-root limit captures the true steady-state per-copy cost and yield. Because $\operatorname{R}$ is submultiplicative and $\operatorname{Q}$ is supermultiplicative and bounded per copy by the ambient dimension $d_1$, Fekete's lemma guarantees that both limits exist and coincide with the infimum and supremum:
+
+  $$
+  \begin{aligned}
+  \widetilde{\operatorname{R}}(T) &:= \lim_{N \to \infty} \operatorname{R}(T^{\otimes N})^{1/N} = \inf_{N \ge 1} \operatorname{R}(T^{\otimes N})^{1/N}, \\
+  \widetilde{\operatorname{Q}}(T) &:= \lim_{N \to \infty} \operatorname{Q}(T^{\otimes N})^{1/N} = \sup_{N \ge 1} \operatorname{Q}(T^{\otimes N})^{1/N}.
+  \end{aligned}
+  $$
+
+We also retain three matrix shadows—the **flattening ranks** $\operatorname{R}_1(T), \operatorname{R}_2(T), \operatorname{R}_3(T)$—obtained by reshaping $T$ along each mode $j \in \{1,2,3\}$ into a matrix $T_{(j)}$ and taking its ordinary matrix rank:
+
+$$
+\operatorname{R}_j(T) := \operatorname{rank}\!\bigl(T_{(j)}\bigr), \qquad T_{(j)} \in \mathbb{F}^{d_j \times \prod_{m \neq j} d_m}.
+$$
+
+To see linear algebra fracture in the smallest possible format ($2 \times 2 \times 2$), compare the diagonal **GHZ tensor** $\langle 2\rangle$ with the **$W$-tensor**:[^ghz-w]
+
+$$
+\begin{aligned}
+\langle 2\rangle &= e_0 \otimes e_0 \otimes e_0 + e_1 \otimes e_1 \otimes e_1, \\
+W &= e_1 \otimes e_0 \otimes e_0 + e_0 \otimes e_1 \otimes e_0 + e_0 \otimes e_0 \otimes e_1.
+\end{aligned}
+$$
+
+All three matrix flattenings of both tensors have rank $2$; from the perspective of SVD, $\langle 2\rangle$ and $W$ are indistinguishable.
+
+<GhzVsWFigure lang="en" />
+
+Why does $\operatorname{R}(W) = 3$ hold over every field? If $W$ were a sum of two rank-$1$ tensors, its two linearly independent mode-$3$ slices would lie in a $2$-dimensional matrix span containing two independent singular (rank-$1$) matrices:
+
+$$
+W = u_1 \otimes v_1 \otimes w_1 + u_2 \otimes v_2 \otimes w_2 \implies M_0, M_1 \in \operatorname{span}\{u_1 v_1^\top,\, u_2 v_2^\top\}.
+$$
+
+Yet for the matrix pencil (linear family $a M_0 + b M_1$) formed by the actual mode-$3$ slices of $W$,
+
+$$
+M_0 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad M_1 = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, \qquad \det(a M_0 + b M_1) = -a^2,
+$$
+
+the determinant vanishes only when $a = 0$, so $M_1$ is up to scaling the *sole* rank-$1$ matrix in the pencil—a contradiction. Together with Strassen's asymptotic analysis (Section 4), writing $h(p)$ for binary Shannon entropy—so $2^{h(p)}$ counts the effective number of binary outcomes on a bit scale—$W$ separates four invariant levels cleanly:
+
+$$
+\begin{gathered}
+h(p) := -p\log_2 p - (1-p)\log_2(1-p), \\
+\operatorname{Q}(W) = 1 < \widetilde{\operatorname{Q}}(W) = 2^{h(1/3)} \approx 1.8899 < \widetilde{\operatorname{R}}(W) = \underline{\operatorname{R}}(W) = 2 < \operatorname{R}(W) = 3.
+\end{gathered}
+$$
+
+<div class="sidenote">
+
+**Conceptual trap: subrank can jump strictly under tensor powers.** On the $4 \times 4 \times 4$ matrix multiplication tensor $\langle 2,2,2\rangle$, all three flattenings have rank $4$, yet $\operatorname{Q}(\langle 2,2,2\rangle) = 2 < 4 = \widetilde{\operatorname{Q}}(\langle 2,2,2\rangle)$ over every field ([Strassen, 1987](#ref-strassen-1987)): reaching $4$ on one copy would force the three linear maps on $\mathbb{F}^4$ to be invertible, implying $\langle 2,2,2\rangle \cong \langle 4\rangle$ and contradicting $\operatorname{R}(\langle 2,2,2\rangle) = 7 \neq 4$. Even allowing degenerations—an $\varepsilon \to 0$ polynomial limiting restriction, just like border rank—raises the *border subrank* $\underline{\operatorname{Q}}(T)$ (the largest $q$ attainable this way) only to $\underline{\operatorname{Q}}(\langle 2,2,2\rangle) = 3$:
+
+$$
+\begin{gathered}
+\varepsilon^h \langle q\rangle + O(\varepsilon^{h+1}) = \bigl(A(\varepsilon) \otimes B(\varepsilon) \otimes C(\varepsilon)\bigr)(T), \\
+\operatorname{Q}(\langle 2,2,2\rangle) = 2 < \underline{\operatorname{Q}}(\langle 2,2,2\rangle) = 3 < \widetilde{\operatorname{Q}}(\langle 2,2,2\rangle) = 4.
+\end{gathered}
+$$
+
+Only across high tensor powers does cooperative extraction unlock the full asymptotic subrank $4$.
+
+</div>
+
+## 2. Border Rank and the Schönhage–Bini Asymptotic Miracle
+
+Section 1 split matrix rank into five distinct invariants, leaving a sharp algorithmic question: can limiting approximations and multi-copy powers actually save exact arithmetic? The **Schönhage–Bini asymptotic miracle** delivers a two-part yes: Bini's interpolation turns any $\varepsilon \to 0$ border-rank approximation into exact arithmetic across high tensor powers at zero asymptotic overhead, and Schönhage's direct-sum packing converts joint savings on disjoint rectangular blocks into faster square matrix multiplication. Both breakthroughs begin with how border rank strictly undercuts exact rank on our toy example $W$.
+
+Although $W$ cannot be written *exactly* as two rank-$1$ tensors, we can approach it arbitrarily closely with just two rank-$1$ terms by taking a finite difference along a curve:
+
+$$
+\begin{aligned}
+\frac{1}{\varepsilon}\Big((e_0 + \varepsilon e_1)^{\otimes 3} - e_0^{\otimes 3}\Big) &= W + \varepsilon\,(e_1 \otimes e_1 \otimes e_0 + e_1 \otimes e_0 \otimes e_1 \\
+&\qquad + e_0 \otimes e_1 \otimes e_1) + \varepsilon^2 e_1^{\otimes 3} = W + O(\varepsilon).
+\end{aligned}
+$$
+
+Thus $\underline{\operatorname{R}}(W) = 2 < 3 = \operatorname{R}(W)$, demonstrating that $\{T : \operatorname{R}(T) \le 2\}$ is not topologically closed.
+
+At first glance, border rank looks like a numerical-analysis curiosity: taking $\varepsilon \to 0$ divides by $\varepsilon$, which is catastrophic in finite precision. [Bini (1980)](#ref-bini-1980) proved the opposite—asymptotically, border rank costs *nothing* extra in exact arithmetic:
+
+- **Bini's interpolation miracle ($\widetilde{\operatorname{R}}(T) \le \underline{\operatorname{R}}(T)$)**: Suppose $r$ polynomial rank-$1$ terms produce $\varepsilon^h T + O(\varepsilon^{h+1})$, with each factor truncated to degree at most $h$. Raising this identity to the $N$-th tensor power produces a degree-$3Nh$ polynomial $P(\varepsilon)$ whose every scalar evaluation $P(\lambda)$ has exact tensor rank at most $r^N$. Over any field with at least $3Nh + 1$ elements, Vandermonde polynomial interpolation extracts the exact coefficient $T^{\otimes N}$ as a linear combination of $3Nh + 1 = O(N)$ evaluations:
+
+  $$
+  P(\varepsilon) = \varepsilon^{Nh}\, T^{\otimes N} + O(\varepsilon^{Nh+1}) \implies \operatorname{R}(T^{\otimes N}) \le (3Nh + 1)\,r^N = 2^{o(N)} r^N.
+  $$
+
+  Over tiny finite fields such as $\mathbb{F}_2$, splitting each mode's factor by degree and summing over all nonnegative integer triples $d_1 + d_2 + d_3 = Nh$ (counted by the binomial coefficient below) extracts $T^{\otimes N}$ with only quadratic overhead:
+
+  $$
+  \operatorname{R}(T^{\otimes N}) \le \binom{Nh+2}{2}\, r^N = O(N^2)\, r^N.
+  $$
+
+  Taking $N$-th roots annihilates the polynomial factor, yielding $\widetilde{\operatorname{R}}(T) \le \underline{\operatorname{R}}(T)$.
+
+In particular, the matrix multiplication exponent is governed identically by exact rank and border rank:
+
+$$
+\omega(\mathbb{F}) := \inf\big\{\tau : \operatorname{R}(\langle n,n,n\rangle) = O(n^\tau)\big\} = \log_2 \widetilde{\operatorname{R}}(\langle 2,2,2\rangle).
+$$
+
+At first sight, saving multiplications on a disjoint bundle of separate rectangular products looks useless for computing a single square matrix product—until high tensor powers turn disjoint sums into a huge pool of identical blocks that wire into one giant square product. [Schönhage (1981)](#ref-schonhage-1981) crystallized this into his **asymptotic sum inequality ($\tau$-theorem)**:
+
+$$
+\underline{\operatorname{R}}\!\left(\bigoplus_{i=1}^s \langle m_i, n_i, p_i\rangle\right) \le r \implies \sum_{i=1}^s (m_i n_i p_i)^{\omega(\mathbb{F})/3} \le r.
+$$
+
+The applied-math intuition is a classic **block-choice / large-deviations** (type-counting) argument. Taking the $N$-th tensor power of the direct sum expands into $s^N$ disjoint matrix-multiplication blocks. Let $\Delta_{s-1}$ denote the $(s-1)$-dimensional probability simplex—vectors $q = (q_1, \dots, q_s)$ of $s$ nonnegative probabilities summing to $1$—and write $H(q)$ for Shannon entropy. Grouping blocks by empirical frequency $q \in \Delta_{s-1}$ isolates $M$ identical copies of one rectangular product $\langle A, B, C\rangle$ of volume $L := ABC$, where Stirling's approximation gives the exponential type count $M = 2^{N(H(q) - o(1))}$:
+
+$$
+\begin{aligned}
+H(q) &:= -\sum_{i=1}^s q_i \log_2 q_i, \\
+M &= \binom{N}{N q_1,\dots,N q_s} = 2^{N(H(q) - o(1))}, \\
+L &:= ABC = \prod_{i=1}^s (m_i n_i p_i)^{N q_i}.
+\end{aligned}
+$$
+
+Because cycling the three modes preserves border rank, rewriting the $M$-fold direct sum via $\langle M\rangle \otimes X \cong X^{\oplus M}$ and tensoring it with its two cyclic permutations symmetrizes the block into $\langle M^3\rangle \otimes \langle L, L, L\rangle$ of border rank at most $r^{3N}$:
+
+$$
+\begin{aligned}
+\bigoplus_{t=1}^M \langle A, B, C\rangle &\cong \langle M\rangle \otimes \langle A, B, C\rangle, \\
+\langle M\rangle^{\otimes 3} \otimes \langle A, B, C\rangle \otimes \langle B, C, A\rangle \otimes \langle C, A, B\rangle &\cong \langle M^3\rangle \otimes \langle L, L, L\rangle.
+\end{aligned}
+$$
+
+Now self-bootstrap: by definition of $\omega$, picking the **largest** $K$ with $K^{\omega + o(1)} \le M^3$ gives a $K \times K$ outer algorithm using at most $M^3$ scalar slots ($\langle K, K, K\rangle \le \langle M^3\rangle$). Plugging the $M^3$ independent $\langle L, L, L\rangle$ blocks into those slots wires everything into one giant $KL \times KL$ block product $\langle KL, KL, KL\rangle$ of border rank at most $r^{3N}$, so Bini's theorem yields
+
+$$
+\begin{aligned}
+K^{\omega + o(1)} \le M^3 &\implies \langle K, K, K\rangle \le \langle M^3\rangle, \\
+\langle KL, KL, KL\rangle &\cong \langle K, K, K\rangle \otimes \langle L, L, L\rangle \le \langle M^3\rangle \otimes \langle L, L, L\rangle, \\
+(KL)^\omega &\approx M^3 L^\omega \le r^{3N}.
+\end{aligned}
+$$
+
+Dividing the base-$2$ logarithm by $3N$ and maximizing over $q \in \Delta_{s-1}$ via the **Gibbs variational identity**—the entropy-regularized log-sum-exp identity converting a sum over components into a maximum over distributions $q$, attained at Boltzmann weights $q_i^*$ proportional to each block's volume to the power $\omega/3$ (shown below)—yields
+
+$$
+\begin{gathered}
+\max_{q \in \Delta_{s-1}} \left[H(q) + \frac{\omega}{3}\sum_{i=1}^s q_i \log_2(m_i n_i p_i)\right] = \log_2\!\sum_{i=1}^s (m_i n_i p_i)^{\omega/3} \le \log_2 r, \\
+q_i^* \propto (m_i n_i p_i)^{\omega/3}.
+\end{gathered}
+$$
+
+The payoff is startling. Schönhage constructed a border-rank-$17$ degeneration of $\langle 4,1,4\rangle \oplus \langle 1,9,1\rangle$. Individually, both blocks are trivial ($\operatorname{R}(\langle 4,1,4\rangle) = 16$ and $\operatorname{R}(\langle 1,9,1\rangle) = 9$, giving zero speedup on their own), yet packing them saves $8$ multiplications and plugs directly into the $\tau$-theorem:
+
+$$
+16^{\omega/3} + 9^{\omega/3} \le 17 \implies \omega < 2.5480,
+$$
+
+far sharper than [Strassen's (1969)](#ref-strassen-1969) famous $7$-product bound $\log_2 7 \approx 2.8074$.
+
+## 3. Strassen's Asymptotic Spectrum: Duality as Generalized Shadow Prices
+
+Border rank and direct-sum packing deliver surprising *upper bounds* on asymptotic complexity, leaving the flip side wide open: what certifies *lower bounds*, and when can many copies of $T$ simulate many copies of $S$? Strassen's answer replaces single-copy rank with an entire **asymptotic spectrum** of positive valuations acting like **shadow prices** on tensor resources—measuring how much resource value every tensor carries under direct sums and tensor powers. Just as linear-programming duality pairs primal costs with dual prices, maximizing and minimizing these shadow prices yields an exact **minimax duality** pinning down both $\widetilde{\operatorname{Q}}(T)$ and $\widetilde{\operatorname{R}}(T)$.
+
+To make this precise, formalize asymptotic convertibility by writing $S \lesssim T$ (**asymptotic restriction**) if there exists a subexponential overhead sequence $(r_N)$ such that
+
+$$
+S^{\otimes N} \le \langle r_N\rangle \otimes T^{\otimes N} \qquad \bigl(r_N = 2^{o(N)},\; \forall\, N \ge 1\bigr).
+$$
+
+Since single-copy rank loses additivity and multiplicativity, [Strassen (1988)](#ref-strassen-1988) inverted the problem axiomatically. Instead of forcing one rank to do everything, collect *every* functional $\phi : \mathcal{T}(\mathbb{F}) \to \mathbb{R}_{\ge 0}$ that obeys the four defining axioms of matrix rank:
+
+1. **Monotonicity**: $S \le T \implies \phi(S) \le \phi(T)$.
+2. **Direct-sum additivity**: $\phi(S \oplus T) = \phi(S) + \phi(T)$.
+3. **Kronecker multiplicativity**: $\phi(S \otimes T) = \phi(S)\,\phi(T)$.
+4. **Normalization**: $\phi(\langle r\rangle) = r$ for every $r \in \mathbb{N}$.
+
+This collection is **Strassen's asymptotic spectrum** $\Delta(\mathcal{T}(\mathbb{F}))$ (not to be confused with the probability simplex $\Delta_{s-1}$ above). For matrices, $\Delta(\mathcal{T}_2(\mathbb{F})) = \{\operatorname{rank}\}$ is a single point. For $3$-tensors, $\Delta(\mathcal{T}(\mathbb{F}))$ is a rich compact Hausdorff space—compactness guarantees that every continuous evaluation $\phi \mapsto \phi(T)$ actually attains its minimum and maximum, while the Hausdorff property ensures distinct spectral points can be separated—containing the three flattening ranks $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3$ as corners. Strassen's duality theorem proves that this space completely characterizes asymptotic convertibility:
+
+$$
+S \lesssim T \iff \forall \phi \in \Delta(\mathcal{T}(\mathbb{F})),\quad \phi(S) \le \phi(T).
+$$
+
+The four axioms immediately imply *weak duality*—every $\phi \in \Delta(\mathcal{T})$ is trapped between $\widetilde{\operatorname{Q}}(T)$ and $\widetilde{\operatorname{R}}(T)$:
+
+$$
+\begin{aligned}
+T^{\otimes N} \le \langle r\rangle &\implies \phi(T)^N = \phi(T^{\otimes N}) \le \phi(\langle r\rangle) = r \implies \phi(T) \le \widetilde{\operatorname{R}}(T), \\
+\langle q\rangle \le T^{\otimes N} &\implies q = \phi(\langle q\rangle) \le \phi(T^{\otimes N}) = \phi(T)^N \implies \widetilde{\operatorname{Q}}(T) \le \phi(T).
+\end{aligned}
+$$
+
+Comparing $\langle q\rangle \lesssim T^{\otimes k}$ and $T^{\otimes k} \lesssim \langle r\rangle$ across integers $q, r, k \ge 1$ (whose roots $q^{1/k}, r^{1/k}$ are dense in $\mathbb{R}_{\ge 1}$), Strassen's theorem upgrades weak duality to zero-gap *strong duality*—the **minimax duality sandwich** governing every $3$-tensor $T$:
+
+$$
+\operatorname{Q}(T) \le \widetilde{\operatorname{Q}}(T) = \min_{\phi \in \Delta(\mathcal{T})} \phi(T) \le \phi(T) \le \max_{\phi \in \Delta(\mathcal{T})} \phi(T) = \widetilde{\operatorname{R}}(T) \le \underline{\operatorname{R}}(T) \le \operatorname{R}(T).
+$$
+
+<SpectrumSandwichFigure lang="en" />
+
+Through the lens of convex optimization, taking base-$2$ logarithms turns every spectral point into a **logarithmic shadow price** that is additive under tensor powers and monotone under restrictions:
+
+$$
+L_\phi(T) := \log_2 \phi(T), \qquad L_\phi(T^{\otimes N}) = N\,L_\phi(T).
+$$
+
+Strassen's duality theorem is a multiplicative nonlinear analogue on tensor algebra of **Farkas' lemma**—the linear-programming duality certificate stating that any infeasible linear system admits a separating dual price vector. Here, any infeasible asymptotic conversion $S \not\lesssim T$ is certified by a separating shadow price $\phi \in \Delta(\mathcal{T})$ with $\phi(S) > \phi(T)$ (see [Wigderson and Zuiddam, 2023](#ref-wz-2023), for a modern exposition). Crucially, however, Strassen's existence proof relies on the non-constructive choice axiom **Zorn's Lemma**: it guarantees that an optimal witness $\phi^* \in \Delta(\mathcal{T})$ attaining $\phi^*(\langle 2,2,2\rangle) = 2^\omega$ exists, without handing us an explicit formula to evaluate concrete lower bounds on $\omega$ or upper bounds on $\widetilde{\operatorname{Q}}(W)$!
+
+## 4. Explicit Spectral Points: Support Functionals, Quantum Functionals, and Why Only Shannon Entropy Survives
+
+Zorn's Lemma guarantees that optimal shadow prices exist, but how do we actually write one down? The only explicit spectral points we have so far—the three flattening ranks $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3 \in \Delta(\mathcal{T})$—are too blunt, returning $(2, 2, 2)$ on both $\langle 2\rangle$ and $W$. In this section we build continuous spectral points interpolating *between* the three modes via two explicit families—Strassen's combinatorial **support functionals** $\zeta^\theta$ and the complex analytic **quantum functionals** $F^\theta$—and prove **why only Shannon entropy survives** the spectrum's direct-sum additivity axiom.
+
+The key is to lift a matrix's nonzero singular values $(\sigma_i)$ into a probability distribution $p$ of normalized squared singular values, replacing the discrete support count $|\operatorname{supp}(p)| = \operatorname{rank}(M)$ by the smooth **continuous effective rank** $2^{H(p)}$ (with Shannon entropy $H(p)$), which recovers $r$ on uniform spectra and multiplies cleanly on product distributions:
+
+$$
+\begin{gathered}
+p_i := \frac{\sigma_i^2}{\|M\|_F^2}, \qquad \operatorname{rank}(M) = |\operatorname{supp}(p)| \;\rightsquigarrow\; 2^{H(p)}, \\
+2^{H(p \otimes q)} = 2^{H(p)}\, 2^{H(q)}.
+\end{gathered}
+$$
+
+Fixing a nonnegative weight vector $\theta = (\theta_1, \theta_2, \theta_3) \in \Delta_2$ ($\theta_1 + \theta_2 + \theta_3 = 1$) gives two complementary constructions:
+
+- **Support functional $\zeta^\theta$ ([Strassen, 1991](#ref-strassen-1991); arbitrary field $\mathbb{F}$)**: Given a basis representation of $T$, place a probability distribution $P$ on its nonzero coordinates $\operatorname{supp}(T) = \{(i,j,k) : T_{ijk} \neq 0\}$ with axis marginals $P_1, P_2, P_3$, maximize the weighted marginal entropy, and minimize over all local basis changes $g = (g_1, g_2, g_3)$ in $\operatorname{GL}_{d_1} \times \operatorname{GL}_{d_2} \times \operatorname{GL}_{d_3}$ (where $\operatorname{GL}_d$ is the group of invertible $d \times d$ matrices). In a fixed basis, maximizing over $P$ measures how widely a support distribution can spread across all three axes (hitting $\log_2 r$ on $\langle r\rangle$); because a sloppy basis artificially densifies $\operatorname{supp}(g \cdot T)$, the outer infimum over $g$ strips away that fake density:
+
+  $$
+  \begin{aligned}
+  H_\theta(\operatorname{supp}(T)) &:= \max_{P} \sum_{m=1}^3 \theta_m H(P_m), \\
+  \zeta^\theta(T) &:= \inf_{g \in \operatorname{GL}_{d_1} \times \operatorname{GL}_{d_2} \times \operatorname{GL}_{d_3}} 2^{H_\theta(\operatorname{supp}(g \cdot T))}.
+  \end{aligned}
+  $$
+
+  Universally, $\zeta^\theta$ is monotone and submultiplicative (so $\widetilde{\operatorname{Q}}(T) \le \zeta^\theta(T)$ for all $T$). However, it is only guaranteed to be strictly $\otimes$-multiplicative on **tight** tensors—those whose nonzero support lies on a single additive hyperplane slice after relabeling coordinates (formally, admitting a basis with *injective* integer labelings $\alpha_1, \alpha_2, \alpha_3$ satisfying $\alpha_1(i) + \alpha_2(j) + \alpha_3(k) = 0$ on the support, such as $W$ and $\langle a,b,c\rangle$).
+
+- **Quantum functional $F^\theta$ ([Christandl, Vrana, and Zuiddam, 2023](#ref-cvz-2023); over $\mathbb{C}$)**: Instead of coordinate sparsity, optimize over unit-norm tensors $v$ ($\|v\|_F = 1$) in the $\operatorname{GL}^3$-orbit closure $\overline{\operatorname{GL}^3 \cdot T^{\otimes n}}$—the limit closure of all tensors reachable from $T^{\otimes n}$ via invertible mode-wise basis changes, which automatically includes singular linear projections and $\varepsilon \to 0$ degenerations. Unfolding $v$ along mode $m$ produces a matrix $v_{(m)}$ whose *reduced density matrix* $\rho_m(v) = v_{(m)} v_{(m)}^\dagger$ (with $^\dagger$ the conjugate transpose) is simply the normalized mode-$m$ Gram matrix; its eigenvalues are the squared singular values of $v_{(m)}$, so its *von Neumann entropy* $S(\rho_m(v)) = -\operatorname{tr}(\rho_m \log_2 \rho_m)$ is nothing more than the ordinary Shannon entropy of those eigenvalues. Notice why the outer optimization flips from an infimum to a supremum: whereas a sloppy basis inflates boolean sparsity, skewing or stretching a tensor concentrates its flattening singular values and *lowers* $S(\rho_m(v))$, so taking the supremum over unit states $v$ searches for the best simultaneous three-way whitening. Taking the Fekete-regularized limit yields
+
+  $$
+  \begin{aligned}
+  \rho_m(v) &:= v_{(m)} v_{(m)}^\dagger, \qquad S\bigl(\rho_m(v)\bigr) = -\operatorname{tr}(\rho_m \log_2 \rho_m), \\
+  F^\theta(T) &:= \lim_{n \to \infty} \sup_{\substack{v \in \overline{\operatorname{GL}^3 \cdot T^{\otimes n}} \\ \|v\|_F = 1}} \prod_{m=1}^3 \left(2^{\,S(\rho_m(v))}\right)^{\theta_m / n}.
+  \end{aligned}
+  $$
+
+  Product states $v_1 \otimes v_2$ give trivial supermultiplicativity (ensuring the Fekete limit exists), while [Christandl, Vrana, and Zuiddam (2023)](#ref-cvz-2023) prove the deep submultiplicativity and $\oplus$-additivity that remove the tightness restriction completely: every $F^\theta$ is a genuine universal point in $\Delta(\mathcal{T}(\mathbb{C}))$, coinciding with $\zeta^\theta$ on tight tensors like $W$ and $\langle a,b,c\rangle$.
+
+<div class="sidenote">
+
+**Conceptual trap: $\theta \in \Delta_2$ is an observer-chosen rubric, not a property of $T$.** There is a *two-layer* optimization here. In the **inner layer**, for a fixed rubric $\theta$, we solve a constrained convex problem over the feasible marginal spectra of $T$ to find the optimal distribution $P^*(\theta)$ (or $\operatorname{GL}^3$-orbit closure marginal spectrum), outputting one valid spectral value $F^\theta(T) \in [\widetilde{\operatorname{Q}}(T), \widetilde{\operatorname{R}}(T)]$. In the **outer layer**, we choose whichever $\theta \in \Delta_2$ best serves our goal—tightening upper bounds on $\widetilde{\operatorname{Q}}(T)$ or raising lower bounds on $\widetilde{\operatorname{R}}(T)$:
+
+$$
+\begin{gathered}
+\widetilde{\operatorname{Q}}(T) \le \min_{\theta \in \Delta_2} F^\theta(T), \\
+\max_{\theta \in \Delta_2} F^\theta(T) \le \widetilde{\operatorname{R}}(T).
+\end{gathered}
+$$
+
+In short, each fixed $\theta$ delivers a valid shadow price, and scanning $\theta$ across the probability simplex $\Delta_2$ tightens both ends of the minimax bracket.
+
+</div>
+
+From an applied-math perspective, $F^\theta$ is **three-way Sinkhorn joint effective rank**—a $3$-tensor analogue of Sinkhorn scaling, which iteratively rescales rows and columns (here all three modes) to balance marginals toward uniformity. For a matrix, left and right singular values are identical, and invertible whitening ($\operatorname{GL}^2$) equalizes all nonzero singular values to $1/\sqrt{r}$, collapsing the effective rank right back to ordinary $\operatorname{rank}$. For a $3$-tensor, whitening one mode can skew the other two. On $\langle 2\rangle = e_{000} + e_{111}$, placing weights $(1/2, 1/2)$ on the two diagonal entries simultaneously makes all three marginals uniform $(1/2, 1/2)$, giving $F^\theta(\langle 2\rangle) = 2$. On $W = e_{100} + e_{010} + e_{001}$, assigning weights $(p_1, p_2, p_3)$ yields binary marginals $(1-p_m, p_m)$ along mode $m$; because $p_1 + p_2 + p_3 = 1$, all three legs *cannot* hit $1/2$ simultaneously! At the symmetric rubric $\theta = (1/3, 1/3, 1/3)$, concavity forces $p^* = (1/3, 1/3, 1/3)$, immediately separating $W$ from $\langle 2\rangle$:
+
+$$
+F^{(1/3,1/3,1/3)}(W) = \zeta^{(1/3,1/3,1/3)}(W) = 2^{h(1/3)} = \frac{3}{2^{2/3}} \approx 1.8899 < 2.
+$$
+
+Moreover, [Strassen (1991)](#ref-strassen-1991) established the matching lower bound for every tight tensor, pinning down the exact asymptotic subrank of $W$:
+
+$$
+\widetilde{\operatorname{Q}}(T) = \min_{\theta \in \Delta_2} \zeta^\theta(T) \implies \widetilde{\operatorname{Q}}(W) = 2^{h(1/3)}.
+$$
+
+### Why Only Rényi Order $q \to 1$ Survives
+
+Applied mathematicians and random-matrix theorists routinely use other spectral effective ranks from the **Rényi-$q$ family**—including the **collision rank** ($q = 2$) and the **stable rank** ($q \to \infty$). Here $M$ is the flattened matrix, $\rho$ is its normalized Gram matrix whose eigenvalues $\lambda_i$ sum to $1$, and $\|M\|_2$ denotes its spectral (operator) norm (largest singular value):
+
+$$
+\begin{gathered}
+\rho := \frac{M M^\dagger}{\|M\|_F^2}, \qquad r_q(\rho) := \left(\sum_i \lambda_i^q\right)^{\frac{1}{1-q}}, \\
+r_1(\rho) := \lim_{q \to 1} r_q(\rho) = 2^{S(\rho)}, \\
+r_2(\rho) = \left(\sum_i \lambda_i^2\right)^{-1}, \qquad r_\infty(\rho) = \lambda_{\max}^{-1} = \frac{\|M\|_F^2}{\|M\|_2^2} \quad \bigl(\|M\|_2 = \sigma_{\max}(M)\bigr).
+\end{gathered}
+$$
+
+Why does Strassen's spectrum force us to pick $q \to 1$ (Shannon / von Neumann entropy)?
+
+Because **only $q \to 1$ satisfies $\oplus$-additivity**. Consider the candidate functional at $\theta = (1/3, 1/3, 1/3)$,
+
+$$
+\Phi_q(X) := \sup_{\substack{v \in \overline{\operatorname{GL}^3 \cdot X} \\ \|v\|_F = 1}} \prod_{m=1}^3 r_q(\rho_m(v))^{1/3},
+$$
+
+tested on two asymmetric **two-mode wires** (each simply an identity matrix linking two modes with a trivial $1$-dimensional third mode): $S = \langle 2,1,1\rangle$ (flattening ranks $(2,1,2)$) and $T = \langle 1,2,1\rangle$ (flattening ranks $(2,2,1)$). For *every* $q \in (0, \infty]$, uniform block states evaluate both wires identically, so any additive spectral point must hit their sum on $S \oplus T$:
+
+$$
+\Phi_q(S) = \Phi_q(T) = (2 \cdot 1 \cdot 2)^{1/3} = 2^{2/3}, \qquad \Phi_q(S) + \Phi_q(T) = 2 \cdot 2^{2/3} = 2^{5/3} \approx 3.1748.
+$$
+
+On the direct sum $S \oplus T$, the balanced state $v$ (which maximizes $\Phi_q$ over all block weights for every $q$) has block-diagonal reduced density matrices $\rho_m(v)$:
+
+$$
+v = \frac{1}{\sqrt{2}}\, v_S \oplus \frac{1}{\sqrt{2}}\, v_T, \qquad \rho_m(v) = \frac{1}{2}\,\rho_m(v_S) \oplus \frac{1}{2}\,\rho_m(v_T).
+$$
+
+On mode $1$, both blocks are $2$-dimensional uniform, giving $(1/4, 1/4, 1/4, 1/4)$ ($r_q(\rho_1) = 4$), while on modes $2$ and $3$, a $1$-dimensional block combines with a $2$-dimensional uniform block to give $(1/2, 1/4, 1/4)$, yielding
+
+$$
+\Phi_q(S \oplus T) = 4^{1/3} \cdot r_q\!\left(\tfrac12, \tfrac14, \tfrac14\right)^{2/3}.
+$$
+
+<RenyiCounterexampleWidget lang="en" />
+
+Dragging $q$ across the slider exposes the sharp phase transition at $q = 1$:
+
+- **For $q < 1$**: $r_q(1/2, 1/4, 1/4) > 2\sqrt{2}$, so $\Phi_q(S \oplus T) > \Phi_q(S) + \Phi_q(T)$ is strictly **superadditive**—and remains superadditive even in the $n \to \infty$ tensor-power limit (since the product state $v^{\otimes n}$ already achieves $\Phi_q(S \oplus T)$ per copy inside the supremum), disqualifying every $q < 1$ from $\Delta(\mathcal{T})$.
+- **For $q > 1$**: $r_q(1/2, 1/4, 1/4) < 2\sqrt{2}$, so $\Phi_q$ is strictly **subadditive** on a single copy (stable rank $q \to \infty$ drops all the way to $2^{4/3} \approx 2.5198$). Taking tensor powers alone does not fix this, since unsmoothed Rényi rank is scale-invariant under tensor powers:
+
+  $$
+  r_q(\rho^{\otimes n})^{1/n} = r_q(\rho).
+  $$
+
+  Rather, optimizing over the $\operatorname{GL}^3$-orbit closure of $X^{\otimes n}$ lets us project onto a flat typical block: keeping only the balanced $k = n/2$ layer of $(S \oplus T)^{\otimes n}$ leaves roughly $2^n$ identical copies of $S^{\otimes n/2} \otimes T^{\otimes n/2}$ with flat marginal spectra of sizes roughly $4^n$, $(2\sqrt{2})^n$, and $(2\sqrt{2})^n$, forcing every $q > 1$ to evaluate identically to the $q = 1$ limit:
+
+  $$
+  \bigl(4^n \cdot (2\sqrt{2})^n \cdot (2\sqrt{2})^n\bigr)^{1/(3n)} = \bigl(4 \cdot 2\sqrt{2} \cdot 2\sqrt{2}\bigr)^{1/3} = 2^{5/3}.
+  $$
+
+- **At $q \to 1$**: By the Shannon entropy chain rule—$1$ bit to choose the block plus the average of the two blocks' internal entropies—equal-weight mixing of two orthogonal blocks multiplies the geometric mean of their effective ranks by $2$. Whereas $q < 1$ over-weights small eigenvalues and $q > 1$ over-weights the largest one, Shannon entropy hits the additive target with zero error:
+
+  $$
+  \begin{gathered}
+  r_1\!\left(\tfrac12 \rho_S \oplus \tfrac12 \rho_T\right) = 2\sqrt{r_1(\rho_S)\, r_1(\rho_T)}, \\
+  r_1\!\left(\tfrac12, \tfrac14, \tfrac14\right) = 2^{3/2} = 2\sqrt{2} \implies \Phi_1(S \oplus T) = 4^{1/3} \cdot 2 = 2^{5/3}.
+  \end{gathered}
+  $$
+
+## 5. The Square-Matrix Barrier and a Bridge to Geometric Shadow Prices
+
+Section 4 solved the constructibility problem over $\mathbb{C}$: the quantum functionals $F^\theta$ give explicit, universal shadow prices that even pin down $\widetilde{\operatorname{Q}}(W)$ exactly. The natural next test is our flagship benchmark from Section 1—square matrix multiplication $\langle n,n,n\rangle$—to see whether $F^\theta$ can prove a nontrivial lower bound on $\omega$. Instead, we hit a hard **Square-Matrix Barrier** at $\omega \ge 2$, forcing a shift from marginal entropies to genuinely **Geometric Shadow Prices**.
+
+Recall the matrix multiplication tensor $\langle a,b,c\rangle$ from Section 1. Because each mode's marginal entropy $S(\rho_m(v))$ is bounded above by $\log_2 \operatorname{R}_m(T)$, every quantum functional obeys a universal flattening ceiling—which the uniform state on $\langle a,b,c\rangle$ (whose $abc$ nonzero entries project uniformly onto $ab$, $bc$, and $ca$ indices along the three modes) attains with equality:
+
+$$
+\begin{gathered}
+F^\theta(T) \le \operatorname{R}_1(T)^{\theta_1} \operatorname{R}_2(T)^{\theta_2} \operatorname{R}_3(T)^{\theta_3} \le \max_{m \in \{1,2,3\}} \operatorname{R}_m(T), \\
+\zeta^\theta(\langle a,b,c\rangle) = F^\theta(\langle a,b,c\rangle) = (ab)^{\theta_1} (bc)^{\theta_2} (ca)^{\theta_3}.
+\end{gathered}
+$$
+
+This formula immediately exposes two structural ceilings of quantum functionals:
+
+1. **Stuck over $\mathbb{C}$**: $F^\theta$ relies on complex inner-product / SVD structure to define Hilbert-space entanglement entropy, offering no direct universal spectral point over finite fields $\mathbb{F}_p$.
+2. **Trapped at the $\omega \ge 2$ barrier**: On *square* matrix multiplication $\langle n,n,n\rangle$, every rubric $\theta \in \Delta_2$ collapses identically:
+
+   $$
+   F^\theta(\langle n,n,n\rangle) = (n^2)^{\theta_1 + \theta_2 + \theta_3} = n^2,
+   $$
+
+   certifying nothing beyond the trivial flattening lower bound $\omega \ge 2$ (leaving a wide gap to the best peer-reviewed upper bound $\omega < 2.371339$ of [Alman et al., 2025](#ref-alman-2025)).
+
+Why does $F^\theta$ stall at $n^2$? Algebraically, $\langle n,n,n\rangle$ factors into three pairwise wires:
+
+$$
+\langle n,n,n\rangle \cong \langle n,1,1\rangle \otimes \langle 1,n,1\rangle \otimes \langle 1,1,n\rangle.
+$$
+
+Because $F^\theta$ reads only individual *marginal* entropies, the base-$n$ logarithmic shadow prices of those three wires are forced to sum to $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$ (fixing $L_{F^\theta}(\langle n,n,n\rangle) = 2\log_2 n$) for every $\theta$, blind to genuine tripartite metric coupling among the sites. In the next note, we step outside marginal entropies altogether by building shadow prices for *placed tensors*—tensors whose legs sit at points in a metric space ([OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)). They arise directly from *Euclidean Gaussian mean width* (average width of a point cloud along random Gaussian directions) and *negatively curved $\mathrm{CAT}(0)$ metric-space geometry* (spaces whose triangles are no fatter than Euclidean ones), operating over arbitrary fields to open a geometric route beyond the $\omega \ge 2$ barrier.
+
+[^ghz-w]: Both names originate in quantum information theory, where a $2 \times 2 \times 2$ complex $3$-tensor represents a three-qubit pure state. **GHZ** honors Daniel Greenberger, Michael Horne, and Anton Zeilinger (1989), who introduced $\mathrm{GHZ} = (1/\sqrt{2})(|000\rangle + |111\rangle)$ to exhibit non-statistical violations of local realism; **$W$** is named after Wolfgang Dür—first author of Dür, Vidal, and Cirac (2000), *Three qubits can be entangled in two inequivalent ways*, Phys. Rev. A **62**, 062314 ([arXiv](https://arxiv.org/abs/quant-ph/0005115)), who proved that genuine three-qubit entanglement splits into two inequivalent stochastic local operations and classical communication (SLOCC) classes represented by $\mathrm{GHZ}$ and $W = (1/\sqrt{3})(|100\rangle + |010\rangle + |001\rangle)$.
+
+## References
+
+- <span id="ref-alman-2025" class="scroll-mt-20"></span>J. Alman, R. Duan, V. Vassilevska Williams, Y. Xu, Z. Xu, and R. Zhou (2025). *More Asymmetry Yields Faster Matrix Multiplication*. Proc. 36th ACM–SIAM SODA, 2005–2039. [arXiv](https://arxiv.org/abs/2404.16349)
+- <span id="ref-bini-1980" class="scroll-mt-20"></span>D. Bini (1980). *Relations Between Exact and Approximate Bilinear Algorithms. Applications*. Calcolo, 17(1), 87–97.
+- <span id="ref-cvz-2023" class="scroll-mt-20"></span>M. Christandl, P. Vrana, and J. Zuiddam (2023). *Universal Points in the Asymptotic Spectrum of Tensors*. J. Amer. Math. Soc., 36(1), 31–79. [arXiv](https://arxiv.org/abs/1709.07851)
+- <span id="ref-openai-2026a" class="scroll-mt-20"></span>OpenAI (2026a). *Euclidean Geometry in the Asymptotic Spectrum of Tensors*. Preprint (November 2026; subject to ongoing independent review and Lean 4 formalization audits). [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+- <span id="ref-openai-2026b" class="scroll-mt-20"></span>OpenAI (2026b). *The Matrix Multiplication Exponent Is Nine Fourths*. Preprint (November 2026; unrefereed claim with partial Lean 4 audit status and independent verification ongoing). [GitHub](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+- <span id="ref-schonhage-1981" class="scroll-mt-20"></span>A. Schönhage (1981). *Partial and Total Matrix Multiplication*. SIAM J. Comput., 10(3), 434–455.
+- <span id="ref-strassen-1969" class="scroll-mt-20"></span>V. Strassen (1969). *Gaussian Elimination Is Not Optimal*. Numer. Math., 13(4), 354–356. [EuDML](https://eudml.org/doc/131927)
+- <span id="ref-strassen-1987" class="scroll-mt-20"></span>V. Strassen (1987). *Relative Bilinear Complexity and Matrix Multiplication*. J. Reine Angew. Math., 375/376, 406–443. [EuDML](https://eudml.org/doc/152921)
+- <span id="ref-strassen-1988" class="scroll-mt-20"></span>V. Strassen (1988). *The Asymptotic Spectrum of Tensors*. J. Reine Angew. Math., 384, 102–152. [EuDML](https://eudml.org/doc/153001)
+- <span id="ref-strassen-1991" class="scroll-mt-20"></span>V. Strassen (1991). *Degeneration and Complexity of Bilinear Maps: Some Asymptotic Spectra*. J. Reine Angew. Math., 413, 127–180. [EuDML](https://eudml.org/doc/153292)
+- <span id="ref-wz-2023" class="scroll-mt-20"></span>A. Wigderson and J. Zuiddam (2023 / 2026). *Asymptotic Spectra: Theory, Applications and Extensions*. Bull. Amer. Math. Soc., 63(2), 199–331 (2026; 2023 preprint). [Author PDF](https://staff.fnwi.uva.nl/j.zuiddam/papers/convexity.pdf)

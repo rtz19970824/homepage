@@ -1,0 +1,452 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+
+const kAB = k('AB');
+const kAC = k('AC');
+const kTEq = k('t =');
+const kSEq = k('s =');
+const kPos = k('\\kappa > 0');
+const kZero = k('\\kappa = 0');
+const kNeg = k('\\kappa = -\\infty');
+const kSphEq = k('d_{\\mathrm{sph}}(P, Q) =');
+const kEucEq = k('d_{\\mathrm{Euc}}(\\bar{P}, \\bar{Q}) =');
+const kTreeEq = k('d_{\\mathrm{tree}}(P, Q) =');
+const kTreeShort = k('d_{\\mathrm{tree}}(P, Q)');
+const kEucShort = k('d_{\\mathrm{Euc}}(\\bar{P}, \\bar{Q})');
+const kSphShort = k('d_{\\mathrm{sph}}(P, Q)');
+const kLe = k('\\le');
+const kCat0 = k('\\mathrm{CAT}(0)');
+const kCat0Ineq = k('d(P, Q) \\le d_{\\mathrm{Euc}}(\\bar{P}, \\bar{Q})');
+const kTSLe2 = k('t, s \\le 2');
+const kTrunk = k('A \\to O');
+const kBC = k('B, C');
+---
+
+<figure
+  class="cat0-widget my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5"
+  data-widget="cat0-triangle"
+  data-lang={lang}
+>
+  <div class="space-y-3 min-w-0">
+    <!-- Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-2.5 border-b border-[var(--border)] text-xs">
+      <label class="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+        <span class="whitespace-nowrap">
+          {isZh ? '沿边' : 'Along'} <span set:html={kAB} />:{' '}
+          <span set:html={kTEq} />{' '}
+          <strong data-role="t-val" class="font-mono-meta inline-block w-7 text-left text-[var(--accent)]">2.0</strong>
+        </span>
+        <input
+          data-role="sl-t"
+          type="range"
+          min="0"
+          max="4"
+          step="0.1"
+          value="2.0"
+          class="cat0-slider w-24 sm:w-28 accent-[var(--accent)] cursor-pointer"
+        />
+      </label>
+      <label class="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+        <span class="whitespace-nowrap">
+          {isZh ? '沿边' : 'Along'} <span set:html={kAC} />:{' '}
+          <span set:html={kSEq} />{' '}
+          <strong data-role="s-val" class="font-mono-meta inline-block w-7 text-left text-[var(--cat0-q)]">2.0</strong>
+        </span>
+        <input
+          data-role="sl-s"
+          type="range"
+          min="0"
+          max="4"
+          step="0.1"
+          value="2.0"
+          class="cat0-slider w-24 sm:w-28 accent-[var(--cat0-q)] cursor-pointer"
+        />
+      </label>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-role="pre-mid" data-preset="2,2" aria-pressed="true" class="cat0-preset is-active px-2 py-0.5 rounded font-mono-meta text-[11px] transition-colors cursor-pointer">
+          {isZh ? '中点 (2, 2)' : 'Midpoints (2, 2)'}
+        </button>
+        <button type="button" data-role="pre-out" data-preset="3.2,3.2" aria-pressed="false" class="cat0-preset px-2 py-0.5 rounded font-mono-meta text-[11px] transition-colors cursor-pointer">
+          {isZh ? '分叉后 (3.2, 3.2)' : 'Lower legs (3.2, 3.2)'}
+        </button>
+        <button type="button" data-role="pre-asym" data-preset="1.5,3.2" aria-pressed="false" class="cat0-preset px-2 py-0.5 rounded font-mono-meta text-[11px] transition-colors cursor-pointer">
+          {isZh ? '非对称 (1.5, 3.2)' : 'Asymmetric (1.5, 3.2)'}
+        </button>
+      </div>
+    </div>
+
+    <!-- Three side-by-side (4, 4, 4) comparison triangle cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <!-- 1. Sphere -->
+      <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 flex flex-col items-center gap-1">
+        <div class="w-full flex items-center justify-between gap-1.5 border-b border-[var(--border)] pb-1.5">
+          <span class="text-[0.82rem] font-semibold text-[var(--ink)]">{isZh ? '球面' : 'Sphere'}</span>
+          <span class="rounded px-1.5 py-0.5 text-[0.72rem] badge-sphere" set:html={kPos} />
+        </div>
+        <div class="text-[0.72rem] text-[var(--ink-muted)]">{isZh ? '向外鼓起：胖三角形' : 'Bulges outward: fat'}</div>
+        <svg data-role="svg-sph" viewBox="0 0 184 176" class="w-full max-w-[190px] h-auto select-none block" role="img" aria-label={isZh ? '正曲率球面 (4,4,4) 测地三角形' : 'Positively curved spherical (4,4,4) triangle'}></svg>
+        <div class="text-[0.78rem] text-[var(--cat0-sphere)] whitespace-nowrap">
+          <span set:html={kSphEq} />{' '}
+          <strong data-val="sph" class="font-mono-meta inline-block w-9 text-left">2.67</strong>
+        </div>
+      </div>
+
+      <!-- 2. Euclidean -->
+      <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 flex flex-col items-center gap-1">
+        <div class="w-full flex items-center justify-between gap-1.5 border-b border-[var(--border)] pb-1.5">
+          <span class="text-[0.82rem] font-semibold text-[var(--ink)]">{isZh ? '欧氏平面' : 'Euclidean Plane'}</span>
+          <span class="rounded px-1.5 py-0.5 text-[0.72rem] badge-flat" set:html={kZero} />
+        </div>
+        <div class="text-[0.72rem] text-[var(--ink-muted)]">{isZh ? '标准参照尺（边长 4, 4, 4）' : 'Flat reference (4, 4, 4)'}</div>
+        <svg data-role="svg-euc" viewBox="0 0 184 176" class="w-full max-w-[190px] h-auto select-none block" role="img" aria-label={isZh ? '欧氏平面 (4,4,4) 参照三角形' : 'Flat Euclidean (4,4,4) comparison triangle'}></svg>
+        <div class="text-[0.78rem] text-[var(--ink)] whitespace-nowrap">
+          <span set:html={kEucEq} />{' '}
+          <strong data-val="euc" class="font-mono-meta inline-block w-9 text-left">2.00</strong>
+        </div>
+      </div>
+
+      <!-- 3. Tree / Tripod -->
+      <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 flex flex-col items-center gap-1">
+        <div class="w-full flex items-center justify-between gap-1.5 border-b border-[var(--border)] pb-1.5">
+          <span class="text-[0.82rem] font-semibold text-[var(--ink)]">{isZh ? '树 / Tripod' : 'Tree / Tripod'}</span>
+          <span class="rounded px-1.5 py-0.5 text-[0.72rem] badge-tree" set:html={kNeg} />
+        </div>
+        <div class="text-[0.72rem] text-[var(--ink-muted)]">{isZh ? '压成 Y 字：零面积' : 'Collapsed to Y: zero area'}</div>
+        <svg data-role="svg-tree" viewBox="0 0 184 176" class="w-full max-w-[190px] h-auto select-none block" role="img" aria-label={isZh ? '负无穷曲率树 / tripod (4,4,4) 测地三角形' : 'Negatively curved tree tripod (4,4,4) triangle'}></svg>
+        <div class="text-[0.78rem] text-[var(--cat0-tree)] whitespace-nowrap">
+          <span set:html={kTreeEq} />{' '}
+          <strong data-val="tree" class="font-mono-meta inline-block w-9 text-left">0.00</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live KaTeX inequality readout bar -->
+    <div class="pt-2 border-t border-[var(--border)] text-xs text-[var(--ink-muted)] leading-relaxed space-y-1">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span class="font-semibold text-[var(--ink)]">
+          {isZh ? '三边同为 (4, 4, 4) 时的距离排序：' : 'Ordering for identical sides (4, 4, 4):'}
+        </span>
+        <span class="text-[var(--cat0-tree)] whitespace-nowrap">
+          <span set:html={kTreeShort} /> = <strong data-val="tree-bar" class="font-mono-meta inline-block w-9 text-left">0.00</strong>
+        </span>
+        <span set:html={kLe} />
+        <span class="text-[var(--ink)] whitespace-nowrap">
+          <span set:html={kEucShort} /> = <strong data-val="euc-bar" class="font-mono-meta inline-block w-9 text-left">2.00</strong>
+        </span>
+        <span set:html={kLe} />
+        <span class="text-[var(--cat0-sphere)] whitespace-nowrap">
+          <span set:html={kSphShort} /> = <strong data-val="sph-bar" class="font-mono-meta inline-block w-9 text-left">2.67</strong>
+        </span>
+      </div>
+      <div>
+        <span data-role="note-trunk">
+          {isZh ? <>当 <span set:html={kTSLe2} /> 时，树上的两点甚至落在同一条主干 <span set:html={kTrunk} /> 上。</> : <>For <span set:html={kTSLe2} />, both points on the tree lie on the exact same trunk <span set:html={kTrunk} />.</>}
+        </span>
+        <span data-role="note-mixed" class="hidden">
+          {isZh ? <>一点仍在主干 <span set:html={kTrunk} /> 上、另一点已越过枢纽进入分叉，树上距离仍不超过欧氏弦长。</> : <>One point remains on trunk <span set:html={kTrunk} /> while the other has branched past the hub, yet tree distance never exceeds the Euclidean chord.</>}
+        </span>
+        <span data-role="note-branch" class="hidden">
+          {isZh ? <>即使两点均越过枢纽进入左右分叉，树上距离依然 <span set:html={kLe} /> 欧氏弦长（仅在端点 <span set:html={kBC} /> 处取等）。</> : <>Even when both points pass the hub onto separate branches, tree distance stays <span set:html={kLe} /> Euclidean distance (equality only at endpoints <span set:html={kBC} />).</>}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-2.5 text-xs text-[var(--ink-subtle)] leading-relaxed">
+    {isZh ? (
+      <>交互对比：三条边长严格同为 (4, 4, 4) 的测地三角形。拖动滑块移动两点，观察 <span set:html={kCat0} /> 条件 <span set:html={kCat0Ineq} /> 如何在欧氏平面取等、在树 / tripod 上压瘦，而在正曲率球面上被打破。</>
+    ) : (
+      <>Interactive comparison: three geodesic triangles with identical side lengths (4, 4, 4). Drag the sliders to move both points, observing how the <span set:html={kCat0} /> inequality <span set:html={kCat0Ineq} /> holds with equality in flat space, becomes thinner on the tripod tree, and fails on the positively curved sphere.</>
+    )}
+  </figcaption>
+</figure>
+
+<style>
+  .cat0-widget {
+    --cat0-sphere: #B91C1C;
+    --cat0-tree: #0F766E;
+    --cat0-q: #B45309;
+  }
+  :global(html.dark) .cat0-widget,
+  :global(html[data-theme='dark']) .cat0-widget {
+    --cat0-sphere: #FCA5A5;
+    --cat0-tree: #5EEAD4;
+    --cat0-q: #FBBF24;
+  }
+  .badge-sphere { color: var(--cat0-sphere); background: color-mix(in srgb, var(--cat0-sphere) 12%, transparent); }
+  .badge-flat { color: var(--ink); background: var(--surface); }
+  .badge-tree { color: var(--cat0-tree); background: color-mix(in srgb, var(--cat0-tree) 12%, transparent); }
+  .cat0-slider { touch-action: none; }
+  .cat0-preset {
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink-muted);
+  }
+  .cat0-preset:hover {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+  .cat0-preset.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  type Pt = [number, number];
+
+  function createSvgEl(
+    tag: string,
+    attrs: Record<string, string | number> = {},
+    text: string | null = null,
+  ): SVGElement {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    if (text !== null) node.textContent = text;
+    return node;
+  }
+
+  function dSphere(t: number, s: number): number {
+    const th = (t / 4) * (Math.PI / 2);
+    const ph = (s / 4) * (Math.PI / 2);
+    const c = Math.max(-1, Math.min(1, Math.cos(th) * Math.cos(ph)));
+    return (8 / Math.PI) * Math.acos(c);
+  }
+
+  function dEuclid(t: number, s: number): number {
+    return Math.sqrt(Math.max(0, t * t + s * s - t * s));
+  }
+
+  function dTree(t: number, s: number): number {
+    if (t > 2 && s > 2) return (t - 2) + (s - 2);
+    return Math.abs(t - s);
+  }
+
+  function quadPt(p0: Pt, p1: Pt, p2: Pt, u: number): Pt {
+    const a = (1 - u) * (1 - u);
+    const b = 2 * (1 - u) * u;
+    const c = u * u;
+    return [a * p0[0] + b * p1[0] + c * p2[0], a * p0[1] + b * p1[1] + c * p2[1]];
+  }
+
+  function lerp(p0: Pt, p1: Pt, u: number): Pt {
+    return [p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u];
+  }
+
+  const MATH_SERIF = "Georgia, 'Times New Roman', serif";
+
+  function drawVerts(svg: SVGSVGElement, A: Pt, B: Pt, C: Pt, O: Pt | null = null): void {
+    const verts: Array<[Pt, string, Pt]> = [
+      [A, 'A', [92, 16]],
+      [B, 'B', [11, 157]],
+      [C, 'C', [173, 157]],
+    ];
+    for (const [pt, lb, lblPt] of verts) {
+      svg.appendChild(createSvgEl('circle', { cx: pt[0], cy: pt[1], r: 3.5, fill: 'var(--ink)' }));
+      svg.appendChild(createSvgEl('text', {
+        x: lblPt[0], y: lblPt[1], 'text-anchor': 'middle',
+        'font-family': MATH_SERIF, 'font-style': 'italic', 'font-size': 12.5, 'font-weight': 700, fill: 'var(--ink)',
+      }, lb));
+    }
+    if (O) {
+      svg.appendChild(createSvgEl('circle', { cx: O[0], cy: O[1], r: 3.8, fill: 'var(--cat0-tree)' }));
+      svg.appendChild(createSvgEl('text', {
+        x: 92, y: 126, 'text-anchor': 'middle',
+        'font-family': MATH_SERIF, 'font-style': 'italic', 'font-size': 12, 'font-weight': 700, fill: 'var(--cat0-tree)',
+      }, 'O'));
+    }
+  }
+
+  function drawPQ(
+    svg: SVGSVGElement,
+    P: Pt,
+    Q: Pt,
+    same: boolean,
+    t: number,
+    s: number,
+    opts: { isTree?: boolean; isEuc?: boolean } = {},
+  ): void {
+    svg.appendChild(createSvgEl('circle', {
+      cx: P[0], cy: P[1], r: same ? 7.5 : 5.5,
+      fill: 'var(--accent)', stroke: 'var(--bg)', 'stroke-width': 1.5,
+    }));
+    svg.appendChild(createSvgEl('circle', {
+      cx: Q[0], cy: Q[1], r: same ? 4.2 : 5.5,
+      fill: 'var(--cat0-q)', stroke: 'var(--bg)', 'stroke-width': 1.3,
+    }));
+    let pX: number, pY: number, qX: number, qY: number;
+    if (same) {
+      pX = P[0] - 16; pY = P[1] - 7;
+      qX = Q[0] + 16; qY = Q[1] - 7;
+    } else if (opts.isTree) {
+      pX = t > 2 ? P[0] - 9 : P[0] - 13;
+      pY = t > 2 ? P[1] - 10 : (t >= 1.7 ? P[1] - 7 : P[1] + 4);
+      qX = s > 2 ? Q[0] + 9 : Q[0] + 13;
+      qY = s > 2 ? Q[1] - 10 : (s >= 1.7 ? Q[1] - 7 : Q[1] + 4);
+    } else {
+      const isSph = !opts.isEuc;
+      pX = t > 3.5 ? P[0] - 8 : P[0] - 13;
+      pY = t > 3.5 ? P[1] - 11 : (isSph ? P[1] - 3 : P[1] + 4);
+      qX = s > 3.5 ? Q[0] + 8 : Q[0] + 13;
+      qY = s > 3.5 ? Q[1] - 11 : (isSph ? Q[1] - 3 : Q[1] + 4);
+    }
+    svg.appendChild(createSvgEl('text', {
+      x: pX, y: pY, 'text-anchor': 'end',
+      'font-family': MATH_SERIF, 'font-style': 'italic', 'font-size': 12.5, 'font-weight': 700, fill: 'var(--accent)',
+    }, opts.isEuc ? 'P\u0304' : 'P'));
+    svg.appendChild(createSvgEl('text', {
+      x: qX, y: qY, 'text-anchor': 'start',
+      'font-family': MATH_SERIF, 'font-style': 'italic', 'font-size': 12.5, 'font-weight': 700, fill: 'var(--cat0-q)',
+    }, opts.isEuc ? 'Q\u0304' : 'Q'));
+  }
+
+  function bindCat0Widget(root: HTMLElement): void {
+    if (root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const svgSph = root.querySelector<SVGSVGElement>('[data-role="svg-sph"]');
+    const svgEuc = root.querySelector<SVGSVGElement>('[data-role="svg-euc"]');
+    const svgTree = root.querySelector<SVGSVGElement>('[data-role="svg-tree"]');
+    const slT = root.querySelector<HTMLInputElement>('[data-role="sl-t"]');
+    const slS = root.querySelector<HTMLInputElement>('[data-role="sl-s"]');
+    const tVal = root.querySelector<HTMLElement>('[data-role="t-val"]');
+    const sVal = root.querySelector<HTMLElement>('[data-role="s-val"]');
+    const vSph = root.querySelectorAll<HTMLElement>('[data-val="sph"], [data-val="sph-bar"]');
+    const vEuc = root.querySelectorAll<HTMLElement>('[data-val="euc"], [data-val="euc-bar"]');
+    const vTree = root.querySelectorAll<HTMLElement>('[data-val="tree"], [data-val="tree-bar"]');
+    const noteTrunk = root.querySelector<HTMLElement>('[data-role="note-trunk"]');
+    const noteMixed = root.querySelector<HTMLElement>('[data-role="note-mixed"]');
+    const noteBranch = root.querySelector<HTMLElement>('[data-role="note-branch"]');
+    const presets = root.querySelectorAll<HTMLButtonElement>('[data-preset]');
+
+    if (!svgSph || !svgEuc || !svgTree || !slT || !slS || !tVal || !sVal) return;
+
+    const vA: Pt = [92, 26];
+    const vB: Pt = [26, 140.3];
+    const vC: Pt = [158, 140.3];
+    const vO: Pt = [92, 102.2];
+    const cAB: Pt = [34, 70];
+    const cAC: Pt = [150, 70];
+    const cBC: Pt = [92, 170];
+
+    const render = () => {
+      const t = parseFloat(slT.value);
+      const s = parseFloat(slS.value);
+      tVal.textContent = t.toFixed(1);
+      sVal.textContent = s.toFixed(1);
+
+      const ds = dSphere(t, s).toFixed(2);
+      const de = dEuclid(t, s).toFixed(2);
+      const dt = dTree(t, s).toFixed(2);
+      vSph.forEach((el) => { el.textContent = ds; });
+      vEuc.forEach((el) => { el.textContent = de; });
+      vTree.forEach((el) => { el.textContent = dt; });
+
+      presets.forEach((btn) => {
+        const [pt, ps] = (btn.dataset.preset || '').split(',').map(Number);
+        const active = Math.abs(t - pt) < 0.05 && Math.abs(s - ps) < 0.05;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      // 1. Sphere (exact de Casteljau sub-arc on curved edges when t=0 or s=0)
+      svgSph.innerHTML = '';
+      svgSph.appendChild(createSvgEl('path', {
+        d: `M ${vA} Q ${cAB} ${vB} Q ${cBC} ${vC} Q ${cAC} ${vA} Z`,
+        fill: 'color-mix(in srgb, var(--cat0-sphere) 12%, transparent)',
+        stroke: 'var(--cat0-sphere)', 'stroke-width': 2,
+      }));
+      const sP = quadPt(vA, cAB, vB, t / 4);
+      const sQ = quadPt(vA, cAC, vC, s / 4);
+      let sphD = '';
+      if (t === 0 && s > 0) {
+        sphD = `M ${vA} Q ${lerp(vA, cAC, s / 4)} ${sQ}`;
+      } else if (s === 0 && t > 0) {
+        sphD = `M ${vA} Q ${lerp(vA, cAB, t / 4)} ${sP}`;
+      } else if (t > 0 || s > 0) {
+        const sMid: Pt = [(sP[0] + sQ[0]) / 2, (sP[1] + sQ[1]) / 2 + 26 * (t / 4) * (s / 4)];
+        sphD = `M ${sP} Q ${sMid} ${sQ}`;
+      }
+      if (sphD) {
+        svgSph.appendChild(createSvgEl('path', {
+          d: sphD, fill: 'none',
+          stroke: 'var(--ink)', 'stroke-width': 2.2, 'stroke-dasharray': '5 3',
+        }));
+      }
+      drawVerts(svgSph, vA, vB, vC);
+      drawPQ(svgSph, sP, sQ, Math.hypot(sP[0] - sQ[0], sP[1] - sQ[1]) < 2, t, s);
+
+      // 2. Euclidean
+      svgEuc.innerHTML = '';
+      svgEuc.appendChild(createSvgEl('polygon', {
+        points: `${vA} ${vB} ${vC}`,
+        fill: 'color-mix(in srgb, var(--ink) 6%, transparent)',
+        stroke: 'var(--ink-muted)', 'stroke-width': 2,
+      }));
+      const eP = lerp(vA, vB, t / 4);
+      const eQ = lerp(vA, vC, s / 4);
+      svgEuc.appendChild(createSvgEl('line', {
+        x1: eP[0], y1: eP[1], x2: eQ[0], y2: eQ[1],
+        stroke: 'var(--ink)', 'stroke-width': 2.2, 'stroke-dasharray': '5 3',
+      }));
+      drawVerts(svgEuc, vA, vB, vC);
+      drawPQ(svgEuc, eP, eQ, Math.hypot(eP[0] - eQ[0], eP[1] - eQ[1]) < 2, t, s, { isEuc: true });
+
+      // 3. Tree / Tripod
+      svgTree.innerHTML = '';
+      for (const [u, v] of [[vA, vO], [vO, vB], [vO, vC]] as Array<[Pt, Pt]>) {
+        svgTree.appendChild(createSvgEl('line', {
+          x1: u[0], y1: u[1], x2: v[0], y2: v[1],
+          stroke: 'color-mix(in srgb, var(--cat0-tree) 55%, transparent)',
+          'stroke-width': 3.5, 'stroke-linecap': 'round',
+        }));
+      }
+      const tP = t <= 2 ? lerp(vA, vO, t / 2) : lerp(vO, vB, (t - 2) / 2);
+      const tQ = s <= 2 ? lerp(vA, vO, s / 2) : lerp(vO, vC, (s - 2) / 2);
+      const pathD = t <= 2 && s <= 2 ? `M ${tP} L ${tQ}` : `M ${tP} L ${vO} L ${tQ}`;
+      svgTree.appendChild(createSvgEl('path', {
+        d: pathD, fill: 'none', stroke: 'var(--ink)',
+        'stroke-width': 2.8, 'stroke-dasharray': '5 3', 'stroke-linejoin': 'round',
+      }));
+      drawVerts(svgTree, vA, vB, vC, vO);
+      drawPQ(svgTree, tP, tQ, Math.hypot(tP[0] - tQ[0], tP[1] - tQ[1]) < 2, t, s, { isTree: true });
+
+      const isTrunk = t <= 2 && s <= 2;
+      const isBranch = t > 2 && s > 2;
+      noteTrunk?.classList.toggle('hidden', !isTrunk);
+      noteBranch?.classList.toggle('hidden', !isBranch);
+      noteMixed?.classList.toggle('hidden', isTrunk || isBranch);
+    };
+
+    slT.addEventListener('input', render);
+    slS.addEventListener('input', render);
+    presets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [pt, ps] = (btn.dataset.preset || '2,2').split(',');
+        slT.value = pt;
+        slS.value = ps;
+        render();
+      });
+    });
+    render();
+  }
+
+  function initCat0Widgets(): void {
+    document.querySelectorAll<HTMLElement>('[data-widget="cat0-triangle"]').forEach(bindCat0Widget);
+  }
+
+  initCat0Widgets();
+  document.addEventListener('astro:page-load', initCat0Widgets);
+</script>

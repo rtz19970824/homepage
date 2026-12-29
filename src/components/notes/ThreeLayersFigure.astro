@@ -1,0 +1,186 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+
+const kTensor = k('T \\in V_1 \\otimes \\cdots \\otimes V_r');
+const kField = k('k');
+const kF2 = k('\\mathbb{F}_2');
+const kOps = k('\\le,\\; \\oplus,\\; \\otimes');
+const kVi = k('V_i');
+const kCat0 = k('\\mathrm{CAT}(0)');
+const kXd = k('(\\mathcal{X}, d)');
+const kCoords = k('x_1, \\dots, x_r \\in \\mathcal{X}');
+const kWire = k('d(a, b) = H(E_{ab}(2))');
+const kPrice = k('H(T; x) = \\delta(S)\\,\\log_2 \\Phi_S(T)');
+const kPhi = k('\\Phi_S \\in \\Delta(k, S)');
+const kScale = k('H(cT) = H(T)\\;(c \\neq 0)');
+const kRelay = k('E_{ac}(2) \\le E_{ab}(2) \\otimes E_{bc}(2) \\;\\Longrightarrow\\; d(a, c) \\le d(a, b) + d(b, c)');
+const kB = k('b');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 three-layers-fig">
+  <!-- Top Row: 2-Input Convergence Sources (Layer 1 + Layer 3) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <!-- Layer 1: Algebraic Object -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="rounded px-2 py-0.5 font-mono-meta text-[0.72rem] font-semibold badge-accent">
+          {isZh ? '第一层 · 代数对象' : 'LAYER 1 · OBJECT'}
+        </span>
+        <span class="text-[0.8rem] font-semibold text-[var(--ink)]">
+          {isZh ? '代数张量' : 'Algebraic Object'}
+        </span>
+      </div>
+      <div class="rounded bg-[var(--surface)] px-2.5 py-1.5 text-center text-[0.86rem]" set:html={kTensor} />
+      <ul class="space-y-1 text-[0.79rem] text-[var(--ink-muted)] leading-snug list-none m-0 p-0">
+        <li>
+          {isZh ? <>任意域 <span set:html={kField} />（乃至 <span set:html={kF2} />）上的张量</> : <>Tensor over any field <span set:html={kField} /> (even <span set:html={kF2} />)</>}
+        </li>
+        <li>
+          {isZh ? <>代数运算 <span set:html={kOps} /></> : <>Algebraic operations <span set:html={kOps} /></>}
+        </li>
+        <li>
+          {isZh ? <>无需在 <span set:html={kVi} /> 上赋度量</> : <>No metric on <span set:html={kVi} /> needed</>}
+        </li>
+      </ul>
+    </div>
+
+    <!-- Layer 3: External Site Map -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="rounded px-2 py-0.5 font-mono-meta text-[0.72rem] font-semibold badge-teal">
+          {isZh ? '第三层 · 外部地图' : 'LAYER 3 · MAP'}
+        </span>
+        <span class="text-[0.8rem] font-semibold text-[var(--ink)]">
+          {isZh ? '外部站点地图' : 'External Site Map'}
+        </span>
+      </div>
+      <div class="rounded bg-[var(--surface)] px-2.5 py-1.5 text-center text-[0.86rem]" set:html={kCoords} />
+      <ul class="space-y-1 text-[0.79rem] text-[var(--ink-muted)] leading-snug list-none m-0 p-0">
+        <li>
+          {isZh ? <><span set:html={kCat0} /> 度量空间 <span set:html={kXd} /> 承载外部坐标</> : <><span set:html={kCat0} /> metric space <span set:html={kXd} /> holding coordinates</>}
+        </li>
+        <li>
+          {isZh ? <>导线度量 <span set:html={kWire} /></> : <>Wire metric <span set:html={kWire} /></>}
+        </li>
+      </ul>
+      <div class="mt-auto pt-0.5">
+        <span class="inline-flex items-center rounded px-2 py-0.5 text-[0.73rem] font-medium guard-pill">
+          {isZh ? <>不是 <span set:html={kVi} /> 中的向量</> : <>Not elements of <span set:html={kVi} /></>}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Middle Convergence Connector: Object + Map -> Ruler -->
+  <div class="my-1 flex justify-center">
+    <svg viewBox="0 0 400 32" class="w-full max-w-[480px] h-8 block" aria-hidden="true">
+      <circle cx="100" cy="3" r="2.5" class="conv-dot-left" />
+      <path d="M 100 3 C 100 18, 192 13, 192 26" class="conv-arrow-left" />
+      <path d="M 187.5 22 L 192 28.5 L 196.5 22" class="conv-arrow-left" />
+      <circle cx="300" cy="3" r="2.5" class="conv-dot-right" />
+      <path d="M 300 3 C 300 18, 208 13, 208 26" class="conv-arrow-right" />
+      <path d="M 203.5 22 L 208 28.5 L 212.5 22" class="conv-arrow-right" />
+    </svg>
+  </div>
+
+  <!-- Layer 2: Full-Width Highlighted Output Card -->
+  <div class="rounded-md border border-[var(--accent-border)] bg-[var(--bg)] p-3.5 sm:p-4 flex flex-col gap-2.5 layer2-card">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded px-2 py-0.5 font-mono-meta text-[0.72rem] font-semibold badge-ruler">
+          {isZh ? '第二层 · 标尺' : 'LAYER 2 · RULER'}
+        </span>
+        <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+          {isZh ? '缩放不变的影子价格' : 'Scale-Invariant Shadow Price'}
+        </span>
+      </div>
+      <span class="text-[0.78rem] text-[var(--ink-muted)]">
+        {isZh ? <>Strassen 谱点 <span set:html={kPhi} /></> : <>Strassen point <span set:html={kPhi} /></>}
+      </span>
+    </div>
+    <div class="rounded bg-[var(--surface)] px-3 py-2 text-center text-[0.94rem]" set:html={kPrice} />
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[0.79rem] text-[var(--ink-muted)]">
+      <span>
+        {isZh ? <>缩放不变：<span class="text-[var(--ink)]" set:html={kScale} /></> : <>Scale-invariant: <span class="text-[var(--ink)]" set:html={kScale} /></>}
+      </span>
+      <span class="inline-flex items-center rounded px-2 py-0.5 text-[0.73rem] font-medium guard-pill">
+        {isZh ? '复杂度标尺，绝非向量范数' : 'Complexity ruler, not a vector norm'}
+      </span>
+    </div>
+  </div>
+
+  <!-- Bottom Wire-Relay Box: Contraction -> Triangle Inequality -->
+  <div class="mt-3.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 py-3 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+    <svg viewBox="0 -3 260 101" class="w-[240px] sm:w-[250px] h-auto shrink-0 block" role="img" aria-label={isZh ? '导线中继示意图：经由站点 b 缩并连接 a 与 c' : 'Wire relay diagram contracting wires at station b between a and c'}>
+      <line x1="36" y1="72" x2="130" y2="30" class="relay-wire" />
+      <line x1="130" y1="30" x2="224" y2="72" class="relay-wire" />
+      <line x1="36" y1="72" x2="224" y2="72" class="relay-shortcut" />
+      <circle cx="130" cy="30" r="9" class="relay-ring" />
+      <circle cx="36" cy="72" r="4" class="relay-node" />
+      <circle cx="130" cy="30" r="4" class="relay-node-mid" />
+      <circle cx="224" cy="72" r="4" class="relay-node" />
+      <text x="16" y="76" text-anchor="middle" class="relay-lbl">a</text>
+      <text x="130" y="14" text-anchor="middle" class="relay-lbl">b</text>
+      <text x="244" y="76" text-anchor="middle" class="relay-lbl">c</text>
+      <text x="145" y="22" text-anchor="start" class="relay-cue">{isZh ? '缩并' : 'contract'}</text>
+      <text x="66" y="40" text-anchor="middle" class="relay-edge">d(a,b)</text>
+      <text x="194" y="40" text-anchor="middle" class="relay-edge">d(b,c)</text>
+      <text x="130" y="89" text-anchor="middle" class="relay-edge-short">d(a,c)</text>
+    </svg>
+    <div class="text-center sm:text-left overflow-x-auto max-w-full">
+      <div class="text-[0.74rem] uppercase tracking-wider font-mono-meta text-[var(--ink-subtle)] mb-1">
+        {isZh ? '导线中继 = 三角不等式' : 'Wire relay = triangle inequality'}
+      </div>
+      <div class="text-[0.86rem] text-[var(--ink)]" set:html={kRelay} />
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>代数张量（第一层）与外部站点坐标（第三层）如何汇入缩放不变的影子价格（第二层）；下方示意中间站点 <span set:html={kB} /> 的导线缩并如何导出三角不等式。</>
+      : <>How algebraic tensors (Layer 1) and external site coordinates (Layer 3) converge into a scale-invariant shadow price (Layer 2); bottom: contracting two wires at station <span set:html={kB} /> turns relay into the triangle inequality.</>}
+  </figcaption>
+</figure>
+
+<style>
+  .three-layers-fig {
+    --g-teal: #0F766E;
+    --g-amber: #B45309;
+  }
+  :global(html.dark) .three-layers-fig,
+  :global(html[data-theme='dark']) .three-layers-fig {
+    --g-teal: #5EEAD4;
+    --g-amber: #FBBF24;
+  }
+  .badge-accent { color: var(--accent); background: var(--accent-soft); }
+  .badge-teal { color: var(--g-teal); background: color-mix(in srgb, var(--g-teal) 12%, transparent); }
+  .badge-ruler { color: var(--ink); background: color-mix(in srgb, var(--accent) 13%, var(--surface)); border: 1px solid var(--accent-border); }
+  .layer2-card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent); }
+  .guard-pill {
+    color: var(--g-amber);
+    background: color-mix(in srgb, var(--g-amber) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--g-amber) 26%, transparent);
+  }
+  .conv-dot-left { fill: var(--accent); }
+  .conv-dot-right { fill: var(--g-teal); }
+  .conv-arrow-left { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .conv-arrow-right { fill: none; stroke: var(--g-teal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .relay-wire { stroke: var(--g-teal); stroke-width: 2.2; stroke-linecap: round; }
+  .relay-shortcut { stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 4 3; }
+  .relay-ring { fill: color-mix(in srgb, var(--g-teal) 13%, transparent); stroke: var(--g-teal); stroke-width: 1.3; stroke-dasharray: 2.8 2.2; }
+  .relay-node { fill: var(--ink); }
+  .relay-node-mid { fill: var(--g-teal); }
+  .relay-lbl { font-family: Georgia, 'Times New Roman', serif; font-size: 13px; font-style: italic; font-weight: 700; fill: var(--ink); }
+  .relay-cue { font-family: var(--font-sans); font-size: 9.5px; font-weight: 500; fill: var(--ink-subtle); }
+  .relay-edge { font-family: Georgia, 'Times New Roman', serif; font-size: 11.5px; font-style: italic; fill: var(--g-teal); }
+  .relay-edge-short { font-family: Georgia, 'Times New Roman', serif; font-size: 11.5px; font-style: italic; fill: var(--accent); }
+</style>

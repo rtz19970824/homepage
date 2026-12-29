@@ -19,6 +19,7 @@ html[data-theme="light"] {
   --accent-border: color-mix(in srgb, #1E3A8A 18%, transparent);
   --bg-glow: radial-gradient(62% 38% at 50% 0%, rgba(30, 58, 138, 0.055), transparent 72%);
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-prose: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
@@ -108,37 +109,46 @@ html[data-theme="dark"] {
 
 /* Academic prose styling for MDX projects and research notes */
 .prose-academic {
+  font-family: var(--font-prose);
+  font-optical-sizing: auto;
   color: var(--ink);
-  font-size: 0.985rem;
-  line-height: 1.78;
+  font-size: 1.045rem;
+  line-height: 1.84;
+}
+
+.prose-academic figure,
+.prose-academic table {
+  font-family: var(--font-sans);
 }
 
 .prose-academic h2 {
   font-family: var(--font-serif);
-  font-size: 1.45rem;
+  font-size: 1.52rem;
   font-weight: 500;
-  margin-top: 2.25rem;
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.35rem;
+  margin-top: 2.85rem;
+  margin-bottom: 1.05rem;
+  padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--border);
+  scroll-margin-top: 5.25rem;
 }
 
 .prose-academic h3 {
   font-family: var(--font-serif);
-  font-size: 1.18rem;
+  font-size: 1.22rem;
   font-weight: 500;
-  margin-top: 1.6rem;
-  margin-bottom: 0.55rem;
+  margin-top: 2.05rem;
+  margin-bottom: 0.7rem;
+  scroll-margin-top: 5.25rem;
 }
 
 .prose-academic p {
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.35rem;
   color: var(--ink);
 }
 
 .prose-academic ul,
 .prose-academic ol {
-  margin: 0.9rem 0 1.15rem 1.35rem;
+  margin: 1.1rem 0 1.45rem 1.45rem;
 }
 
 .prose-academic ul {
@@ -150,13 +160,18 @@ html[data-theme="dark"] {
 }
 
 .prose-academic li {
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.62rem;
+  line-height: 1.8;
+}
+
+.prose-academic li > p {
+  margin-bottom: 0.55rem;
 }
 
 .prose-academic blockquote {
-  border-left: 2px solid var(--border);
-  padding-left: 1rem;
-  margin: 1.35rem 0;
+  border-left: 2.5px solid var(--accent-border);
+  padding: 0.3rem 0 0.3rem 1.15rem;
+  margin: 1.6rem 0;
   color: var(--ink-muted);
   font-style: italic;
 }
@@ -205,39 +220,82 @@ html[data-theme="dark"] {
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.45rem 0;
-  margin: 1.25rem 0 !important;
+  padding: 0.65rem 0.25rem;
+  margin: 1.65rem 0 !important;
 }
 
 .katex {
-  font-size: 1.02em;
+  font-size: 1.01em;
 }
 
 /* Clean academic footnotes */
 .prose-academic .footnotes {
-  margin-top: 2.5rem;
-  padding-top: 1.15rem;
+  margin-top: 3rem;
+  padding-top: 1.4rem;
   border-top: 1px solid var(--border);
-  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.885rem;
+  line-height: 1.72;
   color: var(--ink-muted);
 }
 
 .prose-academic .footnotes ol {
-  margin-left: 1.2rem;
+  margin-left: 1.35rem;
+}
+
+.prose-academic .footnotes li {
+  margin-bottom: 0.55rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .prose-academic .footnotes p {
   color: var(--ink-muted);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.55rem;
 }
 
 .prose-academic .sidenote {
-  border-left: 2px solid var(--border);
-  padding: 0.55rem 0.9rem;
-  margin: 1.1rem 0;
-  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.905rem;
+  line-height: 1.76;
+  border-left: 2.5px solid var(--accent);
+  border-radius: 0 7px 7px 0;
+  padding: 0.9rem 1.15rem;
+  margin: 1.65rem 0;
   color: var(--ink-muted);
-  background-color: var(--surface);
+  background-color: color-mix(in srgb, var(--surface) 74%, transparent);
+}
+
+.prose-academic .sidenote p:last-child,
+.prose-academic .sidenote ul:last-child,
+.prose-academic .sidenote ol:last-child {
+  margin-bottom: 0;
+}
+
+.prose-academic .sidenote ul,
+.prose-academic .sidenote ol {
+  margin: 0.6rem 0 0.6rem 1.25rem;
+}
+
+.prose-academic .sidenote li {
+  margin-bottom: 0.4rem;
+  line-height: 1.72;
+}
+
+.prose-academic .sidenote li:last-child {
+  margin-bottom: 0;
+}
+
+/* Smooth citation & footnote target highlighting */
+.prose-academic [id^="ref-"] {
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-academic li:has(> [id^="ref-"]:target),
+.prose-academic .footnotes li:target {
+  background-color: var(--accent-soft);
+  border-radius: 6px;
+  box-shadow: 0 0 0 6px var(--accent-soft);
+  transition: background-color 280ms ease, box-shadow 280ms ease;
 }
 
 /* Refined interactive utilities */
@@ -380,4 +438,83 @@ html[data-theme="dark"] {
   .icon-link:hover {
     transform: none;
   }
+}
+
+/* Academic booktabs-style tables inside MDX prose */
+.prose-academic table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose-academic thead th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 0.55rem 0.75rem;
+  white-space: nowrap;
+}
+
+.prose-academic tbody td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  color: var(--ink-muted);
+  vertical-align: top;
+}
+
+.prose-academic tbody tr:last-child td {
+  border-bottom: 1.5px solid var(--ink);
+}
+
+/* Chinese editorial typography for zh-Hans notes */
+article[lang="zh-Hans"] {
+  font-family: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+}
+
+article[lang="zh-Hans"] h1,
+article[lang="zh-Hans"] .prose-academic h2,
+article[lang="zh-Hans"] .prose-academic h3 {
+  font-family: 'Newsreader', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  letter-spacing: 0.01em;
+}
+
+article[lang="zh-Hans"] .prose-academic {
+  font-family: 'Source Serif 4', 'Noto Serif SC', 'Songti SC', 'PingFang SC', Georgia, serif;
+  font-size: 1.035rem;
+  line-height: 1.94;
+  letter-spacing: 0.016em;
+  text-autospace: normal;
+}
+
+.note-abstract {
+  font-family: var(--font-prose);
+  font-optical-sizing: auto;
+}
+
+article[lang="zh-Hans"] .note-abstract {
+  font-family: 'Source Serif 4', 'Noto Serif SC', 'Songti SC', 'PingFang SC', Georgia, serif;
+  text-autospace: normal;
+}
+
+article[lang="zh-Hans"] .prose-academic p {
+  margin-bottom: 1.45rem;
+}
+
+article[lang="zh-Hans"] .prose-academic li {
+  margin-bottom: 0.72rem;
+  line-height: 1.88;
+}
+
+article[lang="zh-Hans"] .prose-academic figure,
+article[lang="zh-Hans"] .prose-academic table,
+article[lang="zh-Hans"] .prose-academic .sidenote,
+article[lang="zh-Hans"] .prose-academic .footnotes {
+  font-family: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+  letter-spacing: 0.005em;
 }

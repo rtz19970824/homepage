@@ -1,0 +1,256 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+
+// Oblique 3D 2x2x2 cube helper:
+// (i, j, k) in {0,1}^3: j -> right (+S), i -> down (+S), k -> back-up-right (+DX, -DY)
+const S = 38;
+const DX = 22;
+const DY = 17;
+const OX = 46;
+const OY = 40;
+
+function cubeFaces(i: number, j: number, kk: number) {
+  const x = OX + j * S + kk * DX;
+  const y = OY + i * S - kk * DY;
+  const front = `${x},${y} ${x + S},${y} ${x + S},${y + S} ${x},${y + S}`;
+  const top = `${x},${y} ${x + DX},${y - DY} ${x + S + DX},${y - DY} ${x + S},${y}`;
+  const right = `${x + S},${y} ${x + S + DX},${y - DY} ${x + S + DX},${y + S - DY} ${x + S},${y + S}`;
+  return { x, y, cx: x + S / 2, cy: y + S / 2 + 5, front, top, right };
+}
+
+// Strict painter's order: back layer (k=1) then front (k=0), bottom-to-top (i=1,0), left-to-right (j=0,1)
+const VOXELS: Array<[number, number, number]> = [
+  [1, 0, 1], [1, 1, 1], [0, 0, 1], [0, 1, 1],
+  [1, 0, 0], [1, 1, 0], [0, 0, 0], [0, 1, 0],
+];
+
+const isGhz = (i: number, j: number, kk: number) => (i === 0 && j === 0 && kk === 0) || (i === 1 && j === 1 && kk === 1);
+const isW = (i: number, j: number, kk: number) => i + j + kk === 1;
+
+const mGhz = k('M_0 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\quad M_1 = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}');
+const mW = k('M_0 = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix},\\quad M_1 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}');
+const tGhz = k('\\langle 2\\rangle = e_0^{\\otimes 3} + e_1^{\\otimes 3}');
+const tW = k('W = e_{100} + e_{010} + e_{001}');
+const rGhz = k('\\operatorname{R} = 2');
+const rW = k('\\operatorname{R} = 3');
+const detGhz = k('\\det(a M_0 + b M_1) = ab');
+const detW = k('\\det(a M_0 + b M_1) = -a^2');
+const flatBoth = k('(\\operatorname{R}_1, \\operatorname{R}_2, \\operatorname{R}_3) = (2, 2, 2)');
+const sumGhz = k('\\operatorname{Q} = \\widetilde{\\operatorname{Q}} = \\widetilde{\\operatorname{R}} = \\underline{\\operatorname{R}} = \\operatorname{R} = 2');
+const sumW = k('\\operatorname{Q}=1 < \\widetilde{\\operatorname{Q}} < \\widetilde{\\operatorname{R}}=\\underline{\\operatorname{R}}=2 < \\operatorname{R}=3');
+const kDim = k('2\\times 2\\times 2');
+const kMode3 = k('3');
+const kTwo = k('\\langle 2\\rangle');
+const kW = k('W');
+const kCorners = k('(0,0,0),\\,(1,1,1)');
+const kOrigin = k('(0,0,0)');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 ghz-w-fig">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Left Card: GHZ / <2> -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.92rem] text-[var(--ink)]" set:html={tGhz} />
+        <span class="rounded px-2 py-0.5 text-[0.78rem] font-semibold badge-teal" set:html={rGhz} />
+      </div>
+
+      <div class="text-center text-[0.74rem] text-[var(--ink-muted)] mb-1">
+        {isZh ? (
+          <>仅对角两角 <span set:html={kCorners} /> 非零</>
+        ) : (
+          <>Opposite corners <span set:html={kCorners} /></>
+        )}
+      </div>
+
+      <svg viewBox="0 0 220 156" class="w-full max-w-[244px] mx-auto h-auto block" role="img" aria-label={isZh ? 'GHZ 张量的 2×2×2 三维支集立方体' : '3D 2x2x2 cube of GHZ tensor'}>
+        <!-- Coordinate axes with arrowheads and 0/1 ticks -->
+        <line x1="28" y1="42" x2="28" y2="117" class="ax-line" />
+        <polygon points="25.5,115 30.5,115 28,121" class="ax-head" />
+        <line x1="28" y1="59" x2="31.5" y2="59" class="ax-tick" />
+        <text x="33.5" y="62" class="ax-tick-lbl">0</text>
+        <line x1="28" y1="97" x2="31.5" y2="97" class="ax-tick" />
+        <text x="33.5" y="100" class="ax-tick-lbl">1</text>
+        <text x="18" y="86" text-anchor="end" font-size="11.5" class="ax-var">i</text>
+
+        <line x1="48" y1="128" x2="123" y2="128" class="ax-line" />
+        <polygon points="122,125.5 122,130.5 128,128" class="ax-head" />
+        <line x1="65" y1="126" x2="65" y2="130" class="ax-tick" />
+        <text x="65" y="139" text-anchor="middle" class="ax-tick-lbl">0</text>
+        <line x1="103" y1="126" x2="103" y2="130" class="ax-tick" />
+        <text x="103" y="139" text-anchor="middle" class="ax-tick-lbl">1</text>
+        <text x="84" y="147" text-anchor="middle" font-size="11.5" class="ax-var">j</text>
+
+        <line x1="134" y1="124" x2="181" y2="87.7" class="ax-line" />
+        <polygon points="179.3,85.8 182.4,89.8 185.5,84.2" class="ax-head" />
+        <line x1="145" y1="115.5" x2="147.2" y2="118.4" class="ax-tick" />
+        <text x="150.5" y="125" class="ax-tick-lbl">0</text>
+        <line x1="167" y1="98.5" x2="169.2" y2="101.4" class="ax-tick" />
+        <text x="172.5" y="108" class="ax-tick-lbl">1</text>
+        <text x="192" y="84" font-size="11.5" class="ax-var">k</text>
+
+        {VOXELS.map(([i, j, kk]) => {
+          const f = cubeFaces(i, j, kk);
+          const on = isGhz(i, j, kk);
+          const rightLabel = i === 1 && j === 1 && kk === 1;
+          const tx = rightLabel ? f.x + S + DX / 2 : f.cx;
+          const ty = rightLabel ? f.y + S / 2 - DY / 2 + 4.5 : f.cy;
+          return (
+            <g class={on ? 'vox-teal' : 'vox-empty'}>
+              <polygon points={f.top} class="face-top" />
+              <polygon points={f.right} class="face-right" />
+              <polygon points={f.front} class="face-front" />
+              {on && <text x={tx} y={ty} text-anchor="middle" class="vox-num">1</text>}
+            </g>
+          );
+        })}
+      </svg>
+      <div class="rounded bg-[var(--surface)] px-2.5 py-2 text-center text-[0.84rem] overflow-x-auto" set:html={mGhz} />
+
+      <div class="space-y-1 text-[0.8rem] text-[var(--ink-muted)] leading-snug">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span set:html={detGhz} />
+          <span class="text-teal font-medium">{isZh ? '2 条秩 1 直线' : '2 rank-1 lines'}</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span>{isZh ? 'flattening rank' : 'Flattenings'}</span>
+          <span set:html={flatBoth} />
+        </div>
+        <div class="pt-1 border-t border-[var(--border)] text-center text-[0.75rem] text-teal font-medium overflow-x-auto" set:html={sumGhz} />
+      </div>
+    </div>
+
+    <!-- Right Card: W-tensor -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.92rem] text-[var(--ink)]" set:html={tW} />
+        <span class="rounded px-2 py-0.5 text-[0.78rem] font-semibold badge-crimson" set:html={rW} />
+      </div>
+
+      <div class="text-center text-[0.74rem] text-[var(--ink-muted)] mb-1">
+        {isZh ? (
+          <>三个非零块紧抱空角 <span set:html={kOrigin} /></>
+        ) : (
+          <>Three L-blocks hugging empty <span set:html={kOrigin} /></>
+        )}
+      </div>
+
+      <svg viewBox="0 0 220 156" class="w-full max-w-[244px] mx-auto h-auto block" role="img" aria-label={isZh ? 'W-张量的 2×2×2 三维支集立方体' : '3D 2x2x2 cube of W-tensor'}>
+        <line x1="28" y1="42" x2="28" y2="117" class="ax-line" />
+        <polygon points="25.5,115 30.5,115 28,121" class="ax-head" />
+        <line x1="28" y1="59" x2="31.5" y2="59" class="ax-tick" />
+        <text x="33.5" y="62" class="ax-tick-lbl">0</text>
+        <line x1="28" y1="97" x2="31.5" y2="97" class="ax-tick" />
+        <text x="33.5" y="100" class="ax-tick-lbl">1</text>
+        <text x="18" y="86" text-anchor="end" font-size="11.5" class="ax-var">i</text>
+
+        <line x1="48" y1="128" x2="123" y2="128" class="ax-line" />
+        <polygon points="122,125.5 122,130.5 128,128" class="ax-head" />
+        <line x1="65" y1="126" x2="65" y2="130" class="ax-tick" />
+        <text x="65" y="139" text-anchor="middle" class="ax-tick-lbl">0</text>
+        <line x1="103" y1="126" x2="103" y2="130" class="ax-tick" />
+        <text x="103" y="139" text-anchor="middle" class="ax-tick-lbl">1</text>
+        <text x="84" y="147" text-anchor="middle" font-size="11.5" class="ax-var">j</text>
+
+        <line x1="134" y1="124" x2="181" y2="87.7" class="ax-line" />
+        <polygon points="179.3,85.8 182.4,89.8 185.5,84.2" class="ax-head" />
+        <line x1="145" y1="115.5" x2="147.2" y2="118.4" class="ax-tick" />
+        <text x="150.5" y="125" class="ax-tick-lbl">0</text>
+        <line x1="167" y1="98.5" x2="169.2" y2="101.4" class="ax-tick" />
+        <text x="172.5" y="108" class="ax-tick-lbl">1</text>
+        <text x="192" y="84" font-size="11.5" class="ax-var">k</text>
+
+        {VOXELS.map(([i, j, kk]) => {
+          const f = cubeFaces(i, j, kk);
+          const on = isW(i, j, kk);
+          const topLabel = i === 0 && j === 0 && kk === 1;
+          const tx = topLabel ? f.x + S / 2 + DX / 2 : f.cx;
+          const ty = topLabel ? f.y - DY / 2 + 3.8 : f.cy;
+          return (
+            <g class={on ? 'vox-crimson' : 'vox-empty'}>
+              <polygon points={f.top} class="face-top" />
+              <polygon points={f.right} class="face-right" />
+              <polygon points={f.front} class="face-front" />
+              {on && (
+                <text
+                  x={tx}
+                  y={ty}
+                  text-anchor="middle"
+                  class={topLabel ? 'vox-num vox-num-top' : 'vox-num'}
+                >
+                  1
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+
+      <div class="rounded bg-[var(--surface)] px-2.5 py-2 text-center text-[0.84rem] overflow-x-auto" set:html={mW} />
+
+      <div class="space-y-1 text-[0.8rem] text-[var(--ink-muted)] leading-snug">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span set:html={detW} />
+          <span class="text-crimson font-medium">{isZh ? '仅 1 条秩 1 直线' : 'Only 1 rank-1 line'}</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span>{isZh ? 'flattening rank' : 'Flattenings'}</span>
+          <span set:html={flatBoth} />
+        </div>
+        <div class="pt-1 border-t border-[var(--border)] text-center text-[0.75rem] text-crimson font-medium overflow-x-auto" set:html={sumW} />
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh ? (
+      <><span set:html={kTwo} />（GHZ）与 <span set:html={kW} />-张量的 <span set:html={kDim} /> 三维支集与第三模态切片对比：GHZ 的两个非零块分离于对角两端，而 <span set:html={kW} /> 的三个非零块紧扣原点形成互锁 L-形。</>
+    ) : (
+      <>3D <span set:html={kDim} /> support and mode-<span set:html={kMode3} /> slices of <span set:html={kTwo} /> (GHZ) versus <span set:html={kW} />: GHZ separates into two opposite corners, whereas <span set:html={kW} />’s three nonzero entries interlock around the origin into an L-shape.</>
+    )}
+  </figcaption>
+</figure>
+
+<style>
+  .ghz-w-fig {
+    --g-teal: #0F766E;
+    --g-crimson: #B91C1C;
+  }
+  :global(html.dark) .ghz-w-fig,
+  :global(html[data-theme="dark"]) .ghz-w-fig {
+    --g-teal: #5EEAD4;
+    --g-crimson: #FCA5A5;
+  }
+  .text-teal { color: var(--g-teal); }
+  .text-crimson { color: var(--g-crimson); }
+  .badge-teal { color: var(--g-teal); background: color-mix(in srgb, var(--g-teal) 12%, transparent); }
+  .badge-crimson { color: var(--g-crimson); background: color-mix(in srgb, var(--g-crimson) 12%, transparent); }
+  .ax-var { font-family: var(--font-mono); font-style: italic; fill: var(--ink-subtle); }
+  .ax-tick-lbl { font-family: var(--font-mono); font-size: 9px; font-style: normal; fill: var(--ink-subtle); }
+  .ax-line { stroke: var(--border-strong); stroke-width: 1; }
+  .ax-tick { stroke: var(--border-strong); stroke-width: 1; }
+  .ax-head { fill: var(--border-strong); }
+  .vox-empty .face-front, .vox-empty .face-top, .vox-empty .face-right {
+    fill: color-mix(in srgb, var(--surface) 22%, transparent);
+    stroke: var(--border-strong);
+    stroke-width: 0.7;
+    stroke-opacity: 0.45;
+  }
+  .vox-teal .face-front { fill: color-mix(in srgb, var(--g-teal) 32%, var(--bg)); stroke: var(--g-teal); stroke-width: 1.3; }
+  .vox-teal .face-top { fill: color-mix(in srgb, var(--g-teal) 20%, var(--bg)); stroke: var(--g-teal); stroke-width: 1.1; }
+  .vox-teal .face-right { fill: color-mix(in srgb, var(--g-teal) 44%, var(--bg)); stroke: var(--g-teal); stroke-width: 1.1; }
+  .vox-crimson .face-front { fill: color-mix(in srgb, var(--g-crimson) 30%, var(--bg)); stroke: var(--g-crimson); stroke-width: 1.3; }
+  .vox-crimson .face-top { fill: color-mix(in srgb, var(--g-crimson) 18%, var(--bg)); stroke: var(--g-crimson); stroke-width: 1.1; }
+  .vox-crimson .face-right { fill: color-mix(in srgb, var(--g-crimson) 42%, var(--bg)); stroke: var(--g-crimson); stroke-width: 1.1; }
+  .vox-num { font-family: var(--font-mono); font-size: 13px; font-weight: 700; fill: var(--ink); }
+  .vox-num-top { font-size: 11px; }
+</style>

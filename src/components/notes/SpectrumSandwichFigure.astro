@@ -1,0 +1,337 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+
+const kDelta = k('\\Delta(\\mathcal{T})');
+const kChain = k(
+  '\\operatorname{Q}(T) \\le \\widetilde{\\operatorname{Q}}(T) = \\min_{\\phi \\in \\Delta} \\phi(T) \\le \\phi(T) \\le \\max_{\\phi \\in \\Delta} \\phi(T) = \\widetilde{\\operatorname{R}}(T) \\le \\underline{\\operatorname{R}}(T) \\le \\operatorname{R}(T)'
+);
+
+const lblQ = k('\\operatorname{Q}');
+const lblQb = k('\\underline{\\operatorname{Q}}');
+const lblQt = k('\\widetilde{\\operatorname{Q}}');
+const lblPhi = k('\\phi \\in \\Delta');
+const lblRt = k('\\widetilde{\\operatorname{R}}');
+const lblRtRb = k('\\widetilde{\\operatorname{R}}=\\underline{\\operatorname{R}}');
+const lblRb = k('\\underline{\\operatorname{R}}');
+const lblR = k('\\operatorname{R}');
+const lblRbR = k('\\underline{\\operatorname{R}}=\\operatorname{R}');
+
+const kWTitle = k('W = e_{100} + e_{010} + e_{001}');
+const kWQ = k('\\operatorname{Q}(W) = 1');
+const kWQt = k('\\widetilde{\\operatorname{Q}}(W) = 2^{h(1/3)} \\approx 1.8899');
+const kWF = k('F^{(1/3,1/3,1/3)}');
+const kWRt = k('\\widetilde{\\operatorname{R}}(W) = \\underline{\\operatorname{R}}(W) = \\operatorname{R}_j(W) = 2');
+const kWR = k('\\operatorname{R}(W) = 3');
+
+const kMTitle = k('\\langle 2,2,2\\rangle');
+const k2x2 = k('2\\times 2');
+const kMOmega = k('\\omega \\in [2,\\, 2.371339)');
+const kMQ = k('\\operatorname{Q}(\\langle 2,2,2\\rangle) = 2');
+const kMQb = k('\\underline{\\operatorname{Q}} = 3');
+const kMQt = k('\\widetilde{\\operatorname{Q}} = \\operatorname{R}_j = F^\\theta = 4');
+const kMRt = k('\\widetilde{\\operatorname{R}} = 2^\\omega \\in [4,\\, 5.1743)');
+const kMR = k('\\underline{\\operatorname{R}} = \\operatorname{R} = 7');
+const kFth = k('F^\\theta');
+const k2w = k('2^\\omega');
+const kInterval = k('[4,\\, 5.1743)');
+const kW = k('W');
+
+// Track A (W-tensor): zoomed domain [0.8, 3.2] -> x in [18, 282]
+const mapW = (v: number) => 18 + ((v - 0.8) / (3.2 - 0.8)) * 264;
+// Track B (<2,2,2>): domain [1.4, 7.6] -> x in [18, 282]
+const mapM = (v: number) => 18 + ((v - 1.4) / (7.6 - 1.4)) * 264;
+const pct300 = (x: number) => `${((x / 300) * 100).toFixed(2)}%`;
+const diamond = (cx: number, cy: number, r: number) =>
+  `${cx.toFixed(1)},${(cy - r).toFixed(1)} ${(cx + r).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + r).toFixed(1)} ${(cx - r).toFixed(1)},${cy.toFixed(1)}`;
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 spec-sand-fig">
+  <!-- Top Panel: General Minimax Sandwich -->
+  <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 sm:p-4 flex flex-col gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+      <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+        {isZh ? 'Strassen 极小极大对偶夹逼' : 'Strassen Minimax Duality Sandwich'}
+      </span>
+      <span class="rounded px-2 py-0.5 text-[0.78rem] font-medium badge-accent" set:html={kDelta} />
+    </div>
+
+    <div class="rounded bg-[var(--surface)] px-3 py-2 text-center text-[0.82rem] overflow-x-auto" set:html={kChain} />
+
+    <div class="overflow-x-auto">
+      <div class="relative w-full min-w-[460px]">
+        <svg viewBox="0 0 640 112" class="w-full h-auto block" role="img" aria-label={isZh ? 'Strassen 极小极大对偶夹逼数轴示意图' : 'Number-line schematic of Strassen minimax sandwich'}>
+          <line x1="24" y1="54" x2="616" y2="54" class="ax-main" />
+          <rect x="152" y="40" width="284" height="28" rx="6" class="band-dashed" />
+
+          <!-- Staggered callout stems (above: Q~, phi in Delta, R~; below: Q, R_, R) -->
+          <line x1="152" y1="28" x2="152" y2="47" class="stem" />
+          <line x1="294" y1="26" x2="294" y2="40" class="stem" />
+          <line x1="436" y1="28" x2="436" y2="47" class="stem" />
+          <line x1="58" y1="61" x2="58" y2="78" class="stem" />
+          <line x1="524" y1="62" x2="524" y2="78" class="stem" />
+          <line x1="594" y1="61" x2="594" y2="78" class="stem" />
+
+          <!-- Bottom bracket for asymptotic spectrum range [Q~, R~] -->
+          <path d="M 152 72 L 152 80 L 436 80 L 436 72" fill="none" class="bracket-line" />
+          <line x1="294" y1="80" x2="294" y2="86" class="bracket-line" />
+          <text x="294" y="102" text-anchor="middle" class="ax-bracket-lbl">
+            {isZh ? '渐近谱区间' : 'Asymptotic spectrum range'}
+          </text>
+
+          <!-- Unified glyphs: ring-teal Q, dot-teal Q~, accent phi, dot-crimson R~, ink diamond R_, ring-crimson R -->
+          <circle cx="58" cy="54" r="5.5" class="dot-ring s-teal" />
+          <circle cx="152" cy="54" r="5.8" class="f-teal" />
+          <circle cx="250" cy="54" r="4.0" class="f-accent" />
+          <circle cx="294" cy="54" r="4.0" class="f-accent" />
+          <circle cx="338" cy="54" r="4.0" class="f-accent" />
+          <circle cx="436" cy="54" r="5.8" class="f-crimson" />
+          <polygon points={diamond(524, 54, 5.8)} class="f-ink" />
+          <circle cx="594" cy="54" r="5.5" class="dot-ring s-crimson" />
+        </svg>
+
+        <!-- Crisp build-time KaTeX labels overlaid on callout stems -->
+        <span class="k-pill text-teal" style="left: 23.75%; top: 2px;" set:html={lblQt} />
+        <span class="k-pill text-accent" style="left: 45.94%; top: 1px;" set:html={lblPhi} />
+        <span class="k-pill text-crimson" style="left: 68.13%; top: 2px;" set:html={lblRt} />
+        <span class="k-pill text-teal" style="left: 9.06%; bottom: 4px;" set:html={lblQ} />
+        <span class="k-pill text-[var(--ink)]" style="left: 81.88%; bottom: 4px;" set:html={lblRb} />
+        <span class="k-pill text-crimson" style="left: 92.81%; bottom: 4px;" set:html={lblR} />
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Panel: Concrete Calibrations -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+    <!-- W-tensor Card -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.86rem] text-[var(--ink)]" set:html={kWTitle} />
+        <span class="rounded px-2 py-0.5 text-[0.74rem] font-semibold badge-crimson">
+          {isZh ? '四级分离' : '4-tier split'}
+        </span>
+      </div>
+
+      <div class="relative w-full">
+        <svg viewBox="0 0 300 78" class="w-full h-auto block" role="img" aria-label={isZh ? 'W-张量各不变量的精确数轴标定' : 'Calibrated invariant axis for the W-tensor'}>
+          <line x1="18" y1="38" x2="282" y2="38" class="ax-main" />
+          <rect
+            x={mapW(1.8899).toFixed(1)}
+            y="29"
+            width={(mapW(2) - mapW(1.8899)).toFixed(1)}
+            height="18"
+            rx="2.5"
+            class="band-solid"
+          />
+
+          <!-- Direct stems & angled leaders for close 1.8899 / 2 pair -->
+          <line x1={mapW(1).toFixed(1)} y1="22" x2={mapW(1).toFixed(1)} y2="32" class="stem" />
+          <polyline points={`${mapW(1.8899).toFixed(1)},32 116,21`} fill="none" class="stem" />
+          <polyline points={`${mapW(2).toFixed(1)},32 178,21`} fill="none" class="stem" />
+          <line x1={mapW(3).toFixed(1)} y1="22" x2={mapW(3).toFixed(1)} y2="32" class="stem" />
+
+          {[1, 2, 3].map((v) => (
+            <g>
+              <line x1={mapW(v).toFixed(1)} y1="47" x2={mapW(v).toFixed(1)} y2="51" class="ax-tick" />
+              <text x={mapW(v).toFixed(1)} y="65" text-anchor="middle" class="ax-num">{v}</text>
+            </g>
+          ))}
+
+          <!-- Unified glyphs -->
+          <circle cx={mapW(1).toFixed(1)} cy="38" r="3.8" class="dot-ring s-teal" />
+          <circle cx={mapW(1.8899).toFixed(1)} cy="38" r="3.8" class="f-teal" />
+          <polygon points={diamond(mapW(2), 38, 5.2)} class="f-ink-halo" />
+          <circle cx={mapW(2).toFixed(1)} cy="38" r="3.8" class="f-crimson" />
+          <circle cx={mapW(3).toFixed(1)} cy="38" r="3.8" class="dot-ring s-crimson" />
+        </svg>
+
+        <span class="k-pill-sm text-teal" style={`left: ${pct300(mapW(1))}; top: 1px;`} set:html={lblQ} />
+        <span class="k-pill-sm text-teal" style={`left: ${pct300(116)}; top: 0px;`} set:html={lblQt} />
+        <span class="k-pill-sm text-crimson" style={`left: ${pct300(178)}; top: 0px;`} set:html={lblRtRb} />
+        <span class="k-pill-sm text-crimson" style={`left: ${pct300(mapW(3))}; top: 1px;`} set:html={lblR} />
+      </div>
+
+      <div class="space-y-1.5 text-[0.78rem] text-[var(--ink-muted)]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5"><span class="swatch-ring-teal shrink-0"></span><span set:html={kWQ} /></span>
+          <span>{isZh ? '单拷贝 subrank' : '1-copy subrank'}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5"><span class="swatch-teal shrink-0"></span><span set:html={kWQt} /></span>
+          <span set:html={kWF} />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5"><span class="swatch-crimson shrink-0"></span><span set:html={kWRt} /></span>
+          <span>{isZh ? 'border = flattening' : 'border = flat.'}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5"><span class="swatch-ring-crimson shrink-0"></span><span set:html={kWR} /></span>
+          <span>{isZh ? '精确秩' : 'exact rank'}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- <2,2,2> Card -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.86rem] text-[var(--ink)] flex items-center gap-1.5">
+          <span set:html={kMTitle} />
+          <span class="text-[0.76rem] text-[var(--ink-muted)]">
+            <span set:html={k2x2} /> {isZh ? '矩阵乘法' : 'matrix mult.'}
+          </span>
+        </span>
+        <span class="rounded px-2 py-0.5 text-[0.74rem] font-semibold badge-accent" set:html={kMOmega} />
+      </div>
+
+      <div class="relative w-full">
+        <svg viewBox="0 0 300 78" class="w-full h-auto block" role="img" aria-label={isZh ? '2×2 矩阵乘法张量各不变量的精确数轴标定' : 'Calibrated invariant axis for 2x2 matrix multiplication'}>
+          <line x1="18" y1="38" x2="282" y2="38" class="ax-main" />
+
+          <!-- Half-open shaded band [4, 5.1743): no vertical right stroke -->
+          <rect
+            x={mapM(4).toFixed(1)}
+            y="29"
+            width={(mapM(5.1743) - mapM(4)).toFixed(1)}
+            height="18"
+            class="band-fill"
+          />
+          <path
+            d={`M ${mapM(5.1743).toFixed(1)} 29 L ${mapM(4).toFixed(1)} 29 L ${mapM(4).toFixed(1)} 47 L ${mapM(5.1743).toFixed(1)} 47`}
+            fill="none"
+            class="band-edge-dashed"
+          />
+
+          <!-- Direct stems -->
+          <line x1={mapM(2).toFixed(1)} y1="22" x2={mapM(2).toFixed(1)} y2="32" class="stem" />
+          <line x1={mapM(3).toFixed(1)} y1="22" x2={mapM(3).toFixed(1)} y2="32" class="stem" />
+          <line x1={mapM(4).toFixed(1)} y1="22" x2={mapM(4).toFixed(1)} y2="32" class="stem" />
+          <line x1="154" y1="21" x2="154" y2="29" class="stem" />
+          <line x1={mapM(7).toFixed(1)} y1="22" x2={mapM(7).toFixed(1)} y2="32" class="stem" />
+
+          {[2, 3, 4, 5, 6, 7].map((v) => (
+            <g>
+              <line x1={mapM(v).toFixed(1)} y1="47" x2={mapM(v).toFixed(1)} y2="51" class="ax-tick" />
+              <text x={mapM(v).toFixed(1)} y="65" text-anchor="middle" class="ax-num">{v}</text>
+            </g>
+          ))}
+
+          <!-- Unified glyphs: ring-teal Q=2, teal-diamond Q_=3, dot-teal Q~=4, open accent bound 5.1743, ring-crimson+ink-diamond R_=R=7 -->
+          <circle cx={mapM(2).toFixed(1)} cy="38" r="4.0" class="dot-ring s-teal" />
+          <polygon points={diamond(mapM(3), 38, 4.4)} class="dot-ring s-teal" />
+          <circle cx={mapM(4).toFixed(1)} cy="38" r="4.0" class="f-teal" />
+          <circle cx={mapM(5.1743).toFixed(1)} cy="38" r="3.2" class="dot-open-bound" />
+          <circle cx={mapM(7).toFixed(1)} cy="38" r="4.8" class="dot-ring s-crimson" />
+          <polygon points={diamond(mapM(7), 38, 2.8)} class="f-ink" />
+        </svg>
+
+        <span class="k-pill-sm text-teal" style={`left: ${pct300(mapM(2))}; top: 1px;`} set:html={lblQ} />
+        <span class="k-pill-sm text-teal" style={`left: ${pct300(mapM(3))}; top: 1px;`} set:html={lblQb} />
+        <span class="k-pill-sm text-teal" style={`left: ${pct300(mapM(4))}; top: 0px;`} set:html={lblQt} />
+        <span class="k-pill-sm text-crimson" style={`left: ${pct300(154)}; top: 0px;`} set:html={k2w} />
+        <span class="k-pill-sm text-crimson" style={`left: ${pct300(mapM(7))}; top: 1px;`} set:html={lblRbR} />
+      </div>
+
+      <div class="space-y-1.5 text-[0.78rem] text-[var(--ink-muted)]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5"><span class="swatch-ring-teal shrink-0"></span><span set:html={kMQ} /></span>
+          <span set:html={kMQb} />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5"><span class="swatch-teal shrink-0"></span><span set:html={kMQt} /></span>
+          <span>{isZh ? 'flattening 与量子泛函' : 'flat. & quantum'}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5"><span class="swatch-band shrink-0"></span><span set:html={kMRt} /></span>
+          <span>{isZh ? 'Alman 等人，2025' : 'Alman et al., 2025'}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5"><span class="swatch-ring-crimson shrink-0"></span><span set:html={kMR} /></span>
+          <span>{isZh ? 'border rank = 精确秩' : 'border = exact'}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh ? (
+      <>
+        上：Strassen 极小极大对偶夹逼，紧致谱空间 <span set:html={kDelta} /> 上下夹紧 asymptotic subrank 与 asymptotic rank。下：<span set:html={kW} />-张量与 <span set:html={k2x2} /> 矩阵乘法 <span set:html={kMTitle} /> 的精确标定——在 <span set:html={kMTitle} /> 上，全部 flattening rank 与量子泛函 <span set:html={kFth} />（将于第 4 节构造）均停留在 4，而 asymptotic rank <span set:html={k2w} /> 仍落在半开区间 <span set:html={kInterval} /> 内。
+      </>
+    ) : (
+      <>
+        Top: Strassen’s minimax duality sandwich, where the compact spectrum <span set:html={kDelta} /> tightly brackets asymptotic subrank and asymptotic rank. Bottom: calibrated invariants for <span set:html={kW} /> and <span set:html={k2x2} /> matrix multiplication <span set:html={kMTitle} />, where all flattenings and quantum functionals <span set:html={kFth} /> (constructed in §4) sit pinned at 4 while <span set:html={k2w} /> lies in <span set:html={kInterval} />.
+      </>
+    )}
+  </figcaption>
+</figure>
+
+<style>
+  .spec-sand-fig {
+    --g-teal: #0F766E;
+    --g-crimson: #B91C1C;
+  }
+  :global(html.dark) .spec-sand-fig,
+  :global(html[data-theme="dark"]) .spec-sand-fig {
+    --g-teal: #5EEAD4;
+    --g-crimson: #FCA5A5;
+  }
+  .text-teal { color: var(--g-teal); }
+  .text-crimson { color: var(--g-crimson); }
+  .text-accent { color: var(--accent); }
+  .badge-accent { color: var(--accent); background: var(--accent-soft); }
+  .badge-crimson { color: var(--g-crimson); background: color-mix(in srgb, var(--g-crimson) 12%, transparent); }
+  .ax-main { stroke: var(--border-strong); stroke-width: 2; stroke-linecap: round; }
+  .ax-tick { stroke: var(--border-strong); stroke-width: 1.2; }
+  .ax-num { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-muted); }
+  .ax-bracket-lbl { font-family: var(--font-sans); font-size: 11px; fill: var(--ink-muted); }
+  .stem { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 2 2; }
+  .bracket-line { stroke: var(--accent); stroke-width: 1.2; stroke-opacity: 0.75; }
+  .band-dashed { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .band-solid { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.3; }
+  .band-fill { fill: var(--accent-soft); stroke: none; }
+  .band-edge-dashed { stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .dot-ring { fill: var(--bg); stroke-width: 2.1; }
+  .dot-open-bound { fill: var(--bg); stroke: var(--accent); stroke-width: 1.6; }
+  .f-teal { fill: var(--g-teal); }
+  .f-crimson { fill: var(--g-crimson); }
+  .f-accent { fill: var(--accent); }
+  .f-ink { fill: var(--ink); }
+  .f-ink-halo { fill: none; stroke: var(--ink); stroke-width: 1.4; opacity: 0.7; }
+  .s-teal { stroke: var(--g-teal); }
+  .s-crimson { stroke: var(--g-crimson); }
+  .k-pill {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 0.78rem;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .k-pill-sm {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .swatch-teal, .swatch-crimson, .swatch-ring-teal, .swatch-ring-crimson {
+    width: 9px; height: 9px; border-radius: 9999px; display: inline-block;
+  }
+  .swatch-teal { background: var(--g-teal); }
+  .swatch-crimson { background: var(--g-crimson); }
+  .swatch-ring-teal { border: 2px solid var(--g-teal); background: var(--bg); }
+  .swatch-ring-crimson { border: 2px solid var(--g-crimson); background: var(--bg); }
+  .swatch-band {
+    width: 14px; height: 9px; border-radius: 3px; display: inline-block;
+    background: var(--accent-soft); border: 1.2px dashed var(--accent);
+  }
+</style>

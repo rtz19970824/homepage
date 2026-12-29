@@ -9,6 +9,9 @@ import { withBase } from '../utils/url';
 interface Props {
   title?: string;
   description?: string;
+  lang?: string;
+  ogType?: 'website' | 'article';
+  alternates?: Array<{ hreflang: string; href: string }>;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
 }
@@ -16,6 +19,9 @@ interface Props {
 const {
   title,
   description = `${PROFILE.name} — Research Scientist at Google DeepMind. Machine learning theory, optimization, statistics, online learning, and reinforcement learning.`,
+  lang = 'en',
+  ogType = 'website',
+  alternates,
   noindex = false,
   jsonLd,
 } = Astro.props;
@@ -27,7 +33,7 @@ const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
 ---
 
 <!doctype html>
-<html lang="en" id="top">
+<html lang={lang} id="top">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -40,9 +46,12 @@ const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
       <meta name="google-site-verification" content={googleVerification} />
     )}
     <link rel="canonical" href={canonicalUrl} />
+    {alternates?.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={PROFILE.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -57,9 +66,15 @@ const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap"
       rel="stylesheet"
     />
+    {lang === 'zh-Hans' && (
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap"
+        rel="stylesheet"
+      />
+    )}
     <script is:inline>
       (function () {
         let stored = null;

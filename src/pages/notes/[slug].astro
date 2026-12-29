@@ -1,0 +1,32 @@
+---
+import NoteArticle from '../../components/notes/NoteArticle.astro';
+import { getBilingualNotes } from '../../utils/notes';
+
+export async function getStaticPaths() {
+  const groups = await getBilingualNotes();
+  return groups
+    .map((group, idx) => ({ group, idx }))
+    .filter(({ group }) => Boolean(group.en))
+    .map(({ group, idx }) => ({
+      params: { slug: group.slug },
+      props: {
+        slug: group.slug,
+        entry: group.en!,
+        hasSibling: Boolean(group.zh),
+        prev: groups[idx + 1],
+        next: groups[idx - 1],
+      },
+    }));
+}
+
+const { slug, entry, hasSibling, prev, next } = Astro.props;
+---
+
+<NoteArticle
+  slug={slug}
+  lang="en"
+  entry={entry}
+  hasSibling={hasSibling}
+  prev={prev}
+  next={next}
+/>

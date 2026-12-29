@@ -1,0 +1,261 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+
+const kL2 = k('L_2');
+const kTwo = k('2');
+const kAbc = k('abc');
+const kG = k('G');
+const kL = k('L');
+const kDecomp = k('Y = Z + G + L');
+const kHighG = k('G_{\\mathbf{i}} \\in 2^q\\mathbb{Z}');
+const kCoreTheta = k('\\theta = 1 - \\alpha - \\beta > 0');
+const kDenomZ = k('Z_{\\mathbf{i}} \\in 2^{-b}\\mathbb{Z}');
+const kNoiseL = k('\\|L\\|_F \\le \\epsilon\\|Y\\|_F');
+const kAlphaBeta = k('\\alpha = \\log_2(1 + 3\\epsilon),\\quad \\beta = \\frac{b}{b + q}');
+
+const kIneq = k('\\sum_{p} \\mathbb{E}_{\\lambda, p}\\!\\bigl[H(T) - P_\\lambda(T)\\bigr] \\;\\le\\; \\lambda\\, h_\\infty(T)');
+const kRhs = k('\\lambda\\, h_\\infty(T)');
+const kHeight = k('h_\\infty(T) = \\frac{1}{[K:\\mathbb{Q}]}\\sum_{\\sigma: K \\hookrightarrow \\mathbb{C}} \\ln\\|\\sigma T\\|_F');
+const kSha = k('\\mathrm{Sha}');
+const kCat0 = k('\\mathrm{CAT}(0)');
+const kCatNeg = k('\\mathrm{CAT}(-\\infty)');
+
+const gFadeId = `adl-g-fade-${lang}`;
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 adl-fig">
+  <div class="space-y-4">
+    <!-- Card 1: Responsive Two-Error Bit Strip -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+          {isZh ? '1. 双误差比特带保护' : '1. Two-Error Bit-Band Protection'}
+        </span>
+        <span class="rounded px-2 py-0.5 text-[0.78rem] font-semibold badge-accent" set:html={kDecomp} />
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <svg viewBox="0 0 640 124" class="w-full min-w-[500px] h-auto block" role="img" aria-label={isZh ? '从高位到低位单调排列的双误差比特带' : 'Monotonically ordered two-error binary bit strip'}>
+          <defs>
+            <linearGradient id={gFadeId} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--g-teal)" stop-opacity="0.02" />
+              <stop offset="35%" stop-color="var(--g-teal)" stop-opacity="0.11" />
+              <stop offset="100%" stop-color="var(--g-teal)" stop-opacity="0.20" />
+            </linearGradient>
+          </defs>
+
+          <!-- Top meta row: MSB, total budget bracket, LSB -->
+          <text x="12" y="14" text-anchor="start" class="meta-lbl">MSB ◀</text>
+          <text x="402" y="13" text-anchor="middle" class="meta-lbl">θ + β + α = 1</text>
+          <path d="M 178 28 L 178 23 L 626 23 L 626 28" fill="none" class="bracket-line" />
+          <text x="628" y="14" text-anchor="end" class="meta-lbl">▶ LSB</text>
+
+          <!-- Segment 1: High-bit congruence noise G (Teal, open faded left edge) -->
+          <rect x="12" y="34" width="162" height="40" fill={`url(#${gFadeId})`} />
+          <line x1="12" y1="34" x2="174" y2="34" class="seg-teal-edge" />
+          <line x1="12" y1="74" x2="174" y2="74" class="seg-teal-edge" />
+          <text x="93" y="51" text-anchor="middle" class="band-lbl-teal">
+            {isZh ? '高位同余噪声 G' : 'High-bit G'}
+          </text>
+          <text x="93" y="66" text-anchor="middle" class="band-sub-teal">
+            {isZh ? '← … ‖G‖ 可任意大' : '← … huge ‖G‖'}
+          </text>
+
+          <!-- Crisp dashed 2^q congruence wall -->
+          <line x1="174" y1="28" x2="174" y2="92" class="wall-teal" />
+
+          <!-- Segment 2: Protected Core theta (Accent) -->
+          <rect x="178" y="34" width="196" height="40" rx="5" class="band-accent" />
+          <text x="276" y="51" text-anchor="middle" class="band-lbl-accent">
+            {isZh ? '受保护干净核心 θ' : 'Protected Core θ'}
+          </text>
+          <text x="276" y="66" text-anchor="middle" class="band-sub-accent">
+            {isZh ? '未被污染的中间比特带' : 'clean middle bit band'}
+          </text>
+
+          <!-- Segment 3: Denominator bits beta (Neutral) -->
+          <rect x="378" y="34" width="116" height="40" rx="5" class="band-muted" />
+          <text x="436" y="51" text-anchor="middle" class="band-lbl-muted">
+            {isZh ? '分母位深 (β)' : 'Denom. (β)'}
+          </text>
+          <text x="436" y="66" text-anchor="middle" class="band-sub-muted">b / (b + q)</text>
+
+          <!-- Segment 4: Low-bit Real L2 Noise L (Crimson) -->
+          <rect x="498" y="34" width="130" height="40" rx="5" class="band-crimson" />
+          <text x="563" y="51" text-anchor="middle" class="band-lbl-crimson">
+            {isZh ? <>低位实噪声 L (α)</> : <>Real L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> L (α)</tspan></>}
+          </text>
+          <text x="563" y="66" text-anchor="middle" class="band-sub-crimson">
+            {isZh ? '相对误差 ε' : 'rel. error ε'}
+          </text>
+
+          <!-- Clean boundary ticks ONLY on the tick row -->
+          <text x="174" y="110" text-anchor="middle" class="tick-lbl-teal">2<tspan dy="-4" font-size="9">q</tspan></text>
+
+          <line x1="376" y1="78" x2="376" y2="92" class="tick" />
+          <text x="376" y="110" text-anchor="middle" class="tick-lbl">2<tspan dy="-4" font-size="9">0</tspan></text>
+
+          <line x1="496" y1="78" x2="496" y2="92" class="tick" />
+          <text x="496" y="110" text-anchor="middle" class="tick-lbl">2<tspan dy="-4" font-size="9">−b</tspan></text>
+        </svg>
+      </div>
+
+      <!-- Spacious 2x2 role legend -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[0.8rem]">
+        <div class="rounded bg-[var(--surface)] border-l-2 border-teal px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-teal font-semibold" set:html={kHighG} />
+          <span class="text-[0.76rem] text-[var(--ink-muted)]">{isZh ? <>高位同余噪声（<span set:html={kTwo} />-adic 不可见）</> : 'High-bit congruence shift'}</span>
+        </div>
+        <div class="rounded bg-[var(--surface)] border-l-2 border-[var(--accent)] px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[var(--accent)] font-semibold" set:html={kCoreTheta} />
+          <span class="text-[0.76rem] text-[var(--ink-muted)]">{isZh ? '受保护的干净中间带' : 'Protected clean middle band'}</span>
+        </div>
+        <div class="rounded bg-[var(--surface)] border-l-2 border-[var(--border-strong)] px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[var(--ink)] font-medium" set:html={kDenomZ} />
+          <span class="text-[0.76rem] text-[var(--ink-muted)]">{isZh ? '有理 witness 分母位深' : 'Dyadic denominator depth'}</span>
+        </div>
+        <div class="rounded bg-[var(--surface)] border-l-2 border-crimson px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-crimson font-semibold" set:html={kNoiseL} />
+          <span class="text-[0.76rem] text-[var(--ink-muted)]">{isZh ? <>低位实 <span set:html={kL2} /> 噪声</> : <>Low-bit real <span set:html={kL2} /> noise</>}</span>
+        </div>
+      </div>
+
+      <div class="text-center text-[0.8rem] text-[var(--ink-muted)] overflow-x-auto" set:html={kAlphaBeta} />
+    </div>
+
+    <!-- Card 2: Visual Horizontal Stacked-Bar Adelic Ledger -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+          {isZh
+            ? <>2. 同时 adelic 账本：单一 <span set:html={kL2} /> 高度为全部素数买单</>
+            : <>2. Simultaneous Adelic Ledger: One <span set:html={kL2} /> Budget Pays for All Primes</>}
+        </span>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <svg viewBox="0 0 600 94" class="w-full min-w-[460px] h-auto block" role="img" aria-label={isZh ? '有限素数局域谱损失堆叠条与阿基米德高度总预算上限对比图' : 'Horizontal stacked bar comparing finite-prime spectral losses against the Archimedean height budget ceiling'}>
+          <!-- Top stacked bar: finite primes (Teal/Accent shades, ~78% of budget width 456px = 356px) -->
+          <rect x="12" y="14" width="136" height="30" rx="4" class="prime-1" />
+          <text x="80" y="33" text-anchor="middle" class="prime-lbl-teal">p = 2</text>
+
+          <rect x="150" y="14" width="86" height="30" rx="4" class="prime-2" />
+          <text x="193" y="33" text-anchor="middle" class="prime-lbl-teal">p = 3</text>
+
+          <rect x="238" y="14" width="58" height="30" rx="4" class="prime-3" />
+          <text x="267" y="33" text-anchor="middle" class="prime-lbl-teal">p = 5</text>
+
+          <rect x="298" y="14" width="42" height="30" rx="4" class="prime-4" />
+          <text x="319" y="33" text-anchor="middle" class="prime-lbl-accent">p = 7</text>
+
+          <rect x="342" y="14" width="26" height="30" rx="4" class="prime-5" />
+          <text x="355" y="33" text-anchor="middle" class="prime-lbl-accent">…</text>
+
+          <!-- Slack line + <= cue between finite-prime sum and budget cap -->
+          <line x1="372" y1="29" x2="464" y2="29" class="slack-line" />
+          <text x="418" y="25" text-anchor="middle" class="slack-lbl">≤</text>
+
+          <!-- Vertical dashed cap line at 100% budget (x = 468) -->
+          <line x1="468" y1="6" x2="468" y2="88" class="cap-line" />
+
+          <!-- Top row right label -->
+          <text x="478" y="33" text-anchor="start" class="row-lbl-teal">
+            {isZh ? '有限素数总损失' : '∑ finite primes'}
+          </text>
+
+          <!-- Bottom full-width bar: Archimedean L2 ceiling (Crimson, 100% width = 456px) -->
+          <rect x="12" y="54" width="456" height="30" rx="5" class="bar-crimson" />
+          <text x="240" y="73" text-anchor="middle" class="bar-lbl-crimson">
+            {isZh
+              ? <>阿基米德 L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> 高度预算上限：λ h</tspan><tspan dy="2.5" font-size="9">∞</tspan><tspan dy="-2.5">(T)</tspan></>
+              : <>Archimedean L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> Ceiling: λ h</tspan><tspan dy="2.5" font-size="9">∞</tspan><tspan dy="-2.5">(T)</tspan></>}
+          </text>
+
+          <!-- Bottom row right label -->
+          <text x="478" y="73" text-anchor="start" class="row-lbl-crimson">
+            {isZh ? '全局总预算' : '100% budget'}
+          </text>
+        </svg>
+      </div>
+
+      <!-- Full-width centered KaTeX inequality & height definition -->
+      <div class="rounded-md bg-[var(--surface)] px-3.5 py-2.5 text-center space-y-1.5">
+        <div class="text-[0.92rem] text-[var(--ink)] overflow-x-auto py-0.5" set:html={kIneq} />
+        <div class="text-[0.8rem] text-[var(--ink-muted)] overflow-x-auto" set:html={kHeight} />
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[0.76rem] pt-0.5">
+          <span class="text-teal">
+            {isZh ? '有限素数树：' : 'Finite-prime trees: '}<span set:html={kCatNeg} />
+          </span>
+          <span class="text-[var(--border-strong)]">|</span>
+          <span class="text-crimson">
+            {isZh ? <>阿基米德光滑 <span set:html={kL2} />：</> : <>Archimedean smooth <span set:html={kL2} />: </>}<span set:html={kCat0} />
+          </span>
+        </div>
+      </div>
+
+      <div class="rounded bg-[var(--surface)] px-3 py-1.5 text-center text-[0.78rem] text-[var(--ink-muted)]">
+        {isZh ? '算术前沿接口：' : 'Downstream Arithmetic Bridges: '}
+        <span set:html={kAbc} /> / Vojta &nbsp;·&nbsp; Dedekind ERH &nbsp;·&nbsp; BSD &amp; <span set:html={kSha} />
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh ? (
+      <>上图：从高位到低位单调排列的双误差比特带，高位同余噪声 <span set:html={kG} /> 与低位实 <span set:html={kL2} /> 噪声 <span set:html={kL} /> 之间留出受保护的干净核心 <span set:html={kCoreTheta} />。下图：同时 adelic 比较不等式，单一 <span set:html={kL2} /> 高度预算 <span set:html={kRhs} /> 同时约束所有有限素数上的局域谱损失。</>
+    ) : (
+      <>Top: monotonically ordered two-error bit strip preserving a clean middle core <span set:html={kCoreTheta} /> between high-bit congruence noise <span set:html={kG} /> and low-bit real <span set:html={kL2} /> noise <span set:html={kL} />. Bottom: Simultaneous Adelic Comparison bounding all finite-prime spectral losses under one Archimedean <span set:html={kL2} /> height ceiling <span set:html={kRhs} />.</>
+    )}
+  </figcaption>
+</figure>
+
+<style>
+  .adl-fig { --g-teal: #0F766E; --g-crimson: #B91C1C; }
+  :global(html.dark) .adl-fig, :global(html[data-theme="dark"]) .adl-fig { --g-teal: #5EEAD4; --g-crimson: #FCA5A5; }
+  .text-teal { color: var(--g-teal); }
+  .text-crimson { color: var(--g-crimson); }
+  .border-teal { border-color: var(--g-teal); }
+  .border-crimson { border-color: var(--g-crimson); }
+  .badge-accent { color: var(--accent); background: var(--accent-soft); }
+  .meta-lbl { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: var(--ink-muted); }
+  .bracket-line { stroke: var(--border-strong); stroke-width: 1.2; }
+  .seg-teal-edge { stroke: var(--g-teal); stroke-width: 1.3; stroke-opacity: 0.65; }
+  .wall-teal { stroke: var(--g-teal); stroke-width: 1.7; stroke-dasharray: 4 2.5; }
+  .band-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .band-muted { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.3; }
+  .band-crimson { fill: color-mix(in srgb, var(--g-crimson) 12%, transparent); stroke: var(--g-crimson); stroke-width: 1.4; }
+  .band-lbl-teal { font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; fill: var(--g-teal); }
+  .band-sub-teal { font-family: var(--font-mono); font-size: 9.5px; fill: var(--g-teal); opacity: 0.85; }
+  .band-lbl-accent { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--accent); }
+  .band-sub-accent { font-family: var(--font-sans); font-size: 9.5px; fill: var(--accent); opacity: 0.85; }
+  .band-lbl-muted { font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; fill: var(--ink-muted); }
+  .band-sub-muted { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-muted); }
+  .band-lbl-crimson { font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; fill: var(--g-crimson); }
+  .band-sub-crimson { font-family: var(--font-sans); font-size: 9.5px; fill: var(--g-crimson); opacity: 0.85; }
+  .tick { stroke: var(--ink-muted); stroke-width: 1.2; }
+  .tick-lbl { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-muted); }
+  .tick-lbl-teal { font-family: var(--font-mono); font-size: 11px; font-weight: 700; fill: var(--g-teal); }
+  .prime-1 { fill: color-mix(in srgb, var(--g-teal) 24%, transparent); stroke: var(--g-teal); stroke-width: 1.3; }
+  .prime-2 { fill: color-mix(in srgb, var(--g-teal) 17%, transparent); stroke: var(--g-teal); stroke-width: 1.2; }
+  .prime-3 { fill: color-mix(in srgb, var(--g-teal) 11%, transparent); stroke: var(--g-teal); stroke-width: 1.1; }
+  .prime-4 { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.1; }
+  .prime-5 { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--accent); stroke-width: 1.0; stroke-dasharray: 3 2; }
+  .prime-lbl-teal { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--g-teal); }
+  .prime-lbl-accent { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: var(--accent); }
+  .slack-line { stroke: var(--border-strong); stroke-width: 1.1; stroke-dasharray: 3 2; }
+  .slack-lbl { font-family: var(--font-mono); font-size: 12px; font-weight: 700; fill: var(--ink-muted); }
+  .cap-line { stroke: var(--g-crimson); stroke-width: 1.6; stroke-dasharray: 4 2.5; }
+  .bar-crimson { fill: color-mix(in srgb, var(--g-crimson) 13%, transparent); stroke: var(--g-crimson); stroke-width: 1.5; }
+  .bar-lbl-crimson { font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; fill: var(--g-crimson); }
+  .row-lbl-teal { font-family: var(--font-sans); font-size: 11px; font-weight: 600; fill: var(--g-teal); }
+  .row-lbl-crimson { font-family: var(--font-sans); font-size: 11px; font-weight: 600; fill: var(--g-crimson); }
+</style>

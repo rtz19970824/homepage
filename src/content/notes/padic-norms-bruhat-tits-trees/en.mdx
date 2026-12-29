@@ -1,0 +1,320 @@
+---
+title: 'From $p$-adic Norms to Curvature $-\infty$ Trees: How Number Theory Plugs into Tensor Geometry'
+date: 2026-12-29
+tags: ["Mathematics", "Tensor Geometry", "Number Theory"]
+draft: false
+order: 3
+summary: 'How $p$-adic ultrametric norms turn prime divisibility into curvature $-\infty$ Bruhat–Tits trees, and how a single $L_2$ Archimedean height pays for all finite-prime spectral losses in the global adelic ledger.'
+---
+
+import UltrametricVsRealFigure from '../../../components/notes/UltrametricVsRealFigure.astro';
+import AdelicLedgerFigure from '../../../components/notes/AdelicLedgerFigure.astro';
+import BruhatTitsTreeWidget from '../../../components/notes/BruhatTitsTreeWidget.astro';
+
+*Written in collaboration with Gemini Neon.*
+
+## 1. Where Do Tensors Live in Number Theory?
+
+At the end of Note 2, $\mathrm{CAT}(0)$ norm rigidity pushed us out of flat $L_2$ space toward curvature $-\infty$ metric trees. Surprisingly, the canonical infinite curvature $-\infty$ trees of mathematics arise straight from **number theory**. Although number theory (primes and Diophantine equations) and tensor geometry (multilinear arrays and geometric rank) look like opposite ends of mathematics, multiplication in every number system is literally a $3$-tensor.
+
+Consider ordinary complex multiplication,
+
+$$(a + bi)(c + di) = (ac - bd) + (ad + bc)i,$$
+
+viewed as a bilinear map $\mathbb{R}^2 \times \mathbb{R}^2 \to \mathbb{R}^2$ in the standard basis $\{1, i\}$. Its structure constants form a $2 \times 2 \times 2$ real $3$-tensor $T_{\mathbb{C}}$ with two $2 \times 2$ frontal slices:
+
+$$M_1 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad M_2 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.$$
+
+Expanding the product naively requires $4$ real multiplications ($ac$, $bd$, $ad$, $bc$). Yet Gauss observed that three products suffice:
+
+$$p_1 = ac, \qquad p_2 = bd, \qquad p_3 = (a + b)(c + d),$$
+
+recovering both components via $ac - bd = p_1 - p_2$ and $ad + bc = p_3 - p_1 - p_2$. In tensor language, Gauss's trick is a rank-$3$ decomposition showing $\operatorname{R}_{\mathbb{R}}(T_{\mathbb{C}}) = 3 < 4$.
+
+The same construction applies to **every number field** $K/\mathbb{Q}$ of finite degree $n = [K:\mathbb{Q}]$ (meaning $K$ is an $n$-dimensional rational vector space—for instance, $K = \mathbb{Q}(\sqrt{2})$ with basis $\{1, \sqrt{2}\}$):
+
+- Choosing a $\mathbb{Q}$-basis turns field multiplication $K \times K \to K$ into a rational $n \times n \times n$ multiplication tensor $T_K$.
+- More broadly, arithmetic obstructions in Diophantine geometry can be encoded as **placed tensors**
+
+  $$T \in \bigotimes_{x \in S} V_x,$$
+
+  whose entries are rational numbers or algebraic integers (roots of monic integer polynomials, such as $\sqrt{2}$) and whose legs sit at points $S \subset \mathbb{R}^2$.
+
+### A Toy Diophantine Anchor: Why Matrices Already Need Multi-Prime Ledgers
+
+In number theory, addition and multiplication pull fiercely against each other: if two coprime positive integers $a, b$ are built only from small prime factors, their sum $c = a + b$ almost never collapses into a single huge prime power (an identity like $3 + 5^3 = 128 = 2^7$ is remarkably rare). The famous **$abc$ conjecture** predicts quantitatively that for coprime positive integers $a + b = c$, the sum $c$ cannot greatly exceed the radical $\operatorname{rad}(abc)$—the product of distinct primes dividing $abc$ (precisely, for any $\varepsilon > 0$, only finitely many triples satisfy $c > \operatorname{rad}(abc)^{1 + \varepsilon}$). More broadly, **Diophantine geometry** asks how tightly integers or rational numbers can satisfy simultaneous high-order congruences across many primes without forcing their arithmetic size—measured by $|x|$ for an integer, the larger of $|u|$ and $|v|$ for a reduced fraction $u/v$, or the Euclidean Frobenius norm for an integer matrix or tensor—to grow large.
+
+You can see this entire multi-prime tension in five seconds on a single $2 \times 2$ integer matrix:
+
+$$
+\begin{gathered}
+M = \begin{pmatrix} 1 & 25 \\ 1 & 1 \end{pmatrix} = \underbrace{\begin{pmatrix} 1 \\ 1 \end{pmatrix}\begin{pmatrix} 1 & 1 \end{pmatrix}}_{\text{rank } 1} + 24 \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \\[8pt]
+\det(M) = -24 = -2^3 \cdot 3.
+\end{gathered}
+$$
+
+Inspecting $M$ through complex, prime-modular, and Euclidean lenses simultaneously:
+
+- **Characteristic $0$ (over $\mathbb{C}$)**: in characteristic $0$ (where adding $1$ to itself never wraps back to $0$, as in $\mathbb{Q}, \mathbb{R}, \mathbb{C}$), the $+24$ corner breaks the rank-$1$ outer product ($\det(M) = -24 \neq 0$), keeping $M$ full rank $2$.
+- **Prime $p = 2$ (modulo $2^3 = 8$)**: the $24$-term vanishes completely ($24 = 8 \times 3 \equiv 0 \pmod 8$), collapsing $M$ to the exact rank-$1$ outer product above—what we call **prime-local rank collapse** (formalized via $p$-adic norms in Section 2 and Bruhat–Tits trees in Section 3). On a binary log scale—measuring any integer factor $N$ by its binary information length $\log_2 N$ bits—this factor $2^3 = 8$ contributes $\log_2 8 = 3$ bits.
+- **Prime $p = 3$ (modulo $3$)**: the same $24$-term vanishes again ($24 = 3 \times 8 \equiv 0 \pmod 3$), collapsing $M$ to rank $1$ at $p = 3$ and adding $\log_2 3 \approx 1.585$ bits.
+- **Global $L_2$ bill (Hadamard's inequality)**: the combined $\log_2 24 \approx 3 + 1.585 = 4.585$ bits of prime-local rank collapse across $p = 2$ and $p = 3$ (previewing Section 2's Product Formula bit-budget and Section 4's simultaneous adelic ledger) must be paid for simultaneously by the Euclidean $L_2$ lengths of $M$'s two rows $r_1 = (1, 25)$ and $r_2 = (1, 1)$. Geometrically, $|\det(M)|$ is the area of the parallelogram spanned by $r_1$ and $r_2$, which can never exceed the product of its two side lengths:
+
+  $$|\det(M)| = 2^3 \cdot 3 = 24 \;\le\; \|r_1\|_2 \|r_2\|_2 = \sqrt{626} \cdot \sqrt{2} \approx 35.38.$$
+
+By the same mechanism, encoding the $abc$ identity $3 + 5^3 = 2^7$ into the $2 \times 2$ matrix with rows $r_1 = (3, -5^3)$ and $r_2 = (1, 1)$ gives $\det = 2^7$: collapsing to rank $1$ modulo $2^7$ forces the product of its row $L_2$ lengths to satisfy $\|r_1\|_2\|r_2\|_2 \ge 128$, so $\|r_1\|_2 \ge 128/\sqrt{2} \approx 90.5$ (realized here at $\|r_1\|_2 \approx 125.04$).
+
+For $2$-tensors (matrices), the determinant and Smith normal form (integer diagonalization that exposes prime-power divisors) close this multi-prime ledger in one line. Yet deeper number-theoretic structures—multiplication in number fields, multivariate auxiliary polynomials in zero estimates, and multilinear forms on elliptic curves or higher-dimensional varieties—are **$3$-tensors (and higher)**, where neither a determinant nor a Smith normal form exists. Arithmetic tensor geometry replaces the mod-$p^k$ determinant with $p$-adic Bruhat–Tits spectral functionals, and replaces Hadamard's row $L_2$ lengths with the global $L_2$ height $h_\infty(T)$.
+
+Here lies the obstacle for higher-order tensors. Over $\mathbb{C}$, Strassen's asymptotic spectrum and Euclidean shadow prices measure multilinear complexity purely through smooth $L_2$ geometry—they are **completely blind to prime divisibility**. Adding a same-shape perturbation tensor $G$ (coordinatewise $T + G$) whose entries all lie in $2^{100}\mathbb{Z} := \{2^{100}k : k \in \mathbb{Z}\}$ (all integer multiples of $2^{100}$) can produce an astronomically huge Frobenius norm $\|G\|_F$ while vanishing modulo $2^{100}$. Replacing the real-line tape measure with a family of prime-tuned rulers lets tensor geometry detect prime-local rank collapse—and lands us directly on natural curvature $-\infty$ trees.
+
+## 2. The $p$-adic Ruler and Ultrametric Disjointness
+
+To cure the Euclidean blindness to $2^{100}\mathbb{Z}$ shifts from Section 1, we invert our notion of size: instead of measuring magnitude on the real line, we define a prime-tuned absolute value $|x|_p$ that sends any power $p^k$ to $p^{-k}$, making high powers of a prime $p$ *tiny*. This single inversion replaces ordinary real-line overlap with **ultrametric disjointness**, where any two balls either nest cleanly inside one another or stay completely separate.
+
+Fix a prime $p \in \{2, 3, 5, \dots\}$. Every nonzero rational number $x \in \mathbb{Q}^\times$ factors uniquely as $x = p^k \cdot (a/b)$, where $k \in \mathbb{Z}$ and neither integer $a$ nor $b$ is divisible by $p$. We define the **$p$-adic valuation** $v_p(x) := k$ (with $v_p(0) := +\infty$) and the **$p$-adic absolute value**
+
+$$|x|_p := p^{-v_p(x)} \quad (x \neq 0), \qquad |0|_p := 0.$$
+
+Unlike the ordinary real absolute value $|x|_\infty$, which obeys only the triangle inequality $|x+y|_\infty \le |x|_\infty + |y|_\infty$, the $p$-adic absolute value satisfies the **strong triangle (ultrametric) inequality**:
+
+$$|x + y|_p \;\le\; \max\bigl(|x|_p,\, |y|_p\bigr).$$
+
+The proof factors out the smaller valuation $p^k$:
+
+$$
+\begin{aligned}
+k &:= \min\bigl(v_p(x),\, v_p(y)\bigr), \\[6pt]
+x &= p^k \frac{a_1}{b_1}, \qquad y = p^k \frac{a_2}{b_2} \quad (p \nmid b_1 b_2), \\[8pt]
+x + y &= p^k \frac{a_1 b_2 + a_2 b_1}{b_1 b_2} \;\implies\; v_p(x + y) \ge k, \\[8pt]
+|x + y|_p &= p^{-v_p(x + y)} \;\le\; p^{-k} = \max\bigl(|x|_p,\, |y|_p\bigr).
+\end{aligned}
+$$
+
+Completing $\mathbb{Q}$ (adjoining limits of Cauchy sequences) under the metric $d_p(x,y) = |x-y|_p$ yields the **$p$-adic numbers** $\mathbb{Q}_p$. This marks the watershed between **Archimedean** and **non-Archimedean** absolute values: on $\mathbb{R}$, adding $1$ to itself grows without bound ($|n|_\infty = n \to \infty$, the *Archimedean property*), so $[-1, 1]$ is not closed under addition. Under $|\cdot|_p$, by contrast, the strong triangle inequality traps every integer sum inside radius $1$ ($|n|_p = |1 + \dots + 1|_p \le 1$), so the closed unit ball $\mathbb{Z}_p = \{x \in \mathbb{Q}_p : |x|_p \le 1\}$ is closed under addition and forms the ring of $p$-adic integers.
+
+A single prime $p$ sees only $p$-divisibility and cannot by itself bound real magnitude. To pay for *all* prime-local degenerations with one global $L_2$ budget in Section 4, we need two classical theorems guaranteeing that our family of rulers—whose equivalence classes are called **places**—misses nothing and obeys an exact conservation law:
+
+- **Ostrowski's theorem ([Ostrowski, 1918](#ref-ostrowski-1918))**: Every nontrivial absolute value on $\mathbb{Q}$ is equivalent (differing only by a positive power $|\cdot|^s$, $s > 0$) either to the usual Archimedean ruler $|\cdot|_\infty$ or to $|\cdot|_p$ for a unique prime $p$. There are no hidden places.
+- **The Product Formula**: For every nonzero rational $x \in \mathbb{Q}^\times$, all places multiply to $1$:
+
+$$|x|_\infty \prod_{p\text{ prime}} |x|_p = 1.$$
+
+Taking $-\log_2$ for any $x \in \mathbb{Z}\setminus\{0\}$ converts the Product Formula into an exact **binary bit-budget conservation law**:
+
+$$\sum_{p\text{ prime}} v_p(x)\log_2 p \;=\; \log_2 |x|_\infty.$$
+
+On $x = 24 = 2^3 \cdot 3^1$ (with $|24|_p = 1$ for all $p \ge 5$), both sides balance to the bit:
+
+$$
+\begin{aligned}
+|24|_\infty \cdot |24|_2 \cdot |24|_3 &= 24 \cdot \frac{1}{8} \cdot \frac{1}{3} = 1, \\[8pt]
+3\log_2 2 + 1\log_2 3 &= \log_2 24 \approx 3.000 + 1.585 = 4.585.
+\end{aligned}
+$$
+
+Every bit of prime divisibility gained across finite primes must be paid for by the Archimedean bit-length $\log_2 |x|_\infty$.
+
+<div class="sidenote">
+<strong>Divisibility depth is not real magnitude.</strong> Writing $|24|_2 = 1/8$ does <em>not</em> mean that $24$ is close to $0$ on the real line. It means $24$ is divisible by $2^3$ (three trailing zeros in binary: $24 = 11000_2$). The $p$-adic ruler is a divisibility microscope tuned to prime $p$, whereas $|\cdot|_\infty$ measures Euclidean size.
+</div>
+
+Geometrically, the ultrametric inequality shatters our real-line intuition. On $\mathbb{R}$, closed balls overlap like Olympic rings—you can drift across overlapping neighborhoods and form closed loops. In $\mathbb{Q}_2$, any two balls are either **completely disjoint** or **nested one inside the other**, never partially overlapping: if $z \in B(a, r_1) \cap B(b, r_2)$ with $r_1 \le r_2$, then every $w \in B(a, r_1)$ obeys
+
+$$|w - b|_2 \;\le\; \max\bigl(|w - a|_2,\, |a - z|_2,\, |z - b|_2\bigr) \;\le\; r_2,$$
+
+forcing $B(a, r_1) \subseteq B(b, r_2)$. Treating each closed ball of radius $2^{-k}$ (a congruence class modulo $2^k$) as a node wired to its two disjoint sub-balls of radius $2^{-(k+1)}$ turns $\mathbb{Z}_2$ into an acyclic binary tree with zero shortcut loops—a scalar preview of Section 3's $3$-regular tree of norms.
+
+<UltrametricVsRealFigure lang="en" />
+
+## 3. The Bruhat–Tits Tree: Real-Valued Norms, Condition-Number Distance, and Curvature $-\infty$
+
+Section 2's scalar ruler $|\cdot|_p$ only measures individual numbers in $\mathbb{Q}_p$, whereas tensors live in products of vector spaces $\mathbb{Q}_p^d$. Moving from scalars to the $2$D plane $\mathbb{Q}_2^2$ replaces individual $p$-adic balls with **real-valued ultrametric norms** measured by a **log-condition-number distance**. Because ultrametric balls never partially overlap, the continuous space of these norms collapses into an acyclic infinite tree—the **curvature $-\infty$ Bruhat–Tits tree**.
+
+Over $\mathbb{R}^2$, changing coordinates deforms the unit circle into an $L_2$ ellipsoid, moving smoothly across the symmetric space $\mathrm{GL}_2(\mathbb{R})/O(2)$ (invertible $2 \times 2$ real maps modulo rotations and reflections $O(2)$ preserving the unit circle) of non-positive curvature ($\mathrm{CAT}(0)$). Over $\mathbb{Q}_2^2$, start from the standard ultrametric norm
+
+$$\|(x, y)\|_0 := \max\bigl(|x|_2,\, |y|_2\bigr),$$
+
+whose closed unit ball is the standard lattice $\mathbb{Z}_2^2$ (appearing on integer pairs as the full grid $\mathbb{Z}^2$). How many distinct ways can we halve this lattice to an index-$2$ sublattice (a subgrid keeping exactly half the points, one step away from $\mathbb{Z}^2$)? Looking modulo $2$, a proper linear condition over $\mathbb{F}_2^2 = (\mathbb{Z}/2\mathbb{Z})^2$ has exactly $p + 1 = 3$ choices:
+
+- **Halving 1 (`2|x`)**: keep $(x,y)$ with $x \equiv 0 \pmod{2}$.
+- **Halving 2 (`2|y`)**: keep $(x,y)$ with $y \equiv 0 \pmod{2}$.
+- **Halving 3 (`x+y` even)**: keep $(x,y)$ with $x + y \equiv 0 \pmod{2}$.
+
+These three index-$2$ neighbors correspond to the three reweighted ultrametric norms
+
+$$\max\bigl(2|x|_2,\, |y|_2\bigr), \qquad \max\bigl(|x|_2,\, 2|y|_2\bigr), \qquad \max\bigl(|x|_2,\, 2|x+y|_2\bigr).$$
+
+Indeed, for the first reweighted norm,
+
+$$\max\bigl(2|x|_2,\, |y|_2\bigr) \le 1 \;\Longleftrightarrow\; |x|_2 \le \frac{1}{2}, \quad |y|_2 \le 1,$$
+
+which on $\mathbb{Z}^2$ means precisely $2 \mid x$ (and analogously for the other two norms). Multiplying a norm by a positive scalar stretches every vector uniformly without altering directional ratios or condition numbers—the exact $p$-adic analog of projective shape equivalence in $\mathrm{GL}_2(\mathbb{R})/(\mathbb{R}^\times O(2))$ (invertible real maps modulo both nonzero scalar rescalings and rotations/reflections)—so scaling a lattice $L$ by $2$ defines the same equivalence class (a homothety class of $\mathbb{Z}_2$-lattices). Thus halving `2|x` along $y$ produces $2\mathbb{Z}^2 = 2L_0 \sim L_0$—stepping back to the parent—while its other two halvings branch outward. Because every sublattice $L' \subset \mathbb{Z}_2^2$ not contained in $2\mathbb{Z}_2^2$ admits a unique chain of index-$2$ steps down from $\mathbb{Z}_2^2$, every vertex has degree $p + 1 = 3$ with **zero closed cycles**. This infinite $3$-regular tree is the **Bruhat–Tits tree** $\mathcal{B}(\mathrm{PGL}_2(\mathbb{Q}_2))$ ([Goldman and Iwahori, 1963](#ref-gi-1963); [Bruhat and Tits, 1972](#ref-bt-1972)) of the projective group
+
+$$\mathrm{PGL}_2(\mathbb{Q}_2) = \mathrm{GL}_2(\mathbb{Q}_2) / \mathbb{Q}_2^\times.$$
+
+<BruhatTitsTreeWidget lang="en" />
+
+Look closely at the continuous edge connecting $\mathbb{Z}^2$ ($t = 0$) to `2|x` ($x$ even, $t = 1$) in the widget above. For any $t \in [0, 1]$, define
+
+$$\|(x, y)\|_t := \max\bigl(2^t |x|_2,\, |y|_2\bigr).$$
+
+<div class="sidenote">
+<strong>Where do continuous geodesics come from in a discrete world?</strong> The integers $\mathbb{Z}$ and rationals $\mathbb{Q}$ really <em>are</em> discrete and riddled with gaps. The key insight ([Goldman and Iwahori, 1963](#ref-gi-1963)) is that points of the Bruhat–Tits tree are <em>not</em> integers—they are <strong>real-valued ultrametric norms</strong> on $\mathbb{Q}_2^2$ (up to positive scalar multiples). Even though $|x|_2$ only takes values in $\{0, 2^k\}$, the weighted norm $\|(x,y)\|_t$ above is a genuine ultrametric norm for <em>every</em> real $t \in [0, 1]$—including $t = 0.30$!
+</div>
+
+To measure the distance between any two ultrametric norms $A = \|\cdot\|_A$ and $B = \|\cdot\|_B$ on $\mathbb{Q}_2^2$, [Goldman and Iwahori (1963)](#ref-gi-1963) introduced the exact **log-condition-number distance**—the direct non-Archimedean twin of the spectral condition number in numerical linear algebra:
+
+$$d(A, B) := \log_2 \frac{\max_{v \neq 0}\bigl(\|v\|_B / \|v\|_A\bigr)}{\min_{v \neq 0}\bigl(\|v\|_B / \|v\|_A\bigr)}.$$
+
+Check this formula on $A = \|\cdot\|_0$ and $B = \|\cdot\|_t$ ($0 \le t \le 1$): along $v = (1, 0)$ the ratio reaches its maximum $2^t$, while along $v = (0, 1)$ it reaches its minimum $1$, giving
+
+$$d\bigl(\|\cdot\|_0,\, \|\cdot\|_t\bigr) = \log_2 \frac{2^t}{1} = t,$$
+
+which matches exact path length along the tree edge!
+
+Why does this metric tree have **curvature $-\infty$**? Take any three points $A, B, C$ in the tree and draw the geodesic triangle $\triangle ABC$ (toggle the Y-tripod in Mode 2 above). Because a tree has no cycles, the three shortest paths $AB$, $BC$, and $CA$ cannot enclose any interior area—they all collapse onto a **Y-shaped tripod** meeting at a single hub $O$. Every point on side $BC$ sits directly on $AB \cup AC$ at distance $0$ from the other two sides. In Alexandrov comparison geometry ([Bridson and Haefliger, 1999](#ref-bh-1999)), $\triangle ABC$ is no fatter than (and, when non-degenerate, strictly thinner than) the comparison triangle on the constant-curvature model surface of curvature $\kappa$ for every $\kappa < 0$ (and hence every $\kappa \in \mathbb{R}$), so the tree is $\mathrm{CAT}(\kappa)$ for all $\kappa \in \mathbb{R}$, giving it global curvature $-\infty$.
+
+This closes the loop from Note 2. Varying real $L_2$ norms on each tensor leg $V_x$ moves in $\mathrm{GL}_d(\mathbb{R})/O(d)$ (governing Archimedean height), whereas varying ultrametric norms on $V_x$ moves in the Bruhat–Tits tree—and for $d \ge 3$, its higher-dimensional $\mathrm{CAT}(0)$ generalization, the **Bruhat–Tits building**—to detect mod-$p^k$ rank collapse, naturally supplying the negatively curved $\mathrm{CAT}(0)$ geometry that Euclidean normed spaces could never reach.
+
+| Geometry | Real Space $\mathbb{R}^d$ | $p$-adic Space $\mathbb{Q}_p^d$ |
+| :--- | :--- | :--- |
+| **Points of norm space** | $L_2$ ellipsoids ($\mathrm{GL}_d(\mathbb{R})/O(d)$) | Real-valued ultrametric norms (Bruhat–Tits building) |
+| **Balls & topology** | Overlapping intervals/ellipsoids (cycles exist) | Disjoint or nested balls (acyclic tree for $d = 2$) |
+| **Distance metric** | $L_2$ norm of log singular values (Riemannian geodesic) | Log condition-number spread $d(A, B)$ |
+| **Curvature bound** | Smooth $\mathrm{CAT}(0)$ (non-positive curvature) | $\mathrm{CAT}(-\infty)$ for $d = 2$ (Y-tripod triangles) |
+| **Role in tensor geometry** | Archimedean Frobenius height $h_\infty(T)$ | Finite-prime local spectral functionals $P_\lambda(T)$ |
+
+## 4. The Global Adelic Ledger and Two-Error Protection
+
+Section 3 built two separate geometric worlds on the same vector space: smooth real $L_2$ ellipsoids in $\mathrm{GL}_d(\mathbb{R})/O(d)$ on one side, and curvature $-\infty$ Bruhat–Tits trees (and buildings) on the other. How do we lock those two worlds together on a single algebraic tensor $T$ to prove concrete number-theoretic obstructions?
+
+In number theory, the central testing ground is **Diophantine approximation**: measuring how accurately a simple rational object (a fraction $u/v$ of small denominator, or a low-complexity rational tensor $Z$) can mimic a structured algebraic target (such as an irrational number $\sqrt{2}$ or a high-complexity tensor $Y$) simultaneously on the real line and modulo prime powers. We climb from one prime to all primes in two steps:
+
+- **Two-error protection (one prime vs. $\mathbb{R}$)**: when a rational witness $Z$ tries to fake a complex target $Y$, an adversary can hide the mismatch in *two* blind spots at once—a huge multiple of $2^q$ (invisible to the $2$-adic ruler) plus tiny real rounding noise (invisible to coarse $L_2$ size). Two-error protection proves that as long as a clean middle band of binary bits separates those two errors, $Z$ cannot secretly drop in complexity.
+- **Global adelic ledger (all primes vs. $\mathbb{R}$)**: in number theory, **adelic** means accounting across *every place* simultaneously—the real Archimedean ruler $|\cdot|_\infty$ paired with $|\cdot|_p$ for every finite prime $p$. The global adelic ledger lifts Section 2's scalar Product Formula to higher-order tensors, forcing a single real $L_2$ height budget to pay for the cumulative Bruhat–Tits spectral loss across all primes at once.
+
+Before writing the inequalities, keep clear how the two norm spaces act simultaneously on one fixed algebraic tensor $T$:
+
+<div class="sidenote">
+<strong>Three distinct roles in the adelic ledger.</strong>
+<ul class="mt-2 mb-0 list-disc pl-5 space-y-1.5">
+<li>The algebraic tensor $T$ itself stays fixed.</li>
+<li>Optimizing leg rescalings over real $L_2$ ellipsoids in $\mathrm{GL}_d(\mathbb{R})/O(d)$ governs the Archimedean height $h_\infty(T)$, whereas optimizing over $p$-adic ultrametric norms in the Bruhat–Tits building detects rank drops modulo $p^k$ and yields the local spectral functional $P_\lambda(T)$.</li>
+<li>In the global ledger, $L_2$ never disappears—$h_\infty(T)$ sits on the right-hand side as the total budget paying for every prime $p$ at once.</li>
+</ul>
+</div>
+
+### Two-Error Stability: Protecting the Middle Bit Band
+
+To formalize that two-blind-spot attack, consider a target shared-index placed tensor $Y$ on $S \subset \mathbb{R}^2$, where each factor $D_I(d)$ binds the legs in $I$ to a shared $d$-state label and carries geometric wire-length cost $w(Y)$, with $\Delta(I)$ the half-perimeter of $\operatorname{conv}(I)$ (matching the $2$D Gaussian mean width $W(I)$ from Note 2):
+
+$$
+\begin{gathered}
+Y = \bigotimes_m D_{I_m}(d_m), \qquad D_I(d) := \sum_{j=1}^d \bigotimes_{x \in I} e_j, \\[8pt]
+w(Y) = \sum_m \Delta(I_m)\log_2 d_m.
+\end{gathered}
+$$
+
+Suppose $Y$ decomposes as
+
+$$Y = Z + G + L,$$
+
+where entrywise, the rational witness $Z$ has entries in $2^{-b}\mathbb{Z}$ (dyadic rationals $k/2^b$ with denominator depth $b \ge 0$), the high-bit congruence error $G$ has entries in $2^q\mathbb{Z}$ (integer multiples of $2^q$, with $q \ge 1$) and can have arbitrarily gigantic Euclidean norm $\|G\|_F$ yet vanishes modulo $2^q$, and the low-bit error $L$ has small relative Frobenius norm $\epsilon = \|L\|_F / \|Y\|_F$. Set
+
+$$\alpha := \log_2(1 + 3\epsilon), \qquad \beta := \frac{b}{b + q}, \qquad \theta := 1 - \alpha - \beta.$$
+
+Picture every entry as a binary bit strip ordered from most-significant bit (MSB) to least-significant bit (LSB): high-bit congruence noise $G$ lives above $2^q$, low-bit real noise $L$ blurs a fraction $\alpha$ at the LSB end, and $Z$'s fractional denominator bits below $2^0$ take up fraction $\beta = b/(b+q)$ of the $(b+q)$-bit window $[2^{-b}, 2^q)$, leaving $\theta = 1 - \alpha - \beta$ as the uncorrupted **clean middle bit band** between $G$ and $L$.
+
+Let $\mathcal{P}$ denote the planar Strassen shadow-price functional on $S \subset \mathbb{R}^2$, normalized by $\mathcal{P}(D_I(d)) = \Delta(I)\log_2 d$ so that $\mathcal{P}(Y) = w(Y)$. The **two-error theorem** ([OpenAI, 2026b](#ref-openai-2026b)) proves that as long as the **clean middle bit band** remains open ($\theta > 0$), neither the huge high-bit congruence shift $G$ nor the tiny low-bit noise $L$ can collapse the geometric complexity $\mathcal{P}(Z)$:
+
+$$\theta\bigl(w(Y) - \mathcal{P}(Z)\bigr) \;\le\; \alpha K_L + \beta K_G + \Delta(S)\,\mathsf{h}(\theta, \alpha, \beta),$$
+
+where $K_A$ bounds the excess complexity of $A \in \{L, G\}$ and $\mathsf{h}$ is the ternary Shannon entropy:
+
+$$
+\begin{gathered}
+K_A := \max\bigl\{0,\, \mathcal{P}(A) - w(Y)\bigr\}, \\[6pt]
+\mathsf{h}(\theta, \alpha, \beta) := -\theta\log_2\theta - \alpha\log_2\alpha - \beta\log_2\beta.
+\end{gathered}
+$$
+
+When $K_L$ and $K_G$ are controlled—and especially when $b = 0$ (an integer witness, giving $\beta = 0$)—this forces $\mathcal{P}(Z)$ to remain close to $w(Y)$. Crucially, this obstruction sees genuine multi-party tensor geometry invisible to any matrix flattening: on a unit equilateral triangle, the shared-index tensor $D_{\{x,w,y\}}(d)$ and the little Coppersmith–Winograd tensor (a sum of three pairwise rank-$(d-1)$ wires) have identical cut rank $d$ across every bipartition, yet $\mathcal{P}$ separates them by
+
+$$\frac{1}{2}\log_2 d - O(1) \;\longrightarrow\; \infty.$$
+
+Via an entrywise **field-trace lift** $T \mapsto \operatorname{Tr}_{K/\mathbb{Q}}(\xi T)$—where $\operatorname{Tr}_{K/\mathbb{Q}}(u)$ is the trace of the multiplication-by-$u$ linear map on $K \cong \mathbb{Q}^n$, with a suitably chosen multiplier $\xi \in K$—multi-place Diophantine approximations over $K$ convert directly into two-error decompositions.
+
+### Simultaneous Adelic Comparison: One $L_2$ Height Pays for Every Prime
+
+The two-error bound pits one congruence modulus against one real embedding—yet a Diophantine object can spread mild rank drops thinly across *many* primes so that no single prime drops sharply while the cumulative loss across all primes is huge (just as Section 2's Product Formula sums every prime against one real size). The next leap ([OpenAI, 2026d](#ref-openai-2026d)) unifies **every prime $p$** and **every valuation scale $\lambda > 0$** into one global adelic inequality. There exists a single characteristic-$0$ baseline complexity functional $H$ over the field of algebraic numbers $\overline{\mathbb{Q}}$ (making $H(T) - P_\lambda(T)$ the prime-$p$ spectral loss) and, for each prime $p$, a probability law over pairs $(v, P_1)$—an extension $v \mid p$ of $|\cdot|_p$ to $K$ paired with a scale-$1$ functional $P_1$ measuring surviving $p$-local complexity. Here $\lambda > 0$ acts as an exchange-rate dial between $p$-adic valuation depth and geometric wire length, implemented by uniformly dilating leg coordinates $\mathbf{x} \in (\mathbb{R}^2)^{|S|}$ via
+
+$$P_\lambda(T; \mathbf{x}) := \lambda P_1(T; \mathbf{x}/\lambda).$$
+
+Averaging the prime-$p$ loss via $\mathbb{E}_{\lambda, p}$ over prime splitting in $K$ (how a rational prime $p$ factors in $K$, giving places $v \mid p$) and convex mixtures of $P_1$ in Strassen's spectrum—switching from binary $\log_2$ (bits) to natural logarithms $\ln$ (nats) to match standard height conventions—every nonzero placed tensor $T$ with algebraic-integer entries in $K$ obeys
+
+$$
+\begin{gathered}
+\sum_{p\text{ prime}} \mathbb{E}_{\lambda, p}\!\bigl[H(T) - P_\lambda(T)\bigr] \;\le\; \lambda\, h_\infty(T), \\[8pt]
+h_\infty(T) := \frac{1}{[K:\mathbb{Q}]} \sum_{\sigma: K \hookrightarrow \mathbb{C}} \ln \|\sigma T\|_F,
+\end{gathered}
+$$
+
+where the sum runs over all field embeddings $\sigma: K \hookrightarrow \mathbb{C}$ (for example, on $K = \mathbb{Q}(\sqrt{2})$, the two embeddings $a + b\sqrt{2} \mapsto a \pm b\sqrt{2}$).
+
+Read this inequality as a multidimensional Product Formula:
+
+- **Scalar case ($1 \times 1$ tensor $T = x \in \mathbb{Z}\setminus\{0\}$)**: The inequality collapses directly to the classical Product Formula:
+
+  $$\sum_{p\text{ prime}} v_p(x)\ln p \;=\; \ln |x|_\infty.$$
+- **Matrix case (two legs at distance $1$)**: If $T$ is a nonzero integer matrix of rank $q$, its **Smith normal form** acts as an integer SVD $T = UDV$ with $\det U, \det V = \pm 1$ and diagonal invariant factors $d_1, \dots, d_q$ (whenever $p \mid d_j$, $|d_j|_p \le 1/p < 1$ lowers the $p$-local contribution). Then $H(T) = \ln q$ and
+
+  $$
+  \begin{gathered}
+  P_\lambda(T) = \ln \sum_{j=1}^q |d_j|_p^\lambda, \\[8pt]
+  \sum_{p\text{ prime}} \ln\!\left(\frac{q}{\sum_{j=1}^q |d_j|_p^\lambda}\right) \;\le\; \lambda \ln \|T\|_F,
+  \end{gathered}
+  $$
+
+  bounding all prime rank drops simultaneously by the Frobenius norm.
+- **Higher-order tensors ($3$-tensors and beyond)**: No Smith normal form exists, and reducing modulo $p$ alone discards deeper divisibility ($p^2, \dots, p^L$), while Strassen's spectrum requires a field and breaks down over the ring $R/p^L R$ (where $p$ is a zero-divisor and base-$p$ carries are nonlinear). To bridge characteristic-$p$ tensor geometry (where $p \cdot 1 = 0$, as in $\mathbb{F}_p$) cleanly back to depth-$p^L$ arithmetic, one uses **truncated Witt vectors** $W_L$ ([Witt, 1937](#ref-witt-1937)) and **Fontaine's canonical surjection** $\theta_{\mathrm{Fon}}$ (classically denoted $\theta$; [Fontaine, 1994](#ref-fontaine-1994)):
+
+  $$\theta_{\mathrm{Fon}} : W_L(R^\flat) \twoheadrightarrow R / p^L R, \qquad R^\flat := \varprojlim_{x \mapsto x^p} R / pR,$$
+
+  defined for any $p$-adically complete ring $R$ whose Frobenius map $x \mapsto x^p$ (a ring homomorphism modulo $p$ because cross-terms vanish in $(a+b)^p \equiv a^p + b^p \pmod{p}$) is surjective on $R/pR$. Concretely, the **tilt** $R^\flat$ collects compatible chains of $p$-th roots, while $W_L$ turns length-$L$ base-$p$ digit tuples into a ring using universal polynomial carry rules:
+
+  $$
+  \begin{gathered}
+  R^\flat = \bigl\{(x_0, x_1, \dots) : x_{n+1}^p = x_n\bigr\}, \\[6pt]
+  R = \mathbb{Z}_p \;\implies\; R^\flat = \mathbb{F}_p,\;\; W_L(\mathbb{F}_p) \cong \mathbb{Z}/p^L\mathbb{Z}.
+  \end{gathered}
+  $$
+
+  Here the residue field $\mathbb{F}_p$ of $\mathbb{Z}_p$ (obtained by reducing elements modulo $p$) is already perfect—every element has a unique $p$-th root, making Frobenius bijective. Passing to $R = \mathcal{O}_{\mathbb{C}_p}$ (the closed unit ball $\{|x|_p \le 1\}$ in the completed algebraic closure $\mathbb{C}_p$, the $p$-adic analogue of $\mathbb{C}$ closed under both polynomial roots and $p$-adic limits), $\theta_{\mathrm{Fon}}$ lifts characteristic-$p$ geometry cleanly into modulo-$p^L$ polynomial jets (truncated length-$L$ expansions modulo $p^L$, analogous to Taylor polynomials).
+
+<div class="sidenote">
+<strong>Peer-review and Lean 4 verification status.</strong> Classical foundations cited here (Ostrowski, Witt, Goldman–Iwahori, Bruhat–Tits, Fontaine, Bridson–Haefliger) are established peer-reviewed theorems. The November–December 2026 tensor geometry preprints ([OpenAI, 2026a](#ref-openai-2026a)–[d](#ref-openai-2026d); specifically the December 2026 arithmetic tensor geometry series [2026b](#ref-openai-2026b), [c](#ref-openai-2026c), [d](#ref-openai-2026d)) have not yet completed journal peer review. Independent multi-kernel Lean 4 audits ([Sutherland, 2026](#ref-sutherland-2026)) have machine-verified specific downstream number-theory challenge bundles (such as transcendence bundles and elliptic-curve / BSD rank bundles), while the core two-error tensor bounds and simultaneous adelic comparison theorems themselves remain unformalized preprints.
+</div>
+
+Why does this matter for classical open problems? Three flagship programs—the $abc$ conjecture and Vojta's higher-dimensional Diophantine height inequalities, zero-free regions for number-field zeta functions (the Dedekind Extended Riemann Hypothesis, ERH), and the Birch and Swinnerton-Dyer (BSD) program predicting elliptic-curve rational-point rank and finiteness of the Tate–Shafarevich obstruction group ($\mathrm{Sha}$)—all confront the same bottleneck. Each asks the same fundamental question: *how much local $p$-adic degeneration can an algebraic object accumulate across all primes before its global Archimedean height $h_\infty$ breaks?* By binding curvature $-\infty$ Bruhat–Tits geometry to smooth $L_2$ height in a single ledger, arithmetic tensor geometry turns that question into convex spectral geometry.
+
+<AdelicLedgerFigure lang="en" />
+
+## References
+
+### Classical and Peer-Reviewed Foundations
+
+1. <span id="ref-ostrowski-1918" class="scroll-mt-20"></span>**Ostrowski, A. (1918).** Über einige Lösungen der Funktionalgleichung $\psi(x)\cdot\psi(y)=\psi(xy)$. *Acta Mathematica* **41**, 271–284. [Project Euclid](https://projecteuclid.org/journals/acta-mathematica/volume-41/issue-none/%C3%9Cber-einige-L%C3%B6sungen-der-Funktionalgleichung-%CF%88x-%CF%88xy/10.1007/BF02422947.full)
+2. <span id="ref-witt-1937" class="scroll-mt-20"></span>**Witt, E. (1937).** Zyklische Körper und Algebren der Charakteristik $p$ vom Grad $p^n$. *Journal für die reine und angewandte Mathematik* **176**, 126–140. [EuDML](https://eudml.org/doc/149985)
+3. <span id="ref-gi-1963" class="scroll-mt-20"></span>**Goldman, O. and Iwahori, N. (1963).** The space of $\mathfrak{p}$-adic norms. *Acta Mathematica* **109**, 137–177. [Project Euclid](https://projecteuclid.org/journals/acta-mathematica/volume-109/issue-none/The-space-of-p-adic-norms/acta/1485888258.full)
+4. <span id="ref-bt-1972" class="scroll-mt-20"></span>**Bruhat, F. and Tits, J. (1972).** Groupes réductifs sur un corps local. I. Données radicielles valuées. *Publications Mathématiques de l'IHÉS* **41**, 5–251. [Numdam](https://www.numdam.org/item/PMIHES_1972__41__5_0/)
+5. <span id="ref-fontaine-1994" class="scroll-mt-20"></span>**Fontaine, J.-M. (1994).** Le corps des périodes $p$-adiques. *Astérisque* **223**, 59–101. [Numdam](https://www.numdam.org/item/AST_1994__223__59_0/)
+6. <span id="ref-bh-1999" class="scroll-mt-20"></span>**Bridson, M. R. and Haefliger, A. (1999).** *Metric Spaces of Non-Positive Curvature*. Grundlehren der mathematischen Wissenschaften **319**, Springer-Verlag.
+
+### 2026 Preprints and Formal Verification Audits
+
+7. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** *Euclidean geometry in the asymptotic spectrum of tensors*. Preprint (`openai/math`, Family 379), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026)
+8. <span id="ref-openai-2026b" class="scroll-mt-20"></span>**OpenAI (2026b).** *Arithmetic tensor geometry*. Preprint (`openai/math`, Family 382), December 11, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026)
+9. <span id="ref-openai-2026c" class="scroll-mt-20"></span>**OpenAI (2026c).** *Adelic comparison for tensors and Hodge filtrations*. Preprint (`openai/math`, Family 382), December 11, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026)
+10. <span id="ref-openai-2026d" class="scroll-mt-20"></span>**OpenAI (2026d).** *Simultaneous adelic comparison and arithmetic tensor geometry*. Preprint (`openai/math`, Family 385), December 14, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026)
+11. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland, A. V. (2026).** Independent multi-kernel Lean 4 verification audits of 2026 number-theory formalization bundles (standard axioms $\mathcal{A}_{\mathrm{std}}$, December 2026). [MIT Audit Pages](https://math.mit.edu/~drew/) ([ERH](https://math.mit.edu/~drew/erh/), [BSD](https://math.mit.edu/~drew/openai-bsd/)). Note: audits cover specific released Lean 4 challenge bundles rather than the unformalized core tensor-comparison preprints above.

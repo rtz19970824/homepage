@@ -1,0 +1,318 @@
+---
+title: "影子价格、高斯平均宽度，以及为什么矩阵乘法需要负曲率"
+date: 2026-12-29
+tags: ["Mathematics", "Tensor Geometry", "Convex Geometry"]
+draft: false
+order: 2
+summary: '重标度后的 Strassen 谱点如何将张量网络转化为 $\mathrm{CAT}(0)$ 度量空间，为何欧氏导线长度会把多方共享代价唯一锁定在高斯平均宽度上并将平坦下界限制在 $\omega \ge 2$，以及为什么突破至 $\omega = 9/4$ 必须离开赋范空间走向负曲率度量树。'
+---
+
+import ThreeLayersFigure from '../../../components/notes/ThreeLayersFigure.astro';
+import FlatVsTripodFigure from '../../../components/notes/FlatVsTripodFigure.astro';
+import Cat0TriangleWidget from '../../../components/notes/Cat0TriangleWidget.astro';
+
+*本文与 Gemini Neon 协作撰写。*
+
+来自高维欧氏凸几何的一个经典不变量——多面体的**高斯平均宽度（Gaussian mean width）**——为何能支配*任意*域 $k$ 上多重线性张量的代数复杂度，甚至包括连内积与长度都不存在的二元域 $\mathbb{F}_2$？而在欧氏几何介入之后，为什么平坦空间却把矩阵乘法指数 $\omega$（即 $n \times n$ 矩阵乘法耗时 $n^{\omega + o(1)}$）的下界限制在 $\omega \ge 2$，迫使我们必须走向负曲率的度量树才能击穿二次壁垒？
+
+从应用数学家的视角出发——以线性代数、凸几何与高维概率为锚点——这条逻辑链条可以拆解为清晰递进的四幕：
+
+- **重标度 Strassen 谱点**将无量纲的秩不变量升级为带空间位置的*影子价格*，导线中继自动导出三角不等式。
+- **高斯平均宽度 $W(S)$** 成为唯一与欧氏导线长度相容且维度无关的多方共享标签代价。
+- **Behrend 堆积与 Minkowski 对称化**将平坦欧氏三角形的共享代价精确夹逼为 $\delta(\triangle) = 3/2$，从而将所有平坦下界锁定在 $\omega \ge 2$。
+- **非正曲率 $\mathrm{CAT}(0)$ 范数刚性定理**彻底阻断了更换向量范数（如 $L_1$、$L_4$）的退路，只留下真正弯曲或树状的度量空间（以 unit-arm tripod 为原型）通往 $\omega = 9/4$。
+
+## 1. 三层架构与谱空间
+
+在 Strassen 的经典理论（[Strassen, 1988](#ref-strassen-1988)）中，每个三阶张量都固定在三条没有空间位置的腿上，由 Strassen 谱点 $\Phi$（下文随即严格定义）按刚性归一化 $\log_2 \Phi(\Delta(2)) = 1$ 打分（此处 $\Delta(2)$ 即上一篇笔记中的二元对角张量 $\langle 2 \rangle$）。经典谱点族——如 Strassen 支集泛函 $\zeta^\theta$ 与量子泛函 $F^\theta$（即上一篇笔记中三阶张量上显式的经典与纠缠熵谱点）——在 $n \times n$ 矩阵乘法上都会停滞于 $\langle n, n, n \rangle \mapsto n^2$（即 $\omega \ge 2$）。但关键在于，矩阵乘法张量并非孤立的三方对象——它可以分解为三方 $a, b, c$ 之间三条两两通信导线 $E_{ab}(n), E_{bc}(n), E_{ca}(n)$（即上一篇笔记中的 $\langle n, 1, 1 \rangle, \langle 1, n, 1 \rangle, \langle 1, 1, n \rangle$，每条都是 $n$ 维两方恒等通道，下文严格定义）的张量积：
+
+$$
+\langle n, n, n \rangle = E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n).
+$$
+
+张量秩 $\le R$ 意味着 $\langle n, n, n \rangle$ 可经局域线性限制 $\le$ 归约到 $R$ 标签共享对角张量 $\Delta_{\{a,b,c\}}(R)$（即上一篇笔记中的 $\langle R \rangle$，下文随即严格定义），而对数影子价格对张量积可加且在 $q$ 维对角张量上按 $\log_2 q$ 缩放。因此，要想突破 $\omega \ge 2$，必须建立一套*统一协调的账本* $H$，能**同时**为两方导线 $E_{ab}$ 与三方共享对角张量 $\Delta_{\{a,b,c\}}$ 定价，并使三条两两导线之和严格大于三方对角代价的两倍：
+
+$$
+H(E_{ab}(2)) + H(E_{bc}(2)) + H(E_{ca}(2)) > 2\,H(\Delta_{\{a,b,c\}}(2)).
+$$
+
+经典 Strassen 理论无法表达这种比较：对每个子集 $S$ 强行固定 $\log_2 \Phi(\Delta_S(2)) = 1$ 抹平了“近”与“远”的差别，也无法在两腿导线与三腿对角张量之间换算代价。为张量的每条腿赋予外部站点坐标 $x_i \in \mathcal{X}$，并允许每个有限子集 $S \subset \mathcal{X}$ 携带各自的对角基准价 $\delta(S) := H(\Delta_S(2))$，二元导线代价 $d(a, b) := H(E_{ab}(2))$ 便自然化作空间距离——“突破 $\omega \ge 2$”由此转译为寻找一种几何，使三角形周长严格超过 $2\,\delta(\{a, b, c\})$：
+
+$$
+\omega \;\ge\; \frac{P}{\delta(\{a, b, c\})}, \qquad P := d(a, b) + d(b, c) + d(c, a).
+$$
+
+本篇笔记里的每一条定理，本质上都在围绕这一个比值展开较量：在平坦欧氏空间中，我们将证明 $P / \delta = 3 / (3/2) = 2$（把所有平坦下界锁死在 $\omega \ge 2$）；而在负曲率 unit-arm tripod（三条长度为 $1$ 的臂汇合于中央枢纽、端点两两间距为 $2$）上，这一比值跃升至 $P / \delta = 6 / (8/3) = 9/4$（一举突破 $2$，达到 $\omega \ge 9/4$）。把由此产生的代数、谱与几何三层严格区隔开，整套理论便一目了然。
+
+<ThreeLayersFigure lang="zh" />
+
+<div class="sidenote">
+<strong>概念陷阱 1 —— 标尺绝非范数，站点坐标也不是张量空间里的向量。</strong>
+局域限制 $T \le T'$ 意为存在各条腿上的线性映射 $A_i$ 使 $T = (A_1 \otimes \dots \otimes A_r)(T')$。由于任意非零标量缩放皆可逆（构成双向限制），恒有 $H(cT) = H(T)$（如在 $\mathbb{R}$ 上 $H(100T) = H(T)$），故 $H$ 是复杂度标尺，<em>绝不是</em>张量上的向量范数；同样，坐标 $x_1, \dots, x_r \in \mathcal{X}$ 只是外部网络位置，并非向量空间 $V_i$ 中的元素。
+</div>
+
+### 为什么重标度催生了距离
+
+为了将上述账本严格化，回顾固定有限站点集 $S$ 上的经典 Strassen 谱点 $\Phi \in \Delta(k, S)$：它满足限制单调性（$\le$）、直和可加性（$\oplus$）、张量积可乘性（$\otimes$），并在 $q$ 值共享对角张量上刚性归一化（由此张量秩 $\le R$ 即 $T \le \Delta_S(R)$；注意渐近谱空间 $\Delta(k, S)$ 区别于对角张量 $\Delta_S(q)$）：
+
+$$
+\begin{gathered}
+\Delta_S(q) := \sum_{i=1}^q \bigotimes_{s \in S} e_i^{(s)}, \\[6pt]
+\Phi(\Delta_S(2)) = 2 \;\Longrightarrow\; \log_2 \Phi(\Delta_S(2)) = 1.
+\end{gathered}
+$$
+
+特别地，站点 $a$ 与 $b$ 之间的 $q$ 维导线就是两点对角张量
+
+$$
+E_{ab}(q) := \Delta_{\{a,b\}}(q) = \sum_{i=1}^q e_i^{(a)} \otimes e_i^{(b)},
+$$
+
+其中 $E_{ab}(2)$ 为单比特二元导线。用自由的**对角代价因子** $\delta(S) := H(\Delta_S(2)) \ge 0$ 取代刚性的单位归一化，便定义了域 $k$ 上的**谱空间（spectral space）** $(\mathcal{X}, H)$：
+
+- 对置于站点元组 $x = (x_1, \dots, x_r)$（有限支集 $S \subset \mathcal{X}$）上的任意非零张量 $T$，赋予非负对数影子价格 $H(T; x)$（约定 $H(0; x) = -\infty$），增删未用站点或合并重合腿时不改变价格。
+- 每当 $\delta(S) > 0$，重标度泛函都是 $S$ 上真正的 Strassen 谱点：
+
+$$
+\begin{gathered}
+\Phi_S(T) := 2^{H(T; x) / \delta(S)} \iff H(T; x) = \delta(S)\,\log_2 \Phi_S(T), \\[6pt]
+H(\Delta_S(q)) = \delta(S)\,\log_2 q.
+\end{gathered}
+$$
+
+在这套账本下，**导线距离** $d(a, b) := H(E_{ab}(2))$ 显然满足对称性 $d(a, b) = d(b, a)$。合并重合腿允许单一站点施用任意局域线性映射，因此自环导线 $E_{aa}(2)$ 坍缩为秩 $1$ 的单站点向量，迫使 $d(a, a) = 0$。至于三角不等式，只需将 $a \to b$ 与 $b \to c$ 的两根导线在中间站点 $b$ 处用坐标双线性配对（$e_i \otimes e_j \mapsto \delta_{ij}$）缩并两条腿，再借助未用站点不变性消去站点 $b$ 上残留的一维平凡因子，便复原出直连导线 $E_{ac}(2)$：
+
+$$
+E_{ac}(2) \le E_{ab}(2) \otimes E_{bc}(2) \quad \Longrightarrow \quad d(a, c) \le d(a, b) + d(b, c).
+$$
+
+**导线中继就是三角不等式。** 任何谱空间都天然是一个度量（或允许不同站点间距为 $0$ 的伪度量）空间。
+
+## 2. 高斯平均宽度 $W(S)$ 与五个精确基准值
+
+第 1 节将二元导线代价转化为站点空间 $\mathcal{X}$ 上的度量 $d(a, b)$，接下来需要确定多方对角代价 $\delta(S)$。最自然的试验场是 **spectral flat**——即等距嵌入谱空间的欧氏空间 $\mathbb{R}^D$，其中任意二元导线代价都严格等于欧氏距离 $d(u, v) = \|u - v\|_2$。此时，放在有限点集 $S \subset \mathbb{R}^D$ 上的多方共享比特 $\Delta_S(2)$ 应当定价几何？正如开篇预告，与欧氏导线相容的典范候选正是凸包 $K = \operatorname{conv}(S)$ 的**归一化高斯平均宽度** $W(S)$：
+
+$$
+W(S) := \sqrt{2\pi}\,\mathbb{E}_{g \sim \mathcal{N}(0, I_D)}\!\left[\max_{s \in S} \langle g, s \rangle\right].
+$$
+
+这一公式的几何来源是什么？在 $\mathbb{R}^D$ 中，将两点 $u, v$ 切开的随机超平面测度正比于 $\|u - v\|_2$。对有限点集 $S$ 而言，某一法向的超平面切开 $S$ 当且仅当截距落入 $S$ 在该方向上的投影区间内——其长度正是 $\operatorname{conv}(S)$ 的方向宽度。对所有方向取各向同性平均，并利用高斯向量的对称性将期望投影跨度的一半化为期望最大值，便直接得到 $W(S)$。
+
+为什么公式前面要乘 $\sqrt{2\pi}$，又为什么采用高斯向量 $g \sim \mathcal{N}(0, I_D)$ 而非单位球面 $\mathbb{S}^{D-1}$ 上的均匀随机方向？
+
+- **单位线段校准**：对单位线段 $S = \{0, e_1\}$，将半正态期望乘以 $\sqrt{2\pi}$ 恰好使 $W([0, e_1]) = 1$，与导线长度严格对齐：
+
+$$
+\begin{gathered}
+\max_{s \in S} \langle g, s \rangle = \max(g_1, 0), \\[6pt]
+\mathbb{E}[\max(g_1, 0)] = \int_0^\infty x\,\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,dx = \frac{1}{\sqrt{2\pi}}.
+\end{gathered}
+$$
+- **维度无关性**：球面均匀平均宽度在将固定图形嵌入更高维 $\mathbb{R}^D$ 时会以 $D^{-1/2}$ 衰减；而标准高斯向量的各正交分量彼此独立，补零升维完全不改变 $\langle g, s \rangle$，因此 $W(S)$ 仅取决于 $\operatorname{conv}(S)$ 的内蕴欧氏几何，恰好等于第一内蕴体积 $V_1(\operatorname{conv}(S))$（即一维平均投影长度，一种与外围维数无关的凸体尺度；[Schneider, 2014](#ref-schneider-2014)）。
+
+<div class="sidenote">
+<strong>概念陷阱 2 —— 平坦情形只需有限维 $L_2$ 范数，无需无限维函数空间 $L^2(\Omega)$。</strong>
+即便外围谱空间可以取为无限维实 Hilbert 空间 $\mathcal{H}$，任何具体张量 $T$ 都只有有限条腿 $r$。它们的坐标 $x_1, \dots, x_r \in \mathcal{H}$ 至多张成一个 $(r - 1)$ 维仿射子空间！因此在平坦情形中，我们用到的始终只是有限维欧氏空间 $\mathbb{R}^{r-1}$ 上的 $L_2$ 范数，与测度论中的无限维函数空间 $L^2(\Omega)$ 无关。
+</div>
+
+五个代表性几何构型让 $W(S)$ 立刻变得触手可及：
+
+- **长度为 $L$ 的线段**：$W(\{a, b\}) = L = \|b - a\|_2$。
+- **任意二维凸多边形 $K \subset \mathbb{R}^2$**：在极坐标下令 $g = r u_\theta$，其中 $u_\theta = (\cos\theta, \sin\theta)$、Rayleigh 半径满足 $\mathbb{E}[r] = \sqrt{\pi/2}$ 且 $\theta \sim \operatorname{Unif}[0, 2\pi)$，记 $w_K(\theta)$ 为方向投影宽度。沿方向 $\theta$，$w_K(\theta)$ 将边界 $\partial K$ 分为两条单调折线（$\alpha_e$ 为边 $e$ 的方向角），结合高斯分布的对称性与对 $\theta$ 求平均，立即推得 Cauchy 周长公式：
+
+$$
+\begin{aligned}
+w_K(\theta)
+  &:= \max_{s \in K}\langle u_\theta, s \rangle - \min_{s \in K}\langle u_\theta, s \rangle \\[4pt]
+  &\phantom{:}= \frac{1}{2}\sum_{e \in \partial K} \ell_e |\cos(\theta - \alpha_e)|, \\[6pt]
+\mathbb{E}\bigl[\max_{s \in K}\langle g, s \rangle\bigr]
+  &= \frac{1}{2}\,\mathbb{E}[r]\,\mathbb{E}[w_K(\theta)], \\[6pt]
+\mathbb{E}_\theta\bigl[|\cos(\theta - \alpha_e)|\bigr] &= \frac{2}{\pi}, \\[6pt]
+W(K) &= \frac{\sqrt{2\pi}}{2}\sqrt{\frac{\pi}{2}}\cdot\frac{1}{\pi}\operatorname{per}(K) \\[4pt]
+  &= \frac{1}{2}\operatorname{per}(K).
+\end{aligned}
+$$
+
+- **单位正三角形 $\triangle$**：三条单位边总周长 $P = 3$，故 $W(\triangle) = 3/2$。
+- **单位正四面体 $T_3 \subset \mathbb{R}^3$**：将加厚凸体 $K + rB$ 的体积展开为 $r$ 的多项式（Steiner 内蕴体积公式），即可抽出第一内蕴体积 $V_1$——即 $r^{D-1}$ 项的归一化系数（在 $\mathbb{R}^3$ 中为 $r^2$ 项系数，随 $K$ 呈一次齐次缩放）——恰好表为棱长与外二面角乘积之和。将其应用于六条单位棱（外二面角 $\beta(e) = \pi - \theta_{\mathrm{int}}(e)$ 为相邻两面外法向量夹角，此处为 $\pi - \arccos(1/3) = \arccos(-1/3)$），得：
+
+$$
+\begin{aligned}
+V_1(K) &= \frac{1}{2\pi}\sum_e \ell(e)\beta(e), \\[6pt]
+W(T_3) &= \frac{6}{2\pi}\arccos\!\left(-\frac{1}{3}\right) \\[4pt]
+  &= \frac{3}{\pi}\arccos\!\left(-\frac{1}{3}\right) \approx 1.825.
+\end{aligned}
+$$
+
+- **单位正 $(m-1)$-单纯形 $T_{m-1}$**：将 $m$ 个顶点放在 $\mathbb{R}^m$ 中的 $s_i = e_i/\sqrt{2}$ 处，两两间距为 $1$；对独立同分布的标准高斯变量 $Z_1, \dots, Z_m \sim \mathcal{N}(0, 1)$，有：
+
+$$
+\begin{aligned}
+W(T_{m-1}) &= \sqrt{\pi}\,\mathbb{E}\!\left[\max_{1 \le i \le m} Z_i\right] \\[4pt]
+  &\sim \sqrt{2\pi \ln m} \qquad (m \to \infty),
+\end{aligned}
+$$
+
+干净地落在常数 cut-rank 下界 $1$（展平 cut-rank，下文旁注将严格定义）与线性生成树上界 $m - 1$ 之间。
+
+<div class="sidenote">
+<strong>概念陷阱 3 —— 为什么朴素的 cut-rank 与切片秩平均行不通。</strong>
+<br />
+<strong>1. 无法感知三方共享：</strong>三角形 $\{a, b, c\}$ 的任何二分划 $A \sqcup B$ 都把一个顶点与另外两个分开，因此每个展平 cut-rank $\operatorname{rk}_{A \mid B}$（将 $T$ 按 $A \sqcup B$ 展平后的矩阵秩）以及 Tao 的切片秩 $\operatorname{sr}$（将 $T$ 拆成单腿分离项 $v^{(s)} \otimes T'$ 之和的最少项数；[Tao, 2016](#ref-tao-2016)）在三方共享比特上都只给出 $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = \log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$，完全看不到真实的欧氏代价 $3/2$。
+<br />
+<strong>2. 对数 cut-rank 平均破坏直和可加性（$\oplus$）：</strong>由 Cauchy–Crofton 公式（切割凸体的随机超平面测度正比于其平均宽度），对随机超平面割的对数 cut-rank 求积分确能在对角张量上复现 $W(S)$。然而，对 $\log_2 \operatorname{rk}_V$ 与 $\log_2 \operatorname{rk}_H$ 求平均得到的正是 $\log_2 G(T)$——这本质上是在对 Strassen 谱点取几何平均，从而破坏 $\oplus$-可加性！考虑四角正方形上的竖直中线割 $V$ 与水平中线割 $H$：单根水平二元导线 $U$ 的 cut-rank 为 $(2, 1)$，竖直二元导线 $U_V$ 为 $(1, 2)$，故 $U \oplus U_V$ 的 cut-rank 为 $(3, 3)$。定义几何平均 $G(T)$，则：
+
+$$
+\begin{aligned}
+G(T) &:= \sqrt{\operatorname{rk}_V(T)\operatorname{rk}_H(T)}, \\[6pt]
+G(U) &= G(U_V) = \sqrt{2}, \\[6pt]
+G(U \oplus U_V) &= \sqrt{3 \cdot 3} = 3 \neq 2\sqrt{2} = G(U) + G(U_V).
+\end{aligned}
+$$
+
+因此，真正的谱点绝不能仅靠对对数 cut-rank 取平均来拼凑。
+</div>
+
+## 3. 必然成立的平均宽度定律与平坦 $\omega \ge 2$ 瓶颈
+
+第 2 节将高斯平均宽度 $W(S)$ 引入为与欧氏导线长度相容的自然*候选*价格。本节将证明它更是*唯一*可能：在 spectral flat $\mathbb{R}^D$ 上只要固定两两欧氏导线距离，就毫无自由度地强迫 $\delta(S) = W(S)$，而这种刚性会把平坦空间的一切矩阵乘法下界锁死在 $\omega \ge 2$。
+
+将 $n \times n$ 矩阵乘法张量放在 spectral flat 的单位正三角形 $\triangle = \{a, b, c\}$ 上：
+
+$$
+\begin{aligned}
+\langle n, n, n \rangle &= \sum_{i,j,k=1}^n e_{ki}^{(a)} \otimes e_{ij}^{(b)} \otimes e_{jk}^{(c)} \\[6pt]
+  &= E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n),
+\end{aligned}
+$$
+
+其导线圈总影子价格为 $H(\langle n, n, n \rangle) = 3\log_2 n$，而 $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$。上下双向夹逼将 $\delta(\triangle)$ 精确锁定在 $3/2$：
+
+- **上界 $\delta(\triangle) \le 3/2$（Behrend 无 3-AP 集合；[Behrend, 1946](#ref-behrend-1946)）**：要压低上界 $\delta(\triangle) \le 3/2$，我们需要通过各腿上的局域坐标归零，从 $\langle n, n, n \rangle$ 的 $n^3$ 项中无串扰地抽出近二次规模的对角张量 $\Delta_\triangle(M)$（$M = n^{2 - o(1)}$）。记步长差 $u := j - i$、$w := k - j$，三腿指标自动满足加法恒等式 $k - i = u + w$：限定 $u, w \in B$ 且 $u + w \in 2B$ 会保留全部等步三元组（$u = w \in B$），而杜绝交叉项（$u \neq w$）恰好等价于 $B$ 不含非平凡三项等差数列（$u + w = 2v \implies u = v = w$）。取这样的 Behrend 子集 $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$（大小 $|B| = n^{1 - o(1)}$），在站点 $b$ 局域投影保留 $j - i \in B$，在 $c$ 保留 $k - j \in B$，在 $a$ 保留 $k - i \in 2B$。这会留下 $M \ge \lfloor n/3 \rfloor |B| = n^{2 - o(1)}$ 个存活三元组 $(i, i + u, i + 2u)$（满足 $i \in \{1, \dots, \lfloor n/3 \rfloor\}$ 与 $u \in B$，从而 $i + 2u \le n$），且每个三元组都由其任意一对局域指标唯一恢复，故 $\Delta_\triangle(M) \le \langle n, n, n \rangle$：
+
+$$
+\delta(\triangle)\log_2\!\left(n^{2 - o(1)}\right) \le 3\log_2 n \implies \delta(\triangle) \le \frac{3}{2}.
+$$
+
+- **下界 $\delta(\triangle) \ge 3/2$（Minkowski 对称化）**：回顾 Minkowski 和定义为 $K + L := \{x + y : x \in K,\, y \in L\}$，并将 $\delta$ 从有限点集延拓到任意紧凸多胞体 $K$（按其有限顶点集求值）。在测地 spectral flat（即最短路径实现度量距离，第 4 节将严格定义）上，[OpenAI (2026a)](#ref-openai-2026a) 证明了两条核心引理：联合凸性使 $\delta$ 对 Minkowski 和次可加（$\delta(K + L) \le \delta(K) + \delta(L)$），而增量标签复制的次模性（新增站点时边际收益递减）使附加一条线段精确增加线段长度（$\delta(K + [0, v]) = \delta(K) + \|v\|_2$）。线段精确可加性可以立刻定出任何 **zonotope**（线段的 Minkowski 和，必然中心对称）的价格，但三角形 $\triangle$ 并不中心对称，因而本身不是 zonotope；将其对称化为 $\triangle + (-\triangle)$ 恰好得到边长为 $1$ 的中心对称正六边形。记有向边向量 $u_1 = b - a$、$u_2 = c - b$、$u_3 = a - c$（满足 $u_1 + u_2 + u_3 = 0$），两者的有限 Minkowski 和均生成完全相同的七个点 $0, \pm u_1, \pm u_2, \pm u_3$（其凸包同以 $\pm u_1, \pm u_2, \pm u_3$ 为六个顶点、以 $0$ 为中心），因此该正六边形严格相等地就是三条有向单位边生成的 zonotope：
+
+$$
+\triangle + (-\triangle) = [0, u_1] + [0, u_2] + [0, u_3].
+$$
+
+连续三次应用线段精确可加性可得：
+
+$$
+\begin{aligned}
+3 = \delta\bigl(\triangle + (-\triangle)\bigr) &\le \delta(\triangle) + \delta(-\triangle) \\[4pt]
+  &\le \frac{3}{2} + \frac{3}{2} = 3.
+\end{aligned}
+$$
+
+处处取等迫使 $\delta(\triangle) = 3/2 = W(\triangle)$；对*任意*边长为 $\ell_1, \ell_2, \ell_3$ 的平坦三角形做完全相同的夹逼，同样给出 $\delta(\triangle) = P/2 = W(\triangle)$。考虑凸体 $K$ 的支撑函数——它将 Minkowski 和化为逐点相加，并使 $W(K)$ 关于 $h_K$ 呈线性：
+
+$$
+\begin{gathered}
+h_K(u) := \max_{x \in K} \langle u, x \rangle, \qquad h_{K + L}(u) = h_K(u) + h_L(u), \\[6pt]
+W(K) = \sqrt{2\pi}\,\mathbb{E}\bigl[h_K(g)\bigr].
+\end{gathered}
+$$
+
+借助三角形支撑函数的线性张成在单位球面连续函数空间 $C(\mathbb{S}^{D-1})$ 中一致稠密（[Schneider, 2014](#ref-schneider-2014)），这一夹逼将 spectral flat 上**所有**有限点集 $S \subset \mathbb{R}^D$ 刚性锁定为**平均宽度定律** $\delta(S) = W(S)$（[OpenAI, 2026a](#ref-openai-2026a)）。
+
+这对矩阵乘法指数
+
+$$
+\omega := \lim_{n \to \infty} \frac{\log_2 R(\langle n, n, n \rangle)}{\log_2 n}
+$$
+
+的后果立竿见影：在*任意*周长为 $P$ 的欧氏平坦三角形上，由 $\langle n, n, n \rangle \le \Delta_\triangle(R)$ 的单调性直接可得
+
+$$
+\begin{gathered}
+P\log_2 n = H(\langle n, n, n \rangle) \le H(\Delta_\triangle(R)) = \delta(\triangle)\log_2 R \\[6pt]
+\Longrightarrow \qquad \frac{\log_2 R}{\log_2 n} \ge \frac{P}{\delta(\triangle)} = \frac{P}{P/2} = 2,
+\end{gathered}
+$$
+
+周长 $P$ 完全消去，因而 $\omega \ge 2$。平坦欧氏几何永远只能复现平凡的二次下界 $\omega \ge 2$，无论如何调整三角形的形状与尺度都无法越雷池一步。
+
+## 4. 为什么换向量范数逃不出 $\omega = 2$（$\mathrm{CAT}(0)$ 刚性）
+
+应用数学家的第一反应往往是：*既然欧氏 $L_2$ 范数把我们限制在 $2$，能不能换成 $L_1$、$L_4$ 或 $L_\infty$ 范数，把范数单位球掰弯？* 令人意外的是，非正度量曲率——具体而言，三角形绝不比欧氏三角形更胖的 $\mathrm{CAT}(0)$ 条件——彻底阻断了这条路。
+
+### 不依赖求导的曲率定义：$\mathrm{CAT}(\kappa)$ 比较三角形
+
+定义曲率并不需要光滑流形或黎曼张量。在一般度量空间 $(X, d)$ 中，**度量测地线**就是一把等距标尺 $\gamma : [0, L] \to X$，满足对所有 $s, t \in [0, L]$ 有 $d_X(\gamma(s), \gamma(t)) = |s - t|$。任取 $X$ 中的测地三角形 $\triangle(A, B, C)$，并在常曲率模型曲面 $M_\kappa^2$（$\kappa > 0$ 为球面，$\kappa = 0$ 为欧氏平面 $\mathbb{R}^2$，$\kappa < 0$ 为双曲平面）中作一个**三边长完全相等**的比较三角形 $\bar{\triangle}(\bar{A}, \bar{B}, \bar{C})$。
+
+若 $X$ 中每个测地三角形都**至少与模型三角形一样瘦**，即对边 $AB$ 上任一点 $P$ 与边 $AC$ 上任一点 $Q$，在模型三角形对应等距位置 $\bar{P}, \bar{Q}$ 处总有
+
+$$
+d_X(P, Q) \le d_{M_\kappa^2}(\bar{P}, \bar{Q}),
+$$
+
+则称 $(X, d)$ 为 **$\mathrm{CAT}(\kappa)$ 空间**（Cartan–Alexandrov–Toponogov；[Bridson and Haefliger, 1999](#ref-bh-1999)）。特别地，**$\mathrm{CAT}(0)$** 意味着三角形*绝不比欧氏三角形更胖*。在下方交互图中拖动滑块，直观对比正曲率、零曲率与 $-\infty$ 曲率下的弦长 $d(P, Q)$：
+
+<Cat0TriangleWidget lang="zh" />
+
+### 范数刚性与走向负曲率度量树
+
+两条定理联手说明，更换向量范数绝对无法逃出 $\omega = 2$：
+
+- **谱空间必为 $\mathrm{CAT}(0)$（[OpenAI, 2026a](#ref-openai-2026a)）**：对任意四点构型 $(A, B, C, D)$，交叉导线的整系数平移分解将两条交叉对角导线之积 $E_{AC}(q) \otimes E_{BD}(q)$ 拆成沿外围四边绕行的低 cut-rank 项之和 $T_+ + T_-$。由于 $H$ 是对数标度，真正满足加法次可加性的是底层 Strassen 谱点 $\Phi_S = 2^{H/\delta(S)}$，由此导出对数最大值界：
+
+$$
+\begin{gathered}
+\Phi_S(T_+ + T_-) \le \Phi_S(T_+) + \Phi_S(T_-), \\[6pt]
+H(T_+ + T_-) \le \max\bigl(H(T_+),\, H(T_-)\bigr) + \delta(S).
+\end{gathered}
+$$
+
+  其附加项 $+\delta(S)$ 在除以 $\log_2 q$ 并令导线维数 $q \to \infty$ 时趋于零；将这一最大值界与 $H$ 的单调性结合，便可用外围边长牢牢压住对角线代价，从而禁止任何“鼓胖”四边形，确立了每个完备测地谱空间的 $\mathrm{CAT}(0)$ 非正曲率性质（并在赋范谱平面上迫使平行四边形定律成立）。
+- **经典范数刚性定理（[Bridson and Haefliger, 1999, Prop. II.1.14](#ref-bh-1999)）**：在 $\mathbb{R}^D$（$D \ge 2$）上的*所有*向量范数中，一个赋范空间是 $\mathrm{CAT}(0)$ 的**充要条件**是该范数由内积导出（即欧氏 $L_2$ 范数）。任何其他范数都会造出“胖三角形”：
+  - 在 **$L_1$**（曼哈顿距离）中，单位正方形四个顶点 $A=(0,0)$、$B=(1,0)$、$C=(1,1)$、$D=(0,1)$ 之间测地线不唯一，且违反 $\mathrm{CAT}(0)$ 四点不等式（左端 $2^2 + 2^2 = 8$，右端仅为 $4$）：
+
+$$
+d(A, C)^2 + d(B, D)^2 \le d(A, B)^2 + d(B, C)^2 + d(C, D)^2 + d(D, A)^2.
+$$
+
+  - 在 **$L_p$（$p \neq 2$）** 中，将 $\mathrm{CAT}(0)$ 中点比较 $d(z, m) \le d(\bar{z}, \bar{m})$（其中 $m$ 为 $x, y$ 的中点）代入欧氏中线恒等式，即得平方中点不等式：
+
+$$
+d(z, x)^2 + d(z, y)^2 \ge 2\,d(z, m)^2 + \frac{1}{2}\,d(x, y)^2.
+$$
+
+    当 $p > 2$ 时，沿对角线取 $z=(0,0)$、$x=(1,1)$、$y=(1,-1)$、$m=(1,0)$ 得 $2^{1+2/p} < 4$（例如在 $L_4$ 中为 $2\sqrt{2} < 4$）；当 $1 \le p < 2$ 时，沿坐标轴取 $z=(0,0)$、$x=(1,0)$、$y=(0,1)$、$m=(1/2, 1/2)$ 得 $2 < 2^{2/p}$，均产生严格鼓胖的比较弦。
+
+既然**除 $L_2$ 外的全部向量范数都不是 $\mathrm{CAT}(0)$**，留在赋范空间内便注定被锁定在平坦几何（$\kappa = 0$）与 $\omega \ge 2$ 中。要获得真正的**负曲率**，必须彻底离开赋范空间，转入弯曲或树状的 $\mathrm{CAT}(0)$ 度量空间——其最极端的原型便是 **unit-arm tripod**：三条长度为 $1$ 的臂在中央枢纽 $O$ 汇合而成的度量树。
+
+<FlatVsTripodFigure lang="zh" />
+
+在 unit-arm tripod 上，三个端点 $A, B, C$ 之间的两两距离为 $d(A, B) = d(B, C) = d(C, A) = 2$，因此矩阵乘法 $\langle n, n, n \rangle$ 的导线圈周长跃升至 $P = 6$。Behrend 上界 $\delta \le P/2 = 3$ 在此依然成立——正如边长为 $2$ 的平坦欧氏正三角形上，平均宽度定律将对角影子价格锁定在 $\delta = P/2 = 3$，使比值停留在 $6/3 = 2$。但在 unit-arm tripod 上，**第 3 节的 Minkowski 对称化下界 $\delta \ge P/2$ 彻底失效**：负曲率度量树既没有向量加法也没有平坦平行四边形结构，三条测地线全部在中央枢纽 $O$ 处收束汇合（$\kappa = -\infty$）。摆脱这一平坦障碍后，[OpenAI (2026b)](#ref-openai-2026b) 借助超越 tripod 度量本身的非平凡谱空间构造，实现了被压缩的**对角影子价格** $\delta(\{A, B, C\}) = 8/3 < 3$。将导线圈周长除以对角影子价格，一举击穿二次壁垒，并恰好吻合 [OpenAI (2026b)](#ref-openai-2026b) 证明的精确矩阵乘法指数：
+
+$$
+\omega \ge \frac{P}{\delta(\{A, B, C\})} = \frac{6}{8/3} = \frac{9}{4} = 2.25.
+$$
+
+<div class="sidenote">
+<strong>经典基石 vs. 2026 预印本与 Lean 4 审计边界。</strong>
+Strassen 的渐近谱理论（[1988](#ref-strassen-1988)）、Behrend 无 3-AP 构造（[1946](#ref-behrend-1946)）、Schneider 的凸体赋值理论（[2014](#ref-schneider-2014)）、Bridson–Haefliger 的 $\mathrm{CAT}(0)$ 刚性定理（[1999](#ref-bh-1999)）与 Tao 的切片秩（[2016](#ref-tao-2016)）均为经过充分检验的经典基石。相比之下，欧氏谱空间构造、平均宽度定律与 $\omega = 9/4$ 出自 2026 年 11 月尚未经传统同行评审的预印本（[OpenAI, 2026a](#ref-openai-2026a), [2026b](#ref-openai-2026b)）。独立多内核 Lean 4 审计（[Sutherland, 2026](#ref-sutherland-2026)）在标准公理下机器验证了有限维平坦平均宽度定律、$\omega = 9/4$ 以及对偶长方阵乘法指数 $\alpha = 1/2$（即满足 $n \times n^\alpha$ 与 $n^\alpha \times n$ 矩阵相乘只需 $n^{2 + o(1)}$ 次运算的最大指数），而无限维 Hilbert 空间提升与有限尺度电路门下界目前仍仅见于论文正文证明。
+</div>
+
+## 5. 展望：当曲率推向 $-\infty$，通往 $p$-adic 几何之路
+
+仅仅一棵三臂 tripod 就已经击碎了平坦空间的 $\omega = 2$ 壁垒。如果把负曲率彻底推到 $\kappa = -\infty$——不再局限于有限 tripod，而是进入一棵**无限正则树**——会发生什么？虽然树*内部*的路径度量沿测地线仍是可加的（并非超度量），但每个测地三角形都坍缩为 tripod。与此同时，树在**无穷远边界**上的度量以及由树顶点参数化的 **$p$-adic 范数**则严格满足*强三角不等式*（即超度量：三角形的任意一边都不超过另两边中的较大者）。这棵参数化二维空间上 $p$-adic 范数的无限树——**Bruhat–Tits 树**——正是 **$p$-adic 赋值**（按素数 $p$ 的幂次整除程度度量大小，被 $p$ 的越高次幂整除则范数越小）的天然几何家园。在下一篇笔记中，我们将沿着这条度量线索，从阿基米德欧氏 spectral flat 跨越到非阿基米德 $p$-adic 树（前者中将 $1$ 反复自加会无界增长，后者中则始终困在单位球内），揭开张量复杂度通向现代数论的桥梁。
+
+## 参考文献
+
+### 经典与同行评审文献
+1. <span id="ref-behrend-1946" class="scroll-mt-20"></span>**Behrend (1946).** F. A. Behrend, "On Sets of Integers Which Contain No Three Terms in Arithmetical Progression," *Proc. Natl. Acad. Sci. USA* **32**(12), 331–332 (1946). [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1078964/)
+2. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+3. <span id="ref-bh-1999" class="scroll-mt-20"></span>**Bridson and Haefliger (1999).** M. R. Bridson and A. Haefliger, *Metric Spaces of Non-Positive Curvature*, Grundlehren der mathematischen Wissenschaften **319**, Springer (1999).
+4. <span id="ref-schneider-2014" class="scroll-mt-20"></span>**Schneider (2014).** R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory* (2nd ed.), Encyclopedia of Mathematics and Its Applications **151**, Cambridge University Press (2014).
+5. <span id="ref-tao-2016" class="scroll-mt-20"></span>**Tao (2016).** T. Tao, "A Symmetric Formulation of the Croot–Lev–Pach–Ellenberg–Gijswijt Capset Bound," research note (2016). [Blog](https://terrytao.wordpress.com/2016/05/18/a-symmetric-formulation-of-the-croot-lev-pach-ellenberg-gijswijt-capset-bound/)
+
+### 2026 预印本与形式化验证审计
+6. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** OpenAI (`openai/math`), *Euclidean Geometry in the Asymptotic Spectrum of Tensors*, unrefereed preprint and Lean 4 formalization (`SpectralFlatLaw.lean`), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+7. <span id="ref-openai-2026b" class="scroll-mt-20"></span>**OpenAI (2026b).** OpenAI (`openai/math`), *The Matrix Multiplication Exponent is Nine Fourths*, unrefereed preprint and Lean 4 formalization (`MatrixExponent.lean`, `ExactExponent.lean`), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+8. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math` Family 379*, MIT technical audit log, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)

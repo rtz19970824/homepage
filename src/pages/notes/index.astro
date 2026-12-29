@@ -1,28 +1,162 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { renderInlineMath } from '../../utils/inlineMath';
+import { formatNoteDate, getBilingualNotes, notePath } from '../../utils/notes';
+import { withBase } from '../../utils/url';
+
+const notes = await getBilingualNotes();
+const hasZh = notes.some((n) => Boolean(n.zh));
 ---
 
 <BaseLayout
   title="Notes"
-  description="Research notes and technical expositions by Tongzheng Ren on machine learning theory, optimization, statistics, and online learning."
-  noindex
+  description="Research notes and technical expositions by Tongzheng Ren on machine learning theory, mathematics, optimization, and geometry."
 >
   <header class="reveal pb-8 border-b border-[var(--border)]">
-    <h1 class="text-[2.1rem] font-normal leading-tight">Notes</h1>
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <h1 class="text-[2.1rem] font-normal leading-tight">Notes</h1>
+      {hasZh && (
+        <div
+          role="group"
+          aria-label="List language view"
+          class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--surface)] p-0.5 font-mono-meta text-[0.72rem]"
+        >
+          <button
+            type="button"
+            data-notes-lang="en"
+            aria-pressed="true"
+            class="cursor-pointer rounded bg-[var(--ink)] px-2 py-0.5 font-medium text-[var(--bg)] transition-colors"
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            data-notes-lang="zh"
+            aria-pressed="false"
+            class="cursor-pointer rounded px-2 py-0.5 text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+          >
+            中文
+          </button>
+        </div>
+      )}
+    </div>
     <p class="mt-2.5 max-w-[65ch] text-[0.955rem] leading-relaxed text-[var(--ink-muted)]">
       Technical notes, expository derivations, and working thoughts on machine learning theory,
-      optimization, statistics, and online learning.
+      mathematics, optimization, statistics, and online learning.
     </p>
   </header>
 
-  <section class="reveal reveal-delay-1 py-14">
-    <div class="rounded-lg border border-dashed border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--surface)_45%,transparent)] px-6 py-10 text-center">
-      <p class="font-serif-editorial text-[1.15rem] text-[var(--ink)]">
-        Notes coming soon.
-      </p>
-      <p class="mt-1.5 text-[0.875rem] text-[var(--ink-muted)]">
-        Expository write-ups and reading notes will be posted here over time.
-      </p>
-    </div>
-  </section>
+  <div id="notes-list" class="reveal reveal-delay-1 divide-y divide-[var(--border)]">
+    {notes.map((note) => {
+      const en = note.en;
+      const zh = note.zh;
+      const defaultLang = en ? 'en' : 'zh';
+      const hasBoth = Boolean(en && zh);
+      return (
+        <article class="editorial-row -mx-3 px-3 py-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 class="text-[1.32rem] font-normal leading-snug">
+              <a
+                href={withBase(notePath(note.slug, defaultLang))}
+                data-note-title-link
+                data-href-en={en ? withBase(notePath(note.slug, 'en')) : undefined}
+                data-href-zh={zh ? withBase(notePath(note.slug, 'zh')) : undefined}
+                class="text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+              >
+                {en && (
+                  <span
+                    data-lang-slot={hasBoth ? 'en' : undefined}
+                    set:html={renderInlineMath(en.data.title)}
+                  />
+                )}
+                {zh && (
+                  <span
+                    data-lang-slot={hasBoth ? 'zh' : undefined}
+                    class={hasBoth ? 'hidden' : undefined}
+                    set:html={renderInlineMath(zh.data.title)}
+                  />
+                )}
+              </a>
+            </h2>
+            <time
+              datetime={note.date.toISOString().slice(0, 10)}
+              data-note-date
+              data-date-en={formatNoteDate(note.date, 'en')}
+              data-date-zh={formatNoteDate(note.date, 'zh')}
+              class="font-mono-meta text-[0.74rem] text-[var(--ink-subtle)]"
+            >
+              {formatNoteDate(note.date, defaultLang)}
+            </time>
+          </div>
+          <p class="mt-2.5 text-[0.935rem] leading-[1.78] text-[var(--ink-muted)]">
+            {en && (
+              <span
+                data-lang-slot={hasBoth ? 'en' : undefined}
+                set:html={renderInlineMath(en.data.summary)}
+              />
+            )}
+            {zh && (
+              <span
+                data-lang-slot={hasBoth ? 'zh' : undefined}
+                class={hasBoth ? 'hidden' : undefined}
+                set:html={renderInlineMath(zh.data.summary)}
+              />
+            )}
+          </p>
+
+          <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              {note.tags.map((tag) => (
+                <span class="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono-meta text-[0.69rem] text-[var(--ink-muted)]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <div class="flex items-center gap-2 font-mono-meta text-[0.74rem]">
+              {en && (
+                <a href={withBase(notePath(note.slug, 'en'))} hreflang="en" class="editorial-link">
+                  EN →
+                </a>
+              )}
+              {en && zh && <span class="text-[var(--border-strong)]" aria-hidden="true">/</span>}
+              {zh && (
+                <a href={withBase(notePath(note.slug, 'zh'))} hreflang="zh-Hans" class="editorial-link">
+                  中文 →
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <script is:inline>
+    (function () {
+      const btns = Array.from(document.querySelectorAll('[data-notes-lang]'));
+      if (!btns.length) return;
+      function applyLang(lang) {
+        btns.forEach((b) => {
+          const active = b.getAttribute('data-notes-lang') === lang;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('bg-[var(--ink)]', active);
+          b.classList.toggle('text-[var(--bg)]', active);
+          b.classList.toggle('font-medium', active);
+          b.classList.toggle('text-[var(--ink-muted)]', !active);
+        });
+        document.querySelectorAll('[data-note-title-link]').forEach((a) => {
+          const href = a.getAttribute(`data-href-${lang}`) || a.getAttribute('data-href-en') || a.getAttribute('data-href-zh');
+          if (href) a.setAttribute('href', href);
+        });
+        document.querySelectorAll('[data-lang-slot]').forEach((el) => {
+          el.classList.toggle('hidden', el.getAttribute('data-lang-slot') !== lang);
+        });
+        document.querySelectorAll('[data-note-date]').forEach((t) => {
+          const text = t.getAttribute(`data-date-${lang}`);
+          if (text) t.textContent = text;
+        });
+      }
+      btns.forEach((b) => b.addEventListener('click', () => applyLang(b.getAttribute('data-notes-lang') || 'en')));
+    })();
+  </script>
 </BaseLayout>

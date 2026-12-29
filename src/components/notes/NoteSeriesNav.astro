@@ -1,0 +1,72 @@
+---
+import { renderInlineMath, stripMathToPlainText } from '../../utils/inlineMath';
+import { notePath, type BilingualNoteGroup, type NoteLang } from '../../utils/notes';
+import { withBase } from '../../utils/url';
+
+interface Props {
+  lang: NoteLang;
+  prev?: BilingualNoteGroup;
+  next?: BilingualNoteGroup;
+  position: 'top' | 'bottom';
+}
+
+const { lang, prev, next, position } = Astro.props;
+const isZh = lang === 'zh';
+
+const prevEntry = prev ? (prev[lang] ?? prev.en ?? prev.zh) : undefined;
+const prevLang: NoteLang = prev?.[lang] ? lang : prev?.en ? 'en' : 'zh';
+const nextEntry = next ? (next[lang] ?? next.en ?? next.zh) : undefined;
+const nextLang: NoteLang = next?.[lang] ? lang : next?.en ? 'en' : 'zh';
+
+const hasAny = Boolean(prevEntry || nextEntry);
+const label =
+  position === 'top'
+    ? isZh
+      ? '顶部上下篇导航'
+      : 'Top adjacent notes navigation'
+    : isZh
+      ? '底部上下篇导航'
+      : 'Bottom adjacent notes navigation';
+---
+
+{hasAny && (
+  <nav
+    aria-label={label}
+    class:list={[
+      'grid grid-cols-1 gap-3 sm:grid-cols-2',
+      position === 'top' ? 'reveal mt-5' : 'mt-14 border-t border-[var(--border)] pt-7',
+    ]}
+  >
+    {prev && prevEntry && (
+      <a
+        href={withBase(notePath(prev.slug, prevLang))}
+        title={stripMathToPlainText(prevEntry.data.title)}
+        class="group flex h-full min-h-[4.65rem] flex-col justify-center rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_35%,transparent)] px-3.5 py-2.5 transition-colors hover:border-[var(--border-strong)] hover:bg-[color-mix(in_srgb,var(--surface)_75%,transparent)] sm:col-start-1"
+      >
+        <div class="font-mono-meta text-[0.7rem] text-[var(--ink-subtle)] transition-colors group-hover:text-[var(--accent)]">
+          {isZh ? '← 上一篇' : '← Previous'}
+        </div>
+        <div
+          class="mt-1 line-clamp-2 text-[0.86rem] font-medium leading-snug text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]"
+          set:html={renderInlineMath(prevEntry.data.title)}
+        />
+      </a>
+    )}
+
+    {next && nextEntry && (
+      <a
+        href={withBase(notePath(next.slug, nextLang))}
+        title={stripMathToPlainText(nextEntry.data.title)}
+        class="group flex h-full min-h-[4.65rem] flex-col justify-center rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_35%,transparent)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[color-mix(in_srgb,var(--surface)_75%,transparent)] sm:col-start-2 sm:text-right"
+      >
+        <div class="font-mono-meta text-[0.7rem] text-[var(--ink-subtle)] transition-colors group-hover:text-[var(--accent)]">
+          {isZh ? '下一篇 →' : 'Next →'}
+        </div>
+        <div
+          class="mt-1 line-clamp-2 text-[0.86rem] font-medium leading-snug text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]"
+          set:html={renderInlineMath(nextEntry.data.title)}
+        />
+      </a>
+    )}
+  </nav>
+)}

@@ -1,0 +1,127 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NoteSeriesNav from './NoteSeriesNav.astro';
+import { renderInlineMath, stripMathToPlainText } from '../../utils/inlineMath';
+import {
+  estimateReadingMinutes,
+  formatNoteDate,
+  notePath,
+  type BilingualNoteGroup,
+  type NoteEntry,
+  type NoteLang,
+} from '../../utils/notes';
+import { withBase } from '../../utils/url';
+
+interface Props {
+  slug: string;
+  lang: NoteLang;
+  entry: NoteEntry;
+  hasSibling: boolean;
+  prev?: BilingualNoteGroup;
+  next?: BilingualNoteGroup;
+}
+
+const { slug, lang, entry, hasSibling, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const isZh = lang === 'zh';
+const readMins = estimateReadingMinutes(entry.body, lang);
+
+const siteOrigin = Astro.site ?? new URL('https://rtz19970824.github.io');
+const enHref = new URL(withBase(notePath(slug, 'en')), siteOrigin).href;
+const zhHref = new URL(withBase(notePath(slug, 'zh')), siteOrigin).href;
+const alternates = hasSibling
+  ? [
+      { hreflang: 'en', href: enHref },
+      { hreflang: 'zh-Hans', href: zhHref },
+      { hreflang: 'x-default', href: enHref },
+    ]
+  : undefined;
+---
+
+<BaseLayout
+  title={stripMathToPlainText(entry.data.title)}
+  description={stripMathToPlainText(entry.data.summary)}
+  lang={isZh ? 'zh-Hans' : 'en'}
+  ogType="article"
+  alternates={alternates}
+>
+  <nav class="reveal mb-6 flex flex-wrap items-center justify-between gap-3 font-mono-meta text-[0.78rem]">
+    <a href={withBase('/notes')} class="text-[var(--ink-subtle)] transition-colors hover:text-[var(--ink)]">
+      {isZh ? '← 返回所有笔记' : '← All notes'}
+    </a>
+
+    {hasSibling && (
+      <div
+        role="group"
+        aria-label={isZh ? '切换语言' : 'Switch note language'}
+        class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[0.72rem]"
+      >
+        <a
+          href={withBase(notePath(slug, 'en'))}
+          hreflang="en"
+          aria-current={!isZh ? 'page' : undefined}
+          class:list={[
+            'rounded px-2 py-0.5 transition-colors',
+            !isZh ? 'bg-[var(--ink)] text-[var(--bg)] font-medium' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]',
+          ]}
+        >
+          EN
+        </a>
+        <a
+          href={withBase(notePath(slug, 'zh'))}
+          hreflang="zh-Hans"
+          aria-current={isZh ? 'page' : undefined}
+          class:list={[
+            'rounded px-2 py-0.5 transition-colors',
+            isZh ? 'bg-[var(--ink)] text-[var(--bg)] font-medium' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]',
+          ]}
+        >
+          中文
+        </a>
+      </div>
+    )}
+  </nav>
+
+  <article lang={isZh ? 'zh-Hans' : 'en'}>
+    <header class="reveal pb-7 border-b border-[var(--border)]">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-meta text-[0.76rem] text-[var(--ink-subtle)]">
+        <time datetime={entry.data.date.toISOString().slice(0, 10)}>
+          {formatNoteDate(entry.data.date, lang)}
+        </time>
+        <span aria-hidden="true">·</span>
+        <span>{isZh ? `约 ${readMins} 分钟阅读` : `~${readMins} min read`}</span>
+      </div>
+
+      <h1
+        class="mt-2.5 text-[1.95rem] sm:text-[2.25rem] font-normal leading-[1.24]"
+        set:html={renderInlineMath(entry.data.title)}
+      />
+      <p
+        class:list={[
+          'note-abstract mt-4 text-[1.015rem] text-[var(--ink-muted)]',
+          isZh ? 'leading-[1.9] tracking-[0.014em]' : 'leading-[1.82]',
+        ]}
+        set:html={renderInlineMath(entry.data.summary)}
+      />
+
+      {entry.data.tags.length > 0 && (
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          {entry.data.tags.map((tag) => (
+            <span class="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono-meta text-[0.7rem] text-[var(--ink-muted)]">
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <NoteSeriesNav lang={lang} prev={prev} next={next} position="top" />
+
+    <div class="prose-academic reveal reveal-delay-1 mt-8">
+      <Content />
+    </div>
+  </article>
+
+  <NoteSeriesNav lang={lang} prev={prev} next={next} position="bottom" />
+</BaseLayout>
