@@ -53,7 +53,7 @@ const gFadeId = `adl-g-fade-${lang}`;
             </linearGradient>
           </defs>
 
-          <!-- Top meta row: MSB, total budget bracket, LSB -->
+          <!-- Top meta row: MSB, total bit-fraction bracket, LSB -->
           <text x="12" y="14" text-anchor="start" class="meta-lbl">MSB ◀</text>
           <text x="402" y="13" text-anchor="middle" class="meta-lbl">θ + β + α = 1</text>
           <path d="M 178 28 L 178 23 L 626 23 L 626 28" fill="none" class="bracket-line" />
@@ -132,19 +132,19 @@ const gFadeId = `adl-g-fade-${lang}`;
       <div class="text-center text-[0.8rem] text-[var(--ink-muted)] overflow-x-auto" set:html={kAlphaBeta} />
     </div>
 
-    <!-- Card 2: Visual Horizontal Stacked-Bar Adelic Ledger -->
+    <!-- Card 2: Visual Horizontal Stacked-Bar Simultaneous Adelic Comparison -->
     <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
         <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
           {isZh
-            ? <>2. 同时 adelic 账本：单一 <span set:html={kL2} /> 高度为全部素数买单</>
-            : <>2. Simultaneous Adelic Ledger: One <span set:html={kL2} /> Budget Pays for All Primes</>}
+            ? <>2. 同时 adelic 比较：单一 <span set:html={kL2} /> 高度约束全部素数</>
+            : <>2. Simultaneous Adelic Comparison: One <span set:html={kL2} /> Height Bounds All Primes</>}
         </span>
       </div>
 
       <div class="w-full overflow-x-auto">
-        <svg viewBox="0 0 600 94" class="w-full min-w-[460px] h-auto block" role="img" aria-label={isZh ? '有限素数局域谱损失堆叠条与阿基米德高度总预算上限对比图' : 'Horizontal stacked bar comparing finite-prime spectral losses against the Archimedean height budget ceiling'}>
-          <!-- Top stacked bar: finite primes (Teal/Accent shades, ~78% of budget width 456px = 356px) -->
+        <svg viewBox="0 0 600 94" class="w-full min-w-[460px] h-auto block" role="img" aria-label={isZh ? '有限素数局域谱损失堆叠条与阿基米德高度上界对比图' : 'Horizontal stacked bar comparing finite-prime spectral losses against the Archimedean height upper bound'}>
+          <!-- Top stacked bar: finite primes (Teal/Accent shades, ~78% of upper-bound width 456px = 356px) -->
           <rect x="12" y="14" width="136" height="30" rx="4" class="prime-1" />
           <text x="80" y="33" text-anchor="middle" class="prime-lbl-teal">p = 2</text>
 
@@ -160,11 +160,11 @@ const gFadeId = `adl-g-fade-${lang}`;
           <rect x="342" y="14" width="26" height="30" rx="4" class="prime-5" />
           <text x="355" y="33" text-anchor="middle" class="prime-lbl-accent">…</text>
 
-          <!-- Slack line + <= cue between finite-prime sum and budget cap -->
+          <!-- Slack line + <= cue between finite-prime sum and upper bound -->
           <line x1="372" y1="29" x2="464" y2="29" class="slack-line" />
           <text x="418" y="25" text-anchor="middle" class="slack-lbl">≤</text>
 
-          <!-- Vertical dashed cap line at 100% budget (x = 468) -->
+          <!-- Vertical dashed cap line at 100% upper bound (x = 468) -->
           <line x1="468" y1="6" x2="468" y2="88" class="cap-line" />
 
           <!-- Top row right label -->
@@ -172,17 +172,17 @@ const gFadeId = `adl-g-fade-${lang}`;
             {isZh ? '有限素数总损失' : '∑ finite primes'}
           </text>
 
-          <!-- Bottom full-width bar: Archimedean L2 ceiling (Crimson, 100% width = 456px) -->
+          <!-- Bottom full-width bar: Archimedean L2 upper bound (Crimson, 100% width = 456px) -->
           <rect x="12" y="54" width="456" height="30" rx="5" class="bar-crimson" />
           <text x="240" y="73" text-anchor="middle" class="bar-lbl-crimson">
             {isZh
-              ? <>阿基米德 L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> 高度预算上限：λ h</tspan><tspan dy="2.5" font-size="9">∞</tspan><tspan dy="-2.5">(T)</tspan></>
-              : <>Archimedean L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> Ceiling: λ h</tspan><tspan dy="2.5" font-size="9">∞</tspan><tspan dy="-2.5">(T)</tspan></>}
+              ? <>阿基米德 L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> 高度上界：λ h</tspan><tspan dy="2.5" font-size="9">∞</tspan><tspan dy="-2.5">(T)</tspan></>
+              : <>Archimedean L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> Upper Bound: λ h</tspan><tspan dy="2.5" font-size="9">∞</tspan><tspan dy="-2.5">(T)</tspan></>}
           </text>
 
           <!-- Bottom row right label -->
           <text x="478" y="73" text-anchor="start" class="row-lbl-crimson">
-            {isZh ? '全局总预算' : '100% budget'}
+            {isZh ? '全局上界' : 'Global upper bound'}
           </text>
         </svg>
       </div>
@@ -211,9 +211,9 @@ const gFadeId = `adl-g-fade-${lang}`;
 
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
-      <>上图：从高位到低位单调排列的双误差比特带，高位同余噪声 <span set:html={kG} /> 与低位实 <span set:html={kL2} /> 噪声 <span set:html={kL} /> 之间留出受保护的干净核心 <span set:html={kCoreTheta} />。下图：同时 adelic 比较不等式，单一 <span set:html={kL2} /> 高度预算 <span set:html={kRhs} /> 同时约束所有有限素数上的局域谱损失。</>
+      <>上图：从高位到低位单调排列的双误差比特带，高位同余噪声 <span set:html={kG} /> 与低位实 <span set:html={kL2} /> 噪声 <span set:html={kL} /> 之间留出受保护的干净核心 <span set:html={kCoreTheta} />。下图：同时 adelic 比较不等式，单一 <span set:html={kL2} /> 高度上界 <span set:html={kRhs} /> 同时约束所有有限素数上的局域谱损失。</>
     ) : (
-      <>Top: monotonically ordered two-error bit strip preserving a clean middle core <span set:html={kCoreTheta} /> between high-bit congruence noise <span set:html={kG} /> and low-bit real <span set:html={kL2} /> noise <span set:html={kL} />. Bottom: Simultaneous Adelic Comparison bounding all finite-prime spectral losses under one Archimedean <span set:html={kL2} /> height ceiling <span set:html={kRhs} />.</>
+      <>Top: monotonically ordered two-error bit strip preserving a clean middle core <span set:html={kCoreTheta} /> between high-bit congruence noise <span set:html={kG} /> and low-bit real <span set:html={kL2} /> noise <span set:html={kL} />. Bottom: Simultaneous Adelic Comparison bounding all finite-prime spectral losses under one Archimedean <span set:html={kL2} /> height upper bound <span set:html={kRhs} />.</>
     )}
   </figcaption>
 </figure>
