@@ -57,12 +57,12 @@ To formalize this functional, fix a finite site set $S$ and let **$\Delta(k, S)$
 
 $$
 \begin{gathered}
-\Delta_S(q) := \sum_{i=1}^q \bigotimes_{s \in S} e_i^{(s)}, \\[6pt]
-\Phi(\Delta_S(2)) = 2 \;\Longrightarrow\; \log_2 \Phi(\Delta_S(2)) = 1.
+\Delta_S(q) := \sum_{i=1}^q \bigotimes_{s \in S} e_i^{(s)} \in \bigotimes_{s \in S} k^q, \\[6pt]
+\Phi\bigl(\Delta_S(q)\bigr) = q \quad (q \ge 1) \;\Longrightarrow\; \log_2 \Phi\bigl(\Delta_S(2)\bigr) = 1,
 \end{gathered}
 $$
 
-In particular, a two-party $q$-dimensional wire between sites $a$ and $b$ is the $2$-site diagonal
+where the superscript $(s)$ marks the standard basis of $k^q$ at each site $s \in S$ (so $\Delta_S(q)$ generalizes $\langle q \rangle$ to an arbitrary finite leg set $S$). In particular, a two-party $q$-dimensional wire between sites $a$ and $b$ is the $2$-site diagonal
 
 $$
 E_{ab}(q) := \Delta_{\{a,b\}}(q) = \sum_{i=1}^q e_i^{(a)} \otimes e_i^{(b)},
