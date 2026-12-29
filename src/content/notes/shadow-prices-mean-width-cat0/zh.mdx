@@ -156,9 +156,17 @@ $$
 干净地落在常数 cut-rank 下界 $1$（展平 cut-rank，下文旁注将严格定义）与线性生成树上界 $m - 1$ 之间。
 
 <div class="sidenote">
-<strong>概念陷阱 3 —— 为什么朴素的 cut-rank 与切片秩平均行不通。</strong>
-<br />
-<strong>1. 无法感知三方共享：</strong>三角形 $\{a, b, c\}$ 的任何二分划 $A \sqcup B$ 都把一个顶点与另外两个分开，因此每个展平 cut-rank $\operatorname{rk}_{A \mid B}$（将 $T$ 按 $A \sqcup B$ 展平后的矩阵秩）以及 Tao 的切片秩 $\operatorname{sr}$（将 $T$ 拆成单腿分离项 $v^{(s)} \otimes T'$ 之和的最少项数；[Tao, 2016](#ref-tao-2016)）在三方共享比特上都只给出 $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = \log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$，完全看不到真实的欧氏代价 $3/2$。
+<strong>概念陷阱 3 —— 什么是展平 cut-rank，以及为何朴素平均行不通。</strong>
+
+给定张量站点集合的任意非空二分划 $S = A \sqcup B$，把 $A$ 中所有指标腿合并为行指标、$B$ 中所有指标腿合并为列指标，将张量 $T$ 拉平成一张普通矩阵 $M_{A \mid B}(T)$；这张矩阵的普通秩即称为跨越切口 $A \sqcup B$ 的**展平 cut-rank**：
+
+$$
+M_{A \mid B}(T) \in \Bigl(\bigotimes_{a \in A} V_a\Bigr) \otimes \Bigl(\bigotimes_{b \in B} V_b\Bigr), \qquad \operatorname{rk}_{A \mid B}(T) := \operatorname{rank}\bigl(M_{A \mid B}(T)\bigr).
+$$
+
+直观上，$\operatorname{rk}_{A \mid B}(T)$ 度量了有多少条独立通道穿过该切口：对一根二元导线 $E_{ab}(2)$，若切口把 $a, b$ 分开在两侧，则 $\operatorname{rk}_{A \mid B} = 2$；若 $a, b$ 留在同侧，则 $\operatorname{rk}_{A \mid B} = 1$。但试图直接用 cut-rank 构造影子价格的两条自然思路都会失败：
+
+<strong>1. 无法感知三方共享：</strong>三角形 $\{a, b, c\}$ 的任何二分划 $A \sqcup B$ 都把一个顶点与另外两个分开，因此每个展平 cut-rank $\operatorname{rk}_{A \mid B}$ 以及 Tao 的切片秩 $\operatorname{sr}$（将 $T$ 拆成单腿分离项 $v^{(s)} \otimes T'$ 之和的最少项数；[Tao, 2016](#ref-tao-2016)）在三方共享比特上都只给出 $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = \log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$，完全看不到真实的欧氏代价 $3/2$。
 <br />
 <strong>2. 对数 cut-rank 平均破坏直和可加性（$\oplus$）：</strong>由 Cauchy–Crofton 公式（切割凸体的随机超平面测度正比于其平均宽度），对随机超平面割的对数 cut-rank 求积分确能在对角张量上复现 $W(S)$。然而，对 $\log_2 \operatorname{rk}_V$ 与 $\log_2 \operatorname{rk}_H$ 求平均得到的正是 $\log_2 G(T)$——这本质上是在对 Strassen 谱点取几何平均，从而破坏 $\oplus$-可加性！考虑四角正方形上的竖直中线割 $V$ 与水平中线割 $H$：单根水平二元导线 $U$ 的 cut-rank 为 $(2, 1)$，竖直二元导线 $U_V$ 为 $(1, 2)$，故 $U \oplus U_V$ 的 cut-rank 为 $(3, 3)$。定义几何平均 $G(T)$，则：
 

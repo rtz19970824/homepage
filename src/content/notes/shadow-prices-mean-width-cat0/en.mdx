@@ -156,9 +156,17 @@ $$
 sitting strictly between the constant cut-rank floor $1$ (flattening cut-rank, defined in the sidenote below) and the linear spanning-tree ceiling $m - 1$.
 
 <div class="sidenote">
-<strong>Conceptual Trap 3 — Why Naive Cut-Rank and Slice-Rank Averages Fail.</strong>
-<br />
-<strong>1. Blindness to 3-way sharing:</strong> Every bipartition $A \sqcup B$ of a triangle $\{a, b, c\}$ isolates one vertex from two, so every flattening cut-rank $\operatorname{rk}_{A \mid B}$ (the matrix rank of $T$ reshaped across $A \sqcup B$) and Terence Tao's slice rank $\operatorname{sr}$ (the minimum number of summands $v^{(s)} \otimes T'$ splitting off a single leg; [Tao, 2016](#ref-tao-2016)) scores $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = \log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$, missing the true Euclidean cost $3/2$.
+<strong>Conceptual Trap 3 — Flattening Cut-Rank, and Why Naive Averages Fail.</strong>
+
+Given any bipartition $S = A \sqcup B$ of a tensor's sites into two nonempty groups, reshape $T$ into an ordinary matrix $M_{A \mid B}(T)$ whose rows group the legs in $A$ and whose columns group the legs in $B$; its ordinary matrix rank is the **flattening cut-rank** across $A \sqcup B$:
+
+$$
+M_{A \mid B}(T) \in \Bigl(\bigotimes_{a \in A} V_a\Bigr) \otimes \Bigl(\bigotimes_{b \in B} V_b\Bigr), \qquad \operatorname{rk}_{A \mid B}(T) := \operatorname{rank}\bigl(M_{A \mid B}(T)\bigr).
+$$
+
+Intuitively, $\operatorname{rk}_{A \mid B}(T)$ counts how many independent channels cross the cut: for a single binary wire $E_{ab}(2)$, $\operatorname{rk}_{A \mid B} = 2$ if the cut separates $a$ from $b$, and $\operatorname{rk}_{A \mid B} = 1$ if $a, b$ stay on the same side. Yet two natural attempts to build a shadow price from cut-ranks fail:
+
+<strong>1. Blindness to 3-way sharing:</strong> Every bipartition $A \sqcup B$ of a triangle $\{a, b, c\}$ isolates one vertex from two, so every flattening cut-rank $\operatorname{rk}_{A \mid B}$ and Terence Tao's slice rank $\operatorname{sr}$ (the minimum number of summands $v^{(s)} \otimes T'$ splitting off a single leg; [Tao, 2016](#ref-tao-2016)) scores $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = \log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$, missing the true Euclidean cost $3/2$.
 <br />
 <strong>2. Averaging log cut-ranks breaks $\oplus$-additivity:</strong> Integrating $\log_2 \operatorname{rk}_{A \mid B}$ over random hyperplanes matches $W(S)$ on diagonals by the Cauchy–Crofton formula (the measure of random hyperplanes cutting a convex body is proportional to its mean width). Yet averaging $\log_2 \operatorname{rk}_V$ and $\log_2 \operatorname{rk}_H$ yields $\log_2 G(T)$—a geometric mean of Strassen points that destroys direct-sum additivity! On a 4-corner square with vertical cut $V$ and horizontal cut $H$, a horizontal binary wire $U$ has cut-ranks $(2, 1)$ and a vertical binary wire $U_V$ has $(1, 2)$, so $U \oplus U_V$ has $(3, 3)$. Defining the geometric mean $G(T)$ gives:
 
