@@ -24,13 +24,13 @@ import Cat0TriangleWidget from '../../../components/notes/Cat0TriangleWidget.ast
 
 ## 1. 三层架构与谱空间
 
-在 Strassen 的经典理论（[Strassen, 1988](#ref-strassen-1988)）中，每个三阶张量都固定在三条没有空间位置的腿上，由 Strassen 谱点 $\Phi$（下文随即严格定义）按刚性归一化 $\log_2 \Phi(\Delta(2)) = 1$ 打分（此处 $\Delta(2)$ 即上一篇笔记中的二元对角张量 $\langle 2 \rangle$）。经典谱点族——如 Strassen 支集泛函 $\zeta^\theta$ 与量子泛函 $F^\theta$（即上一篇笔记中三阶张量上显式的经典与纠缠熵谱点）——在 $n \times n$ 矩阵乘法上都会停滞于 $\langle n, n, n \rangle \mapsto n^2$（即 $\omega \ge 2$）。但关键在于，矩阵乘法张量并非孤立的三方对象——它可以分解为三方 $a, b, c$ 之间三条两两通信导线 $E_{ab}(n), E_{bc}(n), E_{ca}(n)$（即上一篇笔记中的 $\langle n, 1, 1 \rangle, \langle 1, n, 1 \rangle, \langle 1, 1, n \rangle$，每条都是 $n$ 维两方恒等通道，下文严格定义）的张量积：
+在 Strassen 的经典理论（[Strassen, 1988](#ref-strassen-1988)）中，每个三阶张量都固定在三条没有空间位置的腿上，由 Strassen 谱点 $\Phi$（下文随即严格定义）按刚性归一化 $\log_2 \Phi(\Delta(2)) = 1$ 打分（此处 $\Delta(2)$ 即[《为什么 3-张量击穿了线性代数》](/notes/zh/why-3-tensors-break-linear-algebra)中的二元对角张量 $\langle 2 \rangle$）。经典谱点族——如 Strassen 支集泛函 $\zeta^\theta$ 与量子泛函 $F^\theta$（三阶张量上显式的经典与纠缠熵谱点）——在 $n \times n$ 矩阵乘法上都会停滞于 $\langle n, n, n \rangle \mapsto n^2$（即 $\omega \ge 2$）。但关键在于，矩阵乘法张量并非孤立的三方对象——它可以分解为三方 $a, b, c$ 之间三条两两通信导线 $E_{ab}(n), E_{bc}(n), E_{ca}(n)$（在经典三阶张量记号下写作 $\langle n, 1, 1 \rangle, \langle 1, n, 1 \rangle, \langle 1, 1, n \rangle$，每条都是 $n$ 维两方恒等通道，下文严格定义）的张量积：
 
 $$
 \langle n, n, n \rangle = E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n).
 $$
 
-张量秩 $\le R$ 意味着 $\langle n, n, n \rangle$ 可经局域线性限制 $\le$ 归约到 $R$ 标签共享对角张量 $\Delta_{\{a,b,c\}}(R)$（即上一篇笔记中的 $\langle R \rangle$，下文随即严格定义），而对数谱泛函对张量积可加且在 $q$ 维对角张量上按 $\log_2 q$ 缩放。因此，要想突破 $\omega \ge 2$，必须建立一套*统一协调的账本* $H$，能**同时**为两方导线 $E_{ab}$ 与三方共享对角张量 $\Delta_{\{a,b,c\}}$ 定价，并使三条两两导线之和严格大于三方对角代价的两倍：
+张量秩 $\le R$ 意味着 $\langle n, n, n \rangle$ 可经局域线性限制 $\le$ 归约到 $R$ 标签共享对角张量 $\Delta_{\{a,b,c\}}(R)$（即对角张量 $\langle R \rangle$，下文随即严格定义），而对数谱泛函对张量积可加且在 $q$ 维对角张量上按 $\log_2 q$ 缩放。因此，要想突破 $\omega \ge 2$，必须建立一套*统一协调的账本* $H$，能**同时**为两方导线 $E_{ab}$ 与三方共享对角张量 $\Delta_{\{a,b,c\}}$ 定价，并使三条两两导线之和严格大于三方对角代价的两倍：
 
 $$
 H(E_{ab}(2)) + H(E_{bc}(2)) + H(E_{ca}(2)) > 2\,H(\Delta_{\{a,b,c\}}(2)).
@@ -301,7 +301,7 @@ Strassen 的渐近谱理论（[1988](#ref-strassen-1988)）、Behrend 无 3-AP �
 
 ## 5. 展望：当曲率推向 $-\infty$，通往 $p$-adic 几何之路
 
-仅仅一棵三臂 tripod 就已经击碎了平坦空间的 $\omega = 2$ 壁垒。如果把负曲率彻底推到 $\kappa = -\infty$——不再局限于有限 tripod，而是进入一棵**无限正则树**——会发生什么？虽然树*内部*的路径度量沿测地线仍是可加的（并非超度量），但每个测地三角形都坍缩为 tripod。与此同时，树在**无穷远边界**上的度量以及由树顶点参数化的 **$p$-adic 范数**则严格满足*强三角不等式*（即超度量：三角形的任意一边都不超过另两边中的较大者）。这棵参数化二维空间上 $p$-adic 范数的无限树——**Bruhat–Tits 树**——正是 **$p$-adic 赋值**（按素数 $p$ 的幂次整除程度度量大小，被 $p$ 的越高次幂整除则范数越小）的天然几何家园。在下一篇笔记中，我们将沿着这条度量线索，从阿基米德欧氏 spectral flat 跨越到非阿基米德 $p$-adic 树（前者中将 $1$ 反复自加会无界增长，后者中则始终困在单位球内），揭开张量复杂度通向现代数论的桥梁。
+仅仅一棵三臂 tripod 就已经击碎了平坦空间的 $\omega = 2$ 壁垒。如果把负曲率彻底推到 $\kappa = -\infty$——不再局限于有限 tripod，而是进入一棵**无限正则树**——会发生什么？虽然树*内部*的路径度量沿测地线仍是可加的（并非超度量），但每个测地三角形都坍缩为 tripod。与此同时，树在**无穷远边界**上的度量以及由树顶点参数化的 **$p$-adic 范数**则严格满足*强三角不等式*（即超度量：三角形的任意一边都不超过另两边中的较大者）。这棵参数化二维空间上 $p$-adic 范数的无限树——**Bruhat–Tits 树**——正是 **$p$-adic 赋值**（按素数 $p$ 的幂次整除程度度量大小，被 $p$ 的越高次幂整除则范数越小）的天然几何家园。在[《从 $p$-adic 范数到曲率 $-\infty$ 的树》](/notes/zh/padic-norms-bruhat-tits-trees)中，我们将沿着这条度量线索，从阿基米德欧氏 spectral flat 跨越到非阿基米德 $p$-adic 树（前者中将 $1$ 反复自加会无界增长，后者中则始终困在单位球内），揭开张量复杂度通向现代数论的桥梁。
 
 ## 参考文献
 

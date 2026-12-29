@@ -15,7 +15,7 @@ import BruhatTitsTreeWidget from '../../../components/notes/BruhatTitsTreeWidget
 
 ## 1. 数论里的张量究竟藏在哪里？
 
-在上一篇笔记的结尾，$\mathrm{CAT}(0)$ 范数刚性将我们推离平坦的 $L_2$ 空间，指向曲率 $-\infty$ 的度量树。出人意料的是，数学中最典范的无限曲率 $-\infty$ 树恰恰诞生于**数论**之中。乍看之下，数论（素数分布与丢番图方程）与张量几何（高维数组与多线性秩）似乎分属数学两端，但在本质上，**任何数系里的乘法运算本身就是一个三阶张量**。
+在[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，$\mathrm{CAT}(0)$ 范数刚性将我们推离平坦的 $L_2$ 空间，指向曲率 $-\infty$ 的度量树。出人意料的是，数学中最典范的无限曲率 $-\infty$ 树恰恰诞生于**数论**之中。乍看之下，数论（素数分布与丢番图方程）与张量几何（高维数组与多线性秩）似乎分属数学两端，但在本质上，**任何数系里的乘法运算本身就是一个三阶张量**。
 
 以最熟悉的复数乘法为例：
 
@@ -177,7 +177,7 @@ $$d\bigl(\|\cdot\|_0,\, \|\cdot\|_t\bigr) = \log_2 \frac{2^t}{1} = t,$$
 
 为什么这棵度量树的**曲率等于 $-\infty$**？任取树上三点 $A, B, C$ 并连出测地三角形 $\triangle ABC$（可在上方模式 2 中切换 Y-tripod）。由于树没有任何闭环，三条最短路 $AB$、$BC$、$CA$ 围不出任何内部面积——它们必然坍缩成一个在唯一枢纽 $O$ 汇合的 **Y-tripod**，边 $BC$ 上的每一点都直接落在 $AB \cup AC$ 上。按 Alexandrov 比较几何（[Bridson 与 Haefliger, 1999](#ref-bh-1999)），$\triangle ABC$ 不比常曲率 $\kappa$ 模型曲面上任何比较三角形（$\kappa < 0$）更“胖”（非退化时严格更瘦），因此树对**所有** $\kappa \in \mathbb{R}$ 都满足 $\mathrm{CAT}(\kappa)$，从而具有全局曲率 $-\infty$。
 
-至此，上一篇笔记留下的伏笔严丝合缝地收拢：在张量各条指标腿 $V_x$ 上变动实 $L_2$ 范数，对应在 $\mathrm{GL}_d(\mathbb{R})/O(d)$ 中移动（控制阿基米德高度）；而变动 $V_x$ 上的超度量范数，则对应在 Bruhat–Tits 树（以及 $d \ge 3$ 时其高维 $\mathrm{CAT}(0)$ 推广——**Bruhat–Tits building**）中移动以探测模 $p^k$ 降秩，天然提供了欧氏赋范空间永远无法触及的负曲率 $\mathrm{CAT}(0)$ 几何。
+至此，[$\mathrm{CAT}(0)$ 范数刚性与负曲率之路](/notes/zh/shadow-prices-mean-width-cat0)留下的伏笔严丝合缝地收拢：在张量各条指标腿 $V_x$ 上变动实 $L_2$ 范数，对应在 $\mathrm{GL}_d(\mathbb{R})/O(d)$ 中移动（控制阿基米德高度）；而变动 $V_x$ 上的超度量范数，则对应在 Bruhat–Tits 树（以及 $d \ge 3$ 时其高维 $\mathrm{CAT}(0)$ 推广——**Bruhat–Tits building**）中移动以探测模 $p^k$ 降秩，天然提供了欧氏赋范空间永远无法触及的负曲率 $\mathrm{CAT}(0)$ 几何。
 
 | 几何要素 | 实空间 $\mathbb{R}^d$ | $p$-adic 空间 $\mathbb{Q}_p^d$ |
 | :--- | :--- | :--- |
@@ -209,7 +209,7 @@ $$d\bigl(\|\cdot\|_0,\, \|\cdot\|_t\bigr) = \log_2 \frac{2^t}{1} = t,$$
 
 ### 双误差稳定性：守住中间干净比特带
 
-为了把上述“双盲区攻击”严格化，考虑安放在平面点集 $S \subset \mathbb{R}^2$ 上的共享指标 placed tensor $Y$，其中每个因子 $D_I(d)$ 将点集 $I$ 上的指标腿绑定到同一 $d$ 态标签，整体几何导线成本记为 $w(Y)$，其中 $\Delta(I)$ 为凸包 $\operatorname{conv}(I)$ 的半周长（恰为上一篇笔记中的二维高斯平均宽度 $W(I)$）：
+为了把上述“双盲区攻击”严格化，考虑安放在平面点集 $S \subset \mathbb{R}^2$ 上的共享指标 placed tensor $Y$，其中每个因子 $D_I(d)$ 将点集 $I$ 上的指标腿绑定到同一 $d$ 态标签，整体几何导线成本记为 $w(Y)$，其中 $\Delta(I)$ 为凸包 $\operatorname{conv}(I)$ 的半周长（恰为[二维高斯平均宽度 $W(I)$](/notes/zh/shadow-prices-mean-width-cat0)）：
 
 $$
 \begin{gathered}

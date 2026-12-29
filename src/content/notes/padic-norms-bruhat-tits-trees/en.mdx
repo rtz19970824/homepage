@@ -15,7 +15,7 @@ import BruhatTitsTreeWidget from '../../../components/notes/BruhatTitsTreeWidget
 
 ## 1. Where Do Tensors Live in Number Theory?
 
-At the end of Note 2, $\mathrm{CAT}(0)$ norm rigidity pushed us out of flat $L_2$ space toward curvature $-\infty$ metric trees. Surprisingly, the canonical infinite curvature $-\infty$ trees of mathematics arise straight from **number theory**. Although number theory (primes and Diophantine equations) and tensor geometry (multilinear arrays and geometric rank) look like opposite ends of mathematics, multiplication in every number system is literally a $3$-tensor.
+In [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0), $\mathrm{CAT}(0)$ norm rigidity pushed us out of flat $L_2$ space toward curvature $-\infty$ metric trees. Surprisingly, the canonical infinite curvature $-\infty$ trees of mathematics arise straight from **number theory**. Although number theory (primes and Diophantine equations) and tensor geometry (multilinear arrays and geometric rank) look like opposite ends of mathematics, multiplication in every number system is literally a $3$-tensor.
 
 Consider ordinary complex multiplication,
 
@@ -175,7 +175,7 @@ which matches exact path length along the tree edge!
 
 Why does this metric tree have **curvature $-\infty$**? Take any three points $A, B, C$ in the tree and draw the geodesic triangle $\triangle ABC$ (toggle the Y-tripod in Mode 2 above). Because a tree has no cycles, the three shortest paths $AB$, $BC$, and $CA$ cannot enclose any interior area—they all collapse onto a **Y-shaped tripod** meeting at a single hub $O$. Every point on side $BC$ sits directly on $AB \cup AC$ at distance $0$ from the other two sides. In Alexandrov comparison geometry ([Bridson and Haefliger, 1999](#ref-bh-1999)), $\triangle ABC$ is no fatter than (and, when non-degenerate, strictly thinner than) the comparison triangle on the constant-curvature model surface of curvature $\kappa$ for every $\kappa < 0$ (and hence every $\kappa \in \mathbb{R}$), so the tree is $\mathrm{CAT}(\kappa)$ for all $\kappa \in \mathbb{R}$, giving it global curvature $-\infty$.
 
-This closes the loop from Note 2. Varying real $L_2$ norms on each tensor leg $V_x$ moves in $\mathrm{GL}_d(\mathbb{R})/O(d)$ (governing Archimedean height), whereas varying ultrametric norms on $V_x$ moves in the Bruhat–Tits tree—and for $d \ge 3$, its higher-dimensional $\mathrm{CAT}(0)$ generalization, the **Bruhat–Tits building**—to detect mod-$p^k$ rank collapse, naturally supplying the negatively curved $\mathrm{CAT}(0)$ geometry that Euclidean normed spaces could never reach.
+This closes the geometric loop from [our discussion of $\mathrm{CAT}(0)$ norm rigidity](/notes/shadow-prices-mean-width-cat0). Varying real $L_2$ norms on each tensor leg $V_x$ moves in $\mathrm{GL}_d(\mathbb{R})/O(d)$ (governing Archimedean height), whereas varying ultrametric norms on $V_x$ moves in the Bruhat–Tits tree—and for $d \ge 3$, its higher-dimensional $\mathrm{CAT}(0)$ generalization, the **Bruhat–Tits building**—to detect mod-$p^k$ rank collapse, naturally supplying the negatively curved $\mathrm{CAT}(0)$ geometry that Euclidean normed spaces could never reach.
 
 | Geometry | Real Space $\mathbb{R}^d$ | $p$-adic Space $\mathbb{Q}_p^d$ |
 | :--- | :--- | :--- |
@@ -207,7 +207,7 @@ Before writing the inequalities, keep clear how the two norm spaces act simultan
 
 ### Two-Error Stability: Protecting the Middle Bit Band
 
-To formalize that two-blind-spot attack, consider a target shared-index placed tensor $Y$ on $S \subset \mathbb{R}^2$, where each factor $D_I(d)$ binds the legs in $I$ to a shared $d$-state label and carries geometric wire-length cost $w(Y)$, with $\Delta(I)$ the half-perimeter of $\operatorname{conv}(I)$ (matching the $2$D Gaussian mean width $W(I)$ from Note 2):
+To formalize that two-blind-spot attack, consider a target shared-index placed tensor $Y$ on $S \subset \mathbb{R}^2$, where each factor $D_I(d)$ binds the legs in $I$ to a shared $d$-state label and carries geometric wire-length cost $w(Y)$, with $\Delta(I)$ the half-perimeter of $\operatorname{conv}(I)$ (matching the [$2$D Gaussian mean width $W(I)$](/notes/shadow-prices-mean-width-cat0)):
 
 $$
 \begin{gathered}

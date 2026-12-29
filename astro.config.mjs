@@ -9,13 +9,38 @@ const rawBase = process.env.BASE_PATH || '/';
 const normalizedBase = rawBase === '/' ? '/' : `/${rawBase.replace(/^\/+|\/+$/g, '')}`;
 const siteUrl = process.env.SITE_URL || 'https://rtz19970824.github.io';
 
+function rehypeBasePath(base) {
+  return () => (tree) => {
+    if (!base || base === '/') return;
+    const visit = (node) => {
+      if (node?.type === 'element' && node.tagName === 'a' && typeof node.properties?.href === 'string') {
+        const href = node.properties.href;
+        if (
+          href.startsWith('/') &&
+          !href.startsWith('//') &&
+          href !== base &&
+          !href.startsWith(`${base}/`)
+        ) {
+          node.properties.href = href === '/' ? `${base}/` : `${base}${href}`;
+        }
+      }
+      if (Array.isArray(node?.children)) {
+        for (const child of node.children) visit(child);
+      }
+    };
+    visit(tree);
+  };
+}
+
+const rehypePlugins = [rehypeKatex, rehypeBasePath(normalizedBase)];
+
 export default defineConfig({
   site: siteUrl,
   base: normalizedBase,
   integrations: [
     mdx({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins,
     }),
     sitemap({
       filter: (page) => {
@@ -26,7 +51,7 @@ export default defineConfig({
   ],
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex],
+    rehypePlugins,
     shikiConfig: {
       themes: {
         light: 'github-light',

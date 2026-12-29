@@ -495,7 +495,7 @@ $$
 \langle n,n,n\rangle \cong \langle n,1,1\rangle \otimes \langle 1,n,1\rangle \otimes \langle 1,1,n\rangle.
 $$
 
-由于 $F^\theta$ 只读取三条腿各自的边缘熵，这三条导线以 $n$ 为底的对数谱估值之和恒被锁死为 $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$（将 $L_{F^\theta}(\langle n,n,n\rangle)$ 锁死在 $2\log_2 n$），对任意 $\theta$ 皆无法捕捉三条腿之间真正的三方度量几何耦合。在下一篇笔记中，我们将彻底跳出边缘熵框架，为 *placed tensor*（各条腿锚定在度量空间诸点上的张量）构造谱泛函（[OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)）。它们脱胎于**欧氏高斯平均宽度**（点云沿随机高斯方向的平均跨度）与**负曲率 $\mathrm{CAT}(0)$ 度量空间几何**（三角形不比欧氏三角形更“胖”的度量空间），适用于任意域，并开启突破 $\omega \ge 2$ 壁垒的几何路线。
+由于 $F^\theta$ 只读取三条腿各自的边缘熵，这三条导线以 $n$ 为底的对数谱估值之和恒被锁死为 $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$（将 $L_{F^\theta}(\langle n,n,n\rangle)$ 锁死在 $2\log_2 n$），对任意 $\theta$ 皆无法捕捉三条腿之间真正的三方度量几何耦合。在[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，我们将彻底跳出边缘熵框架，为 *placed tensor*（各条腿锚定在度量空间诸点上的张量）构造谱泛函（[OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)）。它们脱胎于**欧氏高斯平均宽度**（点云沿随机高斯方向的平均跨度）与**负曲率 $\mathrm{CAT}(0)$ 度量空间几何**（三角形不比欧氏三角形更“胖”的度量空间），适用于任意域，并开启突破 $\omega \ge 2$ 壁垒的几何路线。
 
 [^ghz-w]: 两个名称均源自量子信息理论——在那里，每个 $2 \times 2 \times 2$ 复 $3$ 阶张量恰好代表一个三量子比特纯态。**GHZ** 取自 Daniel Greenberger、Michael Horne 与 Anton Zeilinger（1989）三人姓氏首字母，他们提出纯态 $\mathrm{GHZ} = (1/\sqrt{2})(|000\rangle + |111\rangle)$ 以非统计方式检验定域实在论；**$W$** 则得名于 Wolfgang Dür——Dür、Vidal 与 Cirac（2000，*Three qubits can be entangled in two inequivalent ways*, Phys. Rev. A **62**, 062314，[arXiv](https://arxiv.org/abs/quant-ph/0005115)）的第一作者，该文证明真正三体纠缠在随机局域操作与经典通信（SLOCC）下恰好分裂为 $\mathrm{GHZ}$ 与 $W = (1/\sqrt{3})(|100\rangle + |010\rangle + |001\rangle)$ 两个互不等价的纠缠类。
 
