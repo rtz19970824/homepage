@@ -4,7 +4,7 @@ date: 2026-12-29
 tags: ["Mathematics", "Tensor Geometry", "Number Theory"]
 draft: false
 order: 3
-summary: '从复数乘法张量出发，阐明 $p$-adic 超度量范数如何把素数整除性几何化为曲率 $-\infty$ 的 Bruhat–Tits 树，以及同时 adelic 比较不等式如何用单一 $L_2$ 高度统一约束所有素数上的谱损失。'
+summary: '阐明 $p$-adic 超度量范数如何把素数整除性几何化为曲率 $-\infty$ 的 Bruhat–Tits 树，以及同时 adelic 比较如何用单一 $L_2$ 阿基米德高度约束所有有限素数上的谱损失。'
 ---
 
 import UltrametricVsRealFigure from '../../../components/notes/UltrametricVsRealFigure.astro';
@@ -13,7 +13,7 @@ import BruhatTitsTreeWidget from '../../../components/notes/BruhatTitsTreeWidget
 
 *本文与 Gemini Neon 协作撰写。*
 
-在[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，范数刚性将张量几何推离平坦的欧氏空间，指向负曲率度量树。出人意料的是，数学中最典范的无限树恰恰诞生于**数论**之中。本文分四步展示素数整除性如何接入张量几何：第 1 节讨论乘法张量与多素数矩阵界，第 2 节引入素数调谐的超度量范数与乘积公式，第 3 节构造范数空间的 Bruhat–Tits 树，第 4 节建立双误差稳定性与同时 adelic 比较。
+在[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，范数刚性将张量几何推离平坦的欧氏空间，指向负曲率度量树。出人意料的是，数学中最典范的无限树恰恰诞生于**数论**之中。本文分四步展示素数整除性如何接入张量几何：第 1 节讨论乘法张量与多素数矩阵界，第 2 节引入按素数定义的超度量范数与乘积公式，第 3 节构造范数空间的 Bruhat–Tits 树，第 4 节建立双误差稳定性与同时 adelic 比较。
 
 <details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
 <summary class="cursor-pointer font-medium select-none">快速回顾：核心代数与几何构件（点击展开）</summary>
@@ -84,7 +84,7 @@ $$
 
 ## 2. $p$-adic 绝对值与超度量不相交性
 
-要克服第 1 节里欧氏几何对 $2^{100}\mathbb{Z}$ 扰动的盲区，我们必须反转“大小”的定义。我们不再丈量实数轴上的长度，而是构造按素数调谐的绝对值 $|x|_p$。它将 $p^k$ 映射为 $p^{-k}$，让高次素数幂变得*极小*。这一反转把实数轴上彼此咬合的区间替换成了**超度量不相交性**——任意两个球要么严格嵌套，要么彻底分离。
+要克服第 1 节里欧氏几何对 $2^{100}\mathbb{Z}$ 扰动的盲区，我们必须反转“大小”的定义。我们不再丈量实数轴上的长度，而是构造对准素数 $p$ 的绝对值 $|x|_p$。它将 $p^k$ 映射为 $p^{-k}$，让高次素数幂变得*极小*。这一反转把实数轴上彼此咬合的区间替换成了**超度量不相交性**——任意两个球要么严格嵌套，要么彻底分离。
 
 固定一个素数 $p \in \{2, 3, 5, \dots\}$。在操作意义上，**$p$-adic 赋值** $v_p(x)$ 只是数出 $x$ 最多能被 $p$ 整除几次。严格地说，任意非零有理数 $x \in \mathbb{Q}^\times$ 均可唯一分解为 $x = p^k \cdot (a/b)$，其中 $k \in \mathbb{Z}$ 且 $p \nmid a, b$。由此我们定义 $v_p(x) := k$，并定义 **$p$-adic 绝对值**[^zero-val]
 
@@ -111,7 +111,7 @@ x + y &= p^k \frac{a_1 b_2 + a_2 b_1}{b_1 b_2} \;\implies\; v_p(x + y) \ge k, \\
 \end{aligned}
 $$
 
-在度量 $d_p(x,y) = |x-y|_p$ 下对 $\mathbb{Q}$ 作完备化（添入所有柯西序列的极限），即得 **$p$-adic 数域** $\mathbb{Q}_p$。这也划出了**阿基米德**与**非阿基米德**绝对值的分水岭：在 $\mathbb{R}$ 上，把 $1$ 反复自加可以突破任意边界（$|n|_\infty = n \to \infty$，即**阿基米德性质**），因此区间 $[-1, 1]$ 对加法不封闭。相比之下，在 $|\cdot|_p$ 下，强三角不等式把所有正整数都锁在半径 $1$ 以内（$|n|_p = |1 + \dots + 1|_p \le 1$，即**非阿基米德性质**），因此闭单位球 $\mathbb{Z}_p = \{x \in \mathbb{Q}_p : |x|_p \le 1\}$ 天然对加法封闭，构成 $p$-adic 整数环。
+在度量 $d_p(x,y) = |x-y|_p$ 下对 $\mathbb{Q}$ 作完备化（添入所有柯西序列的极限），即得 **$p$-adic 数** $\mathbb{Q}_p$。这也划出了**阿基米德**与**非阿基米德**绝对值的分水岭：在 $\mathbb{R}$ 上，把 $1$ 反复自加可以突破任意边界（$|n|_\infty = n \to \infty$，即**阿基米德性质**），因此区间 $[-1, 1]$ 对加法不封闭。相比之下，在 $|\cdot|_p$ 下，强三角不等式把所有正整数都锁在半径 $1$ 以内（$|n|_p = |1 + \dots + 1|_p \le 1$，即**非阿基米德性质**），因此闭单位球 $\mathbb{Z}_p = \{x \in \mathbb{Q}_p : |x|_p \le 1\}$ 天然对加法封闭，构成 $p$-adic 整数环。
 
 单个素数 $p$ 只看得见 $p$-整除深度，无法独自约束实数大小。绝对值的等价类称为**位点（places）**。为了在第 4 节里用单一全局 $L_2$ 高度同时约束**所有**素数上的局域退化，我们需要两条经典定理，确保所有位点毫无遗漏且服从精确守恒律：
 
@@ -164,15 +164,15 @@ $$
 \end{gathered}
 $$
 
-它的单位球正是 $\mathbb{Z}_2^2$（落在整数坐标上即完整网格 $\mathbb{Z}^2$）。要把这个格的密度精确减半为指数-$2$ 子格，究竟有多少种不同选法？在模 $2$ 意义下，$\mathbb{F}_2^2 = (\mathbb{Z}/2\mathbb{Z})^2$ 上的非零线性约束恰有 $p + 1 = 3$ 种选法：
+它的单位球正是 $\mathbb{Z}_2^2$（落在整数坐标上即完整网格 $\mathbb{Z}^2$）。要把这个格的密度精确减半为指数-$2$ 子格，究竟有多少种不同选法？在模 $2$ 意义下，$\mathbb{F}_2^2 = (\mathbb{Z}/2\mathbb{Z})^2$ 上的非零线性约束恰有 $p + 1 = 3$ 种选法，分别对应三个加权超度量范数：
 
-- **指数-$2$ 子格 1（$2 \mid x$）**：只保留 $x \equiv 0 \pmod{2}$。
-- **指数-$2$ 子格 2（$2 \mid y$）**：只保留 $y \equiv 0 \pmod{2}$。
-- **指数-$2$ 子格 3（$2 \mid (x+y)$）**：只保留 $x + y \equiv 0 \pmod{2}$。
-
-这三种指数为 $2$ 的相邻子格分别对应三个加权超度量范数：
-
-$$\max\bigl(2|x|_2,\, |y|_2\bigr), \qquad \max\bigl(|x|_2,\, 2|y|_2\bigr), \qquad \max\bigl(|x|_2,\, 2|x+y|_2\bigr).$$
+$$
+\begin{aligned}
+2 \mid x &\;\longleftrightarrow\; \max\bigl(2|x|_2,\, |y|_2\bigr), \\[4pt]
+2 \mid y &\;\longleftrightarrow\; \max\bigl(|x|_2,\, 2|y|_2\bigr), \\[4pt]
+2 \mid (x+y) &\;\longleftrightarrow\; \max\bigl(|x|_2,\, 2|x+y|_2\bigr).
+\end{aligned}
+$$
 
 直接核验第一个加权范数即可看出：
 
@@ -183,7 +183,9 @@ $$\max\bigl(2|x|_2,\, |y|_2\bigr) \le 1 \;\Longleftrightarrow\; |x|_2 \le \frac{
 在操作意义上，这张图的每个顶点都是一张 $2$-adic 分辨率网格（即差 $2^k$ 整体缩放的 $\mathbb{Z}_2$-格），标明 $\mathbb{Q}_2^2$ 中哪些方向已经按因子 $2$ 细化。每条边则记录一次指数-$2$ 细化。为什么这张图绝不会出现闭环？每个位似类 $[L]$ 都有唯一极大代表 $L' \subseteq \mathbb{Z}_2^2$，满足 $L' \not\subset 2\mathbb{Z}_2^2$。而且，$[L']$ 的每一个邻居都可由 $L'$ 的三个指数-$2$ 子格之一实现。即便是指数-$2$ 超格 $L'' \supset L'$ 也不例外，因为 $[L'' : L'] = 2 \iff [L' : 2L''] = 2$ 且 $[2L''] = [L'']$（其中 $[A : B] := |A/B|$ 表示子格指数）。当 $L' \neq \mathbb{Z}_2^2$ 时：
 
 - **模 $2$ 像必为一维直线**：$L'$ 在 $\mathbb{Z}_2^2 / 2\mathbb{Z}_2^2 \cong \mathbb{F}_2^2$ 中的像必是一条一维直线。它不可能张满 $\mathbb{F}_2^2$，因为 $\mathbb{Z}_2$ 中模 $2$ 余 $1$ 的元素均可逆：若 $L'$ 映满 $\mathbb{F}_2^2$，一组 $\mathbb{F}_2$-基在 $L'$ 中的两个原像便组成行列式模 $2$ 余 $1$ 的矩阵（在 $\mathbb{Z}_2$ 中可逆），迫使 $L' = \mathbb{Z}_2^2$。
-- **指数更小的唯一父节点**：由此可知，$L' \cap 2\mathbb{Z}_2^2$ 是 $L'$ 中唯一落入 $2\mathbb{Z}_2^2$ 的指数-$2$ 子格。将其缩放 $1/2$ 即得 $(1/2)(L' \cap 2\mathbb{Z}_2^2) \subseteq \mathbb{Z}_2^2$：对任意 $v \in L' \setminus 2\mathbb{Z}_2^2$ 都有 $2v \in (L' \cap 2\mathbb{Z}_2^2) \setminus 4\mathbb{Z}_2^2$，故它仍是极大代表。由于 $[\mathbb{Z}_2^2 : 2\mathbb{Z}_2^2] = 4$ 而 $[L' : L' \cap 2\mathbb{Z}_2^2] = 2$，这一邻点把指数 $[\mathbb{Z}_2^2 : L']$ 缩小为原来的 $2/4 = 1/2$，构成通向 $[\mathbb{Z}_2^2]$ 的唯一父节点。
+- **指数更小的唯一父节点**：由此可知，$L' \cap 2\mathbb{Z}_2^2$ 是 $L'$ 中唯一落入 $2\mathbb{Z}_2^2$ 的指数-$2$ 子格。将其缩放 $1/2$ 得到 $P := (1/2)(L' \cap 2\mathbb{Z}_2^2)$：因为 $2L' \subseteq L' \cap 2\mathbb{Z}_2^2$，自然满足 $L' \subseteq P \subseteq \mathbb{Z}_2^2$，从而立即保持极大性 $P \not\subset 2\mathbb{Z}_2^2$。由 $[L' : L' \cap 2\mathbb{Z}_2^2] = 2$ 与 $[\mathbb{Z}_2^2 : 2\mathbb{Z}_2^2] = 4$，$P$ 使指数减半，构成通向 $[\mathbb{Z}_2^2]$ 的唯一父节点：
+
+  $$[\mathbb{Z}_2^2 : P] = [2\mathbb{Z}_2^2 : L' \cap 2\mathbb{Z}_2^2] = \frac{[\mathbb{Z}_2^2 : L']\,[L' : L' \cap 2\mathbb{Z}_2^2]}{[\mathbb{Z}_2^2 : 2\mathbb{Z}_2^2]} = \frac{1}{2}[\mathbb{Z}_2^2 : L'].$$
 - **两条外伸子枝与无环性**：$L'$ 的另两个指数-$2$ 子格仍留在 $2\mathbb{Z}_2^2$ 之外，使 $[\mathbb{Z}_2^2 : L']$ 加倍。由于每个非根顶点 $[L] \neq [\mathbb{Z}_2^2]$ 都只有唯一一个指数严格更小的邻居，图中不可能存在任何闭环。因为一旦存在简单闭环，环上指数最大的顶点就必须拥有两个指数严格更小的邻居。
 
 综上，每个顶点度数恒为 $p + 1 = 3$ 且**永不形成闭环**。这棵无限 $3$-正则树正是射影群
@@ -224,7 +226,7 @@ $$\|(x, y)\|_M := \max\bigl(8|x - y|_2,\, |y|_2\bigr) \;\Longrightarrow\; d\bigl
 | :--- | :--- | :--- |
 | **范数空间的点** | $L_2$ 椭球（$\mathrm{GL}_d(\mathbb{R})/O(d)$） | 实值超度量范数（Bruhat–Tits building） |
 | **球体与拓扑** | 彼此部分重叠的区间/椭球（存在闭环） | 非离即套的超度量球（$d = 2$ 为无环树） |
-| **测地距离** | 对数奇异值 $L_2$ 范数（黎曼测地线） | 对数条件数跨度 $d(A, B)$ |
+| **距离度量** | 对数奇异值 $L_2$ 范数（黎曼测地线） | 对数条件数跨度 $d(A, B)$（$d = 2$ 时） |
 | **曲率上界** | 光滑 $\mathrm{CAT}(0)$（非正曲率） | $d = 2$ 时为 $\mathrm{CAT}(-\infty)$（Y-tripod） |
 | **在张量几何中的角色** | 阿基米德 Frobenius 高度 $h_\infty(T)$（第 4 节） | 有限素数局域谱泛函（第 4 节） |
 
@@ -262,7 +264,7 @@ $$Y = Z + G + L,$$
 
 $$(2^{-q})^{n_G} (2^b)^{N - n_G} = 2^{b(N - n_G) - q n_G} = 2^{bN - (b + q)n_G} < 1 \;\Longleftrightarrow\; \frac{n_G}{N} > \frac{b}{b + q}.$$
 
-只要 $n_G / N > b/(b + q)$，该项的 $2$-adic 范数便严格小于 $1$，从而在模 $2$ 下归零。由此，我们天然得到 $2$-adic 整性临界阈值 $\beta := b/(b + q)$[^b-zero]。与此同时，对于低位 $L_2$ 噪声 $L$，[OpenAI（2026b）](#ref-openai-2026b) 中的解析微扰估计给出了相对误差常数 $3$，使 $L$ 在总权重 $1$ 中占据 $\alpha := \log_2(1 + 3\epsilon)$ 的比例。扣除 $\alpha$ 与 $\beta$ 后，余下的正是未被污染的**受保护核心** $\theta$：
+越过这一整性阈值后，对应展开项在模 $2$ 下归零，由此确定高位误差占比 $\beta$[^b-zero]。对低位 $L_2$ 噪声 $L$，[OpenAI（2026b）](#ref-openai-2026b) 中的解析微扰估计（相对误差常数为 $3$）在总权重 $1$ 中划出低位占比 $\alpha$；扣除二者后余下的正是未被污染的**受保护核心** $\theta$：
 
 $$\alpha := \log_2(1 + 3\epsilon), \qquad \beta := \frac{b}{b + q}, \qquad \theta := 1 - \alpha - \beta.$$
 
@@ -285,11 +287,11 @@ $$
 
 $$\mathcal{P}\!\left(\sum_{i=1}^J T_i\right) \;\le\; \max_{1 \le i \le J} \mathcal{P}(T_i) + \Delta(S)\log_2 J.$$
 
-按三项式定理展开 $(Z + G + L)^{\otimes N}$ 并截去 $G$、$L$ 占比过高的尾部（[OpenAI, 2026b](#ref-openai-2026b)）后，至多剩下 $(N+1)^2$ 种残存配比 $(p_Z N, p_L N, p_G N)$，满足 $0 \le p_L \le \alpha$、$0 \le p_G \le \beta$ 以及 $p_Z = 1 - p_L - p_G \ge \theta > 0$。每种残存配比共包含 $J$ 个求和项：
+按三项式定理展开 $(Z + G + L)^{\otimes N}$ 得到各项配比 $(p_Z N, p_L N, p_G N)$，其中满足 $0 \le p_L \le \alpha$、$0 \le p_G \le \beta$ 以及 $p_Z = 1 - p_L - p_G \ge \theta > 0$ 的残存配比至多有 $(N+1)^2$ 种。记这些残存配比之和为 $S_{\mathrm{surv}}$：[OpenAI（2026b）](#ref-openai-2026b) 的截尾步骤保证，舍去模 $2$ 归零的 $G$-尾部与范数极小的 $L$-尾部后仍保持 $\mathcal{P}(Y^{\otimes N}) \le \mathcal{P}(S_{\mathrm{surv}}) + o(N)$。每种残存配比包含 $J$ 个求和项，满足初等上界
 
-$$J = \binom{N}{p_Z N,\, p_L N,\, p_G N} = 2^{N\mathsf{h}(p_Z, p_L, p_G) + o(N)}.$$
+$$J = \binom{N}{p_Z N,\, p_L N,\, p_G N} \le 2^{N\mathsf{h}(p_Z, p_L, p_G)}.$$
 
-由 $\mathcal{P}$ 的 $\otimes$-可加性，该配比中每个求和项的代价均为 $N\bigl(p_Z\mathcal{P}(Z) + p_L\mathcal{P}(L) + p_G\mathcal{P}(G)\bigr)$；而对至多 $(N+1)^2$ 种残存配比求和只对 $\mathcal{P}$ 增加 $O(\log N) = o(N)$。将由此得到的 $\mathcal{P}(Y^{\otimes N}) = N w(Y)$ 上界同除以 $N$，并在 $N \to \infty$ 时取使右端达到最大值的残存配比 $(p_Z, p_L, p_G)$，即得
+由 $\mathcal{P}$ 的 $\otimes$-可加性，该配比中每个求和项的代价均为 $N\bigl(p_Z\mathcal{P}(Z) + p_L\mathcal{P}(L) + p_G\mathcal{P}(G)\bigr)$。对 $\mathcal{P}(S_{\mathrm{surv}})$ 施加次可加性后，每种配比至多贡献 $\Delta(S)N\mathsf{h}(p_Z, p_L, p_G)$，而至多 $(N+1)^2$ 种配比相加只额外增加 $O(\log N) = o(N)$。结合 $\mathcal{P}(Y^{\otimes N}) = N w(Y)$ 同除以 $N$，并在 $N \to \infty$ 时取使右端达到最大值的残存配比 $(p_Z, p_L, p_G)$，即得
 
 $$w(Y) \;\le\; p_Z\mathcal{P}(Z) + p_L\mathcal{P}(L) + p_G\mathcal{P}(G) + \Delta(S)\,\mathsf{h}(p_Z, p_L, p_G).$$
 
@@ -297,22 +299,39 @@ $$w(Y) \;\le\; p_Z\mathcal{P}(Z) + p_L\mathcal{P}(L) + p_G\mathcal{P}(G) + \Delt
 
 $$w(Y) - \mathcal{P}(Z) \;\le\; \frac{p_L}{p_Z} K_L + \frac{p_G}{p_Z} K_G + \Delta(S)\,\frac{\mathsf{h}(p_Z, p_L, p_G)}{p_Z}.$$
 
-由于 $K_L, K_G \ge 0$，$p_L/p_Z$ 与 $p_G/p_Z$ 均随 $(p_L, p_G)$ 单调递增。熵比值 $\mathsf{h}(1 - p_L - p_G, p_L, p_G) / (1 - p_L - p_G)$ 在 $p_L + p_G < 1$ 上同样严格递增。在内部求导可得 $\partial_{p_L}(\mathsf{h}/p_Z) = \bigl(-(p_Z + p_L)\log_2 p_L - p_G\log_2 p_G\bigr) / p_Z^2 > 0$，对 $p_G$ 亦对称成立；由连续性，该单调性延拓至 $p_L = 0$ 或 $p_G = 0$ 的边界。因此右端在 $[0, \alpha] \times [0, \beta]$ 上于 $(p_L, p_G) = (\alpha, \beta)$（即 $p_Z = \theta$）处取到最大值。两端同乘 $\theta > 0$，即得上文陈述的精确**双误差定理**：
+由于 $K_L, K_G \ge 0$，$p_L/p_Z$ 与 $p_G/p_Z$ 均随 $(p_L, p_G)$ 单调递增，熵比值 $\mathsf{h}/p_Z$ 在内部（$p_L, p_G > 0$ 且 $p_L + p_G < 1$）同样严格递增：
 
-$$\theta\bigl(w(Y) - \mathcal{P}(Z)\bigr) \;\le\; \alpha K_L + \beta K_G + \Delta(S)\,\mathsf{h}(\theta, \alpha, \beta).$$
+$$\frac{\partial}{\partial p_L}\!\left(\frac{\mathsf{h}}{p_Z}\right) \;=\; \frac{-(p_Z + p_L)\log_2 p_L - p_G\log_2 p_G}{p_Z^2} \;>\; 0,$$
+
+对 $p_G$ 亦对称成立；由连续性，单调性延拓至 $p_L = 0$ 或 $p_G = 0$ 的边界。因此右端在 $[0, \alpha] \times [0, \beta]$ 上于 $(p_L, p_G) = (\alpha, \beta)$（即 $p_Z = \theta$）处取到最大值。两端同乘 $\theta > 0$，即还原上文的双误差界。
 
 只要 $K_L, K_G$ 受控（尤其是 $b = 0$ 的纯整数 witness 情形，此时 $\beta = 0$），上式就迫使 $\mathcal{P}(Z)$ 紧贴 $w(Y)$。更重要的是，这一障碍能分辨一切矩阵展平都看不见的真正多方张量几何。在单位等边三角形 $S = \{x_1, x_2, x_3\}$ 上，比较共享指标张量 $D_S(d)$ 与 [Coppersmith 与 Winograd（1990）](#ref-cw-1990) 提出的 **little Coppersmith–Winograd 张量** $T_{\mathrm{CW}}(d)$（$d \ge 2$）。后者是三条秩为 $d - 1$ 的两两导线之和，每条导线在第三条 leg 上固定携带基向量 $e_0$：
 
 $$T_{\mathrm{CW}}(d) := \sum_{j=1}^{d-1}\bigl(e_j \otimes e_j \otimes e_0 + e_j \otimes e_0 \otimes e_j + e_0 \otimes e_j \otimes e_j\bigr).$$
 
 - **完全相同的 cut-rank**：沿三条 leg 的任意非平凡二分划必为 $1$-对-$2$。跨越 cut 的两条导线在单点 leg 上共享同一组 $d - 1$ 个基向量 $e_1, \dots, e_{d-1}$（合计贡献秩 $d - 1$），而未跨越 cut 的导线在该 leg 上固定携带 $e_0$（贡献秩 $1$）。因此 $T_{\mathrm{CW}}(d)$ 与 $D_S(d)$ 拥有完全相同的 cut-rank $1 + (d - 1) = d$。
-- **严格的谱间距**：在单位等边三角形上，半周长 $\delta := \Delta(S) = 3/2$ 给出 $\mathcal{P}(D_S(d)) = (3/2)\log_2 d$。每条单位边作为退化的两点多边形，周长为 $1 + 1 = 2$（半周长 $\Delta = 1$），因此每条秩-$(d-1)$ 导线满足 $\mathcal{P} = \log_2(d - 1)$ 与 $2^{\mathcal{P}/\delta} = (d - 1)^{2/3}$。根据前文已证性质，$2^{\mathcal{P}/\delta}$ 满足 $+$-次可加性，因此三条导线之和满足 $2^{\mathcal{P}/\delta} \le 3(d - 1)^{2/3}$。两边同取 $(3/2)\log_2(\cdot)$，即得 $\mathcal{P}(T_{\mathrm{CW}}(d)) \le \log_2(d - 1) + (3/2)\log_2 3 = \log_2(d - 1) + O(1)$，由此在二者之间拉开严格差距：
+- **严格的谱间距**：单位等边三角形半周长为 $\Delta(S) = 3/2$，而每条单位边是半周长 $\Delta = 1$ 的退化两点多边形（故每条秩-$(d-1)$ 导线满足 $\mathcal{P} = \log_2(d - 1)$）；对三条导线直接应用 $J = 3$ 的次可加性，即得
 
-$$\mathcal{P}\bigl(D_S(d)\bigr) - \mathcal{P}\bigl(T_{\mathrm{CW}}(d)\bigr) \;\ge\; \frac{1}{2}\log_2 d - O(1) \;\longrightarrow\; \infty.$$
+  $$
+  \begin{aligned}
+  &\mathcal{P}\bigl(D_S(d)\bigr) = \frac{3}{2}\log_2 d, \qquad \mathcal{P}\bigl(T_{\mathrm{CW}}(d)\bigr) \le \log_2(d - 1) + \frac{3}{2}\log_2 3, \\[6pt]
+  &\mathcal{P}\bigl(D_S(d)\bigr) - \mathcal{P}\bigl(T_{\mathrm{CW}}(d)\bigr) \ge \frac{1}{2}\log_2 d - O(1) \;\longrightarrow\; \infty.
+  \end{aligned}
+  $$
 
-对单位等边三角形上的**任意**平面谱泛函 $\mathcal{P}$，记 $d$ 维导线为 $E_{ab}(d) := D_{\{a,b\}}(d)$，并在距各顶点 $1/\sqrt{3}$ 的重心 $o$ 处放置中继。将 $d \times d \times d$ 张量 $A$ 的三条 $d$ 维 leg 汇集到 $o$ 并在此与 $A$ 缩并，即得 $A \le E_{x_1 o}(d) \otimes E_{x_2 o}(d) \otimes E_{x_3 o}(d)$。由此推出 $\mathcal{P}(A) \le \sqrt{3}\log_2 d$，从而 $K_L, K_G \le (\sqrt{3} - 3/2)\log_2 d$。将该上界与 $(1/2)\log_2 d - O(1)$ 谱间距代入双误差定理，可得阈值 $(1/2)\theta > (1 - \theta)(\sqrt{3} - 3/2)$，即 $\theta > (\sqrt{3} - 3/2)/(\sqrt{3} - 1) \approx 0.32$。越过该阈值且 $d$ 足够大时，任何 $T_{\mathrm{CW}}(d)$ 级复杂度的有理 witness $Z$ 都无法在 $L_2$ 与模 $2^q$ 下同时冒充 $D_S(d)$，即便所有矩阵展平的秩同为 $d$。此外，若 $\mathcal{P}$ 直接受限于各 leg 维度，则有 $\mathcal{P}(A) \le (3/2)\log_2 d = w(D_S(d))$，迫使 $K_L = K_G = 0$，**任意** $\theta > 0$ 皆足以成立。例如，[对称量子泛函](/notes/zh/why-3-tensors-break-linear-algebra) $\mathcal{P} = (3/2)\log_2 F^{(1/3,1/3,1/3)}$ 将三条 $d$ 维 leg 的冯·诺依曼熵取均值，每条至多为 $\log_2 d$，因此正好满足这一更锐利的上界。
+为了在**任意**平面谱泛函 $\mathcal{P}$ 下排除满足 $\mathcal{P}(Z) \le \mathcal{P}(T_{\mathrm{CW}}(d))$ 的 witness $Z$，我们先给每个 $d \times d \times d$ 误差张量 $A \in \{L, G\}$ 建立一致几何上界。将 $A$ 作为局域线性缩并 $(\mathbb{C}^d)^{\otimes 3} \to \mathbb{C}$ 置于重心 $o$ 处（距各顶点 $x_i$ 为 $1/\sqrt{3}$），并由三条导线 $E_{x_i o}(d) := D_{\{x_i, o\}}(d)$ 接入。将由此推出的 $K_L, K_G$ 上界（结合 $\alpha + \beta = 1 - \theta$）与 $(1/2)\log_2 d - O(1)$ 的谱间距代入双误差定理；只要左端的 $\log_2 d$ 首项系数大于右端，在 $d$ 足够大时便导出矛盾：
 
-至此，双误差定理还要求张量系数取自 $\mathbb{Q}$，而数域 $K/\mathbb{Q}$ 上的丢番图问题携带代数系数，同时受多个域嵌入 $\sigma_1, \dots, \sigma_n: K \hookrightarrow \mathbb{C}$ 支配。在操作意义上，**域迹（field trace）** $\operatorname{Tr}_{K/\mathbb{Q}}$ 通过将全部代数共轭求和，把 $K$ 中的代数数压回普通有理数（等价于 $K \cong \mathbb{Q}^n$ 上乘法线性映射的矩阵迹）。例如在 $K = \mathbb{Q}(\sqrt{2})$ 上，将共轭项 $a + b\sqrt{2}$ 与 $a - b\sqrt{2}$ 相加恰好消去根号，给出 $\operatorname{Tr}(a + b\sqrt{2}) = 2a \in \mathbb{Q}$。借此，我们选定合适的乘子 $\xi \in K$，逐元素施加**域迹提升** $u \mapsto \operatorname{Tr}_{K/\mathbb{Q}}(\xi u) = \sigma_1(\xi u) + \dots + \sigma_n(\xi u)$。这一映射直接把 $K$-值多位点逼近转化为 $\mathbb{Q}$-值的 $Z + G + L$ 拆分，并将各共轭项自然分流为微小实部误差 $L$ 与可被 $2^q$ 整除的素数幂项 $G$。
+$$
+\begin{aligned}
+&A \le \bigotimes_{i=1}^3 E_{x_i o}(d) \;\Longrightarrow\; \mathcal{P}(A) \le \sqrt{3}\log_2 d, \quad K_L, K_G \le \Bigl(\sqrt{3} - \frac{3}{2}\Bigr)\log_2 d, \\[6pt]
+&\alpha K_L + \beta K_G \le (1 - \theta)\Bigl(\sqrt{3} - \frac{3}{2}\Bigr)\log_2 d, \\[6pt]
+&\frac{1}{2}\theta > (1 - \theta)\Bigl(\sqrt{3} - \frac{3}{2}\Bigr) \;\Longleftrightarrow\; \theta > \frac{\sqrt{3} - 3/2}{\sqrt{3} - 1} \approx 0.32.
+\end{aligned}
+$$
+
+越过该阈值且 $d$ 足够大时，任何 $T_{\mathrm{CW}}(d)$ 级复杂度的有理 witness $Z$ 都无法同时在 $L_2$ 与模 $2^q$ 下冒充 $D_S(d)$，即便所有矩阵展平的秩同为 $d$。若 $\mathcal{P}$ 直接受限于各 leg 维度，则 $\mathcal{P}(A) \le (3/2)\log_2 d = w(D_S(d))$，迫使 $K_L = K_G = 0$，从而对**任意** $\theta > 0$ 皆已足够。例如，[对称量子泛函](/notes/zh/why-3-tensors-break-linear-algebra) $\mathcal{P} = (3/2)\log_2 F^{(1/3,1/3,1/3)}$ 将三条 $d$ 维 leg 的冯·诺依曼熵取均值（每条至多 $\log_2 d$），正好满足这一更锐利的上界。
+
+至此，双误差定理还要求张量系数取自 $\mathbb{Q}$，而数域 $K/\mathbb{Q}$ 上的丢番图问题携带代数系数，同时受多个域嵌入 $\sigma_1, \dots, \sigma_n: K \hookrightarrow \mathbb{C}$ 支配。在操作意义上，**域迹（field trace）** $\operatorname{Tr}_{K/\mathbb{Q}}$ 通过将全部代数共轭求和，把 $K$ 中的代数数压回普通有理数（等价于 $K \cong \mathbb{Q}^n$ 上乘法线性映射的矩阵迹）。例如在 $K = \mathbb{Q}(\sqrt{2})$ 上，将共轭项 $a + b\sqrt{2}$ 与 $a - b\sqrt{2}$ 相加恰好消去根号，给出 $\operatorname{Tr}(a + b\sqrt{2}) = 2a \in \mathbb{Q}$。借此，我们选定合适的乘子 $\xi \in K$，逐元素施加**域迹提升** $u \mapsto \operatorname{Tr}_{K/\mathbb{Q}}(\xi u) = \sigma_1(\xi u) + \dots + \sigma_n(\xi u)$。这一 $\mathbb{Q}$-线性映射直接把 $K$-值多位点逼近转化为 $\mathbb{Q}$-值的 $Z + G + L$ 拆分，既在 $G$ 中保持 $2^q$-整除性，又跨全体嵌入 $\sigma_1, \dots, \sigma_n$ 控制实误差 $L$。
 
 ### 同时 adelic 比较：单一 $L_2$ 高度约束全部素数
 
@@ -344,7 +363,7 @@ $$
 
 不妨把这条不等式读成高维张量版的乘积公式：
 
-- **标量特例（$1 \times 1$ 张量 $T = x \in \mathbb{Z}\setminus\{0\}$）**：此处 $H(x) = 0$，且 $P_\lambda(x) = \lambda \ln |x|_p = -\lambda v_p(x)\ln p$。将全局不等式两端同除以 $\lambda > 0$，即得全部素数上 $v_p(x)\ln p$ 之和不超过 $\ln |x|_\infty$，而经典乘积公式表明该上界恰好取等号：
+- **标量特例（$1 \times 1$ 张量 $T = x \in \mathbb{Z}\setminus\{0\}$）**：此处 $H(x) = 0$，且 $P_\lambda(x) = \lambda \ln |x|_p = -\lambda v_p(x)\ln p$。将全局不等式两端同除以 $\lambda > 0$，即以精确等号还原经典乘积公式：
 
   $$\sum_{p} v_p(x)\ln p \;=\; \ln |x|_\infty.$$
 - **矩阵特例（单位距离上的两条 leg）**：若 $T$ 是秩为 $r$ 的非零整数矩阵，其 **Smith 标准型**相当于整数版 SVD $T = UDV$（$\det U, \det V = \pm 1$），对角不变因子为正整数 $d_1, \dots, d_r \in \mathbb{Z}_{>0}$ 且满足 $d_1 \mid \dots \mid d_r$。只要 $p \mid d_j$，因子 $|d_j|_p \le 1/p < 1$ 便会拉低 $p$-局域贡献。此时 $H(T) = \ln r$。当两条 leg 间距为 $s > 0$（以标量间距 $s$ 简记放置坐标）时，尺度-$1$ 泛函取下方的显式形式 $P_1(T; s)$。将 $s = 1/\lambda$ 代入 $P_\lambda(T; 1) = \lambda P_1(T; 1/\lambda)$，即得
@@ -356,7 +375,7 @@ $$
   \end{gathered}
   $$
 
-  用 Frobenius 范数同时压住所有素数上的局域降秩损失。证明只需两行：先在每个素数 $p$ 处用均值不等式（AM–GM），再利用乘积公式对全体素数求和。由于 $d_1 \cdots d_r$ 是 $T$ 全体 $r \times r$ 子式的最大公约数，它整除任意非零 $r \times r$ 子式 $\det(T_0)$，从而有 $d_1 \cdots d_r \le |\det(T_0)|$。再结合 Hadamard 不等式与行长平方的均值不等式，便可用 $\|T\|_F$ 将其界住：
+  用 Frobenius 范数同时压住所有素数上的局域降秩损失。由于 $d_1 \cdots d_r$ 是 $T$ 全体 $r \times r$ 子式的最大公约数，它整除任意非零子式 $\det(T_0)$；结合均值不等式（AM–GM）、乘积公式与 Hadamard 不等式，两行即可证毕：
 
   $$
   \begin{aligned}
@@ -364,14 +383,21 @@ $$
   &\;\Longrightarrow\;
   \sum_{p} \ln\!\left(\frac{r}{\sum_{j=1}^r |d_j|_p^\lambda}\right)
   \le \frac{\lambda}{r}\ln\!\left(\prod_{j=1}^r d_j\right), \\[8pt]
-  \prod_{j=1}^r d_j \le |\det(T_0)| \le \prod_{i=1}^r \|r_i\|_2 \le \left(\frac{\|T\|_F}{\sqrt{r}}\right)^{\!r}
+  \prod_{j=1}^r d_j \le |\det(T_0)| \le \prod_{i=1}^r \|u_i\|_2 \le \left(\frac{\|T\|_F}{\sqrt{r}}\right)^{\!r}
   &\;\Longrightarrow\;
   \frac{\lambda}{r}\ln\!\left(\prod_{j=1}^r d_j\right)
   \le \lambda \ln\!\left(\frac{\|T\|_F}{\sqrt{r}}\right) \le \lambda \ln \|T\|_F,
   \end{aligned}
   $$
 
-  其中 $T_0$ 为 $T$ 的任意非零 $r \times r$ 子矩阵，各行为 $r_1, \dots, r_r$。调节尺度 $\lambda$ 会改变左端的关注焦点：当 $\lambda \to 0^+$ 时，除以 $\lambda$ 后等权汇总各 $p$-adic 赋值深度（即 $d_1, \dots, d_r$ 的平均对数整除深度）。反之，当 $\lambda \to \infty$ 时（对 $d_1 = 1$ 的本原矩阵），每个能被 $p$ 整除的因子满足 $|d_j|_p^\lambda \to 0$，各素数项便化简为纯粹的模 $p$ 降秩量 $\ln(r / r_p)$（$r_p = \operatorname{rank}_{\mathbb{F}_p}(T)$）。不妨代入第 1 节的 $2 \times 2$ 矩阵 $M$（$d_1 = 1$，$d_2 = 24 = 2^3 \cdot 3$）并取 $\lambda = 1$。此时仅 $p = 2$ 与 $p = 3$ 贡献非零项，左端为 $\ln(2 / (1 + 1/8)) + \ln(2 / (1 + 1/3)) = \ln(16/9) + \ln(3/2) = \ln(8/3) \approx 0.98$。这一数值严格低于右端 $\ln \|M\|_F = (1/2)\ln 628 \approx 3.22$。
+  其中 $T_0$ 为 $T$ 的任意非零 $r \times r$ 子矩阵，各行为 $u_1, \dots, u_r$。记左端的素数 $p$ 项为 $L_p(\lambda)$。调节 $\lambda$ 会从均值整除深度（$\lambda \to 0^+$）过渡到纯粹的模 $p$ 降秩量（$\lambda \to \infty$，对 $d_1 = 1$ 的本原矩阵，记 $r_p := \operatorname{rank}_{\mathbb{F}_p}(T)$）。将第 1 节的 $2 \times 2$ 矩阵 $M$（$d_1 = 1$，$d_2 = 24 = 2^3 \cdot 3$，仅 $p = 2, 3$ 有贡献）代入并取 $\lambda = 1$，即可核验：
+
+  $$
+  \begin{gathered}
+  \lim_{\lambda \to 0^+} \frac{L_p(\lambda)}{\lambda} = \frac{1}{r}\sum_{j=1}^r v_p(d_j)\ln p, \qquad \lim_{\lambda \to \infty} L_p(\lambda) = \ln\!\left(\frac{r}{r_p}\right), \\[8pt]
+  \lambda = 1\;(M):\quad \ln\!\left(\frac{2}{1 + 1/8}\right) + \ln\!\left(\frac{2}{1 + 1/3}\right) = \ln\!\left(\frac{8}{3}\right) \approx 0.98 \;<\; \ln\|M\|_F = \frac{1}{2}\ln 628 \approx 3.22.
+  \end{gathered}
+  $$
 - **高阶张量（三阶及更高阶）**：对矩阵而言，Smith 标准型会自动追踪所有素数幂 $p^m$。而高阶张量既不存在 Smith 标准型，朴素的模 $p$ 约化又只看得见末位 $p$ 进制数字，会抹去更深的整除信息（$p^2, \dots, p^m$）。先从具体的 $R = \mathbb{Z}_p$ 出发，其模 $p^m$ 商环为 $R / p^m R = \mathbb{Z} / p^m\mathbb{Z}$。Strassen 渐近谱依赖域结构，在 $\mathbb{Z}/p^m\mathbb{Z}$ 上会因零因子 $p$ 与非线性 $p$ 进制进位而失效。为把特征 $p$ 代数（$p \cdot 1 = 0$，如 $\mathbb{F}_p$）桥接回深度 $p^m$ 的算术结构，**截断 Witt 向量** $W_m$（[Witt, 1937](#ref-witt-1937)）用普适多项式进位法则为长度 $m$ 的 $p$ 进制数字元组赋予环结构。它恰好还原 $W_m(\mathbb{F}_p) \cong \mathbb{Z}/p^m\mathbb{Z}$。以 $m = 2$ 为例，将 $(x_0, x_1)$ 与 $(y_0, y_1)$ 相加，第一位为 $S_0(x, y) = x_0 + y_0$，带进位修正的第二位为
 
   $$S_1(x, y) = x_1 + y_1 - \sum_{k=1}^{p-1}\frac{1}{p}\binom{p}{k} x_0^k y_0^{p-k},$$
@@ -380,7 +406,7 @@ $$
 
   然而仅取 $R = \mathbb{Z}_p$ 远远不够：其剩余域 $\mathbb{F}_p$（元素模 $p$ 约化所得）是有限域，只带有**平凡赋值**（$|0| = 0$，非零元素 $|x| = 1$）。这支撑不起任何非平凡度量或 Bruhat–Tits 范数空间。为此，我们切换到 $R = \mathcal{O}_{\mathbb{C}_p}$，即完备代数闭包 $\mathbb{C}_p$（$\mathbb{C}$ 的 $p$-adic 对应物）中的闭单位球 $\{|x|_p \le 1\}$。这一切换为环添入了相容的 $p$ 次幂方根。但直接约化到 $R/pR = \mathcal{O}_{\mathbb{C}_p}/p\mathcal{O}_{\mathbb{C}_p}$ 依然会失效：像 $p^{1/p}$ 这样的元素在模 $p$ 下是幂零的，因为 $(p^{1/p})^p = p \equiv 0$，这会产生大量零因子并坍塌赋值深度。
 
-  在操作意义上，**Fontaine 的 tilt** $R^\flat$（[Fontaine, 1994](#ref-fontaine-1994)）不再只存单个模 $p$ 剩余，而是把每个元素存成一条模 $p$ 下彼此相容的 $p$ 次根无限长链。这便挽救了无零因子的特征 $p$ 赋值。严格地说，在模 $p$ 下，交叉项全部消去使 $(a + b)^p \equiv a^p + b^p \pmod{p}$，因此 Frobenius 同态 $x \mapsto x^p$ 保持加法；$R^\flat$ 正是沿该同态取逆极限，并与 **Fontaine 典范满射** $\theta_{\mathrm{Fon}}$[^theta-fon] 配对：
+  在操作意义上，**Fontaine 的 tilt** $R^\flat$（[Fontaine, 1994](#ref-fontaine-1994)）不再只存单个模 $p$ 剩余，而是把每个元素存成一条模 $p$ 下彼此相容的 $p$ 次根无限长链，从而恢复无零因子的特征 $p$ 赋值。在模 $p$ 下，交叉项全部消去使 $(a + b)^p \equiv a^p + b^p \pmod{p}$，因此 Frobenius 映射 $x \mapsto x^p$ 是环同态。严格地说，$R^\flat$ 沿该同态取逆极限，并与 **Fontaine 典范满射** $\theta_{\mathrm{Fon}}$[^theta-fon] 配对：
 
   $$
   \begin{gathered}
@@ -393,7 +419,7 @@ $$
 
   $$p^\flat := \bigl(0,\, p^{1/p} \bmod p,\, p^{1/p^2} \bmod p,\, \dots\bigr) \in R^\flat.$$
 
-  由于任意幂次 $(p^\flat)^k$ 在深层坐标（$p^n > k$）处仍非零，$p^\flat$ 绝非幂零。它为 $R^\flat$ 装备了满足 $|p^\flat| = 1/p$ 的乘性特征 $p$ 超度量赋值，并使 Frobenius 成为双射（逆映射只需将序列左移一格）。随后，我们沿 $\theta_{\mathrm{Fon}} : W_m(R^\flat) \twoheadrightarrow R/p^m R$ 将模 $p^m$ 张量提升为长度为 $m$ 的 Witt 向量元组。这样，$W_m(R^\flat)$ 内部的特征 $p$ 多项式进位法则就能吸收非线性的模 $p^m$ 进位，把特征 $p$ 谱几何导入深度 $p^m$ 算术结构。
+  由于任意幂次 $(p^\flat)^k$ 在深层坐标（$p^n > k$）处仍非零，$p^\flat$ 绝非幂零。逆极限构造使 Frobenius 成为双射（逆映射只需将序列左移一格），而 $p^\flat$ 非幂零则为 $R^\flat$ 赋予满足 $|p^\flat| = 1/p$ 的非平凡乘性特征 $p$ 超度量赋值。尽管 $W_m(R^\flat)$ 本身的特征仍是 $p^m$，沿 $\theta_{\mathrm{Fon}} : W_m(R^\flat) \twoheadrightarrow R/p^m R$ 提升模 $p^m$ 张量后，每个元素都被表示为特征 $p$ 赋值整环 $R^\flat \subset \mathrm{Frac}(R^\flat)$ 中的 $m$-元组坐标。普适 Witt 进位多项式随之在该特征 $p$ 赋值域上表达出模 $p^m$ 算术，从而把特征 $p$ 谱几何导入深度 $p^m$ 的算术结构。
 
 <div class="sidenote">
 <strong>同行评审与 Lean 4 形式化审计边界。</strong> 本文引用的经典基石（Ostrowski、Witt、Goldman–Iwahori、Bruhat–Tits、Fontaine 与 Bridson–Haefliger）均为经过长期检验的同行评审定理。2026 年 11–12 月的张量几何预印本（[OpenAI, 2026a](#ref-openai-2026a)–[d](#ref-openai-2026d)；其中 [2026b](#ref-openai-2026b)、[c](#ref-openai-2026c)、[d](#ref-openai-2026d) 为 12 月的算术张量几何系列）尚未完成期刊同行评审。独立多内核 Lean 4 审计（[Sutherland, 2026](#ref-sutherland-2026)）已机器验证若干下游数论挑战包（如超越数论包及椭圆曲线 / BSD 秩相关包）。不过，核心双误差张量界与同时 adelic 比较定理本身目前仍属未形式化的预印本。

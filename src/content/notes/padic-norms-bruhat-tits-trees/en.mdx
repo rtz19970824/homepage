@@ -164,15 +164,15 @@ $$
 \end{gathered}
 $$
 
-Its unit ball is $\mathbb{Z}_2^2$ (the full grid $\mathbb{Z}^2$ on integer pairs). How many distinct ways can we halve this lattice to an index-$2$ sublattice? Looking modulo $2$, a proper linear condition over $\mathbb{F}_2^2 = (\mathbb{Z}/2\mathbb{Z})^2$ has exactly $p + 1 = 3$ choices:
+Its unit ball is $\mathbb{Z}_2^2$ (the full grid $\mathbb{Z}^2$ on integer pairs). How many distinct ways can we halve this lattice to an index-$2$ sublattice? Modulo $2$, a nonzero linear condition on $\mathbb{F}_2^2 = (\mathbb{Z}/2\mathbb{Z})^2$ has exactly $p + 1 = 3$ choices, each corresponding to a reweighted ultrametric norm:
 
-- **Index-$2$ sublattice 1 ($2 \mid x$)**: keep $(x,y)$ with $x \equiv 0 \pmod{2}$.
-- **Index-$2$ sublattice 2 ($2 \mid y$)**: keep $(x,y)$ with $y \equiv 0 \pmod{2}$.
-- **Index-$2$ sublattice 3 ($2 \mid (x+y)$)**: keep $(x,y)$ with $x + y \equiv 0 \pmod{2}$.
-
-These three index-$2$ neighbors correspond to the three reweighted ultrametric norms
-
-$$\max\bigl(2|x|_2,\, |y|_2\bigr), \qquad \max\bigl(|x|_2,\, 2|y|_2\bigr), \qquad \max\bigl(|x|_2,\, 2|x+y|_2\bigr).$$
+$$
+\begin{aligned}
+2 \mid x &\;\longleftrightarrow\; \max\bigl(2|x|_2,\, |y|_2\bigr), \\[4pt]
+2 \mid y &\;\longleftrightarrow\; \max\bigl(|x|_2,\, 2|y|_2\bigr), \\[4pt]
+2 \mid (x+y) &\;\longleftrightarrow\; \max\bigl(|x|_2,\, 2|x+y|_2\bigr).
+\end{aligned}
+$$
 
 Indeed, for the first reweighted norm,
 
@@ -183,7 +183,9 @@ On the standard lattice $L_0 := \mathbb{Z}_2^2$, this means precisely $2 \mid x$
 Operationally, each vertex of this graph is a $2$-adic resolution grid (a $\mathbb{Z}_2$-lattice up to uniform $2^k$ rescaling) declaring which directions in $\mathbb{Q}_2^2$ have been refined by a factor of $2$. Each edge then records one index-$2$ refinement. Why can this graph never form a closed cycle? Every homothety class $[L]$ has a unique maximal representative $L' \subseteq \mathbb{Z}_2^2$ with $L' \not\subset 2\mathbb{Z}_2^2$. Moreover, every neighbor of $[L']$ is realized by one of the three index-$2$ sublattices of $L'$. Even an index-$2$ superlattice $L'' \supset L'$ appears this way, because $[L'' : L'] = 2 \iff [L' : 2L''] = 2$ and $[2L''] = [L'']$ (where $[A : B] := |A/B|$ denotes sublattice index). When $L' \neq \mathbb{Z}_2^2$:
 
 - **One-dimensional mod-$2$ image**: The image of $L'$ in $\mathbb{Z}_2^2 / 2\mathbb{Z}_2^2 \cong \mathbb{F}_2^2$ must be a $1$-dimensional line. It cannot span $\mathbb{F}_2^2$, because elements of $\mathbb{Z}_2$ congruent to $1 \pmod 2$ are invertible in $\mathbb{Z}_2$: two vectors in $L'$ lifting an $\mathbb{F}_2$-basis would have determinant congruent to $1 \pmod 2$ (hence in $\mathbb{Z}_2^\times$), forcing $L' = \mathbb{Z}_2^2$.
-- **Unique parent of smaller index**: Thus $L' \cap 2\mathbb{Z}_2^2$ is the unique index-$2$ sublattice of $L'$ contained in $2\mathbb{Z}_2^2$. Rescaling by $1/2$ yields $(1/2)(L' \cap 2\mathbb{Z}_2^2) \subseteq \mathbb{Z}_2^2$, which stays maximal because any $v \in L' \setminus 2\mathbb{Z}_2^2$ gives $2v \in (L' \cap 2\mathbb{Z}_2^2) \setminus 4\mathbb{Z}_2^2$. Since $[\mathbb{Z}_2^2 : 2\mathbb{Z}_2^2] = 4$ while $[L' : L' \cap 2\mathbb{Z}_2^2] = 2$, this rescaled neighbor shrinks $[\mathbb{Z}_2^2 : L']$ by $2/4 = 1/2$, forming the unique parent toward $[\mathbb{Z}_2^2]$.
+- **Unique parent of smaller index**: Thus $L' \cap 2\mathbb{Z}_2^2$ is the unique index-$2$ sublattice of $L'$ contained in $2\mathbb{Z}_2^2$. Rescaling gives $P := (1/2)(L' \cap 2\mathbb{Z}_2^2)$, which satisfies $L' \subseteq P \subseteq \mathbb{Z}_2^2$ (since $2L' \subseteq L' \cap 2\mathbb{Z}_2^2$) and therefore immediately preserves $P \not\subset 2\mathbb{Z}_2^2$. Since $[L' : L' \cap 2\mathbb{Z}_2^2] = 2$ and $[\mathbb{Z}_2^2 : 2\mathbb{Z}_2^2] = 4$, $P$ halves the index and forms the unique parent toward $[\mathbb{Z}_2^2]$:
+
+  $$[\mathbb{Z}_2^2 : P] = [2\mathbb{Z}_2^2 : L' \cap 2\mathbb{Z}_2^2] = \frac{[\mathbb{Z}_2^2 : L']\,[L' : L' \cap 2\mathbb{Z}_2^2]}{[\mathbb{Z}_2^2 : 2\mathbb{Z}_2^2]} = \frac{1}{2}[\mathbb{Z}_2^2 : L'].$$
 - **Two outward children and acyclicity**: The other two index-$2$ sublattices of $L'$ remain outside $2\mathbb{Z}_2^2$ and double $[\mathbb{Z}_2^2 : L']$. Because every vertex $[L] \neq [\mathbb{Z}_2^2]$ has a unique neighbor of strictly smaller index, no closed cycles can exist—a maximum-index vertex on any simple cycle would need two strictly-smaller-index neighbors.
 
 Consequently, every vertex has degree $p + 1 = 3$ with **zero closed cycles**. This infinite $3$-regular tree is the **Bruhat–Tits tree** $\mathcal{B}(\mathrm{PGL}_2(\mathbb{Q}_2))$ ([Goldman and Iwahori, 1963](#ref-gi-1963); [Bruhat and Tits, 1972](#ref-bt-1972)) of the projective group
@@ -222,7 +224,7 @@ This closes the geometric loop from [our discussion of $\mathrm{CAT}(0)$ norm ri
 | :--- | :--- | :--- |
 | **Points of norm space** | $L_2$ ellipsoids ($\mathrm{GL}_d(\mathbb{R})/O(d)$) | Real-valued ultrametric norms (Bruhat–Tits building) |
 | **Balls & topology** | Overlapping intervals/ellipsoids (cycles exist) | Disjoint or nested balls (acyclic tree for $d = 2$) |
-| **Distance metric** | $L_2$ norm of log singular values (Riemannian geodesic) | Log condition-number spread $d(A, B)$ |
+| **Distance metric** | $L_2$ norm of log singular values (Riemannian geodesic) | Log condition-number spread $d(A, B)$ (for $d = 2$) |
 | **Curvature bound** | Smooth $\mathrm{CAT}(0)$ (non-positive curvature) | $\mathrm{CAT}(-\infty)$ for $d = 2$ (Y-tripod triangles) |
 | **Role in tensor geometry** | Archimedean Frobenius height $h_\infty(T)$ (Section 4) | Finite-prime local spectral functionals (Section 4) |
 
@@ -260,7 +262,7 @@ On a single copy ($N = 1$), $G$ and $Z$ sit in separate summands, so $G$'s facto
 
 $$(2^{-q})^{n_G} (2^b)^{N - n_G} = 2^{b(N - n_G) - q n_G} = 2^{bN - (b + q)n_G} < 1 \;\Longleftrightarrow\; \frac{n_G}{N} > \frac{b}{b + q}.$$
 
-Whenever $n_G / N > b/(b + q)$, that $2$-adic norm drops strictly below $1$, so the summand vanishes modulo $2$. This forces the exact integrality threshold $\beta := b/(b + q)$[^b-zero]. Meanwhile, for the low-bit $L_2$ noise $L$, the analytical perturbation estimate in [OpenAI (2026b)](#ref-openai-2026b) yields the relative-error constant $3$ and convexity share $\alpha := \log_2(1 + 3\epsilon)$ out of total weight $1$. Subtracting $\alpha$ and $\beta$ leaves the uncorrupted **protected core** $\theta$:
+Past this integrality threshold, the summand vanishes modulo $2$, fixing the high-bit share $\beta$[^b-zero]. For the low-bit $L_2$ noise $L$, the analytical perturbation estimate in [OpenAI (2026b)](#ref-openai-2026b) (with relative-error constant $3$) fixes the low-bit share $\alpha$ out of total weight $1$, leaving the uncorrupted **protected core** $\theta$:
 
 $$\alpha := \log_2(1 + 3\epsilon), \qquad \beta := \frac{b}{b + q}, \qquad \theta := 1 - \alpha - \beta.$$
 
@@ -283,11 +285,11 @@ Where do the entropy penalty and the exact split above come from? On $S$ with ha
 
 $$\mathcal{P}\!\left(\sum_{i=1}^J T_i\right) \;\le\; \max_{1 \le i \le J} \mathcal{P}(T_i) + \Delta(S)\log_2 J.$$
 
-Expanding $(Z + G + L)^{\otimes N}$ by the trinomial theorem and trimming the $G$- and $L$-heavy tails ([OpenAI, 2026b](#ref-openai-2026b)) leaves at most $(N+1)^2$ surviving compositions $(p_Z N, p_L N, p_G N)$ with $0 \le p_L \le \alpha$, $0 \le p_G \le \beta$, and $p_Z = 1 - p_L - p_G \ge \theta > 0$. Each surviving composition comprises $J$ summands:
+Expanding $(Z + G + L)^{\otimes N}$ by the trinomial theorem yields compositions $(p_Z N, p_L N, p_G N)$, of which at most $(N+1)^2$ survive with $0 \le p_L \le \alpha$, $0 \le p_G \le \beta$, and $p_Z = 1 - p_L - p_G \ge \theta > 0$. Letting $S_{\mathrm{surv}}$ denote the sum of these surviving compositions, the tail-trimming step of [OpenAI (2026b)](#ref-openai-2026b) guarantees that dropping the mod-$2$-vanishing $G$-tail and norm-small $L$-tail preserves $\mathcal{P}(Y^{\otimes N}) \le \mathcal{P}(S_{\mathrm{surv}}) + o(N)$. Each surviving composition comprises $J$ summands bounded elementarily by
 
-$$J = \binom{N}{p_Z N,\, p_L N,\, p_G N} = 2^{N\mathsf{h}(p_Z, p_L, p_G) + o(N)}.$$
+$$J = \binom{N}{p_Z N,\, p_L N,\, p_G N} \le 2^{N\mathsf{h}(p_Z, p_L, p_G)}.$$
 
-By $\otimes$-additivity of $\mathcal{P}$, every summand in that composition has cost $N\bigl(p_Z\mathcal{P}(Z) + p_L\mathcal{P}(L) + p_G\mathcal{P}(G)\bigr)$, while summing over at most $(N+1)^2$ surviving compositions contributes only $O(\log N) = o(N)$ to $\mathcal{P}$. Dividing the resulting bound on $\mathcal{P}(Y^{\otimes N}) = N w(Y)$ by $N$ and taking the maximizing surviving composition $(p_Z, p_L, p_G)$ as $N \to \infty$ gives
+By $\otimes$-additivity of $\mathcal{P}$, every summand in that composition has cost $N\bigl(p_Z\mathcal{P}(Z) + p_L\mathcal{P}(L) + p_G\mathcal{P}(G)\bigr)$. Applying subadditivity to $\mathcal{P}(S_{\mathrm{surv}})$ adds at most $\Delta(S)N\mathsf{h}(p_Z, p_L, p_G)$ per composition and $O(\log N) = o(N)$ across the at most $(N+1)^2$ compositions. Combining this with $\mathcal{P}(Y^{\otimes N}) = N w(Y)$, dividing by $N$, and taking the maximizing surviving composition $(p_Z, p_L, p_G)$ as $N \to \infty$ gives
 
 $$w(Y) \;\le\; p_Z\mathcal{P}(Z) + p_L\mathcal{P}(L) + p_G\mathcal{P}(G) + \Delta(S)\,\mathsf{h}(p_Z, p_L, p_G).$$
 
@@ -295,22 +297,39 @@ Next, subtract $(p_Z + p_L + p_G)w(Y) = w(Y)$, bound $\mathcal{P}(A) - w(Y) \le 
 
 $$w(Y) - \mathcal{P}(Z) \;\le\; \frac{p_L}{p_Z} K_L + \frac{p_G}{p_Z} K_G + \Delta(S)\,\frac{\mathsf{h}(p_Z, p_L, p_G)}{p_Z}.$$
 
-Since $K_L, K_G \ge 0$, both $p_L/p_Z$ and $p_G/p_Z$ increase in $(p_L, p_G)$. The entropy ratio $\mathsf{h}(1 - p_L - p_G, p_L, p_G) / (1 - p_L - p_G)$ is likewise strictly increasing on $p_L + p_G < 1$. Indeed, differentiating on the interior gives $\partial_{p_L}(\mathsf{h}/p_Z) = \bigl(-(p_Z + p_L)\log_2 p_L - p_G\log_2 p_G\bigr) / p_Z^2 > 0$, and symmetrically for $p_G$; by continuity, monotonicity extends to the boundary $p_L = 0$ or $p_G = 0$. The right-hand side therefore attains its maximum on $[0, \alpha] \times [0, \beta]$ at $(p_L, p_G) = (\alpha, \beta)$ (hence $p_Z = \theta$). Multiplying back by $\theta > 0$ yields the exact **two-error theorem** stated above:
+Since $K_L, K_G \ge 0$, both $p_L/p_Z$ and $p_G/p_Z$ increase in $(p_L, p_G)$, and the entropy ratio $\mathsf{h}/p_Z$ is strictly increasing on the interior ($p_L, p_G > 0$, $p_L + p_G < 1$):
 
-$$\theta\bigl(w(Y) - \mathcal{P}(Z)\bigr) \;\le\; \alpha K_L + \beta K_G + \Delta(S)\,\mathsf{h}(\theta, \alpha, \beta).$$
+$$\frac{\partial}{\partial p_L}\!\left(\frac{\mathsf{h}}{p_Z}\right) \;=\; \frac{-(p_Z + p_L)\log_2 p_L - p_G\log_2 p_G}{p_Z^2} \;>\; 0,$$
+
+and symmetrically in $p_G$; by continuity, monotonicity extends to the boundary $p_L = 0$ or $p_G = 0$. The right-hand side therefore attains its maximum on $[0, \alpha] \times [0, \beta]$ at $(p_L, p_G) = (\alpha, \beta)$ (hence $p_Z = \theta$). Multiplying by $\theta > 0$ recovers the two-error bound above.
 
 When $K_L$ and $K_G$ are controlled—and especially when $b = 0$ (an integer witness, giving $\beta = 0$)—this forces $\mathcal{P}(Z)$ to remain close to $w(Y)$. Crucially, this obstruction sees genuine multi-party tensor geometry invisible to any matrix flattening. On a unit equilateral triangle $S = \{x_1, x_2, x_3\}$, compare the shared-index tensor $D_S(d)$ against the **little Coppersmith–Winograd tensor** $T_{\mathrm{CW}}(d)$ ($d \ge 2$) of [Coppersmith and Winograd (1990)](#ref-cw-1990), a sum of three pairwise rank-$(d-1)$ wires where each wire carries a fixed basis vector $e_0$ on the third leg:
 
 $$T_{\mathrm{CW}}(d) := \sum_{j=1}^{d-1}\bigl(e_j \otimes e_j \otimes e_0 + e_j \otimes e_0 \otimes e_j + e_0 \otimes e_j \otimes e_j\bigr).$$
 
 - **Identical cut-rank**: Any nontrivial bipartition of the three legs is necessarily $1$-vs-$2$. Across such a cut, the two crossing wires share the same $d - 1$ basis vectors $e_1, \dots, e_{d-1}$ on the singleton leg (contributing combined rank $d - 1$), while the non-crossing wire carries the fixed $e_0$ on that leg (contributing rank $1$). Both $T_{\mathrm{CW}}(d)$ and $D_S(d)$ therefore have cut-rank $1 + (d - 1) = d$.
-- **Strict spectral gap**: On the unit triangle, half-perimeter $\delta := \Delta(S) = 3/2$ gives $\mathcal{P}(D_S(d)) = (3/2)\log_2 d$. Each unit edge is a degenerate $2$-point polygon of perimeter $1 + 1 = 2$ (half-perimeter $\Delta = 1$), so each rank-$(d-1)$ wire has $\mathcal{P} = \log_2(d - 1)$ and $2^{\mathcal{P}/\delta} = (d - 1)^{2/3}$. By the $+$-subadditivity of $2^{\mathcal{P}/\delta}$ proved above, their three-wire sum obeys $2^{\mathcal{P}/\delta} \le 3(d - 1)^{2/3}$. Applying $(3/2)\log_2(\cdot)$ yields $\mathcal{P}(T_{\mathrm{CW}}(d)) \le \log_2(d - 1) + (3/2)\log_2 3 = \log_2(d - 1) + O(1)$, separating them by
+- **Strict spectral gap**: On the unit triangle, the half-perimeter is $\Delta(S) = 3/2$, while each unit edge is a degenerate $2$-point polygon with $\Delta = 1$ (so each rank-$(d-1)$ wire has $\mathcal{P} = \log_2(d - 1)$); applying $J = 3$ subadditivity directly yields
 
-$$\mathcal{P}\bigl(D_S(d)\bigr) - \mathcal{P}\bigl(T_{\mathrm{CW}}(d)\bigr) \;\ge\; \frac{1}{2}\log_2 d - O(1) \;\longrightarrow\; \infty.$$
+  $$
+  \begin{aligned}
+  &\mathcal{P}\bigl(D_S(d)\bigr) = \frac{3}{2}\log_2 d, \qquad \mathcal{P}\bigl(T_{\mathrm{CW}}(d)\bigr) \le \log_2(d - 1) + \frac{3}{2}\log_2 3, \\[6pt]
+  &\mathcal{P}\bigl(D_S(d)\bigr) - \mathcal{P}\bigl(T_{\mathrm{CW}}(d)\bigr) \ge \frac{1}{2}\log_2 d - O(1) \;\longrightarrow\; \infty.
+  \end{aligned}
+  $$
 
-For *any* planar spectral functional $\mathcal{P}$ on the unit equilateral triangle, write $E_{ab}(d) := D_{\{a,b\}}(d)$ for a $d$-dimensional wire and place a relay at the centroid $o$, distance $1/\sqrt{3}$ from each vertex. Routing all three $d$-dimensional legs of a $d \times d \times d$ tensor $A$ to $o$ and contracting with $A$ there gives $A \le E_{x_1 o}(d) \otimes E_{x_2 o}(d) \otimes E_{x_3 o}(d)$. Hence $\mathcal{P}(A) \le \sqrt{3}\log_2 d$, so $K_L, K_G \le (\sqrt{3} - 3/2)\log_2 d$. Combining this bound with the $(1/2)\log_2 d - O(1)$ spectral gap in the two-error theorem yields the threshold $(1/2)\theta > (1 - \theta)(\sqrt{3} - 3/2)$, or $\theta > (\sqrt{3} - 3/2)/(\sqrt{3} - 1) \approx 0.32$. Above this threshold and for large $d$, no rational witness $Z$ of $T_{\mathrm{CW}}(d)$-level complexity can mimic $D_S(d)$ simultaneously in $L_2$ and modulo $2^q$, even though every matrix flattening sees identical rank $d$. Moreover, if $\mathcal{P}$ is bounded directly by leg dimensions, then $\mathcal{P}(A) \le (3/2)\log_2 d = w(D_S(d))$, forcing $K_L = K_G = 0$ so *any* $\theta > 0$ suffices. For example, the [symmetric quantum functional](/notes/why-3-tensors-break-linear-algebra) $\mathcal{P} = (3/2)\log_2 F^{(1/3,1/3,1/3)}$ averages the three $d$-dimensional legs' von Neumann entropies, each at most $\log_2 d$, so it satisfies this sharper bound.
+To rule out a witness $Z$ with $\mathcal{P}(Z) \le \mathcal{P}(T_{\mathrm{CW}}(d))$ under *any* planar spectral functional $\mathcal{P}$, we first bound each $d \times d \times d$ error tensor $A \in \{L, G\}$. Place $A$ as a local linear contraction $(\mathbb{C}^d)^{\otimes 3} \to \mathbb{C}$ at the centroid $o$ (distance $1/\sqrt{3}$ from each $x_i$), fed by three wires $E_{x_i o}(d) := D_{\{x_i, o\}}(d)$. Substituting the resulting $K_L, K_G$ bound (with $\alpha + \beta = 1 - \theta$) and the $(1/2)\log_2 d - O(1)$ spectral gap into the two-error theorem forces a contradiction for large $d$ whenever the leading $\log_2 d$ coefficient on the left exceeds that on the right:
 
-So far, the two-error theorem requires rational entries in $\mathbb{Q}$, whereas Diophantine problems over a number field $K/\mathbb{Q}$ carry algebraic entries governed by multiple embeddings $\sigma_1, \dots, \sigma_n: K \hookrightarrow \mathbb{C}$. Operationally, the **field trace** $\operatorname{Tr}_{K/\mathbb{Q}}$ collapses an algebraic number in $K$ to an ordinary rational by summing all its algebraic conjugates (equivalently, taking the matrix trace of multiplication on $K \cong \mathbb{Q}^n$). For example, on $K = \mathbb{Q}(\sqrt{2})$, summing the conjugates $a + b\sqrt{2}$ and $a - b\sqrt{2}$ cancels the radical and gives $\operatorname{Tr}(a + b\sqrt{2}) = 2a \in \mathbb{Q}$. Choosing a tailored multiplier $\xi \in K$, we apply the **field-trace lift** $u \mapsto \operatorname{Tr}_{K/\mathbb{Q}}(\xi u) = \sigma_1(\xi u) + \dots + \sigma_n(\xi u)$ entrywise. This maps $K$-valued multi-place approximations straight into a $\mathbb{Q}$-valued $Z + G + L$ split, separating conjugates into small real noise ($L$) and $2^q$-divisible prime-power terms ($G$).
+$$
+\begin{aligned}
+&A \le \bigotimes_{i=1}^3 E_{x_i o}(d) \;\Longrightarrow\; \mathcal{P}(A) \le \sqrt{3}\log_2 d, \quad K_L, K_G \le \Bigl(\sqrt{3} - \frac{3}{2}\Bigr)\log_2 d, \\[6pt]
+&\alpha K_L + \beta K_G \le (1 - \theta)\Bigl(\sqrt{3} - \frac{3}{2}\Bigr)\log_2 d, \\[6pt]
+&\frac{1}{2}\theta > (1 - \theta)\Bigl(\sqrt{3} - \frac{3}{2}\Bigr) \;\Longleftrightarrow\; \theta > \frac{\sqrt{3} - 3/2}{\sqrt{3} - 1} \approx 0.32.
+\end{aligned}
+$$
+
+Above this threshold and for large $d$, no rational witness $Z$ of $T_{\mathrm{CW}}(d)$-level complexity can mimic $D_S(d)$ in both $L_2$ and modulo $2^q$, despite identical matrix-flattening rank $d$. Better yet, any leg-dimension-bounded functional satisfies $\mathcal{P}(A) \le (3/2)\log_2 d = w(D_S(d))$, forcing $K_L = K_G = 0$ so *any* $\theta > 0$ suffices. For example, the [symmetric quantum functional](/notes/why-3-tensors-break-linear-algebra) $\mathcal{P} = (3/2)\log_2 F^{(1/3,1/3,1/3)}$ averages three von Neumann entropies that are each at most $\log_2 d$, meeting this sharper bound.
+
+So far, the two-error theorem requires rational entries in $\mathbb{Q}$, whereas Diophantine problems over a number field $K/\mathbb{Q}$ carry algebraic entries governed by multiple embeddings $\sigma_1, \dots, \sigma_n: K \hookrightarrow \mathbb{C}$. Operationally, the **field trace** $\operatorname{Tr}_{K/\mathbb{Q}}$ collapses an algebraic number in $K$ to an ordinary rational by summing all its algebraic conjugates (equivalently, taking the matrix trace of multiplication on $K \cong \mathbb{Q}^n$). For example, on $K = \mathbb{Q}(\sqrt{2})$, summing the conjugates $a + b\sqrt{2}$ and $a - b\sqrt{2}$ cancels the radical and gives $\operatorname{Tr}(a + b\sqrt{2}) = 2a \in \mathbb{Q}$. Choosing a tailored multiplier $\xi \in K$, we apply the **field-trace lift** $u \mapsto \operatorname{Tr}_{K/\mathbb{Q}}(\xi u) = \sigma_1(\xi u) + \dots + \sigma_n(\xi u)$ entrywise. This $\mathbb{Q}$-linear map converts a $K$-valued multi-place approximation directly into a $\mathbb{Q}$-valued $Z + G + L$ split, preserving $2^q$-divisibility in $G$ while controlling the real noise $L$ across all embeddings $\sigma_1, \dots, \sigma_n$.
 
 ### Simultaneous Adelic Comparison: One $L_2$ Height Bounds Every Prime
 
@@ -342,7 +361,7 @@ where $\sigma T$ applies each field embedding $\sigma: K \hookrightarrow \mathbb
 
 Read this inequality as a multidimensional Product Formula:
 
-- **Scalar case ($1 \times 1$ tensor $T = x \in \mathbb{Z}\setminus\{0\}$)**: Here $H(x) = 0$ and $P_\lambda(x) = \lambda \ln |x|_p = -\lambda v_p(x)\ln p$. Dividing the global inequality by $\lambda > 0$ bounds the prime sum of $v_p(x)\ln p$ above by $\ln |x|_\infty$, which holds with exact equality by the classical Product Formula:
+- **Scalar case ($1 \times 1$ tensor $T = x \in \mathbb{Z}\setminus\{0\}$)**: Here $H(x) = 0$ and $P_\lambda(x) = \lambda \ln |x|_p = -\lambda v_p(x)\ln p$. Dividing the global inequality by $\lambda > 0$ recovers the classical Product Formula with exact equality:
 
   $$\sum_{p\text{ prime}} v_p(x)\ln p \;=\; \ln |x|_\infty.$$
 - **Matrix case (two legs at distance $1$)**: If $T$ is a nonzero integer matrix of rank $r$, its **Smith normal form** acts as an integer SVD $T = UDV$ with $\det U, \det V = \pm 1$ and positive diagonal invariant factors $d_1, \dots, d_r \in \mathbb{Z}_{>0}$ satisfying $d_1 \mid \dots \mid d_r$. Whenever $p \mid d_j$, the factor $|d_j|_p \le 1/p < 1$ lowers the $p$-local contribution. Then $H(T) = \ln r$. For two legs at scalar separation $s > 0$ (abbreviating placement by $s$), the scale-$1$ functional takes the explicit form $P_1(T; s)$ below. Substituting $s = 1/\lambda$ into $P_\lambda(T; 1) = \lambda P_1(T; 1/\lambda)$ gives
@@ -354,7 +373,7 @@ Read this inequality as a multidimensional Product Formula:
   \end{gathered}
   $$
 
-  bounding all prime-local rank drops simultaneously by the Frobenius norm. The proof takes two lines: apply AM–GM at each prime $p$ and sum over all primes via the Product Formula. Because $d_1 \cdots d_r$ is the gcd of all $r \times r$ minors of $T$, it divides every $r \times r$ minor—including the nonzero integer $\det(T_0)$, giving $d_1 \cdots d_r \le |\det(T_0)|$. Hadamard's inequality plus AM–GM on squared row lengths then bounds this by $\|T\|_F$:
+  bounding all prime-local rank drops simultaneously by $\|T\|_F$. Because $d_1 \cdots d_r$ is the gcd of all $r \times r$ minors of $T$, it divides any nonzero minor $\det(T_0)$; applying AM–GM, the Product Formula, and Hadamard's inequality proves the bound in two lines:
 
   $$
   \begin{aligned}
@@ -362,14 +381,21 @@ Read this inequality as a multidimensional Product Formula:
   &\;\Longrightarrow\;
   \sum_{p\text{ prime}} \ln\!\left(\frac{r}{\sum_{j=1}^r |d_j|_p^\lambda}\right)
   \le \frac{\lambda}{r}\ln\!\left(\prod_{j=1}^r d_j\right), \\[8pt]
-  \prod_{j=1}^r d_j \le |\det(T_0)| \le \prod_{i=1}^r \|r_i\|_2 \le \left(\frac{\|T\|_F}{\sqrt{r}}\right)^{\!r}
+  \prod_{j=1}^r d_j \le |\det(T_0)| \le \prod_{i=1}^r \|u_i\|_2 \le \left(\frac{\|T\|_F}{\sqrt{r}}\right)^{\!r}
   &\;\Longrightarrow\;
   \frac{\lambda}{r}\ln\!\left(\prod_{j=1}^r d_j\right)
   \le \lambda \ln\!\left(\frac{\|T\|_F}{\sqrt{r}}\right) \le \lambda \ln \|T\|_F,
   \end{aligned}
   $$
 
-  where $T_0$ is any nonzero $r \times r$ submatrix of $T$ with rows $r_1, \dots, r_r$. Tuning $\lambda$ shifts what the left-hand side emphasizes: as $\lambda \to 0^+$, dividing by $\lambda$ weights all $p$-adic valuation depths equally (giving the mean log-divisibility across $d_1, \dots, d_r$). Conversely, as $\lambda \to \infty$ (for primitive matrices with $d_1 = 1$), every divisible $|d_j|_p^\lambda \to 0$, so each prime isolates the pure mod-$p$ rank drop $\ln(r / r_p)$ with $r_p = \operatorname{rank}_{\mathbb{F}_p}(T)$. Let us check Section 1's $2 \times 2$ matrix $M$ ($d_1 = 1$, $d_2 = 24 = 2^3 \cdot 3$) at $\lambda = 1$. Only $p = 2$ and $p = 3$ contribute, yielding $\ln(2 / (1 + 1/8)) + \ln(2 / (1 + 1/3)) = \ln(16/9) + \ln(3/2) = \ln(8/3) \approx 0.98$. This sits safely below $\ln \|M\|_F = (1/2)\ln 628 \approx 3.22$.
+  where $T_0$ is any nonzero $r \times r$ submatrix of $T$ with rows $u_1, \dots, u_r$. Let $L_p(\lambda)$ denote the prime-$p$ summand on the left-hand side. Tuning $\lambda$ interpolates from mean valuation depth ($\lambda \to 0^+$) to the pure mod-$p$ rank drop ($\lambda \to \infty$, for primitive $T$ with $d_1 = 1$ and $r_p := \operatorname{rank}_{\mathbb{F}_p}(T)$). Evaluating Section 1's $2 \times 2$ matrix $M$ ($d_1 = 1$, $d_2 = 24 = 2^3 \cdot 3$, where only $p = 2, 3$ contribute) at $\lambda = 1$ confirms the bound:
+
+  $$
+  \begin{gathered}
+  \lim_{\lambda \to 0^+} \frac{L_p(\lambda)}{\lambda} = \frac{1}{r}\sum_{j=1}^r v_p(d_j)\ln p, \qquad \lim_{\lambda \to \infty} L_p(\lambda) = \ln\!\left(\frac{r}{r_p}\right), \\[8pt]
+  \lambda = 1\;(M):\quad \ln\!\left(\frac{2}{1 + 1/8}\right) + \ln\!\left(\frac{2}{1 + 1/3}\right) = \ln\!\left(\frac{8}{3}\right) \approx 0.98 \;<\; \ln\|M\|_F = \frac{1}{2}\ln 628 \approx 3.22.
+  \end{gathered}
+  $$
 - **Higher-order tensors ($3$-tensors and beyond)**: For matrices, Smith normal form tracks every prime power $p^m$ automatically. For $3$-tensors, no Smith normal form exists—and naive mod-$p$ reduction sees only the last base-$p$ digit, erasing deeper divisibility ($p^2, \dots, p^m$). Start concretely with $R = \mathbb{Z}_p$, whose mod-$p^m$ quotient is $R / p^m R = \mathbb{Z} / p^m\mathbb{Z}$. Strassen's spectrum requires a field and breaks down over $\mathbb{Z}/p^m\mathbb{Z}$ (where $p$ is a zero-divisor and base-$p$ carries are nonlinear). To bridge characteristic-$p$ algebra (where $p \cdot 1 = 0$, as in $\mathbb{F}_p$) back to depth-$p^m$ arithmetic, **truncated Witt vectors** $W_m$ ([Witt, 1937](#ref-witt-1937)) turn length-$m$ base-$p$ digit tuples into a ring via universal polynomial carry rules. This recovers $W_m(\mathbb{F}_p) \cong \mathbb{Z}/p^m\mathbb{Z}$. For $m = 2$, adding $(x_0, x_1)$ and $(y_0, y_1)$ gives first digit $S_0(x, y) = x_0 + y_0$ and carry-corrected second digit
 
   $$S_1(x, y) = x_1 + y_1 - \sum_{k=1}^{p-1}\frac{1}{p}\binom{p}{k} x_0^k y_0^{p-k},$$
@@ -378,7 +404,7 @@ Read this inequality as a multidimensional Product Formula:
 
   Yet $R = \mathbb{Z}_p$ alone is not enough: its residue field $\mathbb{F}_p$ (obtained by reducing modulo $p$) is finite and carries only the **trivial valuation** ($|0| = 0$ and $|x| = 1$ for $x \neq 0$). This leaves no nontrivial metric or Bruhat–Tits norm space. We therefore pass to $R = \mathcal{O}_{\mathbb{C}_p}$, the closed unit ball $\{|x|_p \le 1\}$ inside the completed algebraic closure $\mathbb{C}_p$ (the $p$-adic analogue of $\mathbb{C}$), which adjoins compatible $p$-power roots of $p$. Reducing directly to $R/pR = \mathcal{O}_{\mathbb{C}_p}/p\mathcal{O}_{\mathbb{C}_p}$ still fails, however: elements like $p^{1/p}$ are nilpotent modulo $p$ because $(p^{1/p})^p = p \equiv 0$, creating zero-divisors and collapsing valuation depth.
 
-  Operationally, **Fontaine's tilt** $R^\flat$ ([Fontaine, 1994](#ref-fontaine-1994)) rescues a zero-divisor-free characteristic-$p$ valuation by storing each element as an infinite chain of compatible $p$-th roots modulo $p$ rather than a single residue. Formally, $R^\flat$ takes the inverse limit along the Frobenius homomorphism $x \mapsto x^p$ (additive modulo $p$ since cross-terms vanish in $(a+b)^p \equiv a^p + b^p \pmod{p}$) and pairs with **Fontaine's canonical surjection** $\theta_{\mathrm{Fon}}$[^theta-fon], given by
+  Operationally, **Fontaine's tilt** $R^\flat$ ([Fontaine, 1994](#ref-fontaine-1994)) rescues a zero-divisor-free characteristic-$p$ valuation by storing each element as an infinite chain of compatible $p$-th roots modulo $p$ rather than a single residue. Because cross-terms vanish modulo $p$ ($(a+b)^p \equiv a^p + b^p \pmod{p}$), the Frobenius map $x \mapsto x^p$ is a ring homomorphism. Formally, $R^\flat$ takes the inverse limit along Frobenius and pairs with **Fontaine's canonical surjection** $\theta_{\mathrm{Fon}}$[^theta-fon], given by
 
   $$
   \begin{gathered}
@@ -391,7 +417,7 @@ Read this inequality as a multidimensional Product Formula:
 
   $$p^\flat := \bigl(0,\, p^{1/p} \bmod p,\, p^{1/p^2} \bmod p,\, \dots\bigr) \in R^\flat.$$
 
-  Because every power $(p^\flat)^k$ remains nonzero in deep coordinates ($p^n > k$), $p^\flat$ is non-nilpotent. It equips $R^\flat$ with a multiplicative characteristic-$p$ ultrametric valuation satisfying $|p^\flat| = 1/p$, while making Frobenius bijective (its inverse simply shifts the chain left by one slot). Lifting mod-$p^m$ tensors along $\theta_{\mathrm{Fon}} : W_m(R^\flat) \twoheadrightarrow R/p^m R$ into length-$m$ Witt-vector tuples lets the characteristic-$p$ polynomial carry rules inside $W_m(R^\flat)$ absorb nonlinear mod-$p^m$ carries, importing characteristic-$p$ spectral geometry into depth-$p^m$ arithmetic.
+  Because every power $(p^\flat)^k$ remains nonzero in deep coordinates ($p^n > k$), $p^\flat$ is non-nilpotent. The inverse-limit construction makes Frobenius bijective (its inverse simply shifts the chain left by one slot), while the non-nilpotent element $p^\flat$ supplies $R^\flat$ with a nontrivial multiplicative characteristic-$p$ ultrametric valuation satisfying $|p^\flat| = 1/p$. Although $W_m(R^\flat)$ itself has characteristic $p^m$, lifting mod-$p^m$ tensors along $\theta_{\mathrm{Fon}} : W_m(R^\flat) \twoheadrightarrow R/p^m R$ represents each entry as an $m$-tuple of coordinates in the characteristic-$p$ valuation domain $R^\flat \subset \mathrm{Frac}(R^\flat)$. Universal Witt carry polynomials then express mod-$p^m$ arithmetic over that characteristic-$p$ valued field, importing characteristic-$p$ spectral geometry into depth-$p^m$ arithmetic.
 
 <div class="sidenote">
 <strong>Peer-review and Lean 4 verification status.</strong> Classical foundations cited here (Ostrowski, Witt, Goldman–Iwahori, Bruhat–Tits, Fontaine, Bridson–Haefliger) are established peer-reviewed theorems. The November–December 2026 tensor geometry preprints ([OpenAI, 2026a](#ref-openai-2026a)–[d](#ref-openai-2026d); specifically the December 2026 arithmetic tensor geometry series [2026b](#ref-openai-2026b), [c](#ref-openai-2026c), [d](#ref-openai-2026d)) have not yet completed journal peer review. Independent multi-kernel Lean 4 audits ([Sutherland, 2026](#ref-sutherland-2026)) have machine-verified specific downstream number-theory challenge bundles (such as transcendence bundles and elliptic-curve / BSD rank bundles), while the core two-error tensor bounds and simultaneous adelic comparison theorems themselves remain unformalized preprints.

@@ -4,7 +4,7 @@ date: 2026-12-29
 tags: ["Mathematics", "Tensor Geometry", "Convex Geometry"]
 draft: false
 order: 2
-summary: 'How rescaled Strassen spectral points turn tensor networks into $\mathrm{CAT}(0)$ metric spaces, why Euclidean wire lengths lock shared-label costs to Gaussian mean width and trap flat lower bounds at $\omega \ge 2$, and why reaching $\omega = 9/4$ requires leaving normed spaces for negatively curved metric trees.'
+summary: 'How rescaled Strassen spectral points turn tensor networks into nonpositively curved $\mathrm{CAT}(0)$ metric spaces, why Euclidean wire lengths lock shared-label costs to Gaussian mean width and trap flat lower bounds on the matrix multiplication exponent at $\omega \ge 2$, and why reaching $\omega = 9/4$ requires leaving normed spaces for negatively curved geometries such as metric trees.'
 ---
 
 import ThreeLayersFigure from '../../../components/notes/ThreeLayersFigure.astro';
@@ -13,7 +13,7 @@ import Cat0TriangleWidget from '../../../components/notes/Cat0TriangleWidget.ast
 
 *Written in collaboration with Gemini Neon.*
 
-How can a classic invariant from high-dimensional Euclidean convex geometry—the **Gaussian mean width** of a polytope—govern the algebraic complexity of multilinear tensors over *every* field $k$, including the two-element field $\mathbb{F}_2$ where inner products and lengths do not even exist? And once Euclidean geometry enters tensor complexity, why does flat space stubbornly pin lower bounds on the matrix multiplication exponent $\omega$ ($n \times n$ multiplication costing $n^{\omega + o(1)}$) at $\omega \ge 2$, forcing us into negatively curved metric trees to break past the quadratic barrier?
+How can a classic invariant from high-dimensional Euclidean convex geometry—the **Gaussian mean width** of a polytope—govern the algebraic complexity of multilinear tensors over *every* field $k$, including the two-element field $\mathbb{F}_2$ where inner products and lengths do not even exist? And once Euclidean geometry enters tensor complexity, why does flat space stubbornly pin lower bounds on the matrix multiplication exponent $\omega$ ($n \times n$ multiplication costing $n^{\omega + o(1)}$) at $\omega \ge 2$, forcing us into negatively curved geometries—such as metric trees—to break past the quadratic barrier?
 
 From an applied mathematician's viewpoint—anchored in linear algebra, convex geometry, and high-dimensional probability—the story unfolds in four crisp acts:
 
@@ -29,7 +29,7 @@ We draw four definitions directly from [Why 3-Tensors Break Linear Algebra](/not
 
 - **Tensor operations ($\le$, $\oplus$, $\otimes$):** Local linear restriction $T \le T'$ means $T = (A_1 \otimes \dots \otimes A_r)(T')$ for linear maps $A_i$ on each leg. Direct sum $T \oplus T'$ stacks tensors on disjoint basis blocks, while tensor product $T \otimes T'$ pairs them multiplicatively across matching legs.
 - **Diagonal tensor $\langle q \rangle$ and rank:** The $q$-term diagonal $\langle q \rangle$ sums $q$ disjoint rank-$1$ basis triples $e_i \otimes e_i \otimes e_i$ ($i = 1, \dots, q$), encoding $q$ independent scalar multiplications. A $3$-tensor $T$ has tensor rank $\le R$ precisely when $T \le \langle R \rangle$.
-- **Matrix multiplication tensor $\langle n, n, n \rangle$:** Multiplying two $n \times n$ matrices defines the $3$-tensor $\langle n, n, n \rangle$ summing $e_{\ell i} \otimes e_{ij} \otimes e_{j\ell}$ over $1 \le i, j, \ell \le n$, whose optimal rank scales as $R(\langle n, n, n \rangle) = n^{\omega + o(1)}$.
+- **Matrix multiplication tensor $\langle n, n, n \rangle$:** Multiplying two $n \times n$ matrices defines the $3$-tensor $\langle n, n, n \rangle$ summing $e_{\ell i} \otimes e_{ij} \otimes e_{j\ell}$ over $1 \le i, j, \ell \le n$, whose optimal rank scales as $\operatorname{R}(\langle n, n, n \rangle) = n^{\omega + o(1)}$.
 - **Strassen spectral points and weak duality:** A spectral point $\Phi \in \Delta(\mathcal{T}(k))$ maps $3$-tensors over $k$ to $\mathbb{R}_{\ge 0}$, is monotone under $\le$, additive under $\oplus$, multiplicative under $\otimes$, and normalized by $\Phi(\langle q \rangle) = q$. Every such $\Phi$ certifies weak duality $\omega \ge \log_2 \Phi(\langle 2, 2, 2 \rangle)$.
 
 </details>
@@ -38,7 +38,7 @@ We draw four definitions directly from [Why 3-Tensors Break Linear Algebra](/not
 
 To keep tensor algebra from colliding with Euclidean geometry, the framework separates three distinct layers: an **algebraic layer** of tensors over an arbitrary field $k$, a **spectral layer** of logarithmic complexity functionals $H$, and a **geometric layer** of external metric sites $\mathcal{X}$.
 
-On a single $2$-party matrix channel, classical rank is dimensionless: every rank-$2$ wire scores $1$ bit, leaving no notion of "near" versus "far." Strassen's classical $3$-tensor theory ([Strassen, 1988](#ref-strassen-1988)) extends this dimensionless baseline to three fixed, unplaced legs with rigid normalization $\log_2 \Phi(\langle 2 \rangle) = 1$ for a Strassen spectral point $\Phi$. Classical spectral families construct explicit classical and entanglement-entropy spectral points on $3$-tensors—notably Strassen's support functionals $\zeta^\theta$ ([Strassen, 1991](#ref-strassen-1991)) and quantum functionals $F^\theta$ ([Christandl, Vrana, and Zuiddam, 2023](#ref-cvz-2023)). Yet all of them stall at $\langle n, n, n \rangle \mapsto n^2$, trapping lower bounds at $\omega \ge 2$. This dimensionless baseline fractures once we notice that $\langle n, n, n \rangle$ is not an isolated $3$-party object: it factors as a cycle of three pairwise communication wires $E_{ab}(n), E_{bc}(n), E_{ca}(n)$ across three parties $a, b, c$:
+On a single $2$-party matrix channel, classical rank is dimensionless: every rank-$2$ wire scores $1$ bit, leaving no notion of "near" versus "far." Strassen's classical $3$-tensor theory ([Strassen, 1988](#ref-strassen-1988)) extends this dimensionless baseline to three fixed, unplaced legs with rigid normalization $\log_2 \Phi(\langle 2 \rangle) = 1$ for a Strassen spectral point $\Phi$. Classical spectral families construct explicit combinatorial-support and entanglement-entropy spectral points on $3$-tensors—notably Strassen's support functionals $\zeta^\theta$ ([Strassen, 1991](#ref-strassen-1991)) and quantum functionals $F^\theta$ ([Christandl, Vrana, and Zuiddam, 2023](#ref-cvz-2023)). Yet all of them stall at $\langle n, n, n \rangle \mapsto n^2$, trapping lower bounds at $\omega \ge 2$. This dimensionless baseline fractures once we notice that $\langle n, n, n \rangle$ is not an isolated $3$-party object: it factors as a cycle of three pairwise communication wires $E_{ab}(n), E_{bc}(n), E_{ca}(n)$ across three parties $a, b, c$:
 
 $$
 \langle n, n, n \rangle = E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n).
@@ -53,17 +53,18 @@ E_{ab}(q) := \Delta_{\{a,b\}}(q) = \sum_{i=1}^q e_i^{(a)} \otimes e_i^{(b)},
 \end{gathered}
 $$
 
-where the superscript $(s)$ marks the standard basis of $k^q$ at site $s \in S$. Operationally, $E_{ab}(q)$ is a $q$-symbol noiseless wire between $a$ and $b$ (a single shared bit $e_1 \otimes e_1 + e_2 \otimes e_2$ at $q = 2$), whereas $\Delta_{\{a,b,c\}}(q) = \langle q \rangle$ broadcasts the same $q$-way label to all three parties ($e_1 \otimes e_1 \otimes e_1 + e_2 \otimes e_2 \otimes e_2$ at $q = 2$). Tensor rank $\le R$ then reads $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$.
+where the superscript $(s)$ marks the standard basis of $k^q$ at site $s \in S$. Operationally, $E_{ab}(q)$ is a $q$-symbol noiseless wire between $a$ and $b$ (a single shared bit $e_1 \otimes e_1 + e_2 \otimes e_2$ at $q = 2$). By contrast, $\Delta_{\{a,b,c\}}(q) = \langle q \rangle$ broadcasts the same $q$-way label to all three parties ($e_1 \otimes e_1 \otimes e_1 + e_2 \otimes e_2 \otimes e_2$ at $q = 2$). Tensor rank $\le R$ then reads $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$.
 
-Classical Strassen theory cannot compare $2$-party wires and $3$-party diagonals on a common scale: pinning $\log_2 \Phi(\Delta_S(2)) = 1$ on every leg subset $S$ erases spatial distance. Instead, form a **placed tensor** $(T; x)$ by tagging each leg of $T$ with an external site $x_i \in \mathcal{X}$, so the same algebraic tensor $\langle 2, 2, 2 \rangle$ can carry different costs on nearby versus distant sites. We then score all placed tensors with a single coherent **logarithmic spectral functional** $H$. Intuitively like a unified shadow-price ledger in LP duality, $H$ is monotone under $\le$, additive under $\otimes$, and scales on diagonals as $H(\Delta_S(q)) = \delta(S)\log_2 q$, where $\delta(S) := H(\Delta_S(2)) \ge 0$ is the free **diagonal scale factor** of $S \subset \mathcal{X}$. Defining the binary **wire distance** $d(a, b) := H(E_{ab}(2)) = \delta(\{a, b\})$ yields $H(E_{ab}(n)) = d(a, b)\log_2 n$. For triangle perimeter $P := d(a, b) + d(b, c) + d(c, a)$, additivity then gives $H(\langle n, n, n \rangle) = P\,\log_2 n$. For a quick check at $n = 2$ on our persistent minimal specimen—a **unit equilateral triangle** $\triangle = \{a, b, c\}$ with $d = 1$—we get $H(\langle 2, 2, 2 \rangle) = 3$, whereas $\Delta_\triangle(R)$ costs $\delta(\triangle)\log_2 R$.
-
-Beating $\omega \ge 2$ therefore requires the three pairwise wires to outweigh twice the $3$-party shared diagonal:
+Classical Strassen theory cannot compare $2$-party wires and $3$-party diagonals on a common scale: pinning $\log_2 \Phi(\Delta_S(2)) = 1$ on every leg subset $S$ erases spatial distance. Instead, form a **placed tensor** $(T; x)$ by tagging each leg of $T$ with an external site $x_i \in \mathcal{X}$, so the same algebraic tensor $\langle 2, 2, 2 \rangle$ can carry different costs on nearby versus distant sites. We score all placed tensors with a single coherent **logarithmic spectral functional** $H$—like a unified shadow-price ledger in LP duality—that is monotone under $\le$, additive under $\otimes$, and assigns each subset $S \subset \mathcal{X}$ a free **diagonal scale factor** $\delta(S) \ge 0$ and pairwise **wire distance** $d(a, b)$:
 
 $$
-H(E_{ab}(2)) + H(E_{bc}(2)) + H(E_{ca}(2)) > 2\,H(\Delta_{\{a,b,c\}}(2)).
+\begin{gathered}
+\delta(S) := H(\Delta_S(2)), \qquad H(\Delta_S(q)) = \delta(S)\log_2 q, \qquad d(a, b) := H(E_{ab}(2)) = \delta(\{a, b\}), \\[6pt]
+P := d(a, b) + d(b, c) + d(c, a), \qquad H(\langle n, n, n \rangle) = P\log_2 n.
+\end{gathered}
 $$
 
-Set $S := \{a, b, c\}$ with $\delta(S) > 0$. Applying $H$ to any rank-$R$ algorithm $\langle n, n, n \rangle \le \Delta_S(R)$, substituting $R = n^{\omega + o(1)}$, and letting $n \to \infty$ turns beating $\omega \ge 2$ into finding a geometry whose triangle perimeter $P$ exceeds $2\,\delta(S)$:
+Here $H(\Delta_S(q)) = \delta(S)\log_2 q$ extends to arbitrary integer $q \ge 1$ by $\le$-monotonicity and $\otimes$-additivity on $\Delta_S(q) ^{\otimes m} = \Delta_S(q^m)$. For a quick check at $n = 2$ on our persistent minimal specimen—a **unit equilateral triangle** $\triangle = \{a, b, c\}$ with $d = 1$—we get $H(\langle 2, 2, 2 \rangle) = 3$, whereas $\Delta_\triangle(R)$ costs $\delta(\triangle)\log_2 R$. More generally, on any triangle $S = \{a, b, c\}$ with $\delta(S) > 0$, applying $H$ to a rank-$R$ algorithm $\langle n, n, n \rangle \le \Delta_S(R)$ and letting $n \to \infty$ (with $R = n^{\omega + o(1)}$) yields
 
 $$
 \begin{aligned}
@@ -73,7 +74,7 @@ P\log_2 n = H(\langle n,n,n\rangle) &\le H(\Delta_S(R)) = \delta(S)\log_2 R, \\[
 \end{aligned}
 $$
 
-Every theorem in this note is a battle over this single ratio: in flat Euclidean space we will prove $P / \delta = 3 / (3/2) = 2$, trapping every flat bound at $\omega \ge 2$. By contrast, on a negatively curved unit-arm tripod (three length-$1$ arms meeting at a hub, giving pairwise distance $2$), the ratio climbs to $P / \delta = 6 / (8/3) = 9/4$—breaking past $2$ to $\omega \ge 9/4$. Maintaining this strict separation across the three layers makes every later rigidity theorem transparent.
+Beating the trivial barrier $\omega \ge 2$ therefore reduces to finding a geometry whose triangle perimeter satisfies $P > 2\delta(S)$. Every theorem in this note is a battle over this single ratio: in flat Euclidean space we will prove $P / \delta = 3 / (3/2) = 2$ on our unit equilateral triangle (and $P / (P/2) = 2$ on every flat triangle), trapping every flat bound at $\omega \ge 2$. By contrast, on a negatively curved unit-arm tripod (three length-$1$ arms meeting at a hub, giving pairwise distance $2$), the ratio climbs to $P / \delta = 6 / (8/3) = 9/4$—breaking past $2$ to $\omega \ge 9/4$. Maintaining this strict separation across the three layers makes every later rigidity theorem transparent.
 
 <div class="sidenote">
 <strong>Conceptual Trap 1 — Why $H$ Is Not a Vector Norm (and Sites Are Not Vectors).</strong>
@@ -90,10 +91,7 @@ Replacing rigid unit normalization by the free scale factor $\delta(S)$ defines 
 - Whenever $\delta(S) > 0$, exponentiating the rescaled functional slices out a genuine Strassen spectral point $\Phi_S \in \Delta(k, S)$:[^degenerate-scale]
 
 $$
-\begin{gathered}
-\Phi_S(T) := 2^{H(T; x) / \delta(S)} \iff H(T; x) = \delta(S)\,\log_2 \Phi_S(T), \\[6pt]
-H(\Delta_S(q)) = \delta(S)\,\log_2 q.
-\end{gathered}
+\Phi_S(T) := 2^{H(T; x) / \delta(S)} \iff H(T; x) = \delta(S)\,\log_2 \Phi_S(T).
 $$
 
 On a triangle $S = \{a, b, c\}$, this rescaling immediately identifies our ratio bound $\omega \ge P/\delta(S)$ with Strassen's weak duality $\omega \ge \log_2 \Phi_S(\langle 2, 2, 2 \rangle)$.
@@ -177,13 +175,14 @@ W(K) &= \frac{\sqrt{2\pi}}{2}\sqrt{\frac{\pi}{2}}\cdot\frac{1}{\pi}\operatorname
 $$
 
 - **Unit equilateral triangle $\triangle$**: Three unit edges give perimeter $P = 3$, hence $W(\triangle) = 3/2$.
-- **Unit regular tetrahedron $T_3 \subset \mathbb{R}^3$**: In $\mathbb{R}^3$, faces are two-dimensional so Cauchy's 2D perimeter formula no longer applies. Instead, because $W(K) = V_1(K)$ ([Schneider, 2014](#ref-schneider-2014)), **Steiner's tube formula** expands the volume of the $t$-thickened body $K + tB$ ($B$ the unit Euclidean ball) in powers of $t$. In $\mathbb{R}^3$, $V_1(K)$ reads straight off the $t^2$ coefficient.[^steiner-higher-d] Geometrically, the outer shell of $K + tB$ splits into disjoint pieces: faces give flat prisms ($\propto t$), and vertices give spherical sectors ($\propto t^3$). Each edge $e$ of length $\ell_e$ gives a cylindrical wedge of radius $t$ and exterior dihedral angle $\beta(e)$, of volume $(1/2)\beta(e) t^2 \ell_e$. A segment of length $L$ thickens into a capped cylinder of volume $\pi t^2 L + (4/3)\pi t^3$, so dividing the total $t^2$ coefficient by the unit-disk area $\pi$ recovers $V_1 = L$. Applying this to $T_3$'s six unit edges with $\beta(e) = \pi - \arccos(1/3) = \arccos(-1/3)$ gives:
+- **Unit regular tetrahedron $T_3 \subset \mathbb{R}^3$**: Because $W(K) = V_1(K)$ ([Schneider, 2014](#ref-schneider-2014)), **Steiner's tube formula** reads $V_1(K)$ off the $t^2$ coefficient of the volume of the $t$-thickening $K + tB$ ($B$ the unit Euclidean ball), where each edge $e$ of length $\ell_e$ and exterior dihedral angle $\beta(e)$ contributes a cylindrical wedge.[^steiner-higher-d] Thickening a length-$L$ segment produces a capped cylinder of volume $\pi L t^2 + (4\pi/3)t^3$, fixing the normalization factor $1/\pi$. Plugging in $T_3$'s six unit edges with $\beta(e) = \pi - \arccos(1/3) = \arccos(-1/3)$ yields:
 
 $$
 \begin{aligned}
+\operatorname{vol}(K + tB) &= \operatorname{vol}(K) + \operatorname{area}(\partial K)\,t \\
+  &\quad + \Bigl(\frac{1}{2}\sum_e \ell_e\,\beta(e)\Bigr)t^2 + \frac{4\pi}{3}t^3, \\[6pt]
 V_1(K) &= \frac{1}{2\pi}\sum_e \ell_e\,\beta(e), \\[6pt]
-W(T_3) &= \frac{6}{2\pi}\arccos\!\left(-\frac{1}{3}\right) \\[4pt]
-  &= \frac{3}{\pi}\arccos\!\left(-\frac{1}{3}\right) \approx 1.825.
+W(T_3) &= \frac{6}{2\pi}\arccos\!\left(-\frac{1}{3}\right) = \frac{3}{\pi}\arccos\!\left(-\frac{1}{3}\right) \approx 1.825.
 \end{aligned}
 $$
 
@@ -217,7 +216,7 @@ Intuitively, $\operatorname{rk}_{A \mid B}(T)$ counts how many independent chann
 <strong>Blindness to 3-way sharing:</strong> Every bipartition $A \sqcup B$ of a triangle $\{a, b, c\}$ isolates one vertex from the other two, so every flattening cut-rank scores $\log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$. Terence Tao's slice rank $\operatorname{sr}$ (the minimum number of summands $v^{(s)} \otimes T'$ splitting off a single leg; [Tao, 2016](#ref-tao-2016)) likewise gives $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = 1$, missing the true Euclidean cost $3/2$.
 </li>
 <li>
-<strong>Averaging log cut-ranks breaks $\oplus$-additivity:</strong> Integrating $\log_2 \operatorname{rk}_{A \mid B}$ over random hyperplanes matches $W(S)$ on diagonals by the Cauchy–Crofton formula (the measure of random hyperplanes cutting a convex body is proportional to its mean width). Yet this fails on general tensors. Consider a 4-corner square with vertical cut $C_{\mathrm{v}}$ and horizontal cut $C_{\mathrm{h}}$. Averaging $\log_2 \operatorname{rk}_{\mathrm{v}}$ and $\log_2 \operatorname{rk}_{\mathrm{h}}$ yields $\log_2 G(T)$—a geometric mean of Strassen points that destroys direct-sum additivity. Specifically, a horizontal binary wire $U_{\mathrm{h}}$ crossing $C_{\mathrm{v}}$ has cut-ranks $(2, 1)$, while a vertical binary wire $U_{\mathrm{v}}$ crossing $C_{\mathrm{h}}$ has $(1, 2)$. Their direct sum $U_{\mathrm{h}} \oplus U_{\mathrm{v}}$ therefore has cut-ranks $(3, 3)$. Defining the geometric mean $G(T)$ gives:
+<strong>Averaging log cut-ranks breaks $\oplus$-additivity:</strong> Integrating $\log_2 \operatorname{rk}_{A \mid B}$ over random hyperplanes matches $W(S)$ on diagonals by the Cauchy–Crofton formula (the measure of random hyperplanes cutting a convex body is proportional to its mean width). Yet this fails on general tensors. Consider a 4-corner square with vertical cut $C_{\mathrm{v}}$ and horizontal cut $C_{\mathrm{h}}$. Averaging $\log_2 \operatorname{rk}_{\mathrm{v}}$ and $\log_2 \operatorname{rk}_{\mathrm{h}}$ takes the geometric mean of two Strassen points, destroying direct-sum additivity. Specifically, a horizontal binary wire $U_{\mathrm{h}}$ crossing $C_{\mathrm{v}}$ has cut-ranks $(2, 1)$, while a vertical binary wire $U_{\mathrm{v}}$ crossing $C_{\mathrm{h}}$ has $(1, 2)$. Their direct sum $U_{\mathrm{h}} \oplus U_{\mathrm{v}}$ therefore has cut-ranks $(3, 3)$. Defining the geometric mean $G(T)$ gives:
 
 $$
 \begin{aligned}
@@ -250,10 +249,19 @@ $$
 
 whose total wire cost is $H(\langle n, n, n \rangle) = 3\log_2 n$, whereas $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$. Comparing the two produces a two-sided squeeze that pins $\delta(\triangle) = 3/2$:
 
-- **Upper bound $\delta(\triangle) \le 3/2$ via Behrend's three-term arithmetic progression (3-AP)-free set ([Behrend, 1946](#ref-behrend-1946))**: A naive diagonal $(i, i, i)$ packs only $M = n$ triples, yielding merely $\delta(\triangle) \le 3$. Beating $n$ toward $M = n^{2 - o(1)}$ requires **two** free integer parameters—a base $i$ and a step $u \in B$—while ensuring every leg's local index pair still determines the third index uniquely. Equal-step triples $(i, i + u, i + 2u)$ achieve $M \sim n|B|$, but we can only filter legs $b, c, a$ locally by zeroing out basis vectors (which works over *any* field $k$, including $\mathbb{F}_2$). Legs $b, c, a$ inspect the step differences $u := j - i$, $w := \ell - j$, and $\ell - i = u + w$ separately. Requiring $u, w \in B$ and $u + w \in 2 \cdot B := \{2v : v \in B\}$ preserves all equal-step triples ($u = w \in B$). Blocking stray cross-terms ($u \neq w$) is then **literally** the 3-AP-free condition $u + w = 2v \implies u = v = w$. For a tiny check, take $B = \{1, 2, 4\}$, so $2 \cdot B = \{2, 4, 8\}$. Every cross-sum ($1 + 2 = 3$, $1 + 4 = 5$, and $2 + 4 = 6$) misses $2 \cdot B$, so leg $a$ kills every mismatched pair $(u, w)$ and keeps only the equal-step triples $(i, i + u, i + 2u)$. Now pick a Behrend subset $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$ of size $|B| = n^{1 - o(1)}$. Projecting locally to $j - i \in B$ at $b$, $\ell - j \in B$ at $c$, and $\ell - i \in 2 \cdot B$ at $a$ leaves $M \ge \lfloor n/3 \rfloor |B| = n^{2 - o(1)}$ surviving triples $(i, i + u, i + 2u)$ with $u \in B$ and $1 \le i \le n - 2u$. Because every leg's index pair recovers $(i, u)$ uniquely, we obtain $\Delta_\triangle(M) \le \langle n, n, n \rangle$:
+- **Upper bound $\delta(\triangle) \le 3/2$ via Behrend's 3-AP-free set ([Behrend, 1946](#ref-behrend-1946))**: To pack $M = n^{2 - o(1)}$ disjoint rank-$1$ triples into $\langle n, n, n \rangle$ (beating the naive $n$-term diagonal), pick a Behrend three-term arithmetic progression (3-AP)-free subset $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$ of size $|B| = n^{1 - o(1)}$ and zero out non-matching basis vectors locally on each leg (valid over *any* field $k$):
 
 $$
-\delta(\triangle)\log_2\!\left(n^{2 - o(1)}\right) \le 3\log_2 n \implies \delta(\triangle) \le \frac{3}{2}.
+b:\; u := j - i \in B, \qquad c:\; w := \ell - j \in B, \qquad a:\; u + w = \ell - i \in 2 \cdot B.
+$$
+
+  Because $B$ is 3-AP-free, $u + w = 2v$ in $B$ forces $u = v = w$, killing every mismatched pair $(u, w)$ while preserving all equal-step triples $(i, i + u, i + 2u)$—for a tiny check at $B = \{1, 2, 4\}$, every cross-sum ($3, 5, 6$) misses $2 \cdot B = \{2, 4, 8\}$. Since each leg's index pair uniquely recovers $(i, u)$, the $M \ge \lfloor n/3 \rfloor |B| = n^{2 - o(1)}$ surviving triples restrict $\langle n, n, n \rangle$ directly to $\Delta_\triangle(M)$:
+
+$$
+\begin{gathered}
+\sum_{\substack{u \in B \\ 1 \le i \le n - 2u}} e_{i+2u,\,i}^{(a)} \otimes e_{i,\,i+u}^{(b)} \otimes e_{i+u,\,i+2u}^{(c)} \cong \Delta_\triangle(M) \le \langle n, n, n \rangle, \\[6pt]
+\delta(\triangle)\log_2 M \le 3\log_2 n \implies \delta(\triangle) \le \frac{3}{2} \qquad \bigl(M = n^{2 - o(1)}\bigr).
+\end{gathered}
 $$
 
   Crucially, Behrend's upper bound uses *zero* Euclidean geometry: replacing $3$ by any side-length sum $P$ shows $\delta(\triangle) \le P/2$ holds for every three-point set in *every* spectral space, whether flat or curved.
@@ -264,7 +272,7 @@ $$
   - **Minkowski subadditivity:** $\delta(K_1 + K_2) \le \delta(K_1) + \delta(K_2)$.
   - **Submodularity along translates:** For any step vector $v$, adding successive copies of $[0, v]$ has non-increasing marginal cost, so $f(m) := \delta(K + [0, mv])$ satisfies $f(m) - f(m - 1) \le f(1) - f(0)$.
 
-  Telescoping this marginal bound across $m$ copies of $[0, v]$ immediately upgrades subadditivity into **exact segment additivity** $\delta(K + [0, v]) = \delta(K) + \|v\|_2$. On one side, $f(m) - f(0) \le m(f(1) - f(0))$. On the other, picking any $x_0 \in K$ puts both $x_0$ and $x_0 + mv$ inside $K + [0, mv]$, so inclusion monotonicity yields $f(m) \ge d(x_0, x_0 + mv) = m\|v\|_2$. Dividing by $m \to \infty$ forces $f(1) - f(0) \ge \|v\|_2$, matching Minkowski subadditivity $f(1) - f(0) \le \|v\|_2$:
+  Telescoping submodularity across $m$ copies of $[0, v]$ immediately upgrades subadditivity into **exact segment additivity**, $\delta(K + [0, v]) = \delta(K) + \|v\|_2$. Picking any $x_0 \in K$, the inclusion $\{x_0, x_0 + mv\} \subseteq K + [0, mv]$ yields $f(m) \ge m\|v\|_2$ by inclusion monotonicity, so dividing the resulting two-sided bound on $f(m) - f(0)$ by $m$ and letting $m \to \infty$ pins the increment to $\|v\|_2$ (matching Minkowski subadditivity):
 
 $$
 \begin{aligned}
@@ -305,29 +313,31 @@ $$
 h_{[0, e_1]}(u) = \max(0, u_1), \qquad h_{[0, 1]^2}(u) = \max(0, u_1) + \max(0, u_2).
 $$
 
-Because triangle support functions span a uniformly dense subspace of $C(\mathbb{S}^{D-1})$ ([Schneider, 2014](#ref-schneider-2014)), any $h_K$ is approximated arbitrarily closely by a finite signed combination of triangle support functions. Positive scaling $c\,h_\triangle = h_{c\triangle}$ absorbs each positive coefficient into a rescaled triangle. Grouping positive and negative terms therefore yields $h_K \approx h_{T_1} - h_{T_2}$ for finite Minkowski sums of triangles $T_1, T_2$. Rearranging to $h_{K + T_2} \approx h_{T_1}$ gives $K + T_2 \approx T_1$ in the **Hausdorff distance** $d_H(K_1, K_2) := \|h_{K_1} - h_{K_2}\|_\infty$ on $\mathbb{S}^{D-1}$ (equivalently, the worst-case boundary gap between $K_1$ and $K_2$).
+Because triangle support functions span a uniformly dense subspace of $C(\mathbb{S}^{D-1})$ ([Schneider, 2014](#ref-schneider-2014)), any $h_K$ is approximated arbitrarily closely by a finite signed combination of triangle support functions. Absorbing positive weights via $c\,h_\triangle = h_{c\triangle}$ and grouping signs gives $h_K \approx h_{T_1} - h_{T_2}$ for finite Minkowski sums of triangles $T_1, T_2$. Thus $K + T_2$ approximates $T_1$ in the **Hausdorff distance** $d_H(K_1, K_2) := \|h_{K_1} - h_{K_2}\|_\infty$ on $\mathbb{S}^{D-1}$ (the worst-case boundary gap). Moreover, $\delta$ is **Hausdorff continuous**—by inclusion monotonicity plus $D$ applications of exact segment additivity (one per coordinate interval of length $2\varepsilon$):
 
-We cannot apply $\delta$ directly to $K + T_2 \approx T_1$, because $\delta$ is only *subadditive* on $K + T_2$ and leaves $\delta(K)$ coupled to $T_2$. Symmetrizing via $Z_1 := T_1 + (-T_1)$ and $Z_2 := T_2 + (-T_2)$ turns both into finite Minkowski sums of symmetric hexagons—hence **zonotopes**. Exact segment additivity then yields $\delta(Z_i) = 2W(T_i)$ and $\delta(K + Z_2) = \delta(K) + 2W(T_2)$. Next, note **Hausdorff continuity**: if $d_H(K_1, K_2) \le \varepsilon$, then $K_1 \subseteq K_2 + [-\varepsilon, \varepsilon]^D$. Applying inclusion monotonicity and repeated segment additivity across the $D$ coordinate intervals of length $2\varepsilon$ gives $|\delta(K_1) - \delta(K_2)| \le 2D\varepsilon$. Now add $(-T_1)$ to both sides of $K + T_2 \approx T_1$ to get $K + T_2 + (-T_1) \approx T_1 + (-T_1) = Z_1$. Adding $(-T_2)$ instead gives $K + Z_2 \approx T_1 + (-T_2)$. Combining Hausdorff continuity with subadditivity ($\delta(\pm T_i) \le W(T_i)$) squeezes $\delta(K)$ from both sides:
+$$
+d_H(K_1, K_2) \le \varepsilon \implies K_1 \subseteq K_2 + [-\varepsilon, \varepsilon]^D \implies |\delta(K_1) - \delta(K_2)| \le 2D\varepsilon.
+$$
+
+We cannot apply $\delta$ directly to $K + T_2 \approx T_1$, because $\delta$ is only subadditive on $K + T_2$ and keeps $\delta(K)$ coupled to $T_2$. Symmetrizing $Z_i := T_i + (-T_i)$ ($i = 1, 2$) turns each sum into a zonotope of hexagons where segment additivity is exact. Adding $(-T_1)$ or $(-T_2)$ to both sides of $K + T_2 \approx T_1$, then applying Hausdorff continuity and subadditivity ($\delta(\pm T_i) \le W(T_i)$), squeezes $\delta(K)$ from both sides:
 
 $$
 \begin{aligned}
 2W(T_1) = \delta(Z_1) &\approx \delta\bigl(K + T_2 + (-T_1)\bigr) \le \delta(K) + W(T_2) + W(T_1), \\[6pt]
-\delta(K) + 2W(T_2) = \delta(K + Z_2) &\approx \delta\bigl(T_1 + (-T_2)\bigr) \le W(T_1) + W(T_2).
+\delta(K) + 2W(T_2) = \delta(K + Z_2) &\approx \delta\bigl(T_1 + (-T_2)\bigr) \le W(T_1) + W(T_2), \\[6pt]
+\implies W(T_1) - W(T_2) - o(1) &\le \delta(K) \le W(T_1) - W(T_2) + o(1) \to W(K).
 \end{aligned}
 $$
 
-Subtracting $W(T_1) + W(T_2)$ from the first line and $2W(T_2)$ from the second forces both $\delta(K) \ge W(T_1) - W(T_2) \approx W(K)$ and $\delta(K) \le W(T_1) - W(T_2) \approx W(K)$ in the limit. Every finite subset $S \subset \mathbb{R}^D$ is thus locked to the **forced mean-width law** $\delta(S) = W(S)$ ([OpenAI, 2026a](#ref-openai-2026a)).
+Taking the approximation limit locks every finite subset $S \subset \mathbb{R}^D$ to the **forced mean-width law** $\delta(S) = W(S)$ ([OpenAI, 2026a](#ref-openai-2026a)).
 
-The consequence for the matrix multiplication exponent $\omega$ is immediate: on *any* flat Euclidean triangle of perimeter $P$, substituting $\delta(\triangle) = P/2$ into Section 1's bound on $\langle n, n, n \rangle \le \Delta_\triangle(R)$ gives
+The consequence for the matrix multiplication exponent $\omega$ is immediate: on *any* flat Euclidean triangle of perimeter $P$, substituting $\delta(\triangle) = P/2$ directly into Section 1's ratio bound gives
 
 $$
-\begin{gathered}
-P\log_2 n = H(\langle n, n, n \rangle) \le H(\Delta_\triangle(R)) = \delta(\triangle)\log_2 R \\[6pt]
-\Longrightarrow \qquad \frac{\log_2 R}{\log_2 n} \ge \frac{P}{\delta(\triangle)} = \frac{P}{P/2} = 2,
-\end{gathered}
+\omega \ge \frac{P}{\delta(\triangle)} = \frac{P}{P/2} = 2.
 $$
 
-so $P$ cancels completely and $\omega \ge 2$. Flat Euclidean geometry reproduces the trivial quadratic barrier $\omega \ge 2$ and can **never** beat it, no matter how cleverly we arrange or scale the triangle.
+Perimeter $P$ cancels completely, so flat Euclidean geometry reproduces the trivial quadratic barrier $\omega \ge 2$ and can **never** beat it, no matter how cleverly we arrange or scale the triangle.
 
 ## 4. Why Swapping Vector Norms Cannot Escape $\omega = 2$ ($\mathrm{CAT}(0)$ Rigidity)
 
@@ -353,7 +363,7 @@ In particular, **$\mathrm{CAT}(0)$** means triangles are *no fatter than Euclide
 
 Why can we not escape $\omega = 2$ by switching vector norms on $\mathbb{R}^N$ ($N \ge 2$)? Two theorems slam that door shut:
 
-- **Spectral spaces are $\mathrm{CAT}(0)$**: On any four-point configuration $(A, B, C, D)$, [OpenAI (2026a)](#ref-openai-2026a) proves a shifted crossing decomposition (unpacked in our companion proof deep-dive, [From Crossing Rigidity to CAT(0) Curvature](/notes/cat0-curvature-crossing-rigidity)). It splits two crossing wires into a sum $T_+ + T_-$ routed through opposite auxiliary relays, and their cut-rank exponents obey an exact quadratic sum-of-squares conservation law that lifts to the $\mathrm{CAT}(0)$ comparison inequality. At the algebraic bottleneck, we need the reusable **Log-Sum-Exp lemma**: applying the local summation map $(u, v) \mapsto u + v$ on each leg gives the restriction $T_+ + T_- \le T_+ \oplus T_-$, and monotonicity plus $\oplus$-additivity of $\Phi_S = 2^{H/\delta(S)}$ bounds any two-term sum by twice the larger summand. Taking $\delta(S)\log_2(\cdot)$ converts that factor of $2$ into a constant $+\delta(S)$ overhead:
+- **Spectral spaces are $\mathrm{CAT}(0)$**: On any four-point configuration $(A, B, C, D)$, [OpenAI (2026a)](#ref-openai-2026a) proves a shifted crossing decomposition (unpacked in our companion proof deep-dive, [From Crossing Rigidity to CAT(0) Curvature](/notes/cat0-curvature-crossing-rigidity)). It splits two crossing wires into a sum $T_+ + T_-$ routed through opposite auxiliary relays, and their cut-rank exponents obey an exact quadratic sum-of-squares conservation law that lifts to the $\mathrm{CAT}(0)$ comparison inequality. At the algebraic bottleneck, we need the reusable **Log-Sum-Exp lemma**: the local sum map $(u, v) \mapsto u + v$ on each leg gives $T_+ + T_- \le T_+ \oplus T_-$, so $\Phi_S = 2^{H/\delta(S)}$ monotonicity, $\oplus$-additivity, and taking $\delta(S)\log_2(\cdot)$ yield:
 
 $$
 \begin{aligned}
@@ -374,11 +384,16 @@ $$
 
   In any normed space, setting $z = 0$ with $m = (x + y)/2$ and multiplying by $2$ gives $\|x + y\|^2 + \|x - y\|^2 \le 2\|x\|^2 + 2\|y\|^2$. Substituting $x' = (x + y)/2$ and $y' = (x - y)/2$ forces the reverse inequality as well. This establishes the exact **parallelogram law**, immediately ruling out $L_1$ and every $L_p$ with $p \neq 2$. Concrete witnesses exhibit the resulting "fat" geometry directly:
   - **In $L_p$ ($1 < p < \infty$, $p \neq 2$):** For $p > 2$, taking $z=(0,0)$, $x=(1,1)$, $y=(1,-1)$, $m=(1,0)$ gives $2^{1+2/p} < 4$ (e.g., $2\sqrt{2} < 4$ in $L_4$). For $1 < p < 2$, taking $z=(0,0)$, $x=(1,0)$, $y=(0,1)$, $m=(1/2, 1/2)$ gives $2 < 2^{2/p}$. Both cases violate the midpoint inequality with median chords strictly fatter than their Euclidean comparisons.
-  - **In $L_1$ (Manhattan distance, midpoint-free four-point obstruction):** Applying the squared midpoint inequality to triangles $ABD$ and $CBD$ sharing the midpoint $m$ of $BD$, then combining $2(u^2 + v^2) \ge (u + v)^2$ with the triangle inequality, yields the $\mathrm{CAT}(0)$ quadrilateral inequality (a special case of Reshetnyak's four-point condition; [Bridson and Haefliger, 1999](#ref-bh-1999)). In $L_1$, the unit square $A=(0,0)$, $B=(1,0)$, $C=(1,1)$, $D=(0,1)$ has non-unique geodesics and violates this midpoint-free bound cleanly ($2^2 + 2^2 = 8 > 4$):
+  - **In $L_1$ (Manhattan distance, midpoint-free four-point obstruction):** To bypass $L_1$'s non-unique geodesics, we pass to the midpoint-free **$\mathrm{CAT}(0)$ quadrilateral inequality** (a special case of Reshetnyak's four-point condition; [Bridson and Haefliger, 1999](#ref-bh-1999)). Letting $m$ be the midpoint of $BD$, chaining the triangle inequality $d(A, C) \le d(A, m) + d(C, m)$ with Cauchy–Schwarz $(a + b)^2 \le 2(a^2 + b^2)$, and summing the squared midpoint inequality over triangles $ABD$ and $CBD$ yields:
 
-$$
-d(A, C)^2 + d(B, D)^2 \le d(A, B)^2 + d(B, C)^2 + d(C, D)^2 + d(D, A)^2.
-$$
+    $$
+    \begin{aligned}
+    d(A, C)^2 &\le \bigl(d(A, m) + d(C, m)\bigr)^2 \le 2\bigl(d(A, m)^2 + d(C, m)^2\bigr), \\[6pt]
+    d(A, C)^2 + d(B, D)^2 &\le d(A, B)^2 + d(B, C)^2 + d(C, D)^2 + d(D, A)^2.
+    \end{aligned}
+    $$
+
+    In $L_1$, the unit square $A=(0,0)$, $B=(1,0)$, $C=(1,1)$, $D=(0,1)$ violates this bound immediately: $2^2 + 2^2 = 8 > 1^2 + 1^2 + 1^2 + 1^2 = 4$.
 
 Because **every normed vector space other than $L_2$ fails $\mathrm{CAT}(0)$**, staying inside normed spaces locks us irrevocably to flat space ($\kappa = 0$) and $\omega \ge 2$. Accessing **negative curvature** requires leaving normed spaces altogether for curved or tree-like $\mathrm{CAT}(0)$ spaces—epitomized by the **unit-arm tripod**, a metric tree with three length-$1$ arms meeting at a hub $O$.
 
@@ -393,7 +408,7 @@ Strassen's asymptotic spectrum ([1988](#ref-strassen-1988)), Behrend's 3-AP-free
 
 ## 5. Looking Ahead: Curvature $-\infty$ and the Road to $p$-Adic Geometry
 
-A single unit-arm tripod already shatters the flat $\omega = 2$ barrier. What happens when we push negative curvature all the way to $\kappa = -\infty$—not just on one finite tripod, but on an **infinite regular tree**? Inside the tree, the path metric remains additive along geodesics while every geodesic triangle collapses into a tripod. On its **boundary at infinity**—and for the **$p$-adic norms** parametrized by its vertices—distances obey the *strong triangle inequality*, making them ultrametrics where every side of a triangle is bounded by the larger of the other two. This infinite space is the **Bruhat–Tits tree** ([Bruhat and Tits, 1972](#ref-bt-1972)), the exact geometric home of **$p$-adic valuations** (which measure divisibility by powers of a prime $p$, assigning smaller norm to higher powers of $p$). Unlike Archimedean norms where repeatedly adding $1$ grows without bound, $p$-adic norms are non-Archimedean and stay trapped inside the unit ball. In [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees), we follow this metric thread from Euclidean flats to $p$-adic trees, unlocking the bridge between tensor complexity and modern number theory.
+A single unit-arm tripod already shatters the flat $\omega = 2$ barrier. What happens when we push negative curvature all the way to $\kappa = -\infty$—not just on one finite tripod, but on an **infinite regular tree**? Inside the tree, the path metric remains additive along geodesics while every geodesic triangle collapses into a tripod. On its **boundary at infinity**—and for the **$p$-adic norms** parametrized by its vertices—distances obey the *strong triangle inequality*, making them ultrametrics where every side of a triangle is bounded by the larger of the other two. This infinite space is the **Bruhat–Tits tree** ([Bruhat and Tits, 1972](#ref-bt-1972)), the exact geometric home of **$p$-adic valuations** (which measure divisibility by powers of a prime $p$, assigning smaller norm to higher powers of $p$). Unlike Archimedean norms where repeatedly adding $1$ grows without bound, $p$-adic norms are non-Archimedean: every integer sum $1 + \dots + 1$ stays trapped inside the unit ball ($|n|_p \le 1$). In [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees), we follow this metric thread from Euclidean flats to $p$-adic trees, unlocking the bridge between tensor complexity and modern number theory.
 
 ## References
 
@@ -401,7 +416,7 @@ A single unit-arm tripod already shatters the flat $\omega = 2$ barrier. What ha
 1. <span id="ref-behrend-1946" class="scroll-mt-20"></span>**Behrend (1946).** F. A. Behrend, "On Sets of Integers Which Contain No Three Terms in Arithmetical Progression," *Proc. Natl. Acad. Sci. USA* **32**(12), 331–332 (1946). [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1078964/)
 2. <span id="ref-bt-1972" class="scroll-mt-20"></span>**Bruhat and Tits (1972).** F. Bruhat and J. Tits, "Groupes réductifs sur un corps local," *Publ. Math. IHÉS* **41**, 5–251 (1972). [Numdam](https://www.numdam.org/item/PMIHES_1972__41__5_0/)
 3. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
-4. <span id="ref-strassen-1991" class="scroll-mt-20"></span>**Strassen (1991).** V. Strassen, "Degeneration and Complexity of Bilinear Maps: Some Asymptotic Spectra," *J. Reine Angew. Math.* **413**, 127–180 (1991). [EuDML](https://eudml.org/doc/153294)
+4. <span id="ref-strassen-1991" class="scroll-mt-20"></span>**Strassen (1991).** V. Strassen, "Degeneration and Complexity of Bilinear Maps: Some Asymptotic Spectra," *J. Reine Angew. Math.* **413**, 127–180 (1991). [EuDML](https://eudml.org/doc/153292)
 5. <span id="ref-bh-1999" class="scroll-mt-20"></span>**Bridson and Haefliger (1999).** M. R. Bridson and A. Haefliger, *Metric Spaces of Non-Positive Curvature*, Grundlehren der mathematischen Wissenschaften **319**, Springer (1999).
 6. <span id="ref-schneider-2014" class="scroll-mt-20"></span>**Schneider (2014).** R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory* (2nd ed.), Encyclopedia of Mathematics and Its Applications **151**, Cambridge University Press (2014).
 7. <span id="ref-tao-2016" class="scroll-mt-20"></span>**Tao (2016).** T. Tao, "A Symmetric Formulation of the Croot–Lev–Pach–Ellenberg–Gijswijt Capset Bound," research note (2016). [Blog](https://terrytao.wordpress.com/2016/05/18/a-symmetric-formulation-of-the-croot-lev-pach-ellenberg-gijswijt-capset-bound/)

@@ -17,7 +17,7 @@ In applied mathematics, the singular value decomposition (SVD) spoils us. For ma
 
 - **Total-order collapse**: A matrix $A$ can be obtained from $B$ by two-sided linear maps ($A = P B Q^\top$) if and only if $\operatorname{rank}(A) \le \operatorname{rank}(B)$; any two matrices are comparable.
 - **Topological closedness**: The bounded-rank set $\{M : \operatorname{rank}(M) \le r\}$ is closed (cut out by vanishing $(r+1)\times(r+1)$ minors), so a sequence of rank-$r$ matrices never converges to a matrix of rank $r + 1$.
-- **Axiomatic uniqueness**: Up to invertible basis changes and zero-padding, $\operatorname{rank}$ is the *unique* invariant that is monotone under two-sided maps, additive on block-diagonal sums, multiplicative on Kronecker products, and normalized by $\operatorname{rank}(I_r) = r$.
+- **Axiomatic uniqueness**: On matrices (modulo basis changes and zero-padding), $\operatorname{rank}$ is the *unique* invariant that is monotone under two-sided maps, additive on block-diagonal sums, multiplicative on Kronecker products, and sends $I_r \mapsto r$.
 
 The moment we step from order-$2$ matrices to order-$3$ tensors over a base field $\mathbb{F}$—viewed equivalently as $d_1 \times d_2 \times d_3$ arrays $(T_{ijk})$ or bilinear maps $(x, y) \mapsto z$,
 
@@ -29,9 +29,9 @@ all three miracles break at once. Understanding *how* they break, and how [Volke
 
 ## 1. When the SVD Stops Working: Five Notions of Rank
 
-Why care about $3$-tensor algebra at all? Consider multiplying two $n \times n$ matrices. Schoolbook multiplication takes $n^3$ scalar products—$8$ products for a $2 \times 2$ block. In 1969, [Strassen](#ref-strassen-1969) found a bilinear identity multiplying two $2 \times 2$ matrices with only $7$ scalar products; applied recursively to $2^N \times 2^N$ block matrices, that single saving ($7 < 8$) cuts runtime from $O(n^3)$ to $O(n^{2.8074})$ (exponent $\log_2 7 \approx 2.8074$). Pinning down the true **matrix multiplication exponent** $\omega$—the smallest exponent for which $n \times n$ multiplication costs $O(n^{\omega + \varepsilon})$ operations—is literally a question about the rank and asymptotic powers of a single $3$-tensor.
+Why care about $3$-tensor algebra at all? Consider multiplying two $n \times n$ matrices. Schoolbook multiplication takes $n^3$ scalar products—$8$ products for a $2 \times 2$ block. In 1969, [Strassen](#ref-strassen-1969) found a bilinear identity multiplying two $2 \times 2$ matrices with only $7$ scalar products; applied recursively to $2^N \times 2^N$ block matrices, that single saving ($7 < 8$) cuts runtime from $O(n^3)$ to $O(n^{2.8074})$ (exponent $\log_2 7 \approx 2.8074$). Pinning down the true **matrix multiplication exponent** $\omega$—the smallest exponent for which $n \times n$ multiplication costs $O(n^{\omega + \varepsilon})$ operations for every $\varepsilon > 0$—is literally a question about the rank and asymptotic powers of a single $3$-tensor.
 
-Write $e_i \in \mathbb{F}^r$ for the $i$-th standard basis vector and $e_{ij}$ for the $a \times b$ matrix unit ($1$ in entry $(i,j)$ and $0$ elsewhere). Two benchmark families recur throughout: the *diagonal unit tensor* $\langle r\rangle$ ($r$ independent scalar multiplications) and the *matrix multiplication tensor* $\langle a,b,c\rangle$ (multiplying an $a \times b$ matrix $X$ by a $b \times c$ matrix $Y$). Substituting $\langle a,b,c\rangle$ into the bilinear map above outputs $(XY)^\top$ via cyclic-trace indexing $e_{ki}$, making three-mode cyclic symmetry manifest:
+Write $e_i \in \mathbb{F}^r$ for the $i$-th standard basis vector and $e_{ij}$ for the standard matrix unit of the corresponding shape ($1$ in entry $(i,j)$ and $0$ elsewhere). Two benchmark families recur throughout: the *diagonal unit tensor* $\langle r\rangle$ ($r$ independent scalar multiplications) and the *matrix multiplication tensor* $\langle a,b,c\rangle$ (multiplying an $a \times b$ matrix $X$ by a $b \times c$ matrix $Y$). Substituting $\langle a,b,c\rangle$ into the bilinear map above outputs $(XY)^\top$ via cyclic-trace indexing $e_{ki}$, making three-mode cyclic symmetry manifest:
 
 $$
 \begin{aligned}
@@ -45,18 +45,21 @@ $$
 
 Three algebraic primitives govern how $3$-tensors $S$ and $T$ of shapes $a_1 \times a_2 \times a_3$ and $b_1 \times b_2 \times b_3$ combine and reduce:
 
-- **Direct sum ($S \oplus T$)**: Places $S$ in the leading $(1,1,1)$ corner block, $T$ in the opposite $(2,2,2)$ corner block, and zeros in all six off-diagonal cross-blocks—modeling two independent bilinear tasks run in parallel (for instance, executing $x_1 y_1$ and $x_2 y_2$ side by side):
+- **Direct sum ($S \oplus T$)**: Runs two independent bilinear tasks $S$ and $T$ side by side in disjoint coordinate blocks (so $\langle 1\rangle \oplus \langle 1\rangle = \langle 2\rangle$):
 
   $$
-  \begin{aligned}
+  \begin{gathered}
   \oplus : \mathbb{F}^{a_1 \times a_2 \times a_3} \times \mathbb{F}^{b_1 \times b_2 \times b_3}
-    &\longrightarrow \mathbb{F}^{(a_1+b_1) \times (a_2+b_2) \times (a_3+b_3)}, \\[6pt]
-  \langle 1\rangle \oplus \langle 1\rangle
-    &= e_1^{\otimes 3} + e_2^{\otimes 3} = \langle 2\rangle \in \mathbb{F}^{2 \times 2 \times 2}.
-  \end{aligned}
+    \longrightarrow \mathbb{F}^{(a_1+b_1) \times (a_2+b_2) \times (a_3+b_3)}, \\[6pt]
+  (S \oplus T)_{ijk} := \begin{cases}
+    S_{ijk}, & 1 \le i \le a_1,\; 1 \le j \le a_2,\; 1 \le k \le a_3, \\
+    T_{i-a_1,\, j-a_2,\, k-a_3}, & i > a_1,\; j > a_2,\; k > a_3, \\
+    0, & \text{otherwise.}
+  \end{cases}
+  \end{gathered}
   $$
 
-- **Kronecker product ($S \otimes T$)**: Multiplies entries pairwise to model recursive block nesting (nesting two $4 \times 4 \times 4$ copies of $2 \times 2$ matrix multiplication yields $4 \times 4$ matrix multiplication, while tensoring with $\langle m\rangle$ spawns $m$ independent parallel copies):
+- **Kronecker product ($S \otimes T$)**: Multiplies entries pairwise to model recursive block nesting (illustrated in the identities below):
 
   $$
   \begin{aligned}
@@ -66,7 +69,7 @@ Three algebraic primitives govern how $3$-tensors $S$ and $T$ of shapes $a_1 \ti
   \end{aligned}
   $$
 
-- **Restriction ($S \le T$)**: Holds if three linear maps acting on the three modes—often pictured as the tensor's three *legs*—map $T$ to $S$ (with each output dimension $a_m$ allowed to be larger than, equal to, or smaller than $b_m$), written compactly as $S = (A \otimes B \otimes C)(T)$:
+- **Restriction ($S \le T$)**: Holds if three linear maps (of any matching rectangular shapes) transform $T$ into $S$, written $S = (A \otimes B \otimes C)(T)$:
 
   $$
   \begin{gathered}
@@ -77,7 +80,7 @@ Three algebraic primitives govern how $3$-tensors $S$ and $T$ of shapes $a_1 \ti
 
   This is the order-$3$ analogue of two-sided matrix restriction $M' = A M B^\top$ for order-$2$ matrices $M, M'$ (which guarantees $\operatorname{rank}(M') \le \operatorname{rank}(M)$).
 
-On raw $3$-tensors, restriction $S \le T$ is a **preorder** (reflexive and transitive, where two tensors need not be comparable). Calling two tensors **equivalent** ($S \cong T$) when they mutually restrict ($S \le T$ and $T \le S$)—which coincides precisely with invertible local basis changes and zero-padding—and quotienting by $\cong$ defines the set $\mathcal{T}(\mathbb{F})$ of $3$-tensor equivalence classes over $\mathbb{F}$, equipped with $\oplus$, $\otimes$, and the partial order $\le$. In $\mathcal{T}(\mathbb{F})$, the Kronecker product satisfies the concrete identities
+On raw $3$-tensors, restriction $S \le T$ is a **preorder** (reflexive and transitive, where two tensors need not be comparable). Two tensors are **equivalent** ($S \cong T$) when they mutually restrict ($S \le T$ and $T \le S$), which coincides precisely with invertible local basis changes and zero-padding. Quotienting by $\cong$ defines the set $\mathcal{T}(\mathbb{F})$ of $3$-tensor equivalence classes over $\mathbb{F}$, equipped with $\oplus$, $\otimes$, and the partial order $\le$. In $\mathcal{T}(\mathbb{F})$, the Kronecker product satisfies the concrete identities
 
 $$
 \begin{gathered}
@@ -98,19 +101,28 @@ $$
 
 In other words, $S \le T$ says that a single call to a black box for $T$, wrapped only in free linear preprocessing ($A^\top, B^\top$) on the inputs and free linear postprocessing ($C$) on the output, simulates $S$ with zero additional multiplications. Three concrete instances immediately unlock everything below:
 
-- **Coordinate projection (i)**: dropping unused coordinates via a selector matrix restricts a larger diagonal tensor to a smaller one.
-- **Rank-$r$ decomposition (ii)**: taking the $\ell$-th columns of $A, B, C$ to be $u_\ell, v_\ell, w_\ell$ identifies rank-$r$ decompositions with restrictions from $\langle r\rangle$, so Strassen's $2 \times 2$ algorithm is literally $\langle 2,2,2\rangle \le \langle 7\rangle$.
-- **Folding direct sum (iii)**: summing matching coordinates folds a block-diagonal direct sum $X \oplus Y$ into the ordinary entrywise sum $X + Y$.
+- **Coordinate projection**: Dropping unused coordinates restricts a larger diagonal tensor to a smaller one:
 
-$$
-\begin{aligned}
-\text{(i)} \quad & \langle 1\rangle \le \langle 2\rangle, \\
-  & A = B = C = \begin{pmatrix} 1 & 0 \end{pmatrix} \in \mathbb{F}^{1 \times 2}, \\[6pt]
-\text{(ii)} \quad & T \le \langle r\rangle \iff T = \sum_{\ell=1}^r u_\ell \otimes v_\ell \otimes w_\ell, \\[6pt]
-\text{(iii)} \quad & X + Y \le X \oplus Y, \\
-  & A = B = C = \begin{pmatrix} I & I \end{pmatrix}.
-\end{aligned}
-$$
+  $$
+  \langle 1\rangle \le \langle 2\rangle, \qquad A = B = C = \begin{pmatrix} 1 & 0 \end{pmatrix} \in \mathbb{F}^{1 \times 2}.
+  $$
+
+- **Rank-$r$ decomposition**: Taking columns $u_\ell, v_\ell, w_\ell$ for $A, B, C$ identifies rank-$r$ decompositions with restrictions from $\langle r\rangle$ (so Strassen's $2 \times 2$ algorithm is literally $\langle 2,2,2\rangle \le \langle 7\rangle$):
+
+  $$
+  T \le \langle r\rangle \iff T = \sum_{\ell=1}^r u_\ell \otimes v_\ell \otimes w_\ell.
+  $$
+
+- **Folding direct sums**: For same-shaped $d_1 \times d_2 \times d_3$ tensors $X, Y$, summing matching coordinates folds $X \oplus Y$ into the entrywise sum $X + Y$:
+
+  $$
+  \begin{gathered}
+  X, Y \in \mathbb{F}^{d_1 \times d_2 \times d_3} \implies X + Y \le X \oplus Y, \\[6pt]
+  A = \begin{pmatrix} I_{d_1} & I_{d_1} \end{pmatrix},\quad
+  B = \begin{pmatrix} I_{d_2} & I_{d_2} \end{pmatrix},\quad
+  C = \begin{pmatrix} I_{d_3} & I_{d_3} \end{pmatrix}.
+  \end{gathered}
+  $$
 
 <div class="sidenote">
 
@@ -146,7 +158,7 @@ Once we adopt $\langle r\rangle$ as the order-$3$ lift of $I_r$, measuring any t
   \end{gathered}
   $$
 
-  Over $\mathbb{R}$ or $\mathbb{C}$, dividing by $\varepsilon^h$ exhibits a curve $T(\varepsilon) = T + O(\varepsilon)$ of rank-$\le r$ tensors converging to $T$ as $\varepsilon \to 0$; keeping $\varepsilon^h$ on the right makes the same definition work purely algebraically over finite fields (such as $\mathbb{F}_2$) where no real limit $\varepsilon \to 0$ exists. *Intuition*: for matrices, vanishing minors keep bounded-rank sets closed, so $\underline{\operatorname{R}} = \operatorname{R}$. For $3$-tensors, however, $r$ rank-$1$ terms with $O(\varepsilon^{-h})$ amplitudes can cancel their leading giants and leave behind a higher-rank "derivative" tensor $T$ on the topological *border* of the rank-$\le r$ set, just as a finite difference approaches a tangent vector (see $W$ in Section 2).
+  Here $O(\varepsilon^{h+1})$ denotes a polynomial tensor divisible by $\varepsilon^{h+1}$. Over $\mathbb{R}$ or $\mathbb{C}$, dividing by $\varepsilon^h$ exhibits a curve $T(\varepsilon) = T + O(\varepsilon)$ of rank-$\le r$ tensors converging to $T$ as $\varepsilon \to 0$. Keeping $\varepsilon^h$ on the right makes the same definition purely algebraic, so it applies over finite fields (such as $\mathbb{F}_2$) with no real limit. *Intuition*: vanishing minors keep bounded-rank matrix sets closed, forcing $\underline{\operatorname{R}} = \operatorname{R}$. For $3$-tensors, $r$ rank-$1$ terms with $O(\varepsilon^{-h})$ amplitudes can cancel their leading terms and leave a higher-rank "derivative" tensor $T$ on the topological *border* of the rank-$\le r$ set—just as a finite difference approaches a tangent vector (see $W$ in Section 2).
 
 - **Subrank** $\operatorname{Q}(T)$: the largest number of independent scalar multiplications extractable from a single copy of $T$:
 
@@ -154,11 +166,10 @@ Once we adopt $\langle r\rangle$ as the order-$3$ lift of $I_r$, measuring any t
   \operatorname{Q}(T) := \max\{q : \langle q\rangle \le T\}.
   $$
 
-- **Asymptotic rank** and **asymptotic subrank**: Unlike matrices—where Kronecker powers scale rigidly as $\operatorname{rank}(M^{\otimes N}) = \operatorname{rank}(M)^N$—recursively nesting $3$-tensors into larger block problems (such as $\langle 2,2,2\rangle^{\otimes N} \cong \langle 2^N, 2^N, 2^N\rangle$) can strictly beat single-copy scaling, so the $N$-th-root limit captures the true steady-state per-copy cost and yield. Note that $\operatorname{R}$ is submultiplicative, while $\operatorname{Q}$ is supermultiplicative and bounded per copy by $d_1$: restricting $X$ to $\langle q\rangle = (A \otimes B \otimes C)(X)$ requires the $q \times d_1(X)$ matrix $A$ to have rank $q$, forcing $\operatorname{Q}(X) \le d_1(X)$ and hence $\operatorname{Q}(T^{\otimes N})^{1/N} \le d_1$. **Fekete's lemma** states that every subadditive sequence $a_{m+n} \le a_m + a_n$ obeys the limit–infimum identity below. Applying it to $\log \operatorname{R}(T^{\otimes N})$ and $-\log \operatorname{Q}(T^{\otimes N})$ for $T \neq 0$ guarantees that both limits exist and equal the infimum and supremum:
+- **Asymptotic rank** $\widetilde{\operatorname{R}}(T)$ and **asymptotic subrank** $\widetilde{\operatorname{Q}}(T)$: Unlike matrices—where $\operatorname{rank}(M^{\otimes N}) = \operatorname{rank}(M)^N$—recursively nesting $3$-tensors can strictly beat single-copy scaling, so the $N$-th-root limits capture the true steady-state per-copy cost and yield (for $T \neq 0$, both limits exist by Fekete's lemma):[^fekete]
 
   $$
   \begin{aligned}
-  \lim_{N \to \infty} \frac{a_N}{N} &= \inf_{N \ge 1} \frac{a_N}{N}, \\[6pt]
   \widetilde{\operatorname{R}}(T) &:= \lim_{N \to \infty} \operatorname{R}(T^{\otimes N})^{1/N} \\
     &\phantom{:}= \inf_{N \ge 1} \operatorname{R}(T^{\otimes N})^{1/N}, \\[6pt]
   \widetilde{\operatorname{Q}}(T) &:= \lim_{N \to \infty} \operatorname{Q}(T^{\otimes N})^{1/N} \\
@@ -187,11 +198,11 @@ W &= e_1 \otimes e_0 \otimes e_0 + e_0 \otimes e_1 \otimes e_0 + e_0 \otimes e_0
 \end{aligned}
 $$
 
-All three matrix flattenings of both tensors have rank $2$; from the perspective of SVD, $\langle 2\rangle$ and $W$ are indistinguishable.
+All three matrix flattenings of both tensors have rank $2$—that is, $(\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3) = (2, 2, 2)$—so matrix/flattening rank alone cannot distinguish $\langle 2\rangle$ from $W$ (even though over $\mathbb{C}$ their flattening singular values already differ).
 
 <GhzVsWFigure lang="en" />
 
-Why does $\operatorname{R}(W) = 3$ hold over every field? If $W$ were a sum of two rank-$1$ tensors, its two linearly independent mode-$3$ slices $M_0, M_1$ would span the exact same $2$-dimensional matrix subspace as the two rank-$1$ matrices $u_1 v_1^\top$ and $u_2 v_2^\top$:
+Why does $\operatorname{R}(W) = 3$ hold over every field? Define the two linearly independent mode-$3$ slices $M_0, M_1$ by $(M_k)_{ij} := W_{ijk}$. If $W$ decomposed into two rank-$1$ tensors, those two slices would span the same $2$-dimensional matrix subspace as the two resulting rank-$1$ matrices:
 
 $$
 \begin{aligned}
@@ -209,7 +220,9 @@ M_0 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad M_1 = \begin{pmatrix}
 \end{gathered}
 $$
 
-the determinant vanishes only when $a = 0$, so $M_1$ is up to scaling the *sole* rank-$1$ matrix in the pencil—a contradiction. Meanwhile, $\operatorname{Q}(W) = 1$: if $\langle 2\rangle = (A \otimes B \otimes C)(W)$ held, then because $\langle 2\rangle$ has flattening ranks $(2,2,2)$, the $2 \times 2$ matrices $A, B, C$ would all have full rank $2$—hence be invertible—forcing $W \cong \langle 2\rangle$ and contradicting $\operatorname{R}(W) = 3 > 2 = \operatorname{R}(\langle 2\rangle)$. Let $h_2(p)$ denote binary Shannon entropy (so raising $2$ to $h_2(p)$ counts the effective number of binary outcomes on a bit scale). Combining these exact values with Strassen's asymptotic analysis (Sections 2–4), we see that $W$ separates four invariant levels cleanly:
+the determinant vanishes only when $a = 0$, so $M_1$ is up to scaling the *sole* rank-$1$ matrix in the pencil—a contradiction.
+
+Meanwhile, $\operatorname{Q}(W) = 1$. Indeed, if $\langle 2\rangle = (A \otimes B \otimes C)(W)$ held, then because $\langle 2\rangle$ has flattening ranks $(2,2,2)$, the $2 \times 2$ matrices $A, B, C$ would all have full rank $2$ and hence be invertible—forcing $W \cong \langle 2\rangle$ and contradicting $\operatorname{R}(W) = 3 > 2 = \operatorname{R}(\langle 2\rangle)$. Writing $h_2(p)$ for binary Shannon entropy in bits—so raising $2$ to $h_2(p)$ counts the effective number of equiprobable states—and combining these exact values with Strassen's asymptotic analysis (Sections 2–4), we see that $W$ separates four invariant levels cleanly:
 
 $$
 \begin{aligned}
@@ -221,7 +234,7 @@ $$
 
 <div class="sidenote">
 
-**Conceptual trap: subrank can jump strictly under tensor powers.** On the $4 \times 4 \times 4$ matrix multiplication tensor $\langle 2,2,2\rangle$, all three flattenings have rank $4$, yet $\operatorname{Q}(\langle 2,2,2\rangle) = 2 < 4 = \widetilde{\operatorname{Q}}(\langle 2,2,2\rangle)$ over every field ([Strassen, 1987](#ref-strassen-1987)). Indeed, reaching $4$ on a single copy would force the three linear maps on $\mathbb{F}^4$ to be invertible, implying $\langle 2,2,2\rangle \cong \langle 4\rangle$ and contradicting $\operatorname{R}(\langle 2,2,2\rangle) = 7 \neq 4$ ([Winograd, 1971](#ref-winograd-1971); over $\mathbb{C}$, even its border rank stays $\underline{\operatorname{R}}(\langle 2,2,2\rangle) = 7$, [Landsberg, 2006](#ref-landsberg-2006)). We can also allow degenerations—an $\varepsilon \to 0$ polynomial limiting restriction, just like border rank—and define the *border subrank* $\underline{\operatorname{Q}}(T)$ as the largest $q$ attainable this way. Even then, $\langle 2,2,2\rangle$ reaches only $\underline{\operatorname{Q}}(\langle 2,2,2\rangle) = 3$:
+**Conceptual trap: subrank can jump strictly under tensor powers.** On the $4 \times 4 \times 4$ matrix multiplication tensor $\langle 2,2,2\rangle$, all three flattenings have rank $4$, yet $\operatorname{Q}(\langle 2,2,2\rangle) = 2 < 4 = \widetilde{\operatorname{Q}}(\langle 2,2,2\rangle)$ over every field ([Strassen, 1987](#ref-strassen-1987)). Indeed, reaching $4$ on a single copy would force the three linear maps on $\mathbb{F}^4$ to be invertible, implying $\langle 2,2,2\rangle \cong \langle 4\rangle$ and contradicting $\operatorname{R}(\langle 2,2,2\rangle) = 7 \neq 4$ ([Winograd, 1971](#ref-winograd-1971); over $\mathbb{C}$, even its border rank stays $\underline{\operatorname{R}}(\langle 2,2,2\rangle) = 7$, [Landsberg, 2006](#ref-landsberg-2006)). Allowing degenerations—polynomial limiting restrictions analogous to border rank—defines the *border subrank* $\underline{\operatorname{Q}}(T)$ as the largest $q$ attainable this way. Even then, the three levels remain strictly separated on $\langle 2,2,2\rangle$:
 
 $$
 \begin{gathered}
@@ -250,7 +263,7 @@ $$
 \end{aligned}
 $$
 
-Because flattening rank $\operatorname{R}_1$ is determined by vanishing minors, it is lower semicontinuous under limits and yields the lower bound $\underline{\operatorname{R}}(W) \ge \operatorname{R}_1(W) = 2$. Combining both bounds gives $\underline{\operatorname{R}}(W) = 2 < 3 = \operatorname{R}(W)$, proving that $\{T : \operatorname{R}(T) \le 2\}$ is not topologically closed.
+Conversely, if $\varepsilon^h T_{(1)} + O(\varepsilon^{h+1})$ is a sum of $r$ rank-$1$ matrices over $\mathbb{F}[\varepsilon]$, all its $(r+1)\times(r+1)$ minors vanish identically; reading off the leading $\varepsilon^{(r+1)h}$ coefficient forces every $(r+1)\times(r+1)$ minor of $T_{(1)}$ to vanish too, yielding $\underline{\operatorname{R}}(W) \ge \operatorname{R}_1(W) = 2$ purely algebraically (valid over finite fields as well). Combining both bounds gives $\underline{\operatorname{R}}(W) = 2 < 3 = \operatorname{R}(W)$, proving that $\{T : \operatorname{R}(T) \le 2\}$ is not closed.
 
 At first glance, border rank looks like a numerical-analysis curiosity: taking $\varepsilon \to 0$ divides by $\varepsilon$, which is catastrophic in finite precision. [Bini (1980)](#ref-bini-1980) proved the opposite—asymptotically, border rank costs *nothing* extra in exact arithmetic:
 
@@ -267,10 +280,11 @@ At first glance, border rank looks like a numerical-analysis curiosity: taking $
   \end{gathered}
   $$
 
-  Over tiny finite fields such as $\mathbb{F}_2$, write $P(\varepsilon)$ as the sum of $r^N$ polynomial rank-$1$ terms $\tilde{u}_\ell(\varepsilon) \otimes \tilde{v}_\ell(\varepsilon) \otimes \tilde{w}_\ell(\varepsilon)$ (each factor of degree at most $Nh$) and split every factor by degree. Collecting the $\varepsilon^{Nh}$ coefficient extracts $T^{\otimes N}$ directly as a sum of constant rank-$1$ tensors, with each summand contributing $(Nh+2)(Nh+1)/2$ nonnegative triples $d_1 + d_2 + d_3 = Nh$:
+  Over tiny finite fields such as $\mathbb{F}_2$, expand each factor of $P(\varepsilon)$ by degree (at most $Nh$ per mode) and extract the $\varepsilon^{Nh}$ coefficient directly as a sum of constant rank-$1$ tensors over nonnegative triples $d_1 + d_2 + d_3 = Nh$:
 
   $$
   \begin{aligned}
+  P(\varepsilon) &= \sum_{\ell=1}^{r^N} \tilde{u}_\ell(\varepsilon) \otimes \tilde{v}_\ell(\varepsilon) \otimes \tilde{w}_\ell(\varepsilon), \\[6pt]
   \tilde{u}_\ell(\varepsilon) &= \sum_{d_1=0}^{Nh} \tilde{u}_{\ell,d_1}\varepsilon^{d_1}, \qquad
     \tilde{v}_\ell(\varepsilon) = \sum_{d_2=0}^{Nh} \tilde{v}_{\ell,d_2}\varepsilon^{d_2}, \\
   \tilde{w}_\ell(\varepsilon) &= \sum_{d_3=0}^{Nh} \tilde{w}_{\ell,d_3}\varepsilon^{d_3}, \\[6pt]
@@ -311,17 +325,21 @@ S \le T \implies \underline{\operatorname{R}}(S) \le \underline{\operatorname{R}
 \end{gathered}
 $$
 
-Applying the first two identities expands the $N$-th tensor power of the direct sum into $s^N$ disjoint matrix-multiplication blocks of border rank at most $r^N$: each summand picks one of the $s$ blocks per tensor factor. Let $\Delta_{s-1}$ denote the $(s-1)$-dimensional probability simplex—vectors $q = (q_1, \dots, q_s)$ of $s$ nonnegative probabilities summing to $1$—and write $H(q)$ for Shannon entropy. Group the summands that pick block $i$ exactly $N q_i$ times (with $N q_i \in \mathbb{Z}_{\ge 0}$) into one empirical type class and restrict the sum to that class. This isolates $M$ identical copies of a single rectangular product $\langle A, B, C\rangle$ of volume $L = ABC$, where $M$ is the multinomial count below (evaluated via Stirling's approximation):
+Expanding the $N$-th tensor power produces $s^N$ disjoint matrix-multiplication blocks of border rank at most $r^N$, each choosing one of the $s$ summands per factor. For any rational type $q \in \Delta_{s-1}$ ($N q_i \in \mathbb{Z}_{\ge 0}$), restricting to the empirical type class that picks block $i$ exactly $N q_i$ times isolates $M$ identical copies of $\langle A, B, C\rangle$ (counted via Stirling's approximation with Shannon entropy $H(q)$):
 
 $$
 \begin{aligned}
-H(q) &:= -\sum_{i=1}^s q_i \log_2 q_i, \qquad M = \binom{N}{N q_1,\dots,N q_s} = 2^{N(H(q) - o(1))}, \\[6pt]
+\Delta_{s-1} &:= \left\{q \in \mathbb{R}_{\ge 0}^s : \sum_{i=1}^s q_i = 1\right\}, \qquad
+  H(q) := -\sum_{i=1}^s q_i \log_2 q_i, \\[6pt]
+\left(\bigoplus_{i=1}^s \langle m_i, n_i, p_i\rangle\right)^{\!\otimes N}
+  &\ge \langle A, B, C\rangle^{\oplus M}, \\[6pt]
+M &:= \binom{N}{N q_1,\dots,N q_s} = 2^{N(H(q) - o(1))}, \\[6pt]
 A &:= \prod_{i=1}^s m_i^{N q_i}, \qquad B := \prod_{i=1}^s n_i^{N q_i}, \qquad C := \prod_{i=1}^s p_i^{N q_i}, \\[6pt]
 L &:= ABC = \prod_{i=1}^s (m_i n_i p_i)^{N q_i}.
 \end{aligned}
 $$
 
-Cycling the three modes preserves border rank. Rewriting the $M$-fold direct sum via $\langle M\rangle \otimes X \cong X^{\oplus M}$ and tensoring it with its two cyclic permutations symmetrizes the block into $\langle M^3\rangle \otimes \langle L, L, L\rangle$, with border rank at most $r^{3N}$:
+Cycling the three modes preserves border rank, so tensoring this $M$-fold copy with its two cyclic permutations symmetrizes the rectangular block into a cube of border rank at most $r^{3N}$:
 
 $$
 \begin{gathered}
@@ -421,12 +439,15 @@ T^{\otimes N} \le \langle r\rangle
 \end{aligned}
 $$
 
-By comparing $\langle q\rangle \lesssim T^{\otimes k}$ and $T^{\otimes k} \lesssim \langle r\rangle$ across all integers $q, r, k \ge 1$—whose roots $q^{1/k}$ and $r^{1/k}$ are dense in $\mathbb{R}_{\ge 1}$—we can use the duality theorem of [Strassen (1988)](#ref-strassen-1988) to upgrade weak duality to zero-gap *strong duality*. On the upper side, whenever $\phi(T) \le r^{1/k}$ for every $\phi \in \Delta(\mathcal{T})$, we get $\phi(T^{\otimes k}) \le \phi(\langle r\rangle)$ for every $\phi$, and hence $T^{\otimes k} \lesssim \langle r\rangle$. Writing $T^{\otimes kN} \le \langle r_N r^N\rangle$ then yields $\widetilde{\operatorname{R}}(T) \le r^{1/k}$ directly.
-
-On the lower side, the equality is trivial when $T = 0$ or when some $\phi \in \Delta(\mathcal{T})$ has $\phi(T) = 1$ (since $T \neq 0$ implies $\langle 1\rangle \le T$). Whenever $\phi(T) > 1$ for every $\phi \in \Delta(\mathcal{T})$, Strassen's tensor-power subrank lemma yields a fixed integer $m \ge 1$ with $\langle 2\rangle \le T^{\otimes m}$. For any integer $k$-th root $q^{1/k}$ satisfying $q^{1/k} \le \phi(T)$ for all $\phi \in \Delta(\mathcal{T})$, duality yields $\langle q\rangle \lesssim T^{\otimes k}$—that is, $\langle q^N\rangle \le \langle r_N\rangle \otimes T^{\otimes kN}$ for some $r_N = 2^{o(N)}$. Setting $s_N := \lceil \log_2 r_N\rceil = o(N)$ then absorbs $\langle r_N\rangle$ directly into $m s_N = o(N)$ extra tensor copies of $T$:
+Testing [Strassen's (1988)](#ref-strassen-1988) duality theorem against integer roots $r^{1/k}$ and $q^{1/k}$ (which are dense in $\mathbb{R}_{\ge 1}$) upgrades weak duality to zero-gap *strong duality*. On the upper side, any subexponential slack $r_N = 2^{o(N)}$ vanishes directly under the $kN$-th root. On the lower side, the cases $T = 0$ and spectral minimum $1$ are immediate, since any nonzero $T$ satisfies $\langle 1\rangle \le T$. Otherwise $\phi(T) > 1$ for every $\phi \in \Delta(\mathcal{T})$ (forcing $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3 \ge 2$), so Strassen's tensor-power subrank lemma yields a fixed $m \ge 1$ with $\langle 2\rangle \le T^{\otimes m}$. Setting $s_N := \lceil \log_2 r_N\rceil = o(N)$ then absorbs the slack $\langle r_N\rangle$ into $m s_N = o(N)$ extra tensor copies of $T$:
 
 $$
 \begin{aligned}
+\max_{\phi \in \Delta(\mathcal{T})} \phi(T) \le r^{1/k}
+  &\implies \forall \phi \in \Delta(\mathcal{T}),\;\; \phi(T^{\otimes k}) \le \phi(\langle r\rangle)
+  \implies T^{\otimes k} \lesssim \langle r\rangle \\[6pt]
+  &\implies T^{\otimes kN} \le \langle r_N r^N\rangle
+  \implies \widetilde{\operatorname{R}}(T) \le \lim_{N \to \infty} (r_N r^N)^{1/(kN)} = r^{1/k}, \\[10pt]
 q^{1/k} \le \min_{\phi \in \Delta(\mathcal{T})} \phi(T)
   &\implies \forall \phi \in \Delta(\mathcal{T}),\;\; \phi(\langle q\rangle) \le \phi(T^{\otimes k})
   \implies \langle q\rangle \lesssim T^{\otimes k}, \\[6pt]
@@ -494,7 +515,7 @@ Carrying out these two instantiations produces two complementary families:
   \end{aligned}
   $$
 
-  For a quick check on $\langle 2\rangle = e_{000} + e_{111}$, placing $(1/2, 1/2)$ on its two diagonal entries gives $H(P_m) = 1$ on every axis, so $\zeta^\theta(\langle 2\rangle) = 2$. Universally, $\zeta^\theta$ is monotone and submultiplicative (giving $\widetilde{\operatorname{Q}}(T) \le \zeta^\theta(T)$ for all $T$). Moreover, [Strassen (1991)](#ref-strassen-1991) proved that $\zeta^\theta$ satisfies all four spectrum axioms on **oblique** tensors (closed under $\oplus$ and $\otimes$), placing $\zeta^\theta \in \Delta(\mathcal{T}_{\mathrm{oblique}})$. Here a tensor is oblique if some basis and axis orderings make its nonzero support an antichain under the componentwise product order—no two distinct nonzero coordinates $(i,j,k) \neq (i',j',k')$ satisfy $i \le i',\, j \le j',\, k \le k'$ simultaneously. This class contains all **tight** tensors, whose support lies on one additive hyperplane slice via *injective* integer labelings $\alpha_1(i) + \alpha_2(j) + \alpha_3(k) = 0$. For example, $W$ satisfies $i + j + k - 1 = 0$ on its three entries, and every $\langle a,b,c\rangle$ is tight.
+  For a quick check on $\langle 2\rangle = e_{000} + e_{111}$, taking $g = I$ leaves only two nonzero entries, capping $H(P_m) \le \log_2 2 = 1$ for every $P$ (attained at $(1/2, 1/2)$) and certifying $\zeta^\theta(\langle 2\rangle) \le 2$. Universally, [Strassen (1991)](#ref-strassen-1991) proved that $\zeta^\theta$ is monotone, normalized ($\zeta^\theta(\langle r\rangle) = r$, so no basis change $g \in G$ pushes $\langle 2\rangle$ below $2$), and submultiplicative—giving $\widetilde{\operatorname{Q}}(T) \le \zeta^\theta(T)$ for all $T$. Moreover, $\zeta^\theta$ satisfies all four spectrum axioms on **oblique** tensors (closed under $\oplus$ and $\otimes$), placing $\zeta^\theta \in \Delta(\mathcal{T}_{\mathrm{oblique}})$. Here a tensor is oblique if some basis and axis orderings make its nonzero support an antichain under the componentwise product order—no two distinct nonzero coordinates $(i,j,k) \neq (i',j',k')$ satisfy $i \le i',\, j \le j',\, k \le k'$ simultaneously. This class contains all **tight** tensors, whose support lies on one additive hyperplane slice via *injective* integer labelings $\alpha_1(i) + \alpha_2(j) + \alpha_3(k) = 0$. For example, $W$ satisfies $i + j + k - 1 = 0$ on its three entries, and every $\langle a,b,c\rangle$ is tight.
 
 - **Quantum functional $F^\theta$ ([Christandl, Vrana, and Zuiddam, 2023](#ref-cvz-2023); over $\mathbb{C}$)**: Operationally, $F^\theta(T)$ applies invertible linear maps across all three modes simultaneously to **whiten** $T$ (and its high powers $T^{\otimes n}$) as evenly as possible, scoring how balanced all three flattenings can become at once. Formally, we optimize over unit-norm tensors $v$ ($\|v\|_F = 1$) in the $\operatorname{GL}^3$-orbit closure of $T^{\otimes n}$, where $\operatorname{GL}^3$ acts jointly across all $n$ copies of each mode and the closure absorbs singular projections and $\varepsilon \to 0$ degenerations. Unfolding $v$ along mode $m$ gives $v_{(m)}$ and its normalized mode-$m$ Gram matrix $\rho_m(v)$ below (with $^\dagger$ denoting conjugate transpose), whose eigenvalues are the squared singular values of $v_{(m)}$, scored by eigenvalue Shannon entropy $H(\rho_m(v))$. Notice why the outer optimization flips from an infimum to a supremum: while a sloppy basis inflates coordinate support density, skewing a tensor concentrates its flattening singular values and *lowers* $H(\rho_m(v))$. Taking the supremum therefore seeks maximal three-way whitening, and letting $n \to \infty$ enforces asymptotic Kronecker scaling:
 
@@ -508,7 +529,7 @@ Carrying out these two instantiations produces two complementary families:
   \end{aligned}
   $$
 
-  On $\langle 2\rangle = e_{000} + e_{111}$, already at $n = 1$ the unit state $(e_{000} + e_{111})/\sqrt{2}$ yields $\rho_m = \operatorname{diag}(1/2, 1/2)$ on every mode, giving $F^\theta(\langle 2\rangle) = 2$. Product states $v_1 \otimes v_2$ give trivial supermultiplicativity (ensuring the Fekete limit exists). Deeply, [Christandl, Vrana, and Zuiddam (2023)](#ref-cvz-2023) proved submultiplicativity and $\oplus$-additivity without any obliqueness restriction: every $F^\theta$ is a genuine universal point in $\Delta(\mathcal{T}(\mathbb{C}))$, coinciding with $\zeta^\theta$ on tight tensors like $W$ and $\langle a,b,c\rangle$.
+  On $\langle 2\rangle = e_{000} + e_{111}$, already at $n = 1$ the unit state $(e_{000} + e_{111})/\sqrt{2}$ yields $\rho_m = \operatorname{diag}(1/2, 1/2)$ on every mode—attaining the dimension cap $d_m = 2$ and giving $F^\theta(\langle 2\rangle) = 2$. Product states $v_1 \otimes v_2$ give trivial supermultiplicativity (ensuring the Fekete limit exists). Deeply, [Christandl, Vrana, and Zuiddam (2023)](#ref-cvz-2023) proved submultiplicativity and $\oplus$-additivity without any obliqueness restriction: every $F^\theta$ is a genuine universal point in $\Delta(\mathcal{T}(\mathbb{C}))$, coinciding with $\zeta^\theta$ on tight tensors like $W$ and $\langle a,b,c\rangle$.
 
 <div class="sidenote">
 
@@ -541,7 +562,7 @@ Moreover, [Strassen (1991)](#ref-strassen-1991) established the matching lower b
 
 $$
 \begin{gathered}
-\widetilde{\operatorname{Q}}(T) = \min_{\theta \in \Delta_2} \zeta^\theta(T) \\[6pt]
+\widetilde{\operatorname{Q}}(T) = \min_{\theta \in \Delta_2} \zeta^\theta(T) \qquad (T \text{ tight}) \\[6pt]
 \implies \widetilde{\operatorname{Q}}(W) = 2^{h_2(1/3)}.
 \end{gathered}
 $$
@@ -596,12 +617,13 @@ v = \frac{1}{\sqrt{2}}\, v_S \oplus \frac{1}{\sqrt{2}}\, v_T, \\[6pt]
 \end{gathered}
 $$
 
-Indeed, every unit tensor $v$ in the dense orbit $\operatorname{GL}^3 \cdot (S \oplus T)$ decomposes as $v = v_S + v_T$ (the $\operatorname{GL}^3$-images of the $S$- and $T$-blocks, no longer orthogonal in general). Here $v_S$ has mode-$2$ rank $1$ and mode-$1$ rank $2$, while $v_T$ has mode-$3$ rank $1$ and mode-$1$ rank $2$. Let $P_2 = u_2 u_2^\dagger$ and $P_3 = u_3 u_3^\dagger$ be the rank-$1$ orthogonal projections onto the $1$-dimensional mode-$2$ support of $v_S$ and mode-$3$ support of $v_T$, respectively (below we write $P_2, P_3$ for their lifted actions on the full tensor space).
+Indeed, every unit tensor $v$ in the dense orbit $\operatorname{GL}^3 \cdot (S \oplus T)$ decomposes as $v = \tilde{v}_S + \tilde{v}_T$ (the $\operatorname{GL}^3$-images of the $S$- and $T$-blocks, no longer orthogonal in general). Here $\tilde{v}_S$ has mode-$2$ rank $1$ and mode-$1$ rank $2$, while $\tilde{v}_T$ has mode-$3$ rank $1$ and mode-$1$ rank $2$. Let $P_2 = u_2 u_2^\dagger$ and $P_3 = u_3 u_3^\dagger$ be the rank-$1$ orthogonal projections onto the $1$-dimensional mode-$2$ support of $\tilde{v}_S$ and mode-$3$ support of $\tilde{v}_T$, respectively (below we write $P_2, P_3$ for their lifted actions on the full tensor space).
 
-Because $P_2$ and $P_3$ act on distinct modes, they commute ($P_2 P_3 = P_3 P_2$). Moreover, $(I - P_2)v_S = 0$ and $(I - P_3)v_T = 0$ immediately force $(I - P_2)(I - P_3)v = 0$, which rearranges to $v = (P_2 + P_3 - P_2 P_3)v$. Taking the inner product with $v$ yields the norm identity below. Next, for $m \in \{2, 3\}$, the Rayleigh quotient of $P_m = u_m u_m^\dagger$ on the mode-$m$ unfolding gives $\|P_m v\|_F^2 = u_m^\dagger \rho_m(v)\, u_m \le \lambda_1(\rho_m)$. Finally, $(I - P_2)v = (I - P_2)v_T$ and $(I - P_3)v = (I - P_3)v_S$ each have mode-$1$ rank at most $2$. Writing the approximation residual as $v - (I - P_m)v = P_m v$ and applying the **Eckart–Young theorem** (the squared Frobenius distance from a matrix to any rank-$\le 2$ approximation is at least the tail sum of its remaining squared singular values) with sorted eigenvalues $\lambda_1(\rho_m) \ge \dots \ge \lambda_{d_m}(\rho_m)$ gives
+Because $P_2$ and $P_3$ act on distinct modes, they commute, while $I - P_2$ and $I - P_3$ annihilate $\tilde{v}_S$ and $\tilde{v}_T$ respectively, leaving $(I - P_2)v$ and $(I - P_3)v$ with mode-$1$ rank at most $2$. Ordering each marginal's eigenvalues $\lambda_1(\rho_m) \ge \dots \ge \lambda_{d_m}(\rho_m)$ and combining the Rayleigh quotient on mode $m \in \{2, 3\}$ with the **Eckart–Young theorem** (squared Frobenius distance to any rank-$\le 2$ matrix is at least the tail sum of remaining squared singular values) yields
 
 $$
 \begin{aligned}
+(I - P_2)(I - P_3)v &= 0 \implies v = (P_2 + P_3 - P_2 P_3)v, \\[6pt]
 1 &= \|v\|_F^2 = \langle v, (P_2 + P_3 - P_2 P_3)v\rangle \\
   &= \|P_2 v\|_F^2 + \|P_3 v\|_F^2 - \|P_2 P_3 v\|_F^2
   \le \lambda_1(\rho_2) + \lambda_1(\rho_3), \\[6pt]
@@ -611,22 +633,28 @@ $$
 \end{aligned}
 $$
 
-By continuity, these spectral inequalities extend to the full orbit closure $V(S \oplus T)$. For every $q \in (0, \infty]$, $r_q$ is **Schur-concave** (increasing whenever probability mass is spread more evenly—formally, decreasing under **majorization**, where a sorted probability vector majorizes another if every prefix sum of its largest entries is at least as large). Because modes $2$ and $3$ of $S \oplus T$ are both $3$-dimensional, we have $\lambda_1(\rho_2), \lambda_1(\rho_3) \ge 1/3$. Let $a$ denote the smaller of $\lambda_1(\rho_2)$ and $\lambda_1(\rho_3)$. If $a \ge 1/2$, then the $3$-eigenvalue mode-$2$ and mode-$3$ spectra both majorize $(1/2, 1/4, 1/4)$ while the mode-$1$ spectrum majorizes $(1/4, 1/4, 1/4, 1/4)$, so each $r_q(\rho_m)$ is at most its balanced value. On the remaining range $a \in [1/3, 1/2]$, saturating $\lambda_1(\rho_2) + \lambda_1(\rho_3) = 1$ and $\lambda_3(\rho_1) + \lambda_4(\rho_1) = a$ fixes the leading entries. By Schur-concavity, flattening the remaining mass evenly inside each mode then maximizes every factor simultaneously (valid since $a \ge (1-a)/2$ on $[1/3, 1/2]$). This reduces the maximum of $r_q(\rho_1)\, r_q(\rho_2)\, r_q(\rho_3)$ over all feasible spectra to the $1$-parameter product
+By continuity, these spectral inequalities extend to $V(S \oplus T)$; without loss of generality let $a := \lambda_1(\rho_2) \le \lambda_1(\rho_3)$, noting $a \ge 1/3$ since modes $2$ and $3$ are $3$-dimensional. For every $q \in (0, \infty]$, $r_q$ is **Schur-concave**—decreasing under **majorization** ($\succ$, where every prefix sum of sorted probabilities is at least as large). On $a \in [1/3, 1/2]$, the bounds $\lambda_1(\rho_3) \ge 1 - a$ and $\lambda_3(\rho_1) + \lambda_4(\rho_1) \le a$ imply the three majorizations below (with sorted entries since $a \ge (1-a)/2$), capping $r_q(\rho_1)\, r_q(\rho_2)\, r_q(\rho_3)$ by $g_q(a)$:
 
 $$
 \begin{aligned}
+\lambda(\rho_1) &\succ \left(\tfrac{1-a}{2}, \tfrac{1-a}{2}, \tfrac{a}{2}, \tfrac{a}{2}\right), \\[6pt]
+\lambda(\rho_2) &\succ \left(a, \tfrac{1-a}{2}, \tfrac{1-a}{2}\right), \qquad
+  \lambda(\rho_3) \succ \left(1-a, \tfrac{a}{2}, \tfrac{a}{2}\right), \\[8pt]
+r_q(\rho_1)\, r_q(\rho_2)\, r_q(\rho_3) &\le g_q(a), \\[6pt]
 g_q(a) &:= r_q\!\left(\tfrac{1-a}{2}, \tfrac{1-a}{2}, \tfrac{a}{2}, \tfrac{a}{2}\right)
   r_q\!\left(a, \tfrac{1-a}{2}, \tfrac{1-a}{2}\right) \\
   &\quad \cdot r_q\!\left(1-a, \tfrac{a}{2}, \tfrac{a}{2}\right) \qquad (a \in [1/3, 1/2]).
 \end{aligned}
 $$
 
+If $a \ge 1/2$, then $\lambda(\rho_1) \succ (1/4,1/4,1/4,1/4)$ and $\lambda(\rho_2), \lambda(\rho_3) \succ (1/2,1/4,1/4)$ already cap the product at $g_q(1/2)$.
+
 On $[1/3, 1/2]$, $g_q(a)$ increases monotonically to its right-endpoint maximum at $a = 1/2$ for every $q \in (0, \infty]$:
 
 - **$q = 1$**: $\log_2 g_1(a) = 2 + 3h_2(a)$ rises strictly with the binary entropy $h_2(a)$.
 - **$q \to \infty$**: $g_\infty(a) = 2 / (a(1-a)^2)$ rises because the denominator derivative is $(1-a)(1-3a) \le 0$.
-- **$q \in (0, 1)$**: set $u := a^q$, $v := (1-a)^q$, and $c := 2^{1-q}$. Using $(u + cv)(v + cu) = c(u + v)^2 + (1 - c)^2 uv$, the product of the three power sums becomes $c(u + v)[c(u + v)^2 + (1 - c)^2 uv]$. Because both $u + v$ and $uv$ increase on $[1/3, 1/2]$ and the outer exponent $1/(1-q)$ is positive, $g_q(a)$ increases.
-- **$q \in (1, \infty)$**: setting $s := (1-a)/a \in [1, 2]$ reduces $(d/da)\ln[(u + v)(u + cv)(v + cu)] \le 0$—which makes $g_q(a)$ increase via the negative outer exponent $1/(1-q)$—to the $1$-variable inequality
+- **$q \in (0, 1)$**: set $x := a^q$, $y := (1-a)^q$, and $c := 2^{1-q}$, so $g_q(a) = [c(x+y)(x+cy)(y+cx)]^{1/(1-q)}$. Using $(x + cy)(y + cx) = c(x + y)^2 + (1 - c)^2 xy$, the bracketed product becomes $c(x + y)[c(x + y)^2 + (1 - c)^2 xy]$. Because both $x + y$ and $xy$ increase on $[1/3, 1/2]$ and the outer exponent $1/(1-q)$ is positive, $g_q(a)$ increases.
+- **$q \in (1, \infty)$**: with the same $x, y, c$ and $s := (1-a)/a \in [1, 2]$, the monotonicity condition $(d/da)\ln[(x + y)(x + cy)(y + cx)] \le 0$ (flipped by the negative outer exponent $1/(1-q)$) reduces to the $1$-variable inequality
 
   $$
   \frac{1}{1 + s^q} + \frac{1}{1 + 2(s/2)^q} + \frac{1}{1 + \tfrac12(2s)^q} \le \frac{3}{1 + s} \qquad (s \in [1, 2],\; q > 1).
@@ -651,14 +679,17 @@ Dragging $q$ across the slider exposes the sharp phase transition at $q = 1$:
   r_q(\rho^{\otimes n})^{1/n} = r_q(\rho).
   $$
 
-  Rather, optimizing over the $\operatorname{GL}^3$-orbit closure of $X^{\otimes n}$ changes the game. For *any* tensor $X$ and witness $v \in V(X^{\otimes k})$, let $H_j := H(\rho_j(v))$ and define mode $j$'s **$\delta$-typical eigenspace** of the $m$-fold marginal Gram matrix of $v^{\otimes m}$ as the span of eigenvectors whose eigenvalues $\lambda$ lie in the typical band below. By the law of large numbers, this subspace captures probability mass $1 - o(1)$ as $m \to \infty$. Projecting $v^{\otimes m}$ inside $\overline{\operatorname{GL}^3 \cdot X^{\otimes km}}$ onto all three modes' $\delta$-typical eigenspaces therefore loses only $o(1)$ norm. Renormalizing yields a unit state $w_m \in V(X^{\otimes km})$ whose largest marginal eigenvalue $\lambda_1$ is pushed down to the top of that band, lifting even $r_\infty = 1/\lambda_1$ to the Shannon rate:
+  Rather, optimizing over the $\operatorname{GL}^3$-orbit closure of $X^{\otimes n}$ changes the game. For *any* tensor $X$ and witness $v \in V(X^{\otimes k})$, set $H_j := H(\rho_j(v))$ for each mode $j \in \{1, 2, 3\}$. Let $\Pi_j$ be the orthogonal projection onto the **$\delta$-typical eigenspace** of mode $j$'s $m$-fold Gram matrix below—the span of eigenvectors with eigenvalues $\lambda$ in the typical band, which captures mass $1 - o(1)$ as $m \to \infty$ by the law of large numbers. Applying $\Pi_1 \otimes \Pi_2 \otimes \Pi_3$ inside $\overline{\operatorname{GL}^3 \cdot X^{\otimes km}}$ loses only $o(1)$ norm, while contracting the other two modes ($\Pi_{j'} \otimes \Pi_{j''} \preceq I$) bounds the unnormalized Gram matrix $\rho_j(\tilde{w}_m) := (\tilde{w}_m)_{(j)} (\tilde{w}_m)_{(j)}^\dagger$ in the Loewner (positive-semidefinite) order. Dividing by $\|\tilde{w}_m\|_F^2 = 1 - o(1)$ to renormalize therefore yields $w_m \in V(X^{\otimes km})$ whose largest marginal eigenvalue $\lambda_1$ is capped at the top of the typical band, lifting even $r_\infty = 1/\lambda_1$ to the Shannon rate:
 
   $$
   \begin{aligned}
   \rho_j(v^{\otimes m}) &= \rho_j(v)^{\otimes m}, \qquad
     \lambda \in \bigl[2^{-m(H_j + \delta)},\, 2^{-m(H_j - \delta)}\bigr], \\[6pt]
-  \lambda_1\bigl(\rho_j(w_m)\bigr) &\le (1 + o(1))\, 2^{-m(H_j - \delta)} \\
-    \implies r_q\bigl(\rho_j(w_m)\bigr) \ge r_\infty\bigl(\rho_j(w_m)\bigr) &\ge (1 - o(1))\, 2^{m(H_j - \delta)} \qquad (j \in \{1, 2, 3\}).
+  \tilde{w}_m &:= (\Pi_1 \otimes \Pi_2 \otimes \Pi_3)\, v^{\otimes m}, \qquad
+    w_m := \frac{\tilde{w}_m}{\|\tilde{w}_m\|_F}, \\[6pt]
+  \rho_j(\tilde{w}_m) &\preceq \Pi_j \rho_j(v)^{\otimes m} \Pi_j \qquad (\Pi_{j'} \otimes \Pi_{j''} \preceq I), \\[6pt]
+  \lambda_1\bigl(\rho_j(w_m)\bigr) &\le (1 + o(1))\, 2^{-m(H_j - \delta)}, \\[6pt]
+  r_q\bigl(\rho_j(w_m)\bigr) &\ge r_\infty\bigl(\rho_j(w_m)\bigr) \ge (1 - o(1))\, 2^{m(H_j - \delta)}.
   \end{aligned}
   $$
 
@@ -666,12 +697,12 @@ Dragging $q$ across the slider exposes the sharp phase transition at $q = 1$:
 
   $$
   \begin{gathered}
-  M = \binom{n}{n/2} = 2^{n - o(n)}, \\
+  (S \oplus T)^{\otimes n} \ge \bigl(S^{\otimes n/2} \otimes T^{\otimes n/2}\bigr)^{\oplus M}, \qquad
+    M = \binom{n}{n/2} = 2^{n - o(n)}, \\[6pt]
   M \cdot 2^n = 2^{2n - o(n)}, \qquad
     M \cdot 2^{n/2} = 2^{\frac{3}{2}n - o(n)}, \\[6pt]
   \bigl(2^{2n - o(n)} \cdot 2^{\frac{3}{2}n - o(n)} \cdot 2^{\frac{3}{2}n - o(n)}\bigr)^{1/(3n)}
     = 2^{5/3 - o(1)} \to 2^{5/3}, \\[6pt]
-  \widetilde{\Phi}_q(S \oplus T) = \lim_{n \to \infty} \Phi_q\!\bigl((S \oplus T)^{\otimes n}\bigr)^{1/n}, \\
   2^{5/3} \le \widetilde{\Phi}_q(S \oplus T)
     \le F^{(1/3,1/3,1/3)}(S \oplus T) = 2^{5/3}.
   \end{gathered}
@@ -722,6 +753,8 @@ $$
 $$
 
 Because $F^\theta$ reads only individual *marginal* entropies, the base-$n$ logarithmic valuations of those three wires are forced to sum to $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$, fixing $\log_2 F^\theta(\langle n,n,n\rangle) = 2\log_2 n$. For every $\theta$, $F^\theta$ thus remains blind to genuine tripartite metric coupling among the three modes. In [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0), we step outside marginal entropies altogether by building spectral functionals for *placed tensors*—tensors whose modes sit at points in a metric space ([OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)). They arise directly from *Euclidean Gaussian mean width* (average width of a point cloud along random Gaussian directions) and *negatively curved $\mathrm{CAT}(0)$ metric-space geometry* (spaces whose triangles are no fatter than Euclidean ones), operating over arbitrary fields to open a geometric route beyond the $\omega \ge 2$ barrier.
+
+[^fekete]: **Fekete's lemma** states that for any subadditive sequence $a_{m+n} \le a_m + a_n$, the ratio $a_N / N$ converges as $N \to \infty$ to its infimum over $N \ge 1$. On tensors, Kronecker products satisfy $\operatorname{R}(X \otimes Y) \le \operatorname{R}(X)\operatorname{R}(Y)$ and $\operatorname{Q}(X \otimes Y) \ge \operatorname{Q}(X)\operatorname{Q}(Y)$. Moreover, for any nonzero $X$, $\langle 1\rangle \le X$ gives $\operatorname{Q}(X) \ge 1$, while any restriction $\langle q\rangle = (A \otimes B \otimes C)(X)$ satisfies $\langle q\rangle_{(1)} = A X_{(1)} (B \otimes C)^\top$, forcing $q = \operatorname{rank}(\langle q\rangle_{(1)}) \le \operatorname{rank}(A) \le d_1(X)$ and thus $1 \le \operatorname{Q}(X) \le d_1(X)$. Applying Fekete's lemma to $a_N := \log \operatorname{R}(T^{\otimes N})$ and $b_N := -\log \operatorname{Q}(T^{\otimes N})$ (which satisfies $b_N / N \ge -\log d_1(T)$) guarantees both finite limits and their infimum/supremum identities.
 
 [^ghz-w]: Both names originate in quantum information theory, where a $2 \times 2 \times 2$ complex $3$-tensor represents a three-qubit pure state. **GHZ** honors Daniel Greenberger, Michael Horne, and Anton Zeilinger (1989), *Going Beyond Bell's Theorem* ([arXiv:0712.0921](https://arxiv.org/abs/0712.0921)), who introduced $\mathrm{GHZ} = (1/\sqrt{2})(|000\rangle + |111\rangle)$ to exhibit non-statistical violations of local realism. **$W$** is named after Wolfgang Dür—first author of Dür, Vidal, and Cirac (2000), *Three qubits can be entangled in two inequivalent ways*, Phys. Rev. A **62**, 062314 ([arXiv](https://arxiv.org/abs/quant-ph/0005115)), who proved that genuine three-qubit entanglement splits into two inequivalent stochastic local operations and classical communication (SLOCC) classes represented by $\mathrm{GHZ}$ and $W = (1/\sqrt{3})(|100\rangle + |010\rangle + |001\rangle)$.
 

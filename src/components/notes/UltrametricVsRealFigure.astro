@@ -26,13 +26,13 @@ const kRealTri = k('|x + y|_\\infty \\le |x|_\\infty + |y|_\\infty');
 const kReal24 = k('|24|_\\infty = 24');
 
 const kPadicNorm = k('|\\cdot|_2');
-const kZLe1 = k('\\mathbb{Z}\\;(\\le 1)');
-const k2Z = k('2\\mathbb{Z}');
-const k1p2Z = k('1+2\\mathbb{Z}');
+const kZLe1 = k('\\mathbb{Z}_2\\;(\\le 1)');
+const k2Z = k('2\\mathbb{Z}_2');
+const k1p2Z = k('1+2\\mathbb{Z}_2');
 const kOddSeq = k('1, 3, 5\\dots');
-const k4Z = k('4\\mathbb{Z}');
+const k4Z = k('4\\mathbb{Z}_2');
 const kSibSeq = k('2, 6\\dots');
-const k8Z = k('8\\mathbb{Z}');
+const k8Z = k('8\\mathbb{Z}_2');
 const kPadicTri = k('|x + y|_2 \\le \\max(|x|_2,\\, |y|_2)');
 const kPadic24 = k('24 = 11000_2 \\implies |24|_2 = \\tfrac{1}{8}');
 
@@ -129,17 +129,17 @@ const hatchId = `uvr-hatch-${lang}`;
 
       <div class="uvr-stage w-full max-w-[360px] mx-auto" style="aspect-ratio: 360 / 262;">
         <svg viewBox="0 0 360 262" class="w-full h-auto block" role="img" aria-label={isZh ? '2-adic 逐层嵌套与完全分离的圆形超度量球' : 'Circular nested and disjoint 2-adic ultrametric disks'}>
-          <!-- Outer disk Z (<= 1) -->
+          <!-- Outer disk Z_2 (<= 1) -->
           <circle cx="180" cy="131" r="128" class="disk-outer" />
-          <!-- Level 1: Even 2Z (<= 1/2) & disjoint Odd 1+2Z (= 1) -->
+          <!-- Level 1: Even 2Z_2 (<= 1/2) & disjoint Odd 1+2Z_2 (= 1) -->
           <circle cx="140" cy="139" r="78" class="disk-teal-1" />
           <circle cx="263" cy="122" r="35.5" class="disk-odd" />
           <!-- Disjoint gap cue -->
           <line x1="224" y1="152" x2="236" y2="182" class="gap-cue" />
-          <!-- Level 2 inside 2Z: 4Z (<= 1/4) & sibling 2+4Z -->
+          <!-- Level 2 inside 2Z_2: 4Z_2 (<= 1/4) & sibling 2+4Z_2 -->
           <circle cx="119" cy="149" r="46.5" class="disk-teal-2" />
           <circle cx="189" cy="126.5" r="19" class="disk-sibling" />
-          <!-- Level 3 inside 4Z: 8Z (<= 1/8) containing 0 and 24 -->
+          <!-- Level 3 inside 4Z_2: 8Z_2 (<= 1/8) containing 0 and 24 -->
           <circle cx="119" cy="158" r="29" class="disk-teal-3" />
           <line x1="115.1" y1="164" x2="122.9" y2="164" class="link-teal" />
           <circle cx="107.5" cy="164" r="7.6" class="node-zero" />
@@ -150,7 +150,7 @@ const hatchId = `uvr-hatch-${lang}`;
           <span class="uvr-lbl uvr-c uvr-xs text-teal font-semibold" style={pos(140, 81.5, 360, 262)}>
             <span set:html={k2Z} />{isZh ? <span>（偶）</span> : <span class="ml-[0.2em]">(even)</span>}
           </span>
-          <span class="uvr-lbl uvr-c uvr-xs text-[var(--ink)] font-semibold" style={pos(263, 111.5, 360, 262)} set:html={k1p2Z} />
+          <span class="uvr-lbl uvr-c uvr-2xs text-[var(--ink)] font-semibold" style={pos(263, 111.5, 360, 262)} set:html={k1p2Z} />
           <span class="uvr-lbl uvr-c uvr-2xs text-[var(--ink-muted)]" style={pos(263, 129, 360, 262)}>
             {isZh ? <><span>奇：</span><span set:html={kOddSeq} /></> : <span set:html={kOddSeq} />}
           </span>
