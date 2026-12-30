@@ -43,20 +43,20 @@ const hatchId = `uvr-hatch-${lang}`;
       <svg viewBox="0 0 340 216" class="w-full max-w-[360px] mx-auto h-auto block" role="img" aria-label={isZh ? '实数轴上彼此部分重叠的两个闭球' : 'Two overlapping balls with a highlighted overlap lens on the real line'}>
         <defs>
           <clipPath id={clipId}>
-            <circle cx="132" cy="108" r="56" />
+            <circle cx="142" cy="108" r="56" />
           </clipPath>
           <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" class="lens-hatch" />
           </pattern>
         </defs>
 
-        <!-- Two Crimson Archimedean balls -->
-        <circle cx="132" cy="108" r="56" class="ring-crimson" />
-        <circle cx="208" cy="108" r="56" class="ring-crimson" />
+        <!-- Two Crimson Archimedean balls (centers 0 and 1 at distance 56 = r) -->
+        <circle cx="142" cy="108" r="56" class="ring-crimson" />
+        <circle cx="198" cy="108" r="56" class="ring-crimson" />
 
         <!-- Exact intersection lens B1 ∩ B2 -->
-        <circle cx="208" cy="108" r="56" clip-path={`url(#${clipId})`} class="lens-fill" />
-        <circle cx="208" cy="108" r="56" clip-path={`url(#${clipId})`} fill={`url(#${hatchId})`} />
+        <circle cx="198" cy="108" r="56" clip-path={`url(#${clipId})`} class="lens-fill" />
+        <circle cx="198" cy="108" r="56" clip-path={`url(#${clipId})`} fill={`url(#${hatchId})`} />
 
         <!-- Top callout pointing straight into the overlap lens -->
         <text x="170" y="18" text-anchor="middle" class="svg-callout-crimson">
@@ -66,16 +66,16 @@ const hatchId = `uvr-hatch-${lang}`;
         <polygon points="170,84 166,76 174,76" fill="var(--g-crimson)" />
 
         <!-- Ball labels outside the lens -->
-        <text x="94" y="42" text-anchor="middle" class="svg-mono-crimson">B(0, 1)</text>
-        <text x="246" y="42" text-anchor="middle" class="svg-mono-crimson">B(1, 1)</text>
+        <text x="102" y="41" text-anchor="middle" class="svg-mono-crimson">B(0, 1)</text>
+        <text x="238" y="41" text-anchor="middle" class="svg-mono-crimson">B(1, 1)</text>
 
         <!-- Real line axis and center markers -->
         <line x1="22" y1="108" x2="318" y2="108" class="axis-line" />
         <polygon points="318,108 310,104 310,112" fill="var(--ink-muted)" />
-        <circle cx="132" cy="108" r="4" fill="var(--g-crimson)" />
-        <circle cx="208" cy="108" r="4" fill="var(--g-crimson)" />
-        <text x="132" y="128" text-anchor="middle" class="svg-mono-strong">0</text>
-        <text x="208" y="128" text-anchor="middle" class="svg-mono-strong">1</text>
+        <circle cx="142" cy="108" r="4" fill="var(--g-crimson)" />
+        <circle cx="198" cy="108" r="4" fill="var(--g-crimson)" />
+        <text x="133" y="127" text-anchor="end" class="svg-mono-strong">0</text>
+        <text x="207" y="127" text-anchor="start" class="svg-mono-strong">1</text>
 
         <text x="170" y="194" text-anchor="middle" class="svg-sub">
           {isZh ? '闭球彼此咬合，存在闭环' : 'Balls interlock — cycles allowed'}
@@ -105,45 +105,45 @@ const hatchId = `uvr-hatch-${lang}`;
         <span class="rounded px-2 py-0.5 text-[0.78rem] font-semibold badge-teal" set:html={kPadicNorm} />
       </div>
 
-      <svg viewBox="0 0 340 216" class="w-full max-w-[360px] mx-auto h-auto block" role="img" aria-label={isZh ? '2-adic 同心嵌套与完全分离的圆形超度量球' : 'Circular nested and disjoint 2-adic ultrametric disks'}>
+      <svg viewBox="0 0 340 216" class="w-full max-w-[360px] mx-auto h-auto block" role="img" aria-label={isZh ? '2-adic 逐层嵌套与完全分离的圆形超度量球' : 'Circular nested and disjoint 2-adic ultrametric disks'}>
         <!-- Outer disk Z (<= 1) -->
-        <circle cx="170" cy="108" r="102" class="disk-outer" />
+        <circle cx="170" cy="108" r="105.5" class="disk-outer" />
         <text x="170" y="26" text-anchor="middle" class="svg-mono">ℤ (≤ 1)</text>
 
         <!-- Level 1: Even 2Z (<= 1/2) & disjoint Odd 1+2Z (= 1) -->
-        <circle cx="134" cy="119" r="62" class="disk-teal-1" />
-        <text x="134" y="78" text-anchor="middle" class="svg-mono-teal-even">
+        <circle cx="138" cy="113.5" r="65" class="disk-teal-1" />
+        <text x="138" y="72.5" text-anchor="middle" class="svg-mono-teal-even">
           {isZh ? '2ℤ (偶)' : '2ℤ (even)'}
         </text>
 
-        <circle cx="236" cy="119" r="31" class="disk-odd" />
-        <text x="236" y="113" text-anchor="middle" class="svg-mono-strong">1+2ℤ</text>
-        <text x="236" y="127" text-anchor="middle" class="svg-sub-odd">
+        <circle cx="239" cy="113.5" r="27.5" class="disk-odd" />
+        <text x="239" y="110.5" text-anchor="middle" class="svg-mono-strong">1+2ℤ</text>
+        <text x="239" y="122" text-anchor="middle" class="svg-sub-odd">
           {isZh ? '奇: 1,3,5…' : '1, 3, 5…'}
         </text>
 
         <!-- Disjoint gap cue -->
-        <line x1="200" y1="138" x2="213" y2="157" class="gap-cue" />
-        <text x="218" y="169" text-anchor="middle" class="svg-sub-sm">
+        <line x1="208" y1="134" x2="215.5" y2="160" class="gap-cue" />
+        <text x="218" y="174" text-anchor="middle" class="svg-sub-sm">
           {isZh ? '完全分离' : 'disjoint'}
         </text>
 
         <!-- Level 2 inside 2Z: 4Z (<= 1/4) & sibling 2+4Z -->
-        <circle cx="120" cy="134" r="39" class="disk-teal-2" />
-        <text x="120" y="111.5" text-anchor="middle" class="svg-mono-teal">4ℤ</text>
+        <circle cx="119.2" cy="122.2" r="36" class="disk-teal-2" />
+        <text x="119.2" y="101.8" text-anchor="middle" class="svg-mono-teal">4ℤ</text>
 
-        <circle cx="171" cy="103" r="16.5" class="disk-sibling" />
-        <text x="171" y="106.5" text-anchor="middle" class="svg-tiny">2,6…</text>
+        <circle cx="177.9" cy="107.9" r="16.5" class="disk-sibling" />
+        <text x="177.9" y="110.4" text-anchor="middle" class="svg-tiny">2,6…</text>
 
         <!-- Level 3 inside 4Z: 8Z (<= 1/8) containing 0 and 24 -->
-        <circle cx="120" cy="144.5" r="24.5" class="disk-teal-3" />
-        <text x="120" y="134" text-anchor="middle" class="svg-mono-teal-sm">8ℤ</text>
+        <circle cx="119.2" cy="130.2" r="21.5" class="disk-teal-3" />
+        <text x="119.2" y="122.8" text-anchor="middle" class="svg-mono-teal-sm">8ℤ</text>
 
-        <line x1="117.5" y1="150" x2="122.5" y2="150" class="link-teal" />
-        <circle cx="110.5" cy="150" r="7.0" class="node-zero" />
-        <text x="110.5" y="153.2" text-anchor="middle" class="svg-node-ink">0</text>
-        <circle cx="129.5" cy="150" r="7.0" fill="var(--g-teal)" />
-        <text x="129.5" y="153.2" text-anchor="middle" class="svg-node-inv">24</text>
+        <line x1="117.0" y1="136.2" x2="121.4" y2="136.2" class="link-teal" />
+        <circle cx="111.2" cy="136.2" r="5.8" class="node-zero" />
+        <text x="111.2" y="138.7" text-anchor="middle" class="svg-node-ink">0</text>
+        <circle cx="127.2" cy="136.2" r="5.8" fill="var(--g-teal)" />
+        <text x="127.2" y="138.7" text-anchor="middle" class="svg-node-inv">24</text>
       </svg>
 
       <div class="rounded bg-[var(--surface)] px-2.5 py-2 text-center text-[0.84rem] overflow-x-auto" set:html={kPadicTri} />
@@ -189,7 +189,7 @@ const hatchId = `uvr-hatch-${lang}`;
 
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
-      <>上：阿基米德实数轴上彼此部分重叠的闭球与 <span set:html={kTwo} />-adic 超度量同心嵌套、完全分离的圆形球对比。下：<span set:html={kFactor24} /> 上乘积公式的比特守恒分解。</>
+      <>上：阿基米德实数轴上彼此部分重叠的闭球与 <span set:html={kTwo} />-adic 超度量逐层嵌套、完全分离的圆形球对比。下：<span set:html={kFactor24} /> 上乘积公式的比特守恒分解。</>
     ) : (
       <>Top: overlapping Archimedean balls on <span set:html={kR} /> versus circular nested, disjoint <span set:html={kTwo} />-adic balls on <span set:html={kQ2} />. Bottom: the bit-conservation identity of the Product Formula on <span set:html={kFactor24} />.</>
     )}
@@ -216,7 +216,7 @@ const hatchId = `uvr-hatch-${lang}`;
   .disk-sibling { fill: var(--bg); stroke: color-mix(in srgb, var(--g-teal) 55%, var(--border-strong)); stroke-width: 1.1; stroke-dasharray: 3 2; }
   .gap-cue { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.75; }
   .link-teal { stroke: var(--g-teal); stroke-width: 1.2; stroke-dasharray: 2.5 2; }
-  .node-zero { fill: var(--bg); stroke: var(--g-teal); stroke-width: 1.5; }
+  .node-zero { fill: var(--bg); stroke: var(--g-teal); stroke-width: 1.3; }
   .bar-align { stroke: var(--border-strong); stroke-width: 1.1; stroke-dasharray: 2.5 2; }
   .bar-crimson { fill: color-mix(in srgb, var(--g-crimson) 13%, transparent); stroke: var(--g-crimson); stroke-width: 1.4; }
   .bar-teal { fill: color-mix(in srgb, var(--g-teal) 14%, transparent); stroke: var(--g-teal); stroke-width: 1.4; }
@@ -228,13 +228,13 @@ const hatchId = `uvr-hatch-${lang}`;
   .svg-mono { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-muted); }
   .svg-mono-strong { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--ink); }
   .svg-mono-crimson { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--g-crimson); }
-  .svg-mono-teal { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--g-teal); }
+  .svg-mono-teal { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: var(--g-teal); }
   .svg-mono-teal-even { font-family: var(--font-mono); font-size: 10px; font-weight: 600; fill: var(--g-teal); }
-  .svg-mono-teal-sm { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; fill: var(--g-teal); }
-  .svg-tiny { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-muted); }
+  .svg-mono-teal-sm { font-family: var(--font-mono); font-size: 9px; font-weight: 700; fill: var(--g-teal); }
+  .svg-tiny { font-family: var(--font-mono); font-size: 8.5px; fill: var(--ink-muted); }
   .svg-sub { font-family: var(--font-sans); font-size: 11px; fill: var(--ink-muted); }
   .svg-sub-sm { font-family: var(--font-sans); font-size: 9.5px; fill: var(--ink-muted); }
-  .svg-sub-odd { font-family: var(--font-sans); font-size: 9px; fill: var(--ink-muted); }
-  .svg-node-ink { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; fill: var(--ink); }
-  .svg-node-inv { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; fill: var(--bg); }
+  .svg-sub-odd { font-family: var(--font-sans); font-size: 8.5px; fill: var(--ink-muted); }
+  .svg-node-ink { font-family: var(--font-mono); font-size: 7.5px; font-weight: 700; fill: var(--ink); }
+  .svg-node-inv { font-family: var(--font-mono); font-size: 7.5px; font-weight: 700; fill: var(--bg); }
 </style>

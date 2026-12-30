@@ -24,7 +24,6 @@ const kAlphaBeta = k('\\alpha = \\log_2(1 + 3\\epsilon),\\quad \\beta = \\frac{b
 
 const kIneq = k('\\sum_{p} \\mathbb{E}_{\\lambda, p}\\!\\bigl[H(T) - P_\\lambda(T)\\bigr] \\;\\le\\; \\lambda\\, h_\\infty(T)');
 const kRhs = k('\\lambda\\, h_\\infty(T)');
-const kHeight = k('h_\\infty(T) = \\frac{1}{[K:\\mathbb{Q}]}\\sum_{\\sigma: K \\hookrightarrow \\mathbb{C}} \\ln\\|\\sigma T\\|_F');
 const kSha = k('\\mathrm{Sha}');
 const kCat0 = k('\\mathrm{CAT}(0)');
 const kCatNeg = k('\\mathrm{CAT}(-\\infty)');
@@ -44,7 +43,7 @@ const gFadeId = `adl-g-fade-${lang}`;
       </div>
 
       <div class="w-full overflow-x-auto">
-        <svg viewBox="0 0 640 124" class="w-full min-w-[500px] h-auto block" role="img" aria-label={isZh ? '从高位到低位单调排列的双误差比特带' : 'Monotonically ordered two-error binary bit strip'}>
+        <svg viewBox="0 0 640 120" class="w-full min-w-[500px] h-auto block" role="img" aria-label={isZh ? '带 2^q 同余壁与归一化凸权重预算 θ + β + α = 1 的双误差比特带' : 'Two-error bit strip with 2^q congruence wall and normalized convex weight budget θ + β + α = 1'}>
           <defs>
             <linearGradient id={gFadeId} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="var(--g-teal)" stop-opacity="0.02" />
@@ -53,9 +52,11 @@ const gFadeId = `adl-g-fade-${lang}`;
             </linearGradient>
           </defs>
 
-          <!-- Top meta row: MSB, total bit-fraction bracket, LSB -->
+          <!-- Top meta row: MSB, normalized convex weight budget bracket, LSB -->
           <text x="12" y="14" text-anchor="start" class="meta-lbl">MSB ◀</text>
-          <text x="402" y="13" text-anchor="middle" class="meta-lbl">θ + β + α = 1</text>
+          <text x="402" y="13" text-anchor="middle" class="meta-lbl">
+            {isZh ? '归一化凸权重预算：θ + β + α = 1' : 'Normalized convex weight budget: θ + β + α = 1'}
+          </text>
           <path d="M 178 28 L 178 23 L 626 23 L 626 28" fill="none" class="bracket-line" />
           <text x="628" y="14" text-anchor="end" class="meta-lbl">▶ LSB</text>
 
@@ -71,41 +72,36 @@ const gFadeId = `adl-g-fade-${lang}`;
           </text>
 
           <!-- Crisp dashed 2^q congruence wall -->
-          <line x1="174" y1="28" x2="174" y2="92" class="wall-teal" />
+          <line x1="174" y1="28" x2="174" y2="90" class="wall-teal" />
 
           <!-- Segment 2: Protected Core theta (Accent) -->
           <rect x="178" y="34" width="196" height="40" rx="5" class="band-accent" />
           <text x="276" y="51" text-anchor="middle" class="band-lbl-accent">
-            {isZh ? '受保护干净核心 θ' : 'Protected Core θ'}
+            {isZh ? '受保护核心 θ' : 'Protected Core θ'}
           </text>
-          <text x="276" y="66" text-anchor="middle" class="band-sub-accent">
-            {isZh ? '未被污染的中间比特带' : 'clean middle bit band'}
-          </text>
+          <text x="276" y="66" text-anchor="middle" class="band-sub-accent">θ = 1 − α − β</text>
 
-          <!-- Segment 3: Denominator bits beta (Neutral) -->
+          <!-- Segment 3: Denominator share beta (Neutral) -->
           <rect x="378" y="34" width="116" height="40" rx="5" class="band-muted" />
           <text x="436" y="51" text-anchor="middle" class="band-lbl-muted">
-            {isZh ? '分母位深 (β)' : 'Denom. (β)'}
+            {isZh ? '分母预算 β' : 'Denom. share β'}
           </text>
-          <text x="436" y="66" text-anchor="middle" class="band-sub-muted">b / (b + q)</text>
+          <text x="436" y="66" text-anchor="middle" class="band-sub-muted">β = b / (b + q)</text>
 
-          <!-- Segment 4: Low-bit Real L2 Noise L (Crimson) -->
+          <!-- Segment 4: Low-bit Real L2 Noise share alpha (Crimson) -->
           <rect x="498" y="34" width="130" height="40" rx="5" class="band-crimson" />
           <text x="563" y="51" text-anchor="middle" class="band-lbl-crimson">
-            {isZh ? <>低位实噪声 L (α)</> : <>Real L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> L (α)</tspan></>}
+            {isZh ? '实噪声预算 α' : <>Real L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> share α</tspan></>}
           </text>
           <text x="563" y="66" text-anchor="middle" class="band-sub-crimson">
-            {isZh ? '相对误差 ε' : 'rel. error ε'}
+            α = log<tspan dy="2" font-size="8">2</tspan><tspan dy="-2">(1 + 3ε)</tspan>
           </text>
 
-          <!-- Clean boundary ticks ONLY on the tick row -->
-          <text x="174" y="110" text-anchor="middle" class="tick-lbl-teal">2<tspan dy="-4" font-size="9">q</tspan></text>
-
-          <line x1="376" y1="78" x2="376" y2="92" class="tick" />
-          <text x="376" y="110" text-anchor="middle" class="tick-lbl">2<tspan dy="-4" font-size="9">0</tspan></text>
-
-          <line x1="496" y1="78" x2="496" y2="92" class="tick" />
-          <text x="496" y="110" text-anchor="middle" class="tick-lbl">2<tspan dy="-4" font-size="9">−b</tspan></text>
+          <!-- Congruence wall cue + unit budget note (no contradictory scale ticks under normalized shares) -->
+          <text x="174" y="106" text-anchor="middle" class="tick-lbl-teal">2<tspan dy="-4" font-size="9">q</tspan></text>
+          <text x="402" y="106" text-anchor="middle" class="tick-lbl">
+            {isZh ? '预算份额和为 1（α 占用余下的 1 − β 容量）' : 'Budget shares sum to 1 (α eats into remaining 1 − β capacity)'}
+          </text>
         </svg>
       </div>
 
@@ -143,8 +139,8 @@ const gFadeId = `adl-g-fade-${lang}`;
       </div>
 
       <div class="w-full overflow-x-auto">
-        <svg viewBox="0 0 600 94" class="w-full min-w-[460px] h-auto block" role="img" aria-label={isZh ? '有限素数局域谱损失堆叠条与阿基米德高度上界对比图' : 'Horizontal stacked bar comparing finite-prime spectral losses against the Archimedean height upper bound'}>
-          <!-- Top stacked bar: finite primes (Teal/Accent shades, ~78% of upper-bound width 456px = 356px) -->
+        <svg viewBox="0 0 636 94" class="w-full min-w-[480px] h-auto block" role="img" aria-label={isZh ? '有限素数局域谱损失堆叠条与阿基米德高度上界对比图' : 'Horizontal stacked bar comparing finite-prime spectral losses against the Archimedean height upper bound'}>
+          <!-- Top stacked bar: finite primes (Teal/Accent shades) -->
           <rect x="12" y="14" width="136" height="30" rx="4" class="prime-1" />
           <text x="80" y="33" text-anchor="middle" class="prime-lbl-teal">p = 2</text>
 
@@ -161,36 +157,35 @@ const gFadeId = `adl-g-fade-${lang}`;
           <text x="355" y="33" text-anchor="middle" class="prime-lbl-accent">…</text>
 
           <!-- Slack line + <= cue between finite-prime sum and upper bound -->
-          <line x1="372" y1="29" x2="464" y2="29" class="slack-line" />
-          <text x="418" y="25" text-anchor="middle" class="slack-lbl">≤</text>
+          <line x1="372" y1="29" x2="452" y2="29" class="slack-line" />
+          <text x="412" y="25" text-anchor="middle" class="slack-lbl">≤</text>
 
-          <!-- Vertical dashed cap line at 100% upper bound (x = 468) -->
-          <line x1="468" y1="6" x2="468" y2="88" class="cap-line" />
+          <!-- Vertical dashed cap line at 100% upper bound (x = 456) -->
+          <line x1="456" y1="6" x2="456" y2="88" class="cap-line" />
 
           <!-- Top row right label -->
-          <text x="478" y="33" text-anchor="start" class="row-lbl-teal">
+          <text x="466" y="33" text-anchor="start" class="row-lbl-teal">
             {isZh ? '有限素数总损失' : '∑ finite primes'}
           </text>
 
-          <!-- Bottom full-width bar: Archimedean L2 upper bound (Crimson, 100% width = 456px) -->
-          <rect x="12" y="54" width="456" height="30" rx="5" class="bar-crimson" />
-          <text x="240" y="73" text-anchor="middle" class="bar-lbl-crimson">
+          <!-- Bottom full-width bar: Archimedean L2 upper bound (Crimson, 100% width = 444px) -->
+          <rect x="12" y="54" width="444" height="30" rx="5" class="bar-crimson" />
+          <text x="234" y="73" text-anchor="middle" class="bar-lbl-crimson">
             {isZh
               ? <>阿基米德 L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> 高度上界：λ h</tspan><tspan dy="2.5" font-size="9">∞</tspan><tspan dy="-2.5">(T)</tspan></>
               : <>Archimedean L<tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5"> Upper Bound: λ h</tspan><tspan dy="2.5" font-size="9">∞</tspan><tspan dy="-2.5">(T)</tspan></>}
           </text>
 
           <!-- Bottom row right label -->
-          <text x="478" y="73" text-anchor="start" class="row-lbl-crimson">
+          <text x="466" y="73" text-anchor="start" class="row-lbl-crimson">
             {isZh ? '全局上界' : 'Global upper bound'}
           </text>
         </svg>
       </div>
 
-      <!-- Full-width centered KaTeX inequality & height definition -->
+      <!-- Full-width centered KaTeX inequality & curvature contrast -->
       <div class="rounded-md bg-[var(--surface)] px-3.5 py-2.5 text-center space-y-1.5">
         <div class="text-[0.92rem] text-[var(--ink)] overflow-x-auto py-0.5" set:html={kIneq} />
-        <div class="text-[0.8rem] text-[var(--ink-muted)] overflow-x-auto" set:html={kHeight} />
         <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[0.76rem] pt-0.5">
           <span class="text-teal">
             {isZh ? '有限素数树：' : 'Finite-prime trees: '}<span set:html={kCatNeg} />
@@ -211,9 +206,9 @@ const gFadeId = `adl-g-fade-${lang}`;
 
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
-      <>上图：从高位到低位单调排列的双误差比特带，高位同余噪声 <span set:html={kG} /> 与低位实 <span set:html={kL2} /> 噪声 <span set:html={kL} /> 之间留出受保护的干净核心 <span set:html={kCoreTheta} />。下图：同时 adelic 比较不等式，单一 <span set:html={kL2} /> 高度上界 <span set:html={kRhs} /> 同时约束所有有限素数上的局域谱损失。</>
+      <>上图：带有 <span set:html={kHighG} /> 同余壁与归一化凸权重预算（<span set:html={kCoreTheta} />）的双误差结构，在高位同余噪声 <span set:html={kG} /> 与低位实 <span set:html={kL2} /> 噪声 <span set:html={kL} /> 之间保留受保护核心。下图：同时 adelic 比较不等式，单一 <span set:html={kL2} /> 高度上界 <span set:html={kRhs} /> 同时约束所有有限素数上的局域谱损失。</>
     ) : (
-      <>Top: monotonically ordered two-error bit strip preserving a clean middle core <span set:html={kCoreTheta} /> between high-bit congruence noise <span set:html={kG} /> and low-bit real <span set:html={kL2} /> noise <span set:html={kL} />. Bottom: Simultaneous Adelic Comparison bounding all finite-prime spectral losses under one Archimedean <span set:html={kL2} /> height upper bound <span set:html={kRhs} />.</>
+      <>Top: two-error split with the <span set:html={kHighG} /> congruence wall and normalized convex weight budget (<span set:html={kCoreTheta} />), preserving a protected core between high-bit congruence noise <span set:html={kG} /> and low-bit real <span set:html={kL2} /> noise <span set:html={kL} />. Bottom: Simultaneous Adelic Comparison bounding all finite-prime spectral losses under one Archimedean <span set:html={kL2} /> height upper bound <span set:html={kRhs} />.</>
     )}
   </figcaption>
 </figure>
@@ -241,8 +236,7 @@ const gFadeId = `adl-g-fade-${lang}`;
   .band-sub-muted { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-muted); }
   .band-lbl-crimson { font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; fill: var(--g-crimson); }
   .band-sub-crimson { font-family: var(--font-sans); font-size: 9.5px; fill: var(--g-crimson); opacity: 0.85; }
-  .tick { stroke: var(--ink-muted); stroke-width: 1.2; }
-  .tick-lbl { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-muted); }
+  .tick-lbl { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ink-muted); }
   .tick-lbl-teal { font-family: var(--font-mono); font-size: 11px; font-weight: 700; fill: var(--g-teal); }
   .prime-1 { fill: color-mix(in srgb, var(--g-teal) 24%, transparent); stroke: var(--g-teal); stroke-width: 1.3; }
   .prime-2 { fill: color-mix(in srgb, var(--g-teal) 17%, transparent); stroke: var(--g-teal); stroke-width: 1.2; }

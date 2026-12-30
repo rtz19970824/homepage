@@ -31,23 +31,23 @@ const kDeg3 = k('p + 1 = 3');
 >
   <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)] text-xs">
     <div class="flex flex-wrap items-center gap-1.5">
-      <button type="button" data-btn="m1" class="bt-tab is-active px-2.5 py-1 rounded border border-[var(--border-strong)] font-medium">
+      <button type="button" data-btn="m1" aria-pressed="false" class="bt-tab px-2.5 py-1 rounded border border-[var(--border-strong)] font-medium">
         {isZh ? <>1. 1D <span set:html={kTwo} />-adic 嵌套球（无闭环）</> : <>1. 1D <span set:html={kTwo} />-adic Balls (No Loops)</>}
       </button>
-      <button type="button" data-btn="m2" class="bt-tab px-2.5 py-1 rounded border border-[var(--border-strong)] font-medium">
+      <button type="button" data-btn="m2" aria-pressed="true" class="bt-tab is-active px-2.5 py-1 rounded border border-[var(--border-strong)] font-medium">
         {isZh ? '2. 2D 格点与 Bruhat–Tits 树' : '2. 2D Lattice & Bruhat–Tits Tree'}
       </button>
     </div>
-    <button type="button" data-btn="tripod" class="bt-toggle hidden px-2.5 py-1 rounded border border-[var(--border-strong)] font-medium">
-      <span data-tripod-show>{isZh ? <>显示 Y-tripod（曲率 <span set:html={kNegInf} />）</> : <>Show Y-Tripod (Curvature <span set:html={kNegInf} />)</>}</span>
-      <span data-tripod-hide class="hidden">{isZh ? '隐藏 Y-tripod' : 'Hide Y-Tripod'}</span>
+    <button type="button" data-btn="tripod" aria-pressed="false" class="bt-toggle px-2.5 py-1 rounded border border-[var(--border-strong)] font-medium">
+      <span data-tripod-show>{isZh ? <>显示 Y 形三叉（曲率 <span set:html={kNegInf} />）</> : <>Show Y-Tripod (Curvature <span set:html={kNegInf} />)</>}</span>
+      <span data-tripod-hide class="hidden">{isZh ? '隐藏 Y 形三叉' : 'Hide Y-Tripod'}</span>
     </button>
   </div>
 
-  <div data-geodesic-bar class="hidden flex-wrap items-center gap-3 py-2.5 border-b border-[var(--border)] text-xs">
+  <div data-geodesic-bar class="flex flex-wrap items-center gap-3 py-2.5 border-b border-[var(--border)] text-xs">
     <label class="font-medium text-[var(--ink)] flex flex-wrap items-center gap-2 shrink-0">
       <span>
-        {isZh ? '连续测地线 ' : 'Continuous geodesic '}<span set:html={kTin} />{isZh ? '（' : ' ('}<span set:html={kZ2} />{isZh ? ' → x偶）：' : ' → 2|x):'}
+        {isZh ? '连续测地线 ' : 'Continuous geodesic '}<span set:html={kTin} />{isZh ? '（' : ' ('}<span set:html={kZ2} />{isZh ? ' → 2|x）：' : ' → 2|x):'}
       </span>
       <input data-slider="t" type="range" min="0" max="1" step="0.05" value="1.00" class="w-28 sm:w-36 accent-[var(--accent)] cursor-pointer" />
     </label>
@@ -59,7 +59,7 @@ const kDeg3 = k('p + 1 = 3');
       <span set:html={kN01} />
     </span>
     <span data-t-hint class="hidden font-mono-meta text-[var(--ink-muted)]">
-      {isZh ? '拖动滑块沿 ' : 'Drag slider along '}<span set:html={kZ2} />{isZh ? ' → x偶 边连续滑动' : ' → 2|x edge'}
+      {isZh ? '拖动滑块沿 ' : 'Drag slider along '}<span set:html={kZ2} />{isZh ? ' → 2|x 边连续滑动' : ' → 2|x edge'}
     </span>
   </div>
 
@@ -68,7 +68,7 @@ const kDeg3 = k('p + 1 = 3');
   </div>
 
   <div data-readout class="pt-2.5 border-t border-[var(--border)] text-xs text-[var(--ink-muted)] leading-relaxed">
-    <div data-panel="m1">
+    <div data-panel="m1" class="hidden">
       <strong class="font-mono-meta text-[var(--ink)]">
         {isZh ? '已选：' : 'Selected: '}<span class="bt-dot bt-dot-accent" aria-hidden="true"></span><span data-val="a">0</span>{isZh ? '（' : ' ('}<span data-val="a-bin">000</span><sub>2</sub>{isZh ? '）与 ' : ') & '}<span class="bt-dot bt-dot-crimson" aria-hidden="true"></span><span data-val="b">4</span>{isZh ? '（' : ' ('}<span data-val="b-bin">100</span><sub>2</sub>{isZh ? '）' : ')'}
       </strong>
@@ -76,7 +76,7 @@ const kDeg3 = k('p + 1 = 3');
       {' · '}<span set:html={kAbsInf} /> = <strong class="font-mono-meta text-[var(--ink)]" data-val="diff">4</strong>{' '}<span data-val="m1-note"></span>
     </div>
     <div data-panel="m2-tripod" class="hidden">
-      <strong class="text-[var(--g-crimson)]">{isZh ? 'Y-tripod 已标出：' : 'Y-Tripod active: '}</strong>
+      <strong class="text-[var(--g-crimson)]">{isZh ? 'Y 形三叉已标出：' : 'Y-Tripod active: '}</strong>
       {isZh ? '任意三点 A、B、C 之间的三条测地线必在枢纽 O（' : 'All three geodesics between A, B, and C collapse through hub O ('}<span set:html={kZ2} />{isZh ? '）汇合——三角形内部面积恒为 0，故曲率 ' : ') — zero interior area, so curvature '}<span set:html={kKap} />{isZh ? '。' : '.'}
     </div>
     <div data-panel="m2-geo" class="hidden">
@@ -85,17 +85,17 @@ const kDeg3 = k('p + 1 = 3');
         ? <>（<span set:html={kT} /> = <span class="font-mono-meta" data-val="geo-t">0.30</span>）：在 <span set:html={kQ22} /> 上仍是合法超度量范数，到 <span set:html={kZ2} /> 的条件数距离 <span set:html={kD} /> = <strong class="font-mono-meta text-[var(--g-teal)]" data-val="geo-d">0.30</strong>。</>
         : <> (<span set:html={kT} /> = <span class="font-mono-meta" data-val="geo-t">0.30</span>): genuine ultrametric norm on <span set:html={kQ22} /> at condition-number distance <span set:html={kD} /> = <strong class="font-mono-meta text-[var(--g-teal)]" data-val="geo-d">0.30</strong> from <span set:html={kZ2} />.</>}
     </div>
-    <div data-panel="m2-node" class="hidden">
-      <strong class="text-[var(--ink)]">{isZh ? '当前节点「' : 'Node "'}<span data-val="node-lbl"></span>{isZh ? '」：' : '": '}</strong>
-      <span data-val="node-rule"></span>{isZh ? <>。每个顶点的度数恒为 <span set:html={kDeg3} />：1 条边回退，2 条新枝向外永不闭合。</> : <>. Every vertex has degree <span set:html={kDeg3} />: one edge returns to the parent, two new branches split outward with zero cycles.</>}
+    <div data-panel="m2-node">
+      <strong class="text-[var(--ink)]">{isZh ? '当前节点「' : 'Node "'}<span data-val="node-lbl">2|x</span>{isZh ? '」：' : '": '}</strong>
+      <span data-val="node-rule">{isZh ? '指数-2 子格 1：2 | x（x ≡ 0 mod 2）' : 'Index-2 sublattice 1: 2 | x (x ≡ 0 mod 2)'}</span>{isZh ? <>。每个顶点的度数恒为 <span set:html={kDeg3} />：1 条边回退，2 条新枝向外永不闭合。</> : <>. Every vertex has degree <span set:html={kDeg3} />: one edge returns to the parent, two new branches split outward with zero cycles.</>}
     </div>
   </div>
 
   <figcaption class="mt-2.5 text-xs text-[var(--ink-subtle)] leading-relaxed">
     {isZh ? (
-      <>交互提示：模式 1 点击任意两个整数观察 <span set:html={kTwo} />-adic 距离与最近公共祖先；模式 2 点击树节点切换格点单位球、拖动 <span set:html={kT} /> 滑块沿树边连续移动超度量范数，或切换 Y-tripod 查看曲率 <span set:html={kNegInf} />。</>
+      <>交互提示：模式 1 点击任意两个整数观察 <span set:html={kTwo} />-adic 距离与最近公共祖先；模式 2 点击树节点切换格点单位球、拖动 <span set:html={kT} /> 滑块沿树边连续移动超度量范数，或切换 Y 形三叉查看曲率 <span set:html={kNegInf} />。</>
     ) : (
-      <>Interactive guide: in Mode 1, click any two integers to inspect their <span set:html={kTwo} />-adic distance and lowest common ancestor; in Mode 2, click tree vertices to halve the 2D lattice, drag <span set:html={kT} /> to slide a real-valued norm continuously along the edge, or toggle the Y-tripod for curvature <span set:html={kNegInf} />.</>
+      <>Interactive guide: in Mode 1, click any two integers to inspect their <span set:html={kTwo} />-adic distance and lowest common ancestor; in Mode 2, click tree vertices to inspect index-2 sublattices, drag <span set:html={kT} /> to slide a real-valued norm continuously along the edge, or toggle the Y-tripod for curvature <span set:html={kNegInf} />.</>
     )}
   </figcaption>
 </figure>
@@ -176,15 +176,15 @@ const kDeg3 = k('p + 1 = 3');
 
   const BT: Record<string, BTNode> = {
     L0: { x: 492, y: 166, en: 'Z²', zh: 'Z²', ruleEn: 'Standard lattice Z² (all integer grid points)', ruleZh: '标准整数网格 Z²（全部格点）', p: null, fn: () => true },
-    E:  { x: 492, y: 80,  en: '2|x', zh: 'x偶', ruleEn: 'Halving 1: keep x even (x ≡ 0 mod 2)', ruleZh: '切半 1：只留 x 为偶数', p: 'L0', fn: (x) => (x & 1) === 0 },
-    Y:  { x: 428, y: 200, en: '2|y', zh: 'y偶', ruleEn: 'Halving 2: keep y even (y ≡ 0 mod 2)', ruleZh: '切半 2：只留 y 为偶数', p: 'L0', fn: (_, y) => (y & 1) === 0 },
-    S:  { x: 556, y: 200, en: 'x+y', zh: 'x+y偶', ruleEn: 'Halving 3: keep x + y ≡ 0 (mod 2)', ruleZh: '切半 3：只留 x+y 为偶数', p: 'L0', fn: (x, y) => ((x + y) & 1) === 0 },
-    E1: { x: 432, y: 50,  en: '4|x', zh: '4|x', ruleEn: 'Refine: x ≡ 0 (mod 4)', ruleZh: '再切半：x ≡ 0 (mod 4)', p: 'E', fn: (x) => (x & 3) === 0 },
-    E2: { x: 552, y: 50,  en: 'x+2y', zh: 'x+2y', ruleEn: 'Refine: x even and x + 2y ≡ 0 (mod 4)', ruleZh: '再切半：x 偶且 x+2y ≡ 0 (mod 4)', p: 'E', fn: (x, y) => (x & 1) === 0 && ((x + 2 * y) & 3) === 0 },
-    Y1: { x: 364, y: 180, en: '4|y', zh: '4|y', ruleEn: 'Refine: y ≡ 0 (mod 4)', ruleZh: '再切半：y ≡ 0 (mod 4)', p: 'Y', fn: (_, y) => (y & 3) === 0 },
-    Y2: { x: 400, y: 252, en: '2x+y', zh: '2x+y', ruleEn: 'Refine: y even and 2x + y ≡ 0 (mod 4)', ruleZh: '再切半：y 偶且 2x+y ≡ 0 (mod 4)', p: 'Y', fn: (x, y) => (y & 1) === 0 && ((2 * x + y) & 3) === 0 },
-    S1: { x: 620, y: 180, en: 'x−y', zh: 'x−y', ruleEn: 'Refine: x − y ≡ 0 (mod 4)', ruleZh: '再切半：x−y ≡ 0 (mod 4)', p: 'S', fn: (x, y) => (((x - y) % 4) + 4) % 4 === 0 },
-    S2: { x: 584, y: 252, en: '4|x+y', zh: '4|x+y', ruleEn: 'Refine: x + y ≡ 0 (mod 4)', ruleZh: '再切半：x+y ≡ 0 (mod 4)', p: 'S', fn: (x, y) => ((x + y) & 3) === 0 },
+    E:  { x: 492, y: 80,  en: '2|x', zh: '2|x', ruleEn: 'Index-2 sublattice 1: 2 | x (x ≡ 0 mod 2)', ruleZh: '指数-2 子格 1：2 | x（x ≡ 0 mod 2）', p: 'L0', fn: (x) => (x & 1) === 0 },
+    Y:  { x: 428, y: 200, en: '2|y', zh: '2|y', ruleEn: 'Index-2 sublattice 2: 2 | y (y ≡ 0 mod 2)', ruleZh: '指数-2 子格 2：2 | y（y ≡ 0 mod 2）', p: 'L0', fn: (_, y) => (y & 1) === 0 },
+    S:  { x: 556, y: 200, en: '2|x+y', zh: '2|x+y', ruleEn: 'Index-2 sublattice 3: 2 | (x + y) (x + y ≡ 0 mod 2)', ruleZh: '指数-2 子格 3：2 | (x + y)（x + y ≡ 0 mod 2）', p: 'L0', fn: (x, y) => ((x + y) & 1) === 0 },
+    E1: { x: 432, y: 50,  en: '4|x', zh: '4|x', ruleEn: 'Index-2 refinement: x ≡ 0 (mod 4)', ruleZh: '指数-2 细化：x ≡ 0 (mod 4)', p: 'E', fn: (x) => (x & 3) === 0 },
+    E2: { x: 552, y: 50,  en: 'x+2y', zh: 'x+2y', ruleEn: 'Index-2 refinement: x even and x + 2y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：2 | x 且 x + 2y ≡ 0 (mod 4)', p: 'E', fn: (x, y) => (x & 1) === 0 && ((x + 2 * y) & 3) === 0 },
+    Y1: { x: 364, y: 180, en: '4|y', zh: '4|y', ruleEn: 'Index-2 refinement: y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：y ≡ 0 (mod 4)', p: 'Y', fn: (_, y) => (y & 3) === 0 },
+    Y2: { x: 400, y: 252, en: '2x+y', zh: '2x+y', ruleEn: 'Index-2 refinement: y even and 2x + y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：2 | y 且 2x + y ≡ 0 (mod 4)', p: 'Y', fn: (x, y) => (y & 1) === 0 && ((2 * x + y) & 3) === 0 },
+    S1: { x: 620, y: 180, en: 'x−y', zh: 'x−y', ruleEn: 'Index-2 refinement: x − y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：x − y ≡ 0 (mod 4)', p: 'S', fn: (x, y) => (((x - y) % 4) + 4) % 4 === 0 },
+    S2: { x: 584, y: 252, en: '4|x+y', zh: '4|x+y', ruleEn: 'Index-2 refinement: x + y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：x + y ≡ 0 (mod 4)', p: 'S', fn: (x, y) => ((x + y) & 3) === 0 },
   };
 
   function initWidget(root: HTMLElement) {
@@ -212,7 +212,7 @@ const kDeg3 = k('p + 1 = 3');
       });
     }
 
-    let mode = 1;
+    let mode = 2;
     let selA = 0, selB = 4, pickNext: 'A' | 'B' = 'B';
     let curNode = 'E';
     let showTripod = false;
@@ -539,9 +539,12 @@ const kDeg3 = k('p + 1 = 3');
       if (!svg || !btnM1 || !btnM2 || !btnTripod || !geoBar) return;
       svg.innerHTML = '';
       btnM1.classList.toggle('is-active', mode === 1);
+      btnM1.setAttribute('aria-pressed', String(mode === 1));
       btnM2.classList.toggle('is-active', mode === 2);
+      btnM2.setAttribute('aria-pressed', String(mode === 2));
       btnTripod.classList.toggle('hidden', mode !== 2);
       btnTripod.classList.toggle('is-active', showTripod);
+      btnTripod.setAttribute('aria-pressed', String(showTripod));
       btnTripod.querySelector('[data-tripod-show]')?.classList.toggle('hidden', showTripod);
       btnTripod.querySelector('[data-tripod-hide]')?.classList.toggle('hidden', !showTripod);
       geoBar.classList.toggle('hidden', mode !== 2);

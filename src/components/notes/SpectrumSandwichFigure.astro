@@ -42,6 +42,7 @@ const k2w = k('2^\\omega');
 const kInterval = k('[4,\\, 5.1743)');
 const kFour = k('4');
 const kW = k('W');
+const kC = k('\\mathbb{C}');
 
 // Track A (W-tensor): zoomed domain [0.8, 3.2] -> x in [18, 282]
 const mapW = (v: number) => 18 + ((v - 0.8) / (3.2 - 0.8)) * 264;
@@ -175,7 +176,7 @@ const diamond = (cx: number, cy: number, r: number) =>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           <span class="flex items-center gap-1.5"><span class="swatch-crimson shrink-0"></span><span set:html={kWRt} /></span>
-          <span class="text-[0.72rem]">{isZh ? 'border = flattening' : 'border = flattening'}</span>
+          <span class="text-[0.72rem]">border rank = flattening rank</span>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           <span class="flex items-center gap-1.5"><span class="swatch-ring-crimson shrink-0"></span><span set:html={kWR} /></span>
@@ -190,7 +191,7 @@ const diamond = (cx: number, cy: number, r: number) =>
         <span class="text-[0.86rem] text-[var(--ink)] flex items-center gap-1.5">
           <span set:html={kMTitle} />
           <span class="text-[0.76rem] text-[var(--ink-muted)]">
-            <span set:html={k2x2} /> {isZh ? '矩阵乘法' : 'matrix mult.'}
+            <span set:html={k2x2} /> {isZh ? <>矩阵乘法（复数域 <span set:html={kC} />）</> : <>matrix mult. (over <span set:html={kC} />)</>}
           </span>
         </span>
         <span class="rounded px-2 py-0.5 text-[0.74rem] font-semibold badge-accent" set:html={kMOmega} />
@@ -257,11 +258,11 @@ const diamond = (cx: number, cy: number, r: number) =>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           <span class="flex items-center gap-1.5"><span class="swatch-band shrink-0"></span><span set:html={kMRt} /></span>
-          <span class="text-[0.72rem]">{isZh ? 'Alman 等人，2025' : 'Alman et al., 2025'}</span>
+          <span class="text-[0.72rem]"><a href="#ref-alman-2025" class="underline decoration-dotted underline-offset-2 hover:text-[var(--accent)]">{isZh ? 'Alman 等人，2025' : 'Alman et al., 2025'}</a></span>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           <span class="flex items-center gap-1.5"><span class="swatch-ring-crimson shrink-0"></span><span set:html={kMR} /></span>
-          <span class="text-[0.72rem]">{isZh ? 'border rank = 精确秩' : 'border = exact'}</span>
+          <span class="text-[0.72rem]">{isZh ? 'border rank = 精确秩' : 'border rank = exact rank'}</span>
         </div>
       </div>
     </div>
@@ -270,11 +271,11 @@ const diamond = (cx: number, cy: number, r: number) =>
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
       <>
-        上：Strassen 极小极大对偶夹逼，紧致谱空间 <span set:html={kDelta} /> 上下夹紧 asymptotic subrank 与 asymptotic rank。下：<span set:html={kW} />-张量与 <span set:html={k2x2} /> 矩阵乘法 <span set:html={kMTitle} /> 的精确标定——在 <span set:html={kMTitle} /> 上，全部 flattening rank 与量子泛函 <span set:html={kFth} />（将于第 4 节构造）均停留在 <span set:html={kFour} />，而 asymptotic rank <span set:html={k2w} /> 仍落在半开区间 <span set:html={kInterval} /> 内。
+        上：Strassen 极小极大对偶夹逼，紧致谱空间 <span set:html={kDelta} /> 上下夹紧 asymptotic subrank 与 asymptotic rank。下：<span set:html={kW} />-张量与 <span set:html={k2x2} /> 矩阵乘法 <span set:html={kMTitle} />（复数域 <span set:html={kC} />）的精确标定——在 <span set:html={kMTitle} /> 上，全部 flattening rank 与量子泛函 <span set:html={kFth} />（将于第 4 节构造）均停留在 <span set:html={kFour} />，而 asymptotic rank <span set:html={k2w} /> 仍落在半开区间 <span set:html={kInterval} /> 内。
       </>
     ) : (
       <>
-        Top: Strassen’s minimax duality sandwich, where the compact spectrum <span set:html={kDelta} /> tightly brackets asymptotic subrank and asymptotic rank. Bottom: calibrated invariants for <span set:html={kW} /> and <span set:html={k2x2} /> matrix multiplication <span set:html={kMTitle} />, where all flattenings and quantum functionals <span set:html={kFth} /> (constructed in Section 4) sit pinned at <span set:html={kFour} /> while <span set:html={k2w} /> lies in <span set:html={kInterval} />.
+        Top: Strassen’s minimax duality sandwich, where the compact spectrum <span set:html={kDelta} /> tightly brackets asymptotic subrank and asymptotic rank. Bottom: calibrated invariants for <span set:html={kW} /> and <span set:html={k2x2} /> matrix multiplication <span set:html={kMTitle} /> (over <span set:html={kC} />), where all flattenings and quantum functionals <span set:html={kFth} /> (constructed in Section 4) sit pinned at <span set:html={kFour} /> while <span set:html={k2w} /> lies in <span set:html={kInterval} />.
       </>
     )}
   </figcaption>

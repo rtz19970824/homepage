@@ -54,7 +54,7 @@ const kCapOmega94 = k('\\omega \\ge 9/4');
         <text x="120" y="158" text-anchor="middle" class="edge-len">1</text>
       </svg>
 
-      <div class="flex items-center justify-center gap-1.5 text-[0.71rem] text-[var(--ink-subtle)] -mt-1">
+      <div class="flex items-center justify-center gap-1.5 text-[0.71rem] text-[var(--ink-subtle)] -mt-0.5">
         <span class="inline-block w-3.5 border-t-2 border-[var(--g-crimson)]"></span>
         <span>{isZh ? '实线：欧氏边长 1' : 'solid: Euclidean edge 1'}</span>
       </div>
@@ -106,9 +106,16 @@ const kCapOmega94 = k('\\omega \\ge 9/4');
         <text x="120" y="158" text-anchor="middle" class="outer-len">2</text>
       </svg>
 
-      <div class="flex items-center justify-center gap-1.5 text-[0.71rem] text-[var(--ink-subtle)] -mt-1">
-        <span class="inline-block w-3.5 border-t-[1.5px] border-dashed border-[var(--border-strong)]"></span>
-        <span>{isZh ? '虚线：端点间距 2' : 'dashed: metric distance 2'}</span>
+      <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.71rem] text-[var(--ink-subtle)] -mt-0.5">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-3.5 border-t-[2.5px] border-[var(--g-teal)] rounded-full"></span>
+          <span>{isZh ? '实线：臂长 1' : 'solid: arm 1'}</span>
+        </span>
+        <span aria-hidden="true">·</span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-3.5 border-t-[1.5px] border-dashed border-[var(--border-strong)]"></span>
+          <span>{isZh ? '虚线：端点间距 2' : 'dashed: metric distance 2'}</span>
+        </span>
       </div>
 
       <div class="rounded bg-[var(--surface)] px-2.5 py-2 text-center text-[0.8rem] text-[var(--ink-muted)] overflow-x-auto" set:html={kTripodDist} />
