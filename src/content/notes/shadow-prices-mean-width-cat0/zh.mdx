@@ -68,7 +68,7 @@ $$
 
 第一行局域线性缩并将原本位于 $a$ 的 leg 完整迁至 $b$，第二行则把该对角指标同时复制到 $a, b$ 两处。同时，因 $\Delta_{\{a,b,c\}}(R) = \langle R \rangle$，张量秩 $\le R$ 可直接写作 $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$。
 
-经典 Strassen 理论无法在同一尺度下比较两点恒等算子与三点 diagonal tensor：对每个子集 $S$ 强行固定 $\log_2 \Phi(\Delta_S(2)) = 1$ 会抹去空间距离。为此，我们给 $T$ 的每条 leg 配上外部位置 $x_i \in \mathcal{X}$（称为 site），构成 **placed tensor** $(T; x)$，使同一个代数张量 $\langle 2, 2, 2 \rangle$ 在近邻与远距三点上可以拥有不同代价。随后，我们用统一相容的**对数谱泛函** $H$ 为所有 placed tensor 打分（直觉上如同线性规划对偶中的统一“影子价格账本”）。它对 $\le$ 单调、对 $\otimes$ 可加，并为每个子集 $S \subset \mathcal{X}$ 赋予自由的**对角尺度因子** $\delta(S) \ge 0$ 与两两**谱距离** $d(a, b)$：
+经典 Strassen 理论无法在同一尺度下比较两点恒等算子与三点 diagonal tensor：对每个子集 $S$ 强行固定 $\log_2 \Phi(\Delta_S(2)) = 1$ 会抹去空间距离。为此，我们给 $T$ 的每条 leg 配上外部位置 $x_i \in \mathcal{X}$（称为 site），构成 **placed tensor** $(T; x)$，使同一个代数张量 $\langle 2, 2, 2 \rangle$ 在近邻与远距三点上可以拥有不同代价。随后，我们用统一相容的**对数谱泛函** $H$ 为所有 placed tensor 打分（直觉上如同线性规划对偶中的统一“影子价格账本”）。它对 $\le$ 单调、对 $\otimes$ 可加，并为每个子集 $S \subset \mathcal{X}$ 赋予自由的 **diagonal scale** $\delta(S) \ge 0$ 与两两**谱距离** $d(a, b)$：
 
 $$
 \begin{gathered}
@@ -138,13 +138,13 @@ $$
 
 ## 2. 高斯平均宽度 $W(S)$ 与五个精确基准值
 
-第 1 节将两点恒等算子的取值转化为 $\mathcal{X}$ 上的度量 $d(a, b)$，接下来需要确定多点对角尺度因子 $\delta(S)$。最自然的试验场是 **spectral flat**——等距嵌入谱空间的 $\mathbb{R}^D$，其中每个两点恒等算子的取值都严格等于欧氏距离 $d(u, v) = \|u - v\|_2$。在一维与二维欧氏空间里，度量点集大小毫不费力：两点 $\{u, v\}$ 有距离 $\|u - v\|_2$，二维多边形 $K$ 有半周长 $\operatorname{per}(K)/2$（在单位正三角形 $\triangle$ 上即为 $3/2$）。可一旦把这一标量尺度推广到*任意*维数 $D$ 中的有限点集 $S \subset \mathbb{R}^D$，熟悉的欧氏基线便纷纷断裂。在写下 $\delta(S)$ 的公式之前，先看欧氏几何对其施加了哪些刚性约束：
+第 1 节将两点恒等算子的取值转化为 $\mathcal{X}$ 上的度量 $d(a, b)$，接下来需要确定多点 diagonal scale $\delta(S)$。最自然的试验场是 **spectral flat**——等距嵌入谱空间的 $\mathbb{R}^D$，其中每个两点恒等算子的取值都严格等于欧氏距离 $d(u, v) = \|u - v\|_2$。在一维与二维欧氏空间里，度量点集大小毫不费力：两点 $\{u, v\}$ 有距离 $\|u - v\|_2$，二维多边形 $K$ 有半周长 $\operatorname{per}(K)/2$（在单位正三角形 $\triangle$ 上即为 $3/2$）。可一旦把这一标量尺度推广到*任意*维数 $D$ 中的有限点集 $S \subset \mathbb{R}^D$，熟悉的欧氏基线便纷纷断裂。在写下 $\delta(S)$ 的公式之前，先看欧氏几何对其施加了哪些刚性约束：
 
 - **两点一致**：在任意两点集 $\{u, v\}$ 上，必须还原两点距离 $\|u - v\|_2$。
 - **刚体与维数不变**：对 $S$ 平移、旋转，或通过补零嵌入更高维 $\mathbb{R}^{D'}$，都不得改变其内蕴代价。
 - **感知多方展开**：在线段之外添入第三个 site（如 $\triangle$ 的第三顶点），代价必须严格高于单条边。
 
-朴素的几何基线很快就会触礁。取两两直径完全忽略单位正三角形 $\triangle$ 的第三顶点，给出的数值与单条单位边相同。单次超平面切割只检验二元划分，对任意被切开的点集都只计 $1$。在单位球面 $\mathbb{S}^{D-1}$ 上对随机方向求平均看似合理，却违背维数不变性：把 $\triangle$ 补零放进 $\mathbb{R}^D$ 后，其沿随机单位向量的典型投影随维数 $D$ 按 $D^{-1/2}$ 衰减。
+最直观的几何基线很快就会触礁。取两两直径完全忽略单位正三角形 $\triangle$ 的第三顶点，给出的数值与单条单位边相同。单次超平面切割只检验二元划分，对任意被切开的点集都只计 $1$。在单位球面 $\mathbb{S}^{D-1}$ 上对随机方向求平均看似合理，却违背维数不变性：把 $\triangle$ 补零放进 $\mathbb{R}^D$ 后，其沿随机单位向量的典型投影随维数 $D$ 按 $D^{-1/2}$ 衰减。
 
 将单位球面向量换作标准各向同性高斯探针 $g \sim \mathcal{N}(0, I_D)$，维数坍缩便迎刃而解。由于 $g$ 的各正交分量相互独立，任意一维边缘分布总保持为 $\mathcal{N}(0, 1)$，给 $S$ 补零升维完全不改变内积 $\langle g, s \rangle$。在操作上，我们用随机高斯方向 $g$ 探测 $S$，记录其沿 $g$ 的最远有向投影并取期望。再用单位线段 $S = \{0, e_1\}$ 标定系数，便唯一导出 $K = \operatorname{conv}(S)$ 的**归一化高斯平均宽度** $W(S)$：
 
@@ -211,7 +211,7 @@ $$
 这一增速严格落在两个基准之间：下方是常数 $1$ 的二分划矩阵秩下界（即下方旁注详解的 flattening cut-rank），上方是线性生成树上界 $m - 1$。上界来自 $m - 1$ 个两点恒等算子 $E_{uv}(2)$ 组成的生成树——只需在每个内部顶点对相连 leg 施加局域对角缩并，即可限制出 $\Delta_S(2)$。
 
 <div class="sidenote">
-<strong>概念陷阱 3 —— 什么是 flattening cut-rank，以及为何朴素平均行不通。</strong>
+<strong>概念陷阱 3 —— 什么是 flattening cut-rank，以及为何简单平均行不通。</strong>
 
 给定张量 site 集合的任意非空二分划 $S = A \sqcup B$，我们将 $A$ 中所有 leg 合并为行指标、$B$ 中所有 leg 合并为列指标，把张量 $T$ 拉平成普通矩阵 $M_{A \mid B}(T)$。这张矩阵的普通秩即称为跨越 cut $A \sqcup B$ 的 **flattening cut-rank**：
 
@@ -245,11 +245,11 @@ $$
 <p>因此，真正的谱点绝不能仅靠对对数 cut-rank 取平均来拼凑。</p>
 </div>
 
-综合来看，第 2 节锁定了唯一几何候选：高斯平均宽度 $W(S)$ 是欧氏两点距离满足维数不变性的唯一延拓，在二维多边形上退化为半周长 $P/2$。与此同时，朴素的 flattening cut-rank 平均却无法造出合法的 Strassen 谱泛函。剩下的便是*刚性*问题：为何*任意*欧氏 spectral flat 的代数对角尺度 $\delta(S)$ 在每个三角形——乃至每个有限点集——上都必须与 $W(S)$ 精确重合？
+综合来看，第 2 节锁定了唯一几何候选：高斯平均宽度 $W(S)$ 是欧氏两点距离满足维数不变性的唯一延拓，在二维多边形上退化为半周长 $P/2$。与此同时，简单的 flattening cut-rank 平均却无法造出合法的 Strassen 谱泛函。剩下的便是*刚性*问题：为何*任意*欧氏 spectral flat 的代数 diagonal scale $\delta(S)$ 在每个三角形——乃至每个有限点集——上都必须与 $W(S)$ 精确重合？
 
 ## 3. 必然成立的平均宽度定律与平坦 $\omega \ge 2$ 瓶颈
 
-第 2 节将高斯平均宽度 $W(S)$ 引入为与欧氏两点距离相容的自然*候选*对角尺度。本节将证明它更是*唯一*可能：在 spectral flat $\mathbb{R}^D$ 上只要固定两两欧氏距离，便唯一确定 $\delta(S) = W(S)$，没有丝毫调整余地；正是这种刚性，将平坦空间的一切矩阵乘法下界限制在 $\omega \ge 2$。
+第 2 节将高斯平均宽度 $W(S)$ 引入为与欧氏两点距离相容的自然*候选* diagonal scale。本节将证明它更是*唯一*可能：在 spectral flat $\mathbb{R}^D$ 上只要固定两两欧氏距离，便唯一确定 $\delta(S) = W(S)$，没有丝毫调整余地；正是这种刚性，将平坦空间的一切矩阵乘法下界限制在 $\omega \ge 2$。
 
 将 $n \times n$ 矩阵乘法张量放在 spectral flat 的单位正三角形 $\triangle = \{a, b, c\}$ 上：
 
@@ -262,7 +262,7 @@ $$
 
 其总对数代价为 $H(\langle n, n, n \rangle) = 3\log_2 n$，而 $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$。上下双向夹逼将 $\delta(\triangle)$ 精确锁定在 $3/2$：
 
-- **上界 $\delta(\triangle) \le 3/2$**（Behrend 集合；[Behrend, 1946](#ref-behrend-1946)）：为在 $\langle n, n, n \rangle$ 中塞入 $M = n^{2 - o(1)}$ 个不相交秩-$1$ 三元组（超越仅含 $n$ 项的朴素对角线），取规模 $|B| = n^{1 - o(1)}$ 的 Behrend 无三项等差数列（3-AP）子集 $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$，并在每条 leg 上局域归零不匹配的基向量（对*任意*域 $k$ 均成立）：
+- **上界 $\delta(\triangle) \le 3/2$**（Behrend 集合；[Behrend, 1946](#ref-behrend-1946)）：为在 $\langle n, n, n \rangle$ 中塞入 $M = n^{2 - o(1)}$ 个不相交秩-$1$ 三元组（超越仅含 $n$ 项的平凡 diagonal tensor），取规模 $|B| = n^{1 - o(1)}$ 的 Behrend 无三项等差数列（3-AP）子集 $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$，并在每条 leg 上局域归零不匹配的基向量（对*任意*域 $k$ 均成立）：
 
 $$
 b:\; u := j - i \in B, \qquad c:\; w := \ell - j \in B, \qquad a:\; u + w = \ell - i \in 2 \cdot B.
@@ -279,7 +279,7 @@ $$
 
   关键在于，Behrend 上界*完全不依赖*欧氏几何：将 $3$ 替换为任意三边之和 $P$，便知 $\delta(\triangle) \le P/2$ 对*任意*谱空间（无论平坦还是弯曲）中的任何三点组都普遍成立。
 
-- **下界 $\delta(\triangle) \ge 3/2$**（Minkowski 对称化）：为什么匹配的下界更难？对单条边施用朴素包含单调性只给出 $\delta(\triangle) \ge d(a, b) = 1 < 3/2$，因为目前我们只在**线段**上知道 $\delta$ 的精确值。要把精确线段长度提升为 $\triangle$ 的紧下界，就需要把 $\triangle$ 的拷贝拼成一个纯由线段相加生成的形状（即必然中心对称的 **zonotope**）。由于 $\triangle$ 不中心对称，将其对称化为 $\triangle + (-\triangle)$ 正好引出 **Minkowski 和** $K_1 + K_2 := \{x + y : x \in K_1,\, y \in K_2\}$。在几何操作上，$K_1 + K_2$ 就是将 $K_2$ 的拷贝扫过 $K_1$ 的每一点。例如，两条正交单位线段相加 $[0, e_1] + [0, e_2]$ 扫出单位正方形 $[0, 1]^2$，而把 $-\triangle$ 扫过单位正三角形 $\triangle$ 则得到边长为 $1$ 的正六边形。在测地 spectral flat（最短路径实现度量距离，第 4 节严格定义）上，[OpenAI (2026a)](#ref-openai-2026a) 证明了 $\delta$ 满足四条结构性质：
+- **下界 $\delta(\triangle) \ge 3/2$**（Minkowski 对称化）：为什么匹配的下界更难？对单条边直接套用包含单调性只给出 $\delta(\triangle) \ge d(a, b) = 1 < 3/2$，因为目前我们只在**线段**上知道 $\delta$ 的精确值。要把精确线段长度提升为 $\triangle$ 的紧下界，就需要把 $\triangle$ 的拷贝拼成一个纯由线段相加生成的形状（即必然中心对称的 **zonotope**）。由于 $\triangle$ 不中心对称，将其对称化为 $\triangle + (-\triangle)$ 正好引出 **Minkowski 和** $K_1 + K_2 := \{x + y : x \in K_1,\, y \in K_2\}$。在几何操作上，$K_1 + K_2$ 就是将 $K_2$ 的拷贝扫过 $K_1$ 的每一点。例如，两条正交单位线段相加 $[0, e_1] + [0, e_2]$ 扫出单位正方形 $[0, 1]^2$，而把 $-\triangle$ 扫过单位正三角形 $\triangle$ 则得到边长为 $1$ 的正六边形。在测地 spectral flat（最短路径实现度量距离，第 4 节严格定义）上，[OpenAI (2026a)](#ref-openai-2026a) 证明了 $\delta$ 满足四条结构性质：
   - **平移与凸包不变性**：$\delta(K + t) = \delta(K)$ 且 $\delta(S) = \delta(\operatorname{conv}(S))$，使 $\delta$ 可经有限顶点集无歧义地延拓至任意紧凸多胞体 $K$。
   - **包含单调性**：$K_1 \subseteq K_2 \implies \delta(K_1) \le \delta(K_2)$。
   - **Minkowski 次可加性**：$\delta(K_1 + K_2) \le \delta(K_1) + \delta(K_2)$。
@@ -412,7 +412,7 @@ $$
 
 <FlatVsTripodFigure lang="zh" />
 
-在 unit-arm tripod 上，Behrend 上界 $\delta \le P/2 = 3$ 依然成立，包含单调性则给出 $\delta(\{A, B, C\}) \ge d(A, B) = 2$。对比边长为 $2$ 的平坦欧氏正三角形，第 3 节的平均宽度定律会将对角尺度因子死锁在 $\delta = P/2 = 3$，使比值停留在 $2$。关键在于，**第 3 节的 Minkowski 对称化下界 $\delta \ge P/2$ 在度量树上彻底失效**：度量树既没有向量加法也没有平坦平行四边形结构，三条测地线全部在中央枢纽 $O$ 处收束汇合（$\kappa = -\infty$），无法对称化为欧氏 zonotope。单凭 tripod 度量本身便打开了 $2 \le \delta(\{A, B, C\}) \le 3$ 的窗口。在此窗口内，[OpenAI (2026b)](#ref-openai-2026b) 通过非平凡谱空间构造将 $\delta(\{A, B, C\})$ 从 $3$ 压缩至 $8/3$，从而突破二次壁垒，将下界提升至 $\omega \ge 9/4$（恰好吻合该文证明的精确矩阵乘法指数）。
+在 unit-arm tripod 上，Behrend 上界 $\delta \le P/2 = 3$ 依然成立，包含单调性则给出 $\delta(\{A, B, C\}) \ge d(A, B) = 2$。对比边长为 $2$ 的平坦欧氏正三角形，第 3 节的平均宽度定律会将 diagonal scale 死锁在 $\delta = P/2 = 3$，使比值停留在 $2$。关键在于，**第 3 节的 Minkowski 对称化下界 $\delta \ge P/2$ 在度量树上彻底失效**：度量树既没有向量加法也没有平坦平行四边形结构，三条测地线全部在中央枢纽 $O$ 处收束汇合（$\kappa = -\infty$），无法对称化为欧氏 zonotope。单凭 tripod 度量本身便打开了 $2 \le \delta(\{A, B, C\}) \le 3$ 的窗口。在此窗口内，[OpenAI (2026b)](#ref-openai-2026b) 通过非平凡谱空间构造将 $\delta(\{A, B, C\})$ 从 $3$ 压缩至 $8/3$，从而突破二次壁垒，将下界提升至 $\omega \ge 9/4$（恰好吻合该文证明的精确矩阵乘法指数）。
 
 <div class="sidenote">
 <strong>经典基石 vs. 2026 预印本与 Lean 4 审计边界。</strong>

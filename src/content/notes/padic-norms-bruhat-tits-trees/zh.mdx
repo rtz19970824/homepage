@@ -204,7 +204,7 @@ $$\|(x, y)\|_t := \max\bigl(2^t |x|_2,\, |y|_2\bigr).$$
 <strong>离散世界里怎么会长出连续测地线？</strong> 整数 $\mathbb{Z}$ 与有理数 $\mathbb{Q}$ 确实是离散且充满空隙的。关键在于（[Goldman 与 Iwahori, 1963](#ref-gi-1963)）：Bruhat–Tits 树上的点<em>并不是整数</em>，而是 $\mathbb{Q}_2^2$ 上的<strong>实值超度量范数</strong>（差正实数倍视为同一点）。尽管 $|x|_2$ 只取 $\{0, 2^k\}$，上方加权范数 $\|(x,y)\|_t$ 对<em>任意实数</em> $t \in [0, 1]$——哪怕 $t = 0.30$——都是货真价实的超度量范数！
 </div>
 
-如何度量 $\mathbb{Q}_2^2$ 上任意两个超度量范数 $A = \|\cdot\|_A$ 与 $B = \|\cdot\|_B$ 之间的距离？若朴素地只取非零向量上的最大拉伸比 $\|v\|_B / \|v\|_A$ 再取对数，该做法会立刻失效。把 $B$ 缩放为 $cB$ 会使结果平移 $\log_2 c$（破坏位似不变性），交换 $A$ 与 $B$ 也会改变数值（破坏对称性）。若将最大拉伸比除以最小拉伸比，既能消去任意标量因子 $c$，又能恢复 $A \leftrightarrow B$ 的对称性；再取 $\log_2$，便让树边上的步长沿路径可加。由此便得到 [Goldman 与 Iwahori（1963）](#ref-gi-1963) 提出的精确**对数条件数距离**——数值线性代数里谱条件数在非阿基米德世界的精确对应物：
+如何度量 $\mathbb{Q}_2^2$ 上任意两个超度量范数 $A = \|\cdot\|_A$ 与 $B = \|\cdot\|_B$ 之间的距离？若直接只取非零向量上的最大拉伸比 $\|v\|_B / \|v\|_A$ 再取对数，该做法会立刻失效。把 $B$ 缩放为 $cB$ 会使结果平移 $\log_2 c$（破坏位似不变性），交换 $A$ 与 $B$ 也会改变数值（破坏对称性）。若将最大拉伸比除以最小拉伸比，既能消去任意标量因子 $c$，又能恢复 $A \leftrightarrow B$ 的对称性；再取 $\log_2$，便让树边上的步长沿路径可加。由此便得到 [Goldman 与 Iwahori（1963）](#ref-gi-1963) 提出的精确**对数条件数距离**——数值线性代数里谱条件数在非阿基米德世界的精确对应物：
 
 $$d(A, B) := \log_2 \frac{\max_{v \neq 0}\bigl(\|v\|_B / \|v\|_A\bigr)}{\min_{v \neq 0}\bigl(\|v\|_B / \|v\|_A\bigr)}.$$
 
@@ -241,7 +241,7 @@ $$\|(x, y)\|_M := \max\bigl(8|x - y|_2,\, |y|_2\bigr) \;\Longrightarrow\; d\bigl
 
 ### 双误差稳定性：守住中间干净比特带
 
-为了把上述“双盲区攻击”严格化，考虑安放在平面点集 $S \subset \mathbb{R}^2$ 上、由 diagonal tensor 作张量积构成的目标 placed tensor $Y$。每个因子 $D_I(d)$ 是 $I$ 上的 $d$ 维 diagonal tensor，$\Delta(I)$ 为凸包 $\operatorname{conv}(I)$ 的半周长——分别对应姊妹篇中的 $\Delta_I(d)$ 与[二维高斯平均宽度 $\delta(I) = W(I)$](/notes/zh/shadow-prices-mean-width-cat0)。整体几何对角代价 $w(Y)$ 按半周长加权汇总各因子的比特代价：
+为了把上述“双盲区攻击”严格化，考虑安放在平面点集 $S \subset \mathbb{R}^2$ 上、由 diagonal tensor 作张量积构成的目标 placed tensor $Y$。每个因子 $D_I(d)$ 是 $I$ 上的 $d$ 维 diagonal tensor，$\Delta(I)$ 为凸包 $\operatorname{conv}(I)$ 的半周长——分别对应姊妹篇中的 $\Delta_I(d)$ 与[二维高斯平均宽度 $\delta(I) = W(I)$](/notes/zh/shadow-prices-mean-width-cat0)。整体几何 diagonal tensor 代价 $w(Y)$ 按半周长加权汇总各因子的比特代价：
 
 $$
 \begin{gathered}
@@ -398,7 +398,7 @@ $$
   \lambda = 1\;(M):\quad \ln\!\left(\frac{2}{1 + 1/8}\right) + \ln\!\left(\frac{2}{1 + 1/3}\right) = \ln\!\left(\frac{8}{3}\right) \approx 0.98 \;<\; \ln\|M\|_F = \frac{1}{2}\ln 628 \approx 3.22.
   \end{gathered}
   $$
-- **高阶张量（三阶及更高阶）**：对矩阵而言，Smith 标准型会自动追踪所有素数幂 $p^m$。而高阶张量既不存在 Smith 标准型，朴素的模 $p$ 约化又只看得见末位 $p$ 进制数字，会抹去更深的整除信息（$p^2, \dots, p^m$）。先从具体的 $R = \mathbb{Z}_p$ 出发，其模 $p^m$ 商环为 $R / p^m R = \mathbb{Z} / p^m\mathbb{Z}$。Strassen 渐近谱依赖域结构，在 $\mathbb{Z}/p^m\mathbb{Z}$ 上会因零因子 $p$ 与非线性 $p$ 进制进位而失效。为把特征 $p$ 代数（$p \cdot 1 = 0$，如 $\mathbb{F}_p$）桥接回深度 $p^m$ 的算术结构，**截断 Witt 向量** $W_m$（[Witt, 1937](#ref-witt-1937)）用普适多项式进位法则为长度 $m$ 的 $p$ 进制数字元组赋予环结构。它恰好还原 $W_m(\mathbb{F}_p) \cong \mathbb{Z}/p^m\mathbb{Z}$。以 $m = 2$ 为例，将 $(x_0, x_1)$ 与 $(y_0, y_1)$ 相加，第一位为 $S_0(x, y) = x_0 + y_0$，带进位修正的第二位为
+- **高阶张量（三阶及更高阶）**：对矩阵而言，Smith 标准型会自动追踪所有素数幂 $p^m$。而高阶张量既不存在 Smith 标准型，普通的模 $p$ 约化又只看得见末位 $p$ 进制数字，会抹去更深的整除信息（$p^2, \dots, p^m$）。先从具体的 $R = \mathbb{Z}_p$ 出发，其模 $p^m$ 商环为 $R / p^m R = \mathbb{Z} / p^m\mathbb{Z}$。Strassen 渐近谱依赖域结构，在 $\mathbb{Z}/p^m\mathbb{Z}$ 上会因零因子 $p$ 与非线性 $p$ 进制进位而失效。为把特征 $p$ 代数（$p \cdot 1 = 0$，如 $\mathbb{F}_p$）桥接回深度 $p^m$ 的算术结构，**截断 Witt 向量** $W_m$（[Witt, 1937](#ref-witt-1937)）用普适多项式进位法则为长度 $m$ 的 $p$ 进制数字元组赋予环结构。它恰好还原 $W_m(\mathbb{F}_p) \cong \mathbb{Z}/p^m\mathbb{Z}$。以 $m = 2$ 为例，将 $(x_0, x_1)$ 与 $(y_0, y_1)$ 相加，第一位为 $S_0(x, y) = x_0 + y_0$，带进位修正的第二位为
 
   $$S_1(x, y) = x_1 + y_1 - \sum_{k=1}^{p-1}\frac{1}{p}\binom{p}{k} x_0^k y_0^{p-k},$$
 

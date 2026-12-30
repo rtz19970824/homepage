@@ -188,7 +188,7 @@ T_{(j)} \in \mathbb{F}^{d_j \times \prod_{m \neq j} d_m}.
 \end{gathered}
 $$
 
-即使在最小的非平凡尺寸 $2 \times 2 \times 2$ 上，线性代数的崩塌就已经触目惊心。本例沿用量子信息中惯用的、从 $0$ 开始编号的量子比特基底 $\{e_0, e_1\}$，并记简写 $e_{ijk} := e_i \otimes e_j \otimes e_k$（区别于上文单模态的矩阵单位 $e_{ij}$），对比对角 **GHZ 张量** $\langle 2\rangle$ 与 **$W$-张量**：[^ghz-w]
+即使在最小的非平凡尺寸 $2 \times 2 \times 2$ 上，线性代数的崩塌就已经触目惊心。本例沿用量子信息中惯用的、从 $0$ 开始编号的量子比特基底 $\{e_0, e_1\}$，并记简写 $e_{ijk} := e_i \otimes e_j \otimes e_k$（区别于上文单模态的矩阵单位 $e_{ij}$），对比 diagonal **GHZ tensor** $\langle 2\rangle$ 与 **$W$-tensor**：[^ghz-w]
 
 $$
 \begin{aligned}
@@ -485,7 +485,7 @@ Zorn 引理保证了最优谱点的存在，但我们究竟该如何亲手写出
 
 如何在不破坏谱公理的前提下，于 $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3$ 之间插值？固定非负权重向量 $\theta = (\theta_1, \theta_2, \theta_3) \in \Delta_2$（$\theta_1 + \theta_2 + \theta_3 = 1$）后，以下三步设计便自然引出本节的两族显式谱点：
 
-1. **朴素的模态加权平均为何行不通**：直接对三个 flattening rank 取几何平均，相当于把三个模态拆开各自打分，忽略了彼此间的联合约束。它在 $\langle 2\rangle$ 与 $W$ 上依然都给出 $2$，而且在不对称直和上破坏 $\oplus$-加性：
+1. **直接的模态加权平均为何行不通**：直接对三个 flattening rank 取几何平均，相当于把三个模态拆开各自打分，忽略了彼此间的联合约束。它在 $\langle 2\rangle$ 与 $W$ 上依然都给出 $2$，而且在不对称直和上破坏 $\oplus$-加性：
 
    $$
    \operatorname{R}_1(T)^{\theta_1}\,\operatorname{R}_2(T)^{\theta_2}\,\operatorname{R}_3(T)^{\theta_3}.
