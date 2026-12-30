@@ -18,7 +18,7 @@ import Cat0TriangleWidget from '../../../components/notes/Cat0TriangleWidget.ast
 从线性代数、凸几何与高维概率的应用数学视角看，整条逻辑脉络可分为递进的四幕：
 
 - **重标度 Strassen 谱点**将无量纲的秩不变量升级为带空间位置的*对数谱泛函*，导线中继自动导出三角不等式。
-- **高斯平均宽度**成为唯一与欧氏导线长度相容、且维度无关的多方共享标签代价。
+- **高斯平均宽度**成为唯一与欧氏导线长度相容、且维度无关的多方共享基指标代价。
 - **Behrend 堆积与 Minkowski 对称化**将平坦欧氏三角形的共享代价锁死在半周长上，把所有平坦下界困在二次壁垒处。
 - **非正曲率范数刚性**彻底封死了更换向量范数的退路，只留下真正弯曲或树状的度量空间（以 unit-arm tripod 为原型）通向二次壁垒之外。
 
@@ -44,7 +44,7 @@ $$
 \langle n, n, n \rangle = E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n).
 $$
 
-在经典三阶张量记号下，这三条 $n$ 维两方恒等通道分别写作 $\langle n, 1, 1 \rangle, \langle 1, n, 1 \rangle, \langle 1, 1, n \rangle$，只是在第三条 leg 上各自补了一个一维平凡因子。更一般地，对任意有限 leg 集合 $S$，定义 **$q$ 标签共享对角张量** $\Delta_S(q)$ 与两点 **$q$ 符号导线** $E_{ab}(q)$：
+在经典三阶张量记号下，这三条 $n$ 维两方恒等通道分别写作 $\langle n, 1, 1 \rangle, \langle 1, n, 1 \rangle, \langle 1, 1, n \rangle$，只是在第三条 leg 上各自补了一个一维平凡因子。更一般地，对任意有限 leg 集合 $S$，定义 **$q$ 维共享对角张量** $\Delta_S(q)$ 与两点 **$q$ 符号导线** $E_{ab}(q)$：
 
 $$
 \begin{gathered}
@@ -53,7 +53,7 @@ E_{ab}(q) := \Delta_{\{a,b\}}(q) = \sum_{i=1}^q e_i^{(a)} \otimes e_i^{(b)},
 \end{gathered}
 $$
 
-其中上标 $(s)$ 标记 site $s \in S$ 上 $k^q$ 的标准基。在操作意义上，$E_{ab}(q)$ 是 $a, b$ 之间的 $q$ 符号无噪导线（取 $q = 2$ 即一根共享比特 $e_1 \otimes e_1 + e_2 \otimes e_2$），而 $\Delta_{\{a,b,c\}}(q) = \langle q \rangle$ 将同一个 $q$ 值标签同时广播给三方（取 $q = 2$ 即 $e_1 \otimes e_1 \otimes e_1 + e_2 \otimes e_2 \otimes e_2$）。由此，张量秩 $\le R$ 可直接写作 $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$。
+其中上标 $(s)$ 标记 site $s \in S$ 上 $k^q$ 的标准基。在操作意义上，$E_{ab}(q)$ 是 $a, b$ 之间的 $q$ 符号无噪导线（取 $q = 2$ 即一根共享比特 $e_1 \otimes e_1 + e_2 \otimes e_2$），而 $\Delta_{\{a,b,c\}}(q) = \langle q \rangle$ 将同一个 $q$ 值基指标同时广播给三方（取 $q = 2$ 即 $e_1 \otimes e_1 \otimes e_1 + e_2 \otimes e_2 \otimes e_2$）。由此，张量秩 $\le R$ 可直接写作 $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$。
 
 经典 Strassen 理论无法在同一尺度下比较两方导线与三方对角张量：对每个子集 $S$ 强行固定 $\log_2 \Phi(\Delta_S(2)) = 1$ 会抹去空间距离。为此，我们给 $T$ 的每条 leg 标上外部位置 $x_i \in \mathcal{X}$（称为 site），构成 **placed tensor** $(T; x)$，使同一个代数张量 $\langle 2, 2, 2 \rangle$ 在近邻与远距三点上可以拥有不同代价。随后，我们用统一相容的**对数谱泛函** $H$ 为所有 placed tensor 打分。直觉上，$H$ 如同线性规划对偶中的统一“影子价格账本”：它对 $\le$ 单调、对 $\otimes$ 可加，且在对角张量上按 $H(\Delta_S(q)) = \delta(S)\log_2 q$ 缩放，其中 $\delta(S) := H(\Delta_S(2)) \ge 0$ 是 $S \subset \mathcal{X}$ 上自由的**对角尺度因子**。定义二元**导线距离** $d(a, b) := H(E_{ab}(2)) = \delta(\{a, b\})$，立得 $H(E_{ab}(n)) = d(a, b)\log_2 n$。记三角形周长为 $P := d(a, b) + d(b, c) + d(c, a)$，可加性随即给出 $H(\langle n, n, n \rangle) = P\,\log_2 n$。取边长 $d = 1$ 的**单位正三角形** $\triangle = \{a, b, c\}$ 作为贯穿全文的极小标本，在 $n = 2$ 处速验：$H(\langle 2, 2, 2 \rangle) = 3$，而 $\Delta_\triangle(R)$ 的代价为 $\delta(\triangle)\log_2 R$。
 

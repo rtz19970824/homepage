@@ -28,7 +28,7 @@ import ShiftedCrossingFigure from '../../../components/notes/ShiftedCrossingFigu
 以下浓缩回顾[《为什么 3-张量击穿了线性代数》](/notes/zh/why-3-tensors-break-linear-algebra)与[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中建立的四个核心构件：
 
 - **Placed tensor 与基本运算（$\le, \oplus, \otimes$）**：配置在有限 site 集合 $J$ 上的 **placed tensor** 为每个 $j \in J$ 分配一条 leg 及其局部向量空间。**局域线性限制** $T \le T'$ 在每个 site 上独立施加线性映射；$\oplus$ 表示块对角直和，$\otimes$ 表示逐 site 张量积。
-- **Strassen 谱点（$\Phi \in \Delta(k, J)$）**：作用于域 $k$ 上 $J$-张量的实值泛函，满足 $\le$-单调性、$\oplus$-可加性与 $\otimes$-可乘性，并在 $q$-标号共享对角张量 $\Delta_J(q)$（在 $J$ 全部 site 间共享 $\log_2 q$ 比特）上满足归一化条件 $\Phi(\Delta_J(q)) = q$。
+- **Strassen 谱点（$\Phi \in \Delta(k, J)$）**：作用于域 $k$ 上 $J$-张量的实值泛函，满足 $\le$-单调性、$\oplus$-可加性与 $\otimes$-可乘性，并在 $q$ 维共享指标对角张量 $\Delta_J(q)$（在 $J$ 全部 site 间共享 $\log_2 q$ 比特）上满足归一化条件 $\Phi(\Delta_J(q)) = q$。
 - **谱空间 $(X, d, H)$**：度量空间 $(X, d)$ 配上作用于 placed tensor 的 $\le$-单调、$\otimes$-可加对数代价 $H$，它在 $q$ 维恒等导线 $E_{ab}(q)$（第 1 节给出显式定义）上满足刻度条件 $H(E_{ab}(q)) = d(a, b)\log_2 q$。此外，将 $H$ 在任意正直径有限子集 $J \subset X$ 上归一化后，都必须构成合法的 Strassen 谱点 $\Phi_J$。
 - **$\mathrm{CAT}(0)$ 空间与四点不等式**：一类测地度量空间，其任意测地三角形不比同边长欧氏比较三角形更宽——等价地，每个四边形都服从四点不等式（两条对角线平方和不超过四条边平方和）。因此，任何等距嵌入 $\mathrm{CAT}(0)$ 空间的赋范平面都必为欧氏 $L_2$ 空间。
 
@@ -77,7 +77,7 @@ $$
 
 我们有必要明确这个四角计算的结论边界。它尚未排除 $\ell_1$ 空间上一切可能构造出的泛函；它揭示的是，最自然的 cut 平均构造恰恰折戟于 $\oplus$-可加性，而 $\oplus$-可加性正是我们需要的代数武器。接下来，我们提炼出它最通用的主力推论——支配普通张量求和的 **Log-Sum-Exp 上界**。第 2 至第 4 节将把这条上界与 Shifted Crossing 以及双中继路由结合起来，最终证明：在任何非 $\mathrm{CAT}(0)$ 测地空间上，**任何**合法的谱泛函 $H$ 都无法成立。
 
-现在回到一般的谱空间 $(X, d, H)$。在任意正直径有限子集 $J \subset X$ 上，$2$-标号共享对角张量显式写作
+现在回到一般的谱空间 $(X, d, H)$。在任意正直径有限子集 $J \subset X$ 上，$2$ 维共享指标对角张量显式写作
 
 $$
 \Delta_J(2) := e_0^{\otimes J} + e_1^{\otimes J},

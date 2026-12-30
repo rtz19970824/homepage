@@ -23,7 +23,7 @@ import BruhatTitsTreeWidget from '../../../components/notes/BruhatTitsTreeWidget
 - **Placed tensor 与 cut-rank**：配置在有限点集 $S \subset \mathbb{R}^2$ 上的 **placed tensor** 为每个点 $x \in S$ 分配一条 leg（及其局部空间 $V_x$）。它配备局域线性限制（$\le$）、直和（$\oplus$）与逐 leg 张量积（$\otimes$）。任取二分划 $S = P \sqcup Q$，将张量展平为矩阵，其矩阵秩即为跨越 $P \mid Q$ 的 **cut-rank**。
 - **Strassen 渐近谱与平面谱泛函 $\mathcal{P}$**：Strassen 谱点对 $\le$ 单调、对 $\oplus$ 可加、对 $\otimes$ 可乘，并在对角张量上归一化。转向 $S \subset \mathbb{R}^2$ 上的对数导线代价，即得平面谱泛函 $\mathcal{P}$：长为 $\ell$ 的 $d$ 态导线代价为 $\ell \log_2 d$。
 - **$\mathrm{CAT}(0)$ 范数刚性**：任何由张量谱导线距离实现的完备测地空间皆为 $\mathrm{CAT}(0)$ 空间。这一性质迫使其中包含的任意赋范平面必为欧氏 $L_2$ 平面，从而将更紧的张量下界推向负曲率度量树。
-- **跨文记号桥接**：[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)用 $\Delta_S(q)$ 记 $q$ 态共享标号对角张量，用 $\delta(S)$ 记其尺度因子（归一化高斯平均宽度 $W(S)$）。遵循算术张量文献（[OpenAI, 2026b](#ref-openai-2026b)），本文用 $D_I(d)$ 记 $I \subseteq S$ 上的 $d$ 态共享指标张量，并用 $\Delta(I)$ 记凸包 $\operatorname{conv}(I)$ 的半周长（恰等于二维高斯平均宽度 $W(I)$）。
+- **跨文记号桥接**：[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)用 $\Delta_S(q)$ 记 $q$ 态共享指标对角张量，用 $\delta(S)$ 记其尺度因子（归一化高斯平均宽度 $W(S)$）。遵循算术张量文献（[OpenAI, 2026b](#ref-openai-2026b)），本文用 $D_I(d)$ 记 $I \subseteq S$ 上的 $d$ 态共享指标张量，并用 $\Delta(I)$ 记凸包 $\operatorname{conv}(I)$ 的半周长（恰等于二维高斯平均宽度 $W(I)$）。
 
 </details>
 
@@ -239,7 +239,7 @@ $$\|(x, y)\|_M := \max\bigl(8|x - y|_2,\, |y|_2\bigr) \;\Longrightarrow\; d\bigl
 
 ### 双误差稳定性：守住中间干净比特带
 
-为了把上述“双盲区攻击”严格化，考虑安放在平面点集 $S \subset \mathbb{R}^2$ 上的共享指标 placed tensor $Y$。每个因子 $D_I(d)$ 将点集 $I$ 上的 leg 绑定到同一 $d$ 态标签，$\Delta(I)$ 为凸包 $\operatorname{conv}(I)$ 的半周长——分别对应姊妹篇中的 $\Delta_I(d)$ 与[二维高斯平均宽度 $\delta(I) = W(I)$](/notes/zh/shadow-prices-mean-width-cat0)。整体几何导线成本 $w(Y)$ 按半周长加权汇总各因子的比特代价：
+为了把上述“双盲区攻击”严格化，考虑安放在平面点集 $S \subset \mathbb{R}^2$ 上的共享指标 placed tensor $Y$。每个因子 $D_I(d)$ 将点集 $I$ 上的 leg 绑定到同一 $d$ 态基指标，$\Delta(I)$ 为凸包 $\operatorname{conv}(I)$ 的半周长——分别对应姊妹篇中的 $\Delta_I(d)$ 与[二维高斯平均宽度 $\delta(I) = W(I)$](/notes/zh/shadow-prices-mean-width-cat0)。整体几何导线成本 $w(Y)$ 按半周长加权汇总各因子的比特代价：
 
 $$
 \begin{gathered}
