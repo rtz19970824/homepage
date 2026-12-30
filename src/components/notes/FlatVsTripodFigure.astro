@@ -9,6 +9,8 @@ const { lang = 'en' } = Astro.props;
 const isZh = lang === 'zh';
 
 const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number) =>
+  `left:${((x / 240) * 100).toFixed(2)}%;top:${((y / 166) * 100).toFixed(2)}%;`;
 
 const kFlatBadge = k('\\kappa = 0');
 const kTripodBadge = k('\\kappa = -\\infty');
@@ -28,6 +30,16 @@ const kCapOmega2 = k('\\omega \\ge 2');
 const kCapDelta = k('\\delta');
 const kCapP2 = k('P/2');
 const kCapOmega94 = k('\\omega \\ge 9/4');
+
+const kSymA = k('a');
+const kSymB = k('b');
+const kSymC = k('c');
+const kSymCapA = k('A');
+const kSymCapB = k('B');
+const kSymCapC = k('C');
+const kSymO = k('O');
+const kOne = k('1');
+const kTwo = k('2');
 ---
 
 <figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 flat-tripod-fig">
@@ -41,18 +53,22 @@ const kCapOmega94 = k('\\omega \\ge 9/4');
         <span class="rounded px-2 py-0.5 text-[0.78rem] font-semibold badge-crimson" set:html={kFlatBadge} />
       </div>
 
-      <svg viewBox="0 0 240 166" class="w-full max-w-[240px] mx-auto h-auto block" role="img" aria-label={isZh ? '单位边长平坦欧氏正三角形示意图' : 'Unit equilateral triangle in flat Euclidean space'}>
-        <polygon points="120,29 55,141.6 185,141.6" class="tri-flat" />
-        <circle cx="120" cy="29" r="3.8" class="node-ink" />
-        <circle cx="55" cy="141.6" r="3.8" class="node-ink" />
-        <circle cx="185" cy="141.6" r="3.8" class="node-ink" />
-        <text x="120" y="19" text-anchor="middle" class="vert-lbl">a</text>
-        <text x="41" y="146" text-anchor="middle" class="vert-lbl">b</text>
-        <text x="199" y="146" text-anchor="middle" class="vert-lbl">c</text>
-        <text x="74" y="84" text-anchor="middle" class="edge-len">1</text>
-        <text x="166" y="84" text-anchor="middle" class="edge-len">1</text>
-        <text x="120" y="158" text-anchor="middle" class="edge-len">1</text>
-      </svg>
+      <div class="ft-stage w-full max-w-[240px] mx-auto" style="aspect-ratio: 240 / 166;">
+        <svg viewBox="0 0 240 166" class="block w-full h-auto" role="img" aria-label={isZh ? '单位边长平坦欧氏正三角形示意图' : 'Unit equilateral triangle in flat Euclidean space'}>
+          <polygon points="120,29 55,141.6 185,141.6" class="tri-flat" />
+          <circle cx="120" cy="29" r="3.8" class="node-ink" />
+          <circle cx="55" cy="141.6" r="3.8" class="node-ink" />
+          <circle cx="185" cy="141.6" r="3.8" class="node-ink" />
+        </svg>
+        <div class="ft-overlay" aria-hidden="true">
+          <span class="ft-math ft-vert ft-c text-[var(--ink)] font-semibold" style={pos(120, 12)} set:html={kSymA} />
+          <span class="ft-math ft-vert ft-c text-[var(--ink)] font-semibold" style={pos(39, 141.6)} set:html={kSymB} />
+          <span class="ft-math ft-vert ft-c text-[var(--ink)] font-semibold" style={pos(201, 141.6)} set:html={kSymC} />
+          <span class="ft-math ft-len ft-c ft-pill text-[var(--ink-muted)]" style={pos(73, 79)} set:html={kOne} />
+          <span class="ft-math ft-len ft-c ft-pill text-[var(--ink-muted)]" style={pos(167, 79)} set:html={kOne} />
+          <span class="ft-math ft-len ft-c ft-pill text-[var(--ink-muted)]" style={pos(120, 155)} set:html={kOne} />
+        </div>
+      </div>
 
       <div class="flex items-center justify-center gap-1.5 text-[0.71rem] text-[var(--ink-subtle)] -mt-0.5">
         <span class="inline-block w-3.5 border-t-2 border-[var(--g-crimson)]"></span>
@@ -83,28 +99,32 @@ const kCapOmega94 = k('\\omega \\ge 9/4');
         <span class="rounded px-2 py-0.5 text-[0.78rem] font-semibold badge-teal" set:html={kTripodBadge} />
       </div>
 
-      <svg viewBox="0 0 240 166" class="w-full max-w-[240px] mx-auto h-auto block" role="img" aria-label={isZh ? '三条单位臂在枢纽 O 汇合的负曲率 tripod 示意图' : 'Negatively curved unit-arm tripod with hub O and pairwise distance 2'}>
-        <!-- Dashed outer triangle showing metric distances = 2 -->
-        <polygon points="120,29 55,141.6 185,141.6" class="tri-outer" />
-        <!-- Equal 75px tripod arms at 120-degree angles -->
-        <line x1="120" y1="29" x2="120" y2="104.1" class="tripod-arm" />
-        <line x1="120" y1="104.1" x2="55" y2="141.6" class="tripod-arm" />
-        <line x1="120" y1="104.1" x2="185" y2="141.6" class="tripod-arm" />
-        <circle cx="120" cy="104.1" r="4.5" class="node-teal" />
-        <circle cx="120" cy="29" r="3.8" class="node-ink" />
-        <circle cx="55" cy="141.6" r="3.8" class="node-ink" />
-        <circle cx="185" cy="141.6" r="3.8" class="node-ink" />
-        <text x="120" y="19" text-anchor="middle" class="vert-lbl">A</text>
-        <text x="41" y="146" text-anchor="middle" class="vert-lbl">B</text>
-        <text x="199" y="146" text-anchor="middle" class="vert-lbl">C</text>
-        <text x="120" y="125" text-anchor="middle" class="hub-lbl">O</text>
-        <text x="129" y="82" text-anchor="start" class="edge-len">1</text>
-        <text x="92" y="109" text-anchor="middle" class="edge-len">1</text>
-        <text x="148" y="109" text-anchor="middle" class="edge-len">1</text>
-        <text x="73" y="84" text-anchor="middle" class="outer-len">2</text>
-        <text x="167" y="84" text-anchor="middle" class="outer-len">2</text>
-        <text x="120" y="158" text-anchor="middle" class="outer-len">2</text>
-      </svg>
+      <div class="ft-stage w-full max-w-[240px] mx-auto" style="aspect-ratio: 240 / 166;">
+        <svg viewBox="0 0 240 166" class="block w-full h-auto" role="img" aria-label={isZh ? '三条单位臂在枢纽 O 汇合的负曲率 tripod 示意图' : 'Negatively curved unit-arm tripod with hub O and pairwise distance 2'}>
+          <!-- Dashed outer triangle showing metric distances = 2 -->
+          <polygon points="120,29 55,141.6 185,141.6" class="tri-outer" />
+          <!-- Equal 75px tripod arms at 120-degree angles -->
+          <line x1="120" y1="29" x2="120" y2="104.1" class="tripod-arm" />
+          <line x1="120" y1="104.1" x2="55" y2="141.6" class="tripod-arm" />
+          <line x1="120" y1="104.1" x2="185" y2="141.6" class="tripod-arm" />
+          <circle cx="120" cy="104.1" r="4.5" class="node-teal" />
+          <circle cx="120" cy="29" r="3.8" class="node-ink" />
+          <circle cx="55" cy="141.6" r="3.8" class="node-ink" />
+          <circle cx="185" cy="141.6" r="3.8" class="node-ink" />
+        </svg>
+        <div class="ft-overlay" aria-hidden="true">
+          <span class="ft-math ft-vert ft-c text-[var(--ink)] font-semibold" style={pos(120, 12)} set:html={kSymCapA} />
+          <span class="ft-math ft-vert ft-c text-[var(--ink)] font-semibold" style={pos(39, 141.6)} set:html={kSymCapB} />
+          <span class="ft-math ft-vert ft-c text-[var(--ink)] font-semibold" style={pos(201, 141.6)} set:html={kSymCapC} />
+          <span class="ft-math ft-vert ft-c text-teal font-semibold" style={pos(120, 123)} set:html={kSymO} />
+          <span class="ft-math ft-len ft-c ft-pill text-[var(--ink-muted)]" style={pos(133, 82)} set:html={kOne} />
+          <span class="ft-math ft-len ft-c ft-pill text-[var(--ink-muted)]" style={pos(84, 113)} set:html={kOne} />
+          <span class="ft-math ft-len ft-c ft-pill text-[var(--ink-muted)]" style={pos(156, 113)} set:html={kOne} />
+          <span class="ft-math ft-outer ft-c ft-pill text-[var(--ink-subtle)]" style={pos(73, 79)} set:html={kTwo} />
+          <span class="ft-math ft-outer ft-c ft-pill text-[var(--ink-subtle)]" style={pos(167, 79)} set:html={kTwo} />
+          <span class="ft-math ft-outer ft-c ft-pill text-[var(--ink-subtle)]" style={pos(120, 155)} set:html={kTwo} />
+        </div>
+      </div>
 
       <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.71rem] text-[var(--ink-subtle)] -mt-0.5">
         <span class="inline-flex items-center gap-1.5">
@@ -160,8 +180,24 @@ const kCapOmega94 = k('\\omega \\ge 9/4');
   .tripod-arm { stroke: var(--g-teal); stroke-width: 3; stroke-linecap: round; }
   .node-ink { fill: var(--ink); }
   .node-teal { fill: var(--g-teal); }
-  .vert-lbl { font-family: var(--font-mono); font-size: 12px; font-style: italic; font-weight: 700; fill: var(--ink); }
-  .hub-lbl { font-family: var(--font-mono); font-size: 12px; font-style: italic; font-weight: 700; fill: var(--g-teal); }
-  .edge-len { font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink-muted); }
-  .outer-len { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-subtle); opacity: 0.65; }
+  .ft-stage { position: relative; container-type: inline-size; }
+  .ft-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .ft-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .ft-math :global(.katex) { font-size: 1em; line-height: 1; }
+  .ft-c { transform: translate(-50%, -50%); }
+  .ft-vert { font-size: 5.2cqw; }
+  .ft-len { font-size: 4.8cqw; }
+  .ft-outer { font-size: 4.6cqw; opacity: 0.72; }
+  .ft-pill {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    padding: 0 2px;
+    border-radius: 3px;
+  }
 </style>

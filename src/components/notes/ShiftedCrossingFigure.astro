@@ -1,0 +1,421 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number, w: number, h: number) =>
+  `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%;`;
+
+const kEq = k('E_{X_+X_-}(d_X) \\otimes E_{Y_+Y_-}(d_Y) = T_+ + T_-');
+const kUnsplitRank = k('d_X d_Y \\approx 2^{n(t+u)}');
+const kTPlus = k('T_+');
+const kTMinus = k('T_-');
+const kCutPlus = k('X_+Y_+ \\mid X_-Y_-');
+const kCutMinus = k('X_+Y_- \\mid X_-Y_+');
+const kRankPlus = k('r_+ \\le 2^{n\\sqrt{S+\\delta}+o(n)}');
+const kRankMinus = k('r_- \\le 2^{n\\sqrt{S-\\delta}+o(n)}');
+const kSqrt = k('\\sqrt{t^2+u^2}');
+const kLogQ = k('\\log_2 Q(E) \\propto \\sqrt{E}');
+const kLogQBadge = k('\\log_2 Q \\propto \\sqrt{E}');
+const kEnergyLHS = k('E_X + E_Y \\propto n^2(t^2+u^2)');
+const kEnergyRHS = k('\\Longrightarrow\\; \\log_2 Q(E_X+E_Y) \\approx n\\sqrt{t^2+u^2}');
+const kDelta = k('\\delta');
+const kConserv = k('\\rho_+^2 + \\rho_-^2 = 2S');
+const kRhoDef = k('\\rho_\\pm := \\sqrt{S \\pm \\delta}');
+const kExample = k('t=0.8,\\; u=0.6,\\; S=1');
+
+const kXp = k('X_+');
+const kXm = k('X_-');
+const kYp = k('Y_+');
+const kYm = k('Y_-');
+const kDx = k('d_X');
+const kDy = k('d_Y');
+const kOpEq = k('=');
+const kOpPlus = k('+');
+const kCp = k('c_+');
+const kCm = k('c_-');
+const kRp = k('r_+');
+const kCpp = k("c'_+");
+const kCpm = k("c'_-");
+const kRm = k('r_-');
+
+const kLog2Q = k('\\log_2 Q');
+const kE = k('E');
+const kNu = k('nu');
+const kNt = k('nt');
+const kEy = k('E_Y');
+const kEx = k('E_X');
+const kExEy = k('E_X + E_Y');
+const kLinearSum = k('n(t+u)');
+const kSqrtSum = k('n\\sqrt{t^2+u^2}');
+
+const kRhoP = k('\\rho_+');
+const kRhoM = k('\\rho_-');
+const kSqrtS = k('\\sqrt{S}');
+const kUnsplitPt = k('(t+u,\\, t+u)');
+const kDeltaZero = k('\\delta = 0');
+const kDeltaPos = k('\\delta > 0');
+const kRhoPUp = k('\\rho_+\\!\\uparrow');
+const kRhoMDown = k('\\rho_-\\!\\downarrow');
+const kSqrtLt = k('n\\sqrt{t^2+u^2} < n(t+u)');
+const kRhoPair = k('(\\rho_+,\\rho_-)');
+---
+
+<figure class="my-7 rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 shifted-crossing-fig">
+  <!-- Row 1: Full-Width Algebraic Tensor-Network Identity -->
+  <div class="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3.5 sm:p-4 mb-4 flex flex-col gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.92rem] font-semibold text-[var(--ink)]">
+          {isZh ? '代数张量网络恒等式：将双向交叉拆成两条单切导线' : 'Algebraic tensor-network identity: splitting a crossing into two single-wire cuts'}
+        </span>
+        <span class="text-[0.76rem] text-[var(--ink-muted)]">
+          {isZh ? '每一项仅通过一条高亮度内部瓶颈导线穿过对应 cut' : 'Each summand routes through a single highlighted bottleneck wire across its cut'}
+        </span>
+      </div>
+      <span class="rounded-md border border-[var(--border)] px-2.5 py-1 text-[0.78rem] font-medium bg-[var(--surface)] text-[var(--ink)] overflow-x-auto" set:html={kEq} />
+    </div>
+
+    <div class="sc-stage w-full max-w-[680px] mx-auto" style="aspect-ratio: 680 / 176;">
+      <svg viewBox="0 0 680 176" class="block w-full h-auto" role="img" aria-label={isZh ? 'Shifted Crossing 张量网络恒等式：左侧未拆分双向交叉等于中间 T+ 竖向 cut 与右侧 T- 横向 cut 之和' : 'Shifted Crossing tensor-network identity: unsplit crossing on the left equals T+ vertical cut plus T- horizontal cut'}>
+        <!-- Panel 1: Unsplit Crossing (x = 12..198) -->
+        <rect x="12" y="8" width="186" height="160" rx="10" class="card-neutral" />
+        <line x1="51" y1="48" x2="159" y2="128" class="wire-indigo" />
+        <line x1="51" y1="128" x2="96" y2="94.7" class="wire-amber" />
+        <line x1="114" y1="81.3" x2="159" y2="48" class="wire-amber" />
+        <circle cx="51" cy="48" r="4.2" class="node-ink" />
+        <circle cx="159" cy="48" r="4.2" class="node-ink" />
+        <circle cx="51" cy="128" r="4.2" class="node-ink" />
+        <circle cx="159" cy="128" r="4.2" class="node-ink" />
+
+        <!-- Panel 2: T_+ (Teal, Vertical Cut X_+Y_+ | X_-Y_-, x = 238..440) -->
+        <rect x="238" y="8" width="202" height="160" rx="10" class="card-teal" />
+        <line x1="339" y1="18" x2="339" y2="44" class="cut-teal" />
+        <line x1="339" y1="82" x2="339" y2="158" class="cut-teal" />
+        <line x1="268" y1="48" x2="306" y2="88" class="term-wire" />
+        <line x1="268" y1="128" x2="306" y2="88" class="term-wire" />
+        <line x1="410" y1="48" x2="372" y2="88" class="term-wire" />
+        <line x1="410" y1="128" x2="372" y2="88" class="term-wire" />
+        <line x1="313" y1="88" x2="365" y2="88" class="int-halo-teal" />
+        <line x1="313" y1="88" x2="365" y2="88" class="int-wire-teal" />
+        <rect x="299" y="81" width="14" height="14" rx="3.5" class="relay-teal" />
+        <rect x="365" y="81" width="14" height="14" rx="3.5" class="relay-teal" />
+        <circle cx="268" cy="48" r="4.2" class="node-ink" />
+        <circle cx="410" cy="48" r="4.2" class="node-ink" />
+        <circle cx="268" cy="128" r="4.2" class="node-ink" />
+        <circle cx="410" cy="128" r="4.2" class="node-ink" />
+
+        <!-- Panel 3: T_- (Crimson, Horizontal Cut X_+Y_- | X_-Y_+, x = 480..668) -->
+        <rect x="480" y="8" width="188" height="160" rx="10" class="card-crimson" />
+        <line x1="492" y1="88" x2="586" y2="88" class="cut-crimson" />
+        <line x1="631" y1="88" x2="656" y2="88" class="cut-crimson" />
+        <line x1="510" y1="48" x2="574" y2="62" class="term-wire" />
+        <line x1="638" y1="48" x2="574" y2="62" class="term-wire" />
+        <line x1="510" y1="128" x2="574" y2="114" class="term-wire" />
+        <line x1="638" y1="128" x2="574" y2="114" class="term-wire" />
+        <line x1="574" y1="69" x2="574" y2="107" class="int-halo-crimson" />
+        <line x1="574" y1="69" x2="574" y2="107" class="int-wire-crimson" />
+        <rect x="567" y="55" width="14" height="14" rx="3.5" class="relay-crimson" />
+        <rect x="567" y="107" width="14" height="14" rx="3.5" class="relay-crimson" />
+        <circle cx="510" cy="48" r="4.2" class="node-ink" />
+        <circle cx="638" cy="48" r="4.2" class="node-ink" />
+        <circle cx="510" cy="128" r="4.2" class="node-ink" />
+        <circle cx="638" cy="128" r="4.2" class="node-ink" />
+      </svg>
+      <div class="sc-overlay" aria-hidden="true">
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(51, 26, 680, 176)} set:html={kXp} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(159, 26, 680, 176)} set:html={kYm} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(51, 150, 680, 176)} set:html={kYp} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(159, 150, 680, 176)} set:html={kXm} />
+        <span class="sc-math sc-r1 sc-c sc-pill text-indigo font-medium" style={pos(92, 48, 680, 176)} set:html={kDx} />
+        <span class="sc-math sc-r1 sc-c sc-pill text-amber font-medium" style={pos(92, 128, 680, 176)} set:html={kDy} />
+        <span class="sc-math sc-r1-op sc-c text-[var(--ink-muted)]" style={pos(218, 88, 680, 176)} set:html={kOpEq} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(268, 26, 680, 176)} set:html={kXp} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(410, 26, 680, 176)} set:html={kYm} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(268, 150, 680, 176)} set:html={kYp} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(410, 150, 680, 176)} set:html={kXm} />
+        <span class="sc-math sc-r1-sm sc-r sc-pill text-teal" style={pos(283, 88, 680, 176)} set:html={kCp} />
+        <span class="sc-math sc-r1-sm sc-l sc-pill text-teal" style={pos(395, 88, 680, 176)} set:html={kCm} />
+        <span class="sc-math sc-r1 sc-c sc-pill-teal text-teal font-semibold" style={pos(339, 63, 680, 176)} set:html={kRp} />
+        <span class="sc-math sc-r1-op sc-c text-[var(--ink-muted)]" style={pos(460, 88, 680, 176)} set:html={kOpPlus} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(510, 26, 680, 176)} set:html={kXp} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(638, 26, 680, 176)} set:html={kYm} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(510, 150, 680, 176)} set:html={kYp} />
+        <span class="sc-math sc-r1 sc-c text-[var(--ink)]" style={pos(638, 150, 680, 176)} set:html={kXm} />
+        <span class="sc-math sc-r1-sm sc-c sc-pill text-crimson" style={pos(574, 34, 680, 176)} set:html={kCpp} />
+        <span class="sc-math sc-r1-sm sc-c sc-pill text-crimson" style={pos(574, 142, 680, 176)} set:html={kCpm} />
+        <span class="sc-math sc-r1 sc-c sc-pill-crimson text-crimson font-semibold" style={pos(609, 88, 680, 176)} set:html={kRm} />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2.5 border-t border-[var(--border)] text-[0.78rem] text-[var(--ink-muted)]">
+      <div class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-center flex flex-col items-center gap-1 overflow-x-auto">
+        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[0.72rem] font-semibold badge-neutral">
+          {isZh ? '线性 cut-rank 未变' : 'Unchanged linear cut-rank'}
+        </span>
+        <div class="text-[var(--ink)]" set:html={kUnsplitRank} />
+      </div>
+      <div class="rounded-md border border-[color-mix(in_srgb,var(--g-teal)_28%,transparent)] bg-[color-mix(in_srgb,var(--g-teal)_5%,var(--surface))] px-2.5 py-2 text-center flex flex-col items-center gap-1 overflow-x-auto">
+        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.72rem] font-semibold badge-teal">
+          <span set:html={kTPlus} /><span>{isZh ? '竖向 cut' : 'cut'}</span><span set:html={kCutPlus} />
+        </span>
+        <div class="text-[var(--ink)]" set:html={kRankPlus} />
+      </div>
+      <div class="rounded-md border border-[color-mix(in_srgb,var(--g-crimson)_28%,transparent)] bg-[color-mix(in_srgb,var(--g-crimson)_5%,var(--surface))] px-2.5 py-2 text-center flex flex-col items-center gap-1 overflow-x-auto">
+        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.72rem] font-semibold badge-crimson">
+          <span set:html={kTMinus} /><span>{isZh ? '横向 cut' : 'cut'}</span><span set:html={kCutMinus} />
+        </span>
+        <div class="text-[var(--ink)]" set:html={kRankMinus} />
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Two Equal-Height Intuition Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+    <!-- Card B1: Why the Square Root Appears -->
+    <div class="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+      <div class="min-h-[34px] flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.86rem] font-semibold text-[var(--ink)] whitespace-nowrap">
+          {isZh ? <>平方根 <span set:html={kSqrt} /> 的来源</> : <>Why <span set:html={kSqrt} /> appears</>}
+        </span>
+        <span class="rounded-md px-2 py-0.5 text-[0.72rem] font-semibold badge-teal whitespace-nowrap shrink-0" set:html={kLogQBadge} />
+      </div>
+
+      <div class="sc-stage w-full max-w-[320px] mx-auto" style="aspect-ratio: 320 / 205;">
+        <svg viewBox="0 0 320 205" class="block w-full h-auto" role="img" aria-label={isZh ? '凹曲线 log2 Q(E) ∝ √E 示意图：加权次数（“能量”）线性相加 E_X + E_Y，比特宽度被压降至勾股平方根 n√(t²+u²) < n(t+u)' : 'Concave curve log2 Q(E) proportional to sqrt(E): weighted degrees ("energies") add linearly as E_X + E_Y while bit-width compresses to n sqrt(t^2+u^2) < n(t+u)'}>
+          <defs>
+            <linearGradient id="sc-b1-area-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--g-teal)" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="var(--g-teal)" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <!-- Soft gradient fill under concave curve -->
+          <path d="M 46 166 Q 46 117.16 240.4 68.31 L 240.4 166 Z" fill="url(#sc-b1-area-grad)" />
+          <!-- Light guide hairlines -->
+          <line x1="46" y1="34.4" x2="226" y2="34.4" class="guide-hair" />
+          <line x1="46" y1="72" x2="226" y2="72" class="guide-teal" />
+          <line x1="46" y1="90.8" x2="161.2" y2="90.8" class="guide-hair" />
+          <line x1="46" y1="109.6" x2="110.8" y2="109.6" class="guide-hair" />
+          <line x1="110.8" y1="109.6" x2="110.8" y2="166" class="guide-hair" />
+          <line x1="161.2" y1="90.8" x2="161.2" y2="166" class="guide-hair" />
+          <line x1="226" y1="72" x2="226" y2="166" class="guide-teal" />
+          <!-- Axes -->
+          <line x1="46" y1="166" x2="281" y2="166" class="axis-line" />
+          <path d="M 277 162.5 L 284.5 166 L 277 169.5" class="axis-arrow" />
+          <line x1="46" y1="166" x2="46" y2="20" class="axis-line" />
+          <path d="M 42.5 24 L 46 16.5 L 49.5 24" class="axis-arrow" />
+          <!-- Concave curve w = sqrt(E) (exact quadratic Bezier) -->
+          <path d="M 46 166 Q 46 117.16 240.4 68.31" class="curve-teal" />
+          <!-- Vertical teal savings double-arrow at E_X + E_Y -->
+          <rect x="221.5" y="40.5" width="9" height="25" rx="3" class="savings-band" />
+          <line x1="226" y1="42.5" x2="226" y2="63.5" class="drop-teal" />
+          <path d="M 222.8 46.2 L 226 41.5 L 229.2 46.2" class="drop-arrow-teal" />
+          <path d="M 222.8 59.8 L 226 64.5 L 229.2 59.8" class="drop-arrow-teal" />
+          <!-- Key points -->
+          <circle cx="110.8" cy="109.6" r="3.9" class="dot-amber" />
+          <circle cx="161.2" cy="90.8" r="3.9" class="dot-indigo" />
+          <circle cx="226" cy="34.4" r="4.2" class="dot-hollow" />
+          <circle cx="226" cy="72" r="4.6" class="dot-teal" />
+        </svg>
+        <div class="sc-overlay" aria-hidden="true">
+          <span class="sc-math sc-r2-sm sc-l text-[var(--ink)]" style={pos(60, 17, 320, 205)} set:html={kLog2Q} />
+          <span class="sc-math sc-r2-sm sc-l text-[var(--ink)]" style={pos(295, 166, 320, 205)} set:html={kE} />
+          <span class="sc-math sc-r2-sm sc-r text-amber font-medium" style={pos(35, 109.6, 320, 205)} set:html={kNu} />
+          <span class="sc-math sc-r2-sm sc-r text-indigo font-medium" style={pos(35, 90.8, 320, 205)} set:html={kNt} />
+          <span class="sc-math sc-r2-sm sc-c text-amber font-medium" style={pos(110.8, 184, 320, 205)} set:html={kEy} />
+          <span class="sc-math sc-r2-sm sc-c text-indigo font-medium" style={pos(161.2, 184, 320, 205)} set:html={kEx} />
+          <span class="sc-math sc-r2-sm sc-c text-teal font-semibold" style={pos(226, 184, 320, 205)} set:html={kExEy} />
+          <span class="sc-math sc-r2-xs sc-c sc-pill text-teal font-medium" style={pos(132, 53.2, 320, 205)} set:html={kLogQ} />
+          <span class="sc-math sc-r2-sm sc-l sc-pill text-[var(--ink-muted)]" style={pos(241, 34.4, 320, 205)} set:html={kLinearSum} />
+          <span class="sc-math sc-r2-sm sc-l sc-pill-teal text-teal font-semibold" style={pos(241, 90, 320, 205)} set:html={kSqrtSum} />
+        </div>
+      </div>
+
+      <div class="rounded-md bg-[var(--surface)] px-2.5 py-2 text-center text-[0.76rem] text-[var(--ink-muted)] flex flex-col items-center gap-0.5 leading-snug overflow-x-auto">
+        <span class="text-[var(--ink)] whitespace-nowrap" set:html={kEnergyLHS} />
+        <span class="text-teal font-medium whitespace-nowrap" set:html={kEnergyRHS} />
+      </div>
+    </div>
+
+    <!-- Card B2: What the Shift delta Trades -->
+    <div class="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+      <div class="min-h-[34px] flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.86rem] font-semibold text-[var(--ink)] whitespace-nowrap">
+          {isZh ? <>平移参数 <span set:html={kDelta} /> 的作用</> : <>What shift <span set:html={kDelta} /> trades</>}
+        </span>
+        <span class="rounded-md px-2 py-0.5 text-[0.72rem] font-semibold badge-crimson whitespace-nowrap shrink-0" set:html={kConserv} />
+      </div>
+
+      <div class="sc-stage w-full max-w-[320px] mx-auto" style="aspect-ratio: 320 / 205;">
+        <svg viewBox="0 0 320 205" class="block w-full h-auto" role="img" aria-label={isZh ? '四分之一圆守恒面 ρ_+² + ρ_-² = 2S 示意图：未拆分点 (t+u, t+u) 远在圆外，δ=0 落在圆弧对称点 (√S, √S)，调整 δ>0 沿圆弧将容量从 T- 转移到 T+' : 'Quarter-circle conservation arc rho_+^2 + rho_-^2 = 2S: unsplit (t+u, t+u) lies far outside, delta=0 lands at (sqrt(S), sqrt(S)), and delta>0 slides along the arc trading capacity from T- to T+'}>
+          <defs>
+            <linearGradient id="sc-b2-sector-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--g-crimson)" stop-opacity="0.12" />
+              <stop offset="50%" stop-color="var(--ink-muted)" stop-opacity="0.03" />
+              <stop offset="100%" stop-color="var(--g-teal)" stop-opacity="0.14" />
+            </linearGradient>
+          </defs>
+          <!-- Soft crimson-to-teal sector tint inside quarter-circle -->
+          <path d="M 54 168 L 54 52.03 A 115.97 115.97 0 0 1 169.97 168 Z" fill="url(#sc-b2-sector-grad)" />
+          <!-- Shifted point dashed projections -->
+          <line x1="54" y1="112.99" x2="156.09" y2="112.99" class="guide-crimson" />
+          <line x1="156.09" y1="112.99" x2="156.09" y2="168" class="guide-teal" />
+          <!-- Axes -->
+          <line x1="54" y1="168" x2="240" y2="168" class="axis-line" />
+          <path d="M 236 164.5 L 243.5 168 L 236 171.5" class="axis-arrow" />
+          <line x1="54" y1="168" x2="54" y2="22" class="axis-line" />
+          <path d="M 50.5 26 L 54 18.5 L 57.5 26" class="axis-arrow" />
+          <!-- Axis ticks for sqrt(S) -->
+          <line x1="51" y1="86" x2="57" y2="86" class="axis-line" />
+          <line x1="136" y1="165" x2="136" y2="171" class="axis-line" />
+          <!-- Quarter-circle conservation surface rho_+^2 + rho_-^2 = 2S (R = 115.97) -->
+          <path d="M 54 52.03 A 115.97 115.97 0 0 1 169.97 168" class="arc-base" />
+          <!-- Diagonal drop from unsplit (t+u, t+u) to (sqrt(S), sqrt(S)) -->
+          <line x1="164.56" y1="57.44" x2="140.95" y2="81.05" class="diag-dash" />
+          <path d="M 147.69 79.31 L 140.95 81.05 L 142.69 74.31" class="diag-arrow" />
+          <!-- Highlighted shift arc along conservation circle (delta = 0 -> delta > 0) -->
+          <path d="M 136 86 A 115.97 115.97 0 0 1 152.84 107.36" class="arc-shift-halo" />
+          <path d="M 136 86 A 115.97 115.97 0 0 1 152.84 107.36" class="arc-shift" />
+          <path d="M 146.88 103.39 L 152.84 107.36 L 152.00 100.25" class="drop-arrow-teal" />
+          <!-- Key points -->
+          <circle cx="168.8" cy="53.2" r="4.2" class="dot-hollow" />
+          <circle cx="136" cy="86" r="4.2" class="node-ink" />
+          <circle cx="156.09" cy="112.99" r="4.6" class="dot-teal" />
+        </svg>
+        <div class="sc-overlay" aria-hidden="true">
+          <span class="sc-math sc-r2-sm sc-r text-[var(--ink)]" style={pos(39, 24, 320, 205)} set:html={kRhoM} />
+          <span class="sc-math sc-r2-sm sc-l text-[var(--ink)]" style={pos(256, 168, 320, 205)} set:html={kRhoP} />
+          <span class="sc-math sc-r2-sm sc-r text-[var(--ink-muted)]" style={pos(40, 86, 320, 205)} set:html={kSqrtS} />
+          <span class="sc-math sc-r2-sm sc-c text-[var(--ink-muted)]" style={pos(136, 188.5, 320, 205)} set:html={kSqrtS} />
+          <span class="sc-math sc-r2-sm sc-l sc-pill text-[var(--ink-muted)]" style={pos(185, 53.2, 320, 205)} set:html={kUnsplitPt} />
+          <span class="sc-math sc-r2-sm sc-l sc-pill text-[var(--ink)] font-medium" style={pos(162, 86, 320, 205)} set:html={kDeltaZero} />
+          <span class="sc-math sc-r2-sm sc-l sc-pill-teal text-teal font-semibold" style={pos(180, 109, 320, 205)} set:html={kDeltaPos} />
+          <span class="sc-math sc-r2-xs sc-l sc-pill" style={pos(180, 133, 320, 205)}>
+            <span class="text-teal font-semibold" set:html={kRhoPUp} /><span class="text-[var(--ink-muted)] mx-0.5">,</span><span class="text-crimson font-semibold" set:html={kRhoMDown} />
+          </span>
+          <span class="sc-math sc-r2-xs sc-c sc-pill text-[var(--ink-muted)]" style={pos(105, 140.5, 320, 205)} set:html={kConserv} />
+        </div>
+      </div>
+
+      <div class="rounded-md bg-[var(--surface)] px-2.5 py-2 text-center text-[0.76rem] text-[var(--ink-muted)] flex flex-col items-center gap-0.5 leading-snug overflow-x-auto">
+        <span class="whitespace-nowrap">
+          {isZh ? <>沿圆弧滑动 <span class="text-[var(--ink)]" set:html={kRhoDef} /></> : <>Slide along the arc <span class="text-[var(--ink)]" set:html={kRhoDef} /></>}
+        </span>
+        <span class="whitespace-nowrap text-[0.73rem]">
+          {isZh ? <>图示 <span set:html={kExample} /></> : <>Shown: <span set:html={kExample} /></>}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3.5 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>Shifted Crossing 定理的三重直觉。上排：恒等式 <span set:html={kEq} /> 把未拆分的双向交叉（两 cut 上的 cut-rank 均为 <span set:html={kUnsplitRank} />）改写成两个只需单条内部导线 <span set:html={kRp} /> 与 <span set:html={kRm} /> 的普通张量和。左下：基单项式计数满足凹曲线 <span set:html={kLogQ} />，因此加权次数（“能量”）线性相加自动把对数维数从 <span set:html={kLinearSum} /> 压降至勾股平方根 <span set:html={kSqrtSum} />。右下：平移参数 <span set:html={kDelta} /> 让归一化指数 <span set:html={kRhoPair} /> 沿四分之一圆 <span set:html={kConserv} /> 自由滑动，在两个 cut 之间无损转移容量。</>
+      : <>Three-part intuition behind the Shifted Crossing Theorem. Top: the ordinary sum <span set:html={kEq} /> splits an unsplit crossing (cut-rank <span set:html={kUnsplitRank} /> across both cuts) into two terms routed through single internal wires <span set:html={kRp} /> and <span set:html={kRm} />. Bottom left: concavity of the basis-monomial count <span set:html={kLogQ} /> turns linear weighted-degree ("energy") addition into the Pythagorean square root <span set:html={kSqrtLt} />. Bottom right: tuning <span set:html={kDelta} /> slides <span set:html={kRhoPair} /> along the quarter-circle <span set:html={kConserv} />, trading internal wire capacity cleanly between the two cuts.</>}
+  </figcaption>
+</figure>
+
+<style>
+  .shifted-crossing-fig {
+    --g-teal: #0F766E;
+    --g-crimson: #B91C1C;
+    --g-indigo: #4338CA;
+    --g-amber: #B45309;
+  }
+  :global(html.dark) .shifted-crossing-fig,
+  :global(html[data-theme='dark']) .shifted-crossing-fig {
+    --g-teal: #2DD4BF;
+    --g-crimson: #F87171;
+    --g-indigo: #818CF8;
+    --g-amber: #FBBF24;
+  }
+  .text-teal { color: var(--g-teal); }
+  .text-crimson { color: var(--g-crimson); }
+  .text-indigo { color: var(--g-indigo); }
+  .text-amber { color: var(--g-amber); }
+  .badge-neutral { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .badge-teal { color: var(--g-teal); background: color-mix(in srgb, var(--g-teal) 12%, transparent); }
+  .badge-crimson { color: var(--g-crimson); background: color-mix(in srgb, var(--g-crimson) 12%, transparent); }
+
+  /* Safari-safe HTML KaTeX overlay locked 1:1 to SVG geometry via cqw */
+  .sc-stage { position: relative; container-type: inline-size; }
+  .sc-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .sc-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .sc-math :global(.katex) { font-size: 1em; line-height: 1; }
+  .sc-c { transform: translate(-50%, -50%); }
+  .sc-l { transform: translate(0, -50%); }
+  .sc-r { transform: translate(-100%, -50%); }
+  .sc-r1 { font-size: 1.85cqw; }
+  .sc-r1-sm { font-size: 1.72cqw; }
+  .sc-r1-op { font-size: 2.85cqw; }
+  .sc-r2 { font-size: 3.75cqw; }
+  .sc-r2-sm { font-size: 3.45cqw; }
+  .sc-r2-xs { font-size: 3.22cqw; }
+  .sc-pill {
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .sc-pill-teal {
+    background: color-mix(in srgb, var(--g-teal) 10%, color-mix(in srgb, var(--surface) 88%, transparent));
+    border: 1px solid color-mix(in srgb, var(--g-teal) 26%, transparent);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .sc-pill-crimson {
+    background: color-mix(in srgb, var(--g-crimson) 10%, color-mix(in srgb, var(--surface) 88%, transparent));
+    border: 1px solid color-mix(in srgb, var(--g-crimson) 26%, transparent);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  /* Row 1 sub-panel cards & wires */
+  .card-neutral { fill: color-mix(in srgb, var(--ink) 3.5%, transparent); stroke: var(--border); stroke-width: 1; }
+  .card-teal { fill: color-mix(in srgb, var(--g-teal) 4.2%, transparent); stroke: color-mix(in srgb, var(--g-teal) 24%, transparent); stroke-width: 1; }
+  .card-crimson { fill: color-mix(in srgb, var(--g-crimson) 4.2%, transparent); stroke: color-mix(in srgb, var(--g-crimson) 24%, transparent); stroke-width: 1; }
+  .wire-indigo { stroke: var(--g-indigo); stroke-width: 2.4; stroke-linecap: round; }
+  .wire-amber { stroke: var(--g-amber); stroke-width: 2.4; stroke-linecap: round; }
+  .term-wire { stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; opacity: 0.78; }
+  .int-halo-teal { stroke: var(--g-teal); stroke-width: 9; stroke-linecap: round; opacity: 0.16; }
+  .int-halo-crimson { stroke: var(--g-crimson); stroke-width: 9; stroke-linecap: round; opacity: 0.16; }
+  .int-wire-teal { stroke: var(--g-teal); stroke-width: 3.4; stroke-linecap: round; }
+  .int-wire-crimson { stroke: var(--g-crimson); stroke-width: 3.4; stroke-linecap: round; }
+  .cut-teal { stroke: var(--g-teal); stroke-width: 1.35; stroke-dasharray: 4 3.5; opacity: 0.78; }
+  .cut-crimson { stroke: var(--g-crimson); stroke-width: 1.35; stroke-dasharray: 4 3.5; opacity: 0.78; }
+  .relay-teal { fill: color-mix(in srgb, var(--g-teal) 12%, var(--bg)); stroke: var(--g-teal); stroke-width: 1.9; }
+  .relay-crimson { fill: color-mix(in srgb, var(--g-crimson) 12%, var(--bg)); stroke: var(--g-crimson); stroke-width: 1.9; }
+  .node-ink { fill: var(--ink); }
+
+  /* Row 2 curves, hairlines, dots & arrows */
+  .dot-amber { fill: var(--g-amber); }
+  .dot-indigo { fill: var(--g-indigo); }
+  .dot-teal { fill: var(--g-teal); }
+  .dot-hollow { fill: var(--bg); stroke: var(--ink-muted); stroke-width: 2; }
+  .axis-line { stroke: var(--ink-muted); stroke-width: 1.35; stroke-linecap: round; }
+  .axis-arrow { fill: none; stroke: var(--ink-muted); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+  .guide-hair { stroke: var(--ink-muted); stroke-width: 1.05; stroke-dasharray: 2.5 3; opacity: 0.35; }
+  .guide-teal { stroke: var(--g-teal); stroke-width: 1.15; stroke-dasharray: 2.5 3; opacity: 0.62; }
+  .guide-crimson { stroke: var(--g-crimson); stroke-width: 1.15; stroke-dasharray: 2.5 3; opacity: 0.62; }
+  .savings-band { fill: color-mix(in srgb, var(--g-teal) 11%, transparent); }
+  .diag-dash { stroke: var(--ink-muted); stroke-width: 1.35; stroke-dasharray: 3.5 3; }
+  .diag-arrow { fill: none; stroke: var(--ink-muted); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .curve-teal { fill: none; stroke: var(--g-teal); stroke-width: 2.5; stroke-linecap: round; }
+  .drop-teal { stroke: var(--g-teal); stroke-width: 1.9; stroke-linecap: round; }
+  .drop-arrow-teal { fill: none; stroke: var(--g-teal); stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+  .arc-base { fill: none; stroke: var(--ink-muted); stroke-width: 1.75; stroke-linecap: round; opacity: 0.58; }
+  .arc-shift-halo { fill: none; stroke: var(--g-teal); stroke-width: 8.5; stroke-linecap: round; opacity: 0.16; }
+  .arc-shift { fill: none; stroke: var(--g-teal); stroke-width: 3; stroke-linecap: round; }
+</style>

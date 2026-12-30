@@ -285,6 +285,58 @@ html[data-theme="dark"] {
   margin-bottom: 0;
 }
 
+/* Collapsible Quick Recap callouts inside MDX prose */
+.prose-academic details {
+  font-family: var(--font-sans);
+  font-size: 0.905rem;
+  line-height: 1.78;
+  margin: 1.75rem 0;
+  padding: 0.9rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: color-mix(in srgb, var(--surface) 62%, transparent);
+  color: var(--ink-muted);
+}
+
+.prose-academic details[open] {
+  padding: 1.05rem 1.35rem 1.25rem;
+}
+
+.prose-academic details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.5;
+  user-select: none;
+}
+
+.prose-academic details[open] > summary {
+  margin-bottom: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose-academic details > p {
+  margin-top: 0;
+  margin-bottom: 0.9rem;
+  line-height: 1.78;
+}
+
+.prose-academic details ul,
+.prose-academic details ol {
+  margin: 0.8rem 0 0 1.3rem;
+}
+
+.prose-academic details li {
+  margin-bottom: 0.75rem;
+  line-height: 1.78;
+}
+
+.prose-academic details li:last-child,
+.prose-academic details > :last-child {
+  margin-bottom: 0;
+}
+
 /* Smooth citation & footnote target highlighting */
 .prose-academic [id^="ref-"] {
   scroll-margin-top: 5.5rem;
@@ -514,7 +566,23 @@ article[lang="zh-Hans"] .prose-academic li {
 article[lang="zh-Hans"] .prose-academic figure,
 article[lang="zh-Hans"] .prose-academic table,
 article[lang="zh-Hans"] .prose-academic .sidenote,
+article[lang="zh-Hans"] .prose-academic details,
 article[lang="zh-Hans"] .prose-academic .footnotes {
   font-family: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
   letter-spacing: 0.005em;
+}
+
+article[lang="zh-Hans"] .prose-academic details {
+  line-height: 1.88;
+}
+
+article[lang="zh-Hans"] .prose-academic details > p,
+article[lang="zh-Hans"] .prose-academic details li {
+  line-height: 1.88;
+  margin-bottom: 0.85rem;
+}
+
+article[lang="zh-Hans"] .prose-academic details li:last-child,
+article[lang="zh-Hans"] .prose-academic details > :last-child {
+  margin-bottom: 0;
 }

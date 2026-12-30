@@ -1,0 +1,539 @@
+---
+title: '从 Shifted Crossing 到 $\mathrm{CAT}(0)$ 曲率与 $L_2$ 刚性'
+date: 2026-12-29
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 4
+summary: '剖析为何 cut-rank 的几何平均在四角正方形上失效，以及 Shifted Crossing 分解如何在多线性代数中生出欧氏平方根指数 $\sqrt{t^2+u^2}$。随后经由对偶平行四边形刚性与切锥放缩，完整证明每个完备测地谱空间必为 $\mathrm{CAT}(0)$ 空间。'
+---
+
+import CrossingRigidityFigure from '../../../components/notes/CrossingRigidityFigure.astro';
+import ShiftedCrossingFigure from '../../../components/notes/ShiftedCrossingFigure.astro';
+
+*本文与 Gemini Neon 协作撰写。*
+
+在[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，我们以宏观视角梳理了一条惊人的几何主线：每个完备测地谱空间都是 $\mathrm{CAT}(0)$ 空间（即测地三角形不比同边长欧氏比较三角形更宽）。这一结论迫使任何由导线距离实现的赋范平面都必须服从欧氏 $L_2$ 范数。即便底层的张量定义在二元域 $\mathbb{F}_2$ 上，这一点依然成立——尽管 $\mathbb{F}_2$ 上既没有实内积，也无从谈起欧氏长度。一个深层问题随即浮现：**纯多线性代数里究竟藏着什么机制，迫使每个抽象谱空间都服从以平方（指数 $2$）为特征的勾股定理与平行四边形律？**
+
+这篇证明详解将完整拆解 [OpenAI (2026a)](#ref-openai-2026a) 从纯代数恒等式到全局非正曲率的五步推理链：
+
+- **第 1 节**：通过一个可手算验证的四角正方形反例，看清为何对不同 cut 的对数 cut-rank 取平均会破坏直和可加性，并推导出支配普通张量求和的 **Log-Sum-Exp 上界**。
+- **第 2 节**：引入整系数 **Shifted Crossing 定理**，将两条交叉导线拆为普通张量和，使两项的 cut-rank 指数在任意域上都服从精确的平方和守恒。
+- **第 3 节**：在任意赋范平面内用对向中继网络路由两个分解项，借助一阶线性节省证明 **Norm Rigidity 引理**——唯有内积范数得以保留。
+- **第 4 节**：结合 Busemann 凸性、欧氏扇区构造与切锥超极限，将平面刚性提升为全局 **$\mathrm{CAT}(0)$ 曲率定理**与等距立方体填充。
+- **第 5 节**：反向收束——利用欧氏谱平面本身，在任意域乃至 Zariski 闭包上精确锁定**公共交叉指数**的下界。
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">快速回顾：核心概念（点击展开）</summary>
+
+以下浓缩回顾[《为什么 3-张量击穿了线性代数》](/notes/zh/why-3-tensors-break-linear-algebra)与[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中建立的四个核心构件：
+
+- **Placed tensor 与基本运算（$\le, \oplus, \otimes$）**：配置在有限 site 集合 $J$ 上的 **placed tensor** 为每个 $j \in J$ 分配一条 leg 及其局部向量空间。**局域线性限制** $T \le T'$ 在每个 site 上独立施加线性映射；$\oplus$ 表示块对角直和，$\otimes$ 表示逐 site 张量积。
+- **Strassen 谱点（$\Phi \in \Delta(k, J)$）**：作用于域 $k$ 上 $J$-张量的实值泛函，满足 $\le$-单调性、$\oplus$-可加性与 $\otimes$-可乘性，并在 $q$-标号共享对角张量 $\Delta_J(q)$（在 $J$ 全部 site 间共享 $\log_2 q$ 比特）上满足归一化条件 $\Phi(\Delta_J(q)) = q$。
+- **谱空间 $(X, d, H)$**：度量空间 $(X, d)$ 配上作用于 placed tensor 的 $\le$-单调、$\otimes$-可加对数代价 $H$，在 $q$ 维恒等导线 $E_{ab}(q)$（第 1 节给出显式定义）上满足刻度条件 $H(E_{ab}(q)) = d(a, b)\log_2 q$，且在每个正直径有限子集 $J \subset X$ 上经归一化后都给出一个 Strassen 谱点 $\Phi_J$。
+- **$\mathrm{CAT}(0)$ 空间与四点不等式**：一类测地度量空间，其任意测地三角形不比同边长欧氏比较三角形更宽——等价地，每个四边形都服从四点不等式（两条对角线平方和不超过四条边平方和）。因此，任何等距嵌入 $\mathrm{CAT}(0)$ 空间的赋范平面都必为欧氏 $L_2$ 空间。
+
+</details>
+
+## 1. 为什么 cut-rank 的几何平均行不通：四角反例与 Log-Sum-Exp 上界
+
+要想理解真正的谱空间为何必须服从由距离平方支配的平行四边形律与 $\mathrm{CAT}(0)$ 刚性，先看看最自然的朴素构造为何行不通。给定有限 site 集合 $J$ 的任意非空二分划 $J = P \sqcup Q$，我们将 $P$ 中所有指标合并为行、$Q$ 中所有指标合并为列，把张量 $T$ 展平为矩阵 $M_{P \mid Q}(T)$。这张矩阵的普通秩称为跨越 cut $P \mid Q$ 的 **flattening rank**（也称 **cut-rank**），记作 $\operatorname{rk}_{P \mid Q}(T)$。单个 cut 满足上述 Strassen 谱公理（见上方快速回顾），从而给出一个合法的 Strassen 谱点（[Strassen, 1988](#ref-strassen-1988)）。那么，能否直接把多个 cut 的对数 cut-rank 取平均，拼出一个新的谱空间？
+
+答案是否定的。将四个 site $A, B, C, D$ 顺次排在正方形顶点，考察竖直中线 cut $C_V := \{A, D\} \mid \{B, C\}$ 与水平中线 cut $C_H := \{A, B\} \mid \{C, D\}$。用指示函数 $C_V(x), C_H(x) \in \{0, 1\}$ 记录 site $x$ 位于各自 cut 的哪一侧。为把反例写清楚，任取包含两个不同 site $a, b$ 的有限集合 $J$ 与整数 $q \ge 1$。我们在 $a, b$ 两处配置标准基空间 $V_a = V_b = k^q$，并在其余每个 $s \in J \setminus \{a, b\}$ 处配置 $1$ 维平凡空间 $V_s = k$（单位元记作 $1^{(s)}$，以上标标记 site）。连接 $a, b$ 的 **$q$ 维恒等导线**便定义为如下 placed tensor：
+
+$$
+E_{ab}(q) := \sum_{i=1}^q e_i^{(a)} \otimes e_i^{(b)} \otimes \bigotimes_{s \in J \setminus \{a, b\}} 1^{(s)} \;\in\; \bigotimes_{s \in J} V_s,
+$$
+
+忽略其余 $1$ 维平凡因子后，它在 $\{a, b\}$ 上的坐标矩阵恰为 $q \times q$ 单位阵 $I_q$（分量为 Kronecker 记号 $\delta_{ik}$）。
+
+取水平二元导线 $U_1 := E_{AB}(2)$（在 $A, B$ 间传递 $1$ 比特，在 $C, D$ 处为 $1$ 维平凡空间）和竖直二元导线 $U_2 := E_{AD}(2)$：
+
+- 导线 $U_1$ 跨越 $C_V$（展平为 $2 \times 2$ 单位阵），但不跨越 $C_H$（展平为 $4 \times 1$ 列向量），因此 $(\operatorname{rk}_{C_V}(U_1),\, \operatorname{rk}_{C_H}(U_1)) = (2, 1)$；
+- 对称地，导线 $U_2$ 跨越 $C_H$ 但不跨越 $C_V$，因此 $(\operatorname{rk}_{C_V}(U_2),\, \operatorname{rk}_{C_H}(U_2)) = (1, 2)$；
+- 在块对角直和 $U_1 \oplus U_2$ 下，每个 cut 的矩阵秩各自相加，故 $(\operatorname{rk}_{C_V}(U_1 \oplus U_2),\, \operatorname{rk}_{C_H}(U_1 \oplus U_2)) = (3, 3)$。
+
+对两个 cut 的对数 cut-rank 取算术平均，等价于考察乘性几何平均 $G(T) := \sqrt{\operatorname{rk}_{C_V}(T)\operatorname{rk}_{C_H}(T)}$。然而，$G$ 立刻违背直和可加性（$\oplus$）：
+
+$$
+\begin{aligned}
+G(U_1) &= \sqrt{2 \cdot 1} = \sqrt{2}, \qquad G(U_2) = \sqrt{1 \cdot 2} = \sqrt{2}, \\[6pt]
+G(U_1 \oplus U_2) &= \sqrt{3 \cdot 3} = 3 \;\neq\; 2\sqrt{2} = G(U_1) + G(U_2).
+\end{aligned}
+$$
+
+同样说明问题的是这种朴素平均诱导出的导线距离：
+
+$$
+d_{\mathrm{avg}}(x, y) := \log_2 G\bigl(E_{xy}(2)\bigr) = \frac{1}{2}\bigl(\mathbf{1}_{C_V(x) \neq C_V(y)} + \mathbf{1}_{C_H(x) \neq C_H(y)}\bigr).
+$$
+
+正方形四条外边各只跨越一个 cut，长度为 $1/2$；两条对角线 $AC$ 与 $BD$ 同时跨越 $C_V$ 和 $C_H$，长度均为 $1$。这正是按比例 $1/2$ 缩放的 $\ell_1$ Hamming 正方形，明显违背 $\mathrm{CAT}(0)$ 四点不等式：
+
+$$
+d_{\mathrm{avg}}(A, C)^2 + d_{\mathrm{avg}}(B, D)^2 = 1^2 + 1^2 = 2 \;>\; 4 \cdot \left(\frac{1}{2}\right)^2 = 1.
+$$
+
+直和可加性的破坏，与非欧氏 $\ell_1$ 四边形违背四点不等式并非巧合。回到谱空间 $(X, d, H)$（遵循上方回顾的谱空间公理），在正直径有限子集 $J \subset X$ 上，$2$-标号共享对角张量显式写作
+
+$$
+\Delta_J(2) := e_0^{\otimes J} + e_1^{\otimes J},
+$$
+
+取 $\kappa(J) := H(\Delta_J(2)) > 0$，重标度泛函 $\Phi_J(T) := 2^{H(T)/\kappa(J)}$ 必须严格满足 $\oplus$-可加性。[^spectral-conventions]
+
+正是这条 $\oplus$-可加性，为我们提供了控制**普通张量求和**的核心工具。设张量 $T_1, \dots, T_M$ 置于同一 site 集合 $J$ 上，且在每个 $j \in J$ 处共享相同的局部向量空间 $V_j$。记 $W_j$ 为 $M$ 份 $V_j$ 的直和，则 $T_1 \oplus \dots \oplus T_M$ 位于各 $W_j$ 的张量积空间中。在每个 site $j \in J$ 上，定义求和映射 $\pi_j : W_j \to V_j$，$(v_1, \dots, v_M) \mapsto v_1 + \dots + v_M$。由于 $\pi_j$ 限制在每个直和分量 $V_j \hookrightarrow W_j$ 上均为恒等映射，由多线性性立得
+
+$$
+\left(\bigotimes_{j \in J} \pi_j\right)(T_1 \oplus \dots \oplus T_M) \;=\; T_1 + \dots + T_M,
+$$
+
+从而给出局域线性限制 $T_1 + \dots + T_M \le T_1 \oplus \dots \oplus T_M$。
+
+对两端同时取 $\Phi_J$，利用限制单调性与直和可加性，再取 $\kappa(J)\log_2(\cdot)$，便得到贯穿全文的 **Log-Sum-Exp 上界**（[OpenAI, 2026a](#ref-openai-2026a)）：
+
+$$
+\begin{aligned}
+\Phi_J\!\left(\sum_{i=1}^M T_i\right) &\le \Phi_J\!\left(\bigoplus_{i=1}^M T_i\right) = \sum_{i=1}^M \Phi_J(T_i), \\[8pt]
+H\!\left(\sum_{i=1}^M T_i\right) &\le \kappa(J)\log_2\!\left(\sum_{i=1}^M 2^{H(T_i)/\kappa(J)}\right) \\[4pt]
+&\le \max_{1 \le i \le M} H(T_i) + \kappa(J)\log_2 M.
+\end{aligned}
+$$
+
+这条不等式在渐近尺度上极具约束力：对 $M = 2$ 项（$T = T_+ + T_-$），即便导线维数按 $2^{\Theta(n)}$ 随缩放参数 $n$ 增长，附加代价 $+\kappa(J)$ 仍是**与 $n$ 无关的常数**。一旦两边同除以 $n$ 并令 $n \to \infty$，这项附加代价彻底消失——这意味着**普通和分解的两项不可能同时在指数尺度上比目标张量代价严格更低**。
+
+## 2. 代数源头：Shifted Crossing 定理
+
+第 1 节的 Log-Sum-Exp 上界说明，只要把两条交叉导线的张量积拆成普通和 $T_+ + T_-$，并压低两项在各自互补 cut 上的 flattening rank，就能对谱距离施加硬约束。具体而言，flattening rank 上界 $r_\pm \approx 2^{n\rho}$ 允许我们用一套**双中继网络**来路由每一项。先用外导线把 cut 同侧的两个端点各自汇接到中继中心 $\pm\epsilon z$，再在两个中继中心之间拉一条维数为 $r_\pm$ 的内部导线（本节末尾将用局域线性限制严格验证这一实现）。由于两个中继中心相距 $2\epsilon$，这条内部导线会增加 $2\epsilon\rho$ 的归一化代价。究竟需要多低的指数 $\rho$，才能把欧氏 $L_2$ 平面与非欧氏范数（例如 $\ell_\infty$）区分开来？我们在四点 $(\pm 1, 0),\, (0, \pm 1)$ 上放置两条交叉导线，维数分别为 $d_X \approx 2^{nt}$ 与 $d_Y \approx 2^{nu}$（先检验等比特宽度速率 $t = u = 1$）。随后，将两个中继中心从原点沿单位方向 $z$ 各自拉开极小步长 $\epsilon$。把四条外导线的一阶缩短量与内部导线代价 $2\epsilon\rho$ 对比，立刻给出清晰分界：
+
+- **欧氏 $L_2$ 平面**：沿单位向量 $(1/\sqrt{2}, 1/\sqrt{2})$ 拉开时，四条外导线一阶合计缩短 $4 \cdot (\epsilon/\sqrt{2}) = 2\sqrt{2}\,\epsilon$，与内部代价打平的临界指数恰为 $\rho = \sqrt{2} = \sqrt{1^2 + 1^2}$。
+- **非欧氏 $\ell_\infty$ 平面**：沿单位向量 $(1, 1)$ 拉开时，四条外导线合计缩短高达 $4\epsilon$。若内部指数仅取线性值 $\rho = t + u = 2$，新增代价 $4\epsilon$ 恰好抵消节省，连 $\ell_\infty$ 都淘汰不了。反之，只要将其压到**欧氏临界值 $\sqrt{t^2 + u^2}$**（$t = u = 1$ 时为 $\sqrt{2}$），就能在不与 $L_2$ 矛盾的前提下严格压低 $\ell_\infty$ 的总价（$2\epsilon\sqrt{2} < 4\epsilon$），从而经由 Log-Sum-Exp 导出矛盾。
+
+这一代数引擎由 Anthropic 的交叉分解思想（[Claude (Anthropic), 2026](#ref-anthropic-2026)）与 [Khoruzhii (2026)](#ref-khoruzhii-2026) 的整系数外代数算符构造发展而来，并在 [OpenAI (2026a)](#ref-openai-2026a) 中提炼为带有自由平移参数 $\delta$ 的 **Shifted Crossing 定理**。在四个不同 site $J = \{X_+, X_-, Y_+, Y_-\}$ 上，分别配置维数为 $d_X$ 与 $d_Y$ 的局部空间。消去各 site 上的 $1$ 维平凡因子 $k$ 后，两条恒等导线 $E_{X_+X_-}(d_X)$ 与 $E_{Y_+Y_-}(d_Y)$ 的逐 site 张量积就是如下四阶张量：
+
+$$
+\begin{aligned}
+V_{X_+} = V_{X_-} &= k^{d_X}, \qquad V_{Y_+} = V_{Y_-} = k^{d_Y}, \\[4pt]
+E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)
+&= \sum_{i=1}^{d_X}\sum_{j=1}^{d_Y} e_i^{(X_+)} \otimes e_i^{(X_-)} \otimes e_j^{(Y_+)} \otimes e_j^{(Y_-)} \\[4pt]
+&\in\; k^{d_X} \otimes k^{d_X} \otimes k^{d_Y} \otimes k^{d_Y}.
+\end{aligned}
+$$
+
+按 $(X_+, X_-, Y_+, Y_-)$ 顺序取指标 $(i, k, j, \ell)$（其中 $1 \le i, k \le d_X$，$1 \le j, \ell \le d_Y$），该张量的坐标数组恰为 $\delta_{ik}\delta_{j\ell}$。无论沿 cut $X_+Y_+ \mid X_-Y_-$ 还是 $X_+Y_- \mid X_-Y_+$ 展平，它都给出 $(d_X d_Y) \times (d_X d_Y)$ 单位阵，秩均为 $d_X d_Y$。
+
+**定理（Shifted Crossing；[OpenAI, 2026a](#ref-openai-2026a)）。** 设实数 $t, u > 0$，记 $S := t^2 + u^2$，并任取平移参数 $-S < \delta < S$。则存在依赖于正整数 $n$ 的维数 $d_X, d_Y \in \mathbb{Z}_{>0}$，满足
+
+$$
+\log_2 d_X = nt + o(n), \qquad \log_2 d_Y = nu + o(n),
+$$
+
+使得上述双导线张量积具有如下**普通张量和分解**：
+
+$$
+E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y) = T_+ + T_-.
+$$
+
+在两个交叉 cut $X_+Y_+ \mid X_-Y_-$ 与 $X_+Y_- \mid X_-Y_+$ 上，$T_+$ 与 $T_-$ 的 flattening rank $r_+$ 与 $r_-$ 分别满足
+
+$$
+r_+ \le 2^{n\sqrt{S + \delta} + o(n)}, \qquad r_- \le 2^{n\sqrt{S - \delta} + o(n)}.
+$$
+
+尤为关键的是，张量 $T_+, T_-$ 以及这两套矩阵分解的全部系数都可以取在整数环 $\mathbb{Z}$ 中。经由典范含幺环同态 $\mathbb{Z} \to k$（特征 $0$ 时自然嵌入，特征 $p$ 时模 $p$ 约化），**同一套分解对任意域 $k$（包括 $\mathbb{F}_2$）同时成立**。
+
+以下四步将这一定理背后的线性代数拆分、加权次数计数、平移机制与特征无关构造逐一拆解（本节末尾的示意图汇总了完整机制）。
+
+**1. 算符恒等式如何直接拆出 $T_+ + T_-$？** 前面已经看到，双导线张量积的坐标就是 $\delta_{ik}\delta_{j\ell}$。用 $i, k \in \{1, \dots, d_X\}$ 标记 $X$-导线基向量，并将维数为 $d_Y$ 的 $Y$-导线空间 $\mathcal{W}_Y$ 嵌入一个更大的环境向量空间 $\mathcal{W} \supseteq \mathcal{W}_Y$。设 $\mathcal{W}$ 上有一族线性算符 $A_{i,m}, B_{k,m}$，它们对 $\mathcal{W}_Y$ 经由中间子空间 $\mathcal{W}_+, \mathcal{W}_- \subset \mathcal{W}$ 作用，即满足 $B_{k,m}(\mathcal{W}_Y) \subset \mathcal{W}_+$ 与 $A_{i,m}(\mathcal{W}_Y) \subset \mathcal{W}_-$。假设这些算符在 $\mathcal{W}_Y$ 上满足带符号对易/反对易恒等式：
+
+$$
+\left.\sum_m \bigl(A_{i,m} B_{k,m} \pm B_{k,m} A_{i,m}\bigr)\right|_{\mathcal{W}_Y} = \delta_{ik}\,\operatorname{Id}_{\mathcal{W}_Y}.
+$$
+
+在 $\mathcal{W}_Y$ 上对两端取 $(j, \ell)$ 矩阵元，第一项乘积沿 $\mathcal{W}_+$ 的基 $s$ 展开，第二项沿 $\mathcal{W}_-$ 的基 $s$ 展开。将符号 $\pm$ 吸收进第二项，便直接把交叉张量拆成普通和 $T_+ + T_-$：
+
+$$
+\delta_{ik}\delta_{j\ell}
+\;=\; \underbrace{\sum_{m, s} (A_{i,m})_{js}(B_{k,m})_{s\ell}}_{(T_+)_{i,k,j,\ell}}
+\;+\; \underbrace{\Bigl(\pm \sum_{m, s} (B_{k,m})_{js}(A_{i,m})_{s\ell}\Bigr)}_{(T_-)_{i,k,j,\ell}}.
+$$
+
+盯紧脚标即可看出两个 cut 的分离。在 $T_+$ 中，因子 $(A_{i,m})_{js}$ 只依赖 $(i, j)$（即 $X_+, Y_+$），因子 $(B_{k,m})_{s\ell}$ 只依赖 $(k, \ell)$（即 $X_-, Y_-$），构成跨 cut $X_+Y_+ \mid X_-Y_-$ 的矩阵分解。在 $T_-$ 中仅仅颠倒乘法顺序，$(B_{k,m})_{js}$ 与 $(A_{i,m})_{s\ell}$ 便分别只含 $(k, j)$（$X_-, Y_+$）与 $(i, \ell)$（$X_+, Y_-$），自动切换为跨 cut $X_+Y_- \mid X_-Y_+$ 的分解。因此，两个 flattening rank $r_\pm$ 各自不超过指标对 $(m, s)$ 的总数，即 $\mathrm{poly}(n) \cdot \dim \mathcal{W}_\pm$（辅助指标 $m$ 仅取关于 $n$ 多项式个值，对指数只贡献 $o(n)$）。
+
+这就把整条定理归结为一个具体的设计问题：如何在环境空间 $\mathcal{W}$ 中构造子空间 $\mathcal{W}_Y$ 与 $\mathcal{W}_\pm$，使 $d_X \approx 2^{nt}$ 个算符作用在 $d_Y \approx 2^{nu}$ 维空间 $\mathcal{W}_Y$ 上时，其中间空间 $\mathcal{W}_\pm$ 的维数在 $\delta = 0$ 时仅为 $2^{n\sqrt{t^2+u^2}+o(n)}$，而非 $2^{n(t+u)}$？
+
+**2. 具体代数实现、加权次数与常数 $c$ 的抵消。** 首先，满足 $A_p B_q \pm B_q A_p = \delta_{pq}\,\operatorname{Id}$ 的具体线性算符究竟从何而来？代数中存在两类典范实现，其环境空间 $\mathcal{W}$ 均由下标为 $p = 0, 1, 2, \dots$ 的变量单项式张成：
+
+- **多项式上的对易子（$-$）：** 在多项式空间 $k[x_0, x_1, \dots]$ 上，乘以 $x_q$ 的算符 $X_q$ 与求导算符 $D_p = \partial/\partial x_p$ 满足 $D_p X_q - X_q D_p = \delta_{pq}\operatorname{Id}$。
+- **外代数上的反对易子（$+$）：** 在外代数 $\Lambda(e_0, e_1, \dots)$（满足 $e_p \wedge e_p = 0$ 的无平方 $0/1$ 单项式）上，外积插入 $e_q \wedge (\cdot)$ 与缩并算符 $\iota_p$（带符号消去 $e_p$）满足 $\iota_p(e_q \wedge \cdot) + e_q \wedge (\iota_p \cdot) = \delta_{pq}\operatorname{Id}$。
+
+正因**两类**实现都由单项式及其升降生成元搭成，每个基单项式与算符都天然带有可加的**加权次数** $E$（受物理 Fock 空间启发，文献常称其为“**能量**”）。于是，次数偏移至多为 $E_X$ 的算符作用在次数 $\le E_Y$ 的子空间 $\mathcal{W}_{E_Y}$ 上，必然留在 $\mathcal{W}_{E_X + E_Y}$ 内。接下来只需两步初等设计，就能将这一线性可加的次数预算转化为勾股指数：
+
+- **平方级预算指标（$E \propto K^2$）。** 加权次数呈**线性相加**（$E_{\text{mid}} \le E_X + E_Y$）。因此，要让比特数 $\log_2 \dim \mathcal{W}_E$ 按勾股律 $\sqrt{t^2 + u^2}$ 而非 $t + u$ 组合，次数预算就必须按比特数 $K$ 的**平方**增长：即 $E \propto K^2$，等价于 $\dim \mathcal{W}_E \approx 2^{c\sqrt{E}}$。
+- **线性递增权重 $\to$ 互异奇数分拆。** 在外代数 $\Lambda(e_0, e_1, \dots)$ 上，若每个 $0/1$ 变量 $e_p$ 的标准次数都是 $1$，任选 $K$ 个变量的总次数便是 $1 + \dots + 1 = K$（**线性增长**，立刻退回 $t + u$）。为此，给变量 $e_p$ 赋予**线性递增的次数** $p + 1/2$，翻倍后恰为正奇数 $1, 3, 5, \dots$。此时，统计总权重 $e(I) \le E$（翻倍后至多 $2E$）的 $0/1$ 外代数单项式 $I \subset \{0, 1, 2, \dots\}$，按定义就是在统计**互异奇数分拆**。例如 $2E = 8$ 时，$1 + 7$ 与 $3 + 5$ 分别对应 $\{0, 3\}$ 与 $\{1, 2\}$。
+
+记 $Q(E) := |\{I \subset \{0, 1, 2, \dots\} : e(I) \le E\}|$ 为满足预算的子集个数，其中子集加权次数 $e(I)$ 与前 $K$ 个变量的累积次数为
+
+$$
+\begin{aligned}
+e(I) &:= \sum_{p \in I}\left(p + \frac{1}{2}\right) \le E \;\Longleftrightarrow\; \sum_{p \in I}(2p + 1) \le 2E, \\[6pt]
+\sum_{p=0}^{K-1} \left(p + \frac{1}{2}\right) &= \frac{1 + 3 + \dots + (2K - 1)}{2} = \frac{K^2}{2}.
+\end{aligned}
+$$
+
+取 $K = \lfloor \sqrt{2E} \rfloor$，则 $\{0, \dots, K - 1\}$ 的每个子集加权次数都不超过 $K^2/2 \le E$，立得下界 $Q(E) \ge 2^{\lfloor \sqrt{2E} \rfloor}$。对各独立变量的乘积生成函数做指数 Markov 优化，可得匹配上界 $\log_2 Q(E) \le (c + o(1))\sqrt{E}$。相应的 Hardy–Ramanujan 鞍点计算则进一步锁定精确的双侧渐近式 $\log_2 Q(E) = (c + o(1))\sqrt{E}$，其中 $c = \pi/(\sqrt{3}\ln 2)$。对每个满足 $e(I) \le E_X$ 的子集 $I$，我们复合对应的单变量升降生成元，由此得到 $d_X = Q(E_X)$ 个复合 $X$-导线算符。每个算符至多使总加权次数偏移 $e(I) \le E_X$，而第 1 步对 $m$ 的辅助求和会抵消子集间的低阶交叉项。因此，**同一个**计数函数 $Q(\cdot)$ 与常数 $c$ 同时支配外导线与中间空间。取 $E_X = (nt/c)^2$ 与 $E_Y = (nu/c)^2$，便有 $d_X = Q(E_X) = 2^{nt + o(n)}$ 与 $d_Y = Q(E_Y) = 2^{nu + o(n)}$。由于这些 $X$-导线算符至多使总次数偏移 $E_X$，从 $\mathcal{W}_Y := \mathcal{W}_{E_Y}$ 出发的中间态留在 $\mathcal{W}_{E_X + E_Y}$ 内，此时常数 $c$ 完全抵消：
+
+$$
+\log_2 Q(E_X + E_Y) \;=\; c\sqrt{\left(\frac{nt}{c}\right)^2 + \left(\frac{nu}{c}\right)^2} + o(n) \;=\; n\sqrt{t^2 + u^2} + o(n),
+$$
+
+直接将对数维数从线性的 $n(t + u)$ 压低到精确的勾股平方根 $n\sqrt{t^2 + u^2}$。
+
+**3. 为什么 Shifted Crossing 的 $\pm\delta$ 会让两项一涨一降？** 回看第 2 步中的任一单变量恒等式：多项式上的 $D_p X_p - X_p D_p = \operatorname{Id}$，或外代数上的 $\iota_p(e_p \wedge \cdot) + e_p \wedge (\iota_p \cdot) = \operatorname{Id}$。在两条恒等式中，一个生成元使加权次数升高 $+(p + 1/2)$，另一个使其降低 $-(p + 1/2)$。在第一项乘积（$D_p X_p$ 或 $\iota_p(e_p \wedge \cdot)$）中**先升后降**，中间态次数被抬高；在反序乘积中**先降后升**，中间态次数则被压低同等幅度。[OpenAI (2026a)](#ref-openai-2026a) 的平移变体把这一不对称性施加在宏观次数（“能量”）平移量 $\Delta = (n/c)^2\delta$ 上。在保持外端点界与算符恒等式不变的前提下，将两组算符反向偏置 $\pm\Delta$，便把两个中间子空间 $\mathcal{W}_\pm := \mathcal{W}_{E_\pm}$ 的次数上限移至 $E_\pm := E_X + E_Y \pm \Delta = (n/c)^2(S \pm \delta) > 0$。这正是定理要求 $-S < \delta < S$ 的原因。代入 $\log_2 Q(E_\pm) = (c + o(1))\sqrt{E_\pm}$ 后，常数 $c$ 再次抵消，由此导出 flattening rank 上界 $2^{n\sqrt{S+\delta}+o(n)}$ 与 $2^{n\sqrt{S-\delta}+o(n)}$。
+
+**4. 为何选用外代数而非多项式（以及为何 $\mathbb{F}_2$ 离不开它）。** 第 2 步为何舍弃多项式而选用外代数实现？在 $k[x_0, x_1, \dots]$ 中，允许同一变量重复出现（即取普通多项式幂次 $x_q^h$）对应*无限制*整数分拆，并给出同样的 $2^{\Theta(\sqrt{E})}$ 增长；[Claude (Anthropic) (2026)](#ref-anthropic-2026) 的玻色子交叉构造正是如此。然而，由 $h$ 次幂 $D_q^h, X_q^h$ 构造的算符恒等式会在右边留下标量因子 $h!\,\delta_{ik}\operatorname{Id}$（在对辅助指标 $m$ 求和消去低阶项后，来自 $D_q^h(x_q^h) = h!$）。在 $\mathbb{C}$ 上可直接除以 $h!$，但在特征 $p$（$p \le h$）下，$h! \equiv 0 \pmod p$ 会令恒等式退化为 $0 = 0$。[Khoruzhii (2026)](#ref-khoruzhii-2026) 转而采用整数环 $\mathbb{Z}$ 上的**外代数**，用 $0/1$ 变量禁止重复，从而将无限制分拆变为**互异**奇数分拆。此时，全部矩阵元保持为整数，恒等式右边也严格等于 $1 \cdot \delta_{ik}\operatorname{Id}$，全程无需除法。将所得整系数张量沿环同态 $\mathbb{Z} \to k$ 推送（特征 $p$ 下即模 $p$ 约化），**同一套** Shifted Crossing 分解便在任意域 $k$（含 $\mathbb{F}_2$）上同时成立，迫使连 $\mathbb{F}_2$ 谱空间都必须服从欧氏 $L_2$ 刚性。
+
+请留意 $\delta$ 如何在多线性代数中制造出**平方和守恒**。若不拆分，整个乘积 $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$ 在两个 cut 上的 flattening rank 均为 $d_X d_Y \approx 2^{n(t+u)}$（线性指数 $t + u$）。一旦写成普通和 $T_+ + T_-$，两条内部导线的归一化指数 $\rho_\pm := \sqrt{S \pm \delta}$ 便严格满足如下平方和守恒关系：
+
+$$
+\rho_+^2 + \rho_-^2 = (S + \delta) + (S - \delta) = 2(t^2 + u^2),
+$$
+
+当 $\delta = 0$ 时两者同时降至 $\sqrt{t^2 + u^2} < t + u$；当 $\delta \neq 0$ 时，我们还可以按需把一条内部导线的容量转移给另一条。
+
+要把 flattening rank 上界转化为导线代价，只需做一次“双中继汇接”：把 cut 同侧的两个端点接到一个辅助中继点 $c_\pm$，再在 $c_+$ 与 $c_-$ 之间拉一条维数为 $r_+$ 的内部导线。具体而言，设四端点张量 $T_+$ 跨 cut $X_+Y_+ \mid X_-Y_-$ 的 flattening rank 为 $r_+$，则该展平矩阵可分解为一个 $(d_X d_Y) \times r_+$ 矩阵与一个 $r_+ \times (d_X d_Y)$ 矩阵的乘积。在谱空间中任选两个辅助中继点 $c_+, c_-$。先用维数为 $d_X, d_Y$ 的恒等导线把 $X_+, Y_+$ 接到 $c_+$、把 $X_-, Y_-$ 接到 $c_-$；再用一条维数为 $r_+$ 的内部导线连接 $c_+$ 与 $c_-$。在 $c_+$ 处，连入的三条导线张成维数为 $N := d_X d_Y r_+$ 的张量积空间。将其三个指标与第一个 $(d_X d_Y) \times r_+$ 因子矩阵收缩，本质上就是施加一个局域线性泛函 $k^N \to k$，在 $c_+$ 处留下 $1$ 维平凡空间（$c_-$ 处亦然）。把两个辅助中继点如此收缩掉之后，便以**局域线性限制**在原来的四个外端点上精确恢复出 $T_+$。[^relay-merge] 对称地，用另一对中继点 $c'_+, c'_-$ 路由 $T_-$，即可在 cut $X_+Y_- \mid X_-Y_+$ 上实现同样构造。
+
+<ShiftedCrossingFigure lang="zh" />
+
+## 3. 赋范平面刚性：为什么只有 $L_2$ 能在双导线交叉下得以保留
+
+有了 Shifted Crossing 的双中继实现，我们现在把它直接放进任意二维实赋范空间 $V$ 中检验。只要 $V$ 中某个非空开集的每个有限子集都能在正缩放意义下由固定域 $k$ 上的谱导线度量实现，这个范数便别无选择，必由内积导出。
+
+**引理（Norm Rigidity；[OpenAI, 2026a](#ref-openai-2026a)）。** 设 $V$ 为实赋范平面。若 $V$ 中某个非空开集的每个有限子集，都能在某个正尺度下由固定域 $k$ 上的谱导线度量实现，则 $V$ 的范数必由内积导出。
+
+证明由四步严丝合缝地推进：
+
+**步骤 3.1（光滑单位向量与对偶平行四边形不等式目标）。** 通过平移和正数缩放，平面 $V$ 中的任意有限点集都能放进该非空开集。为什么转到对偶空间 $V^*$ 上检验？把中继点从原点 $0$ 移动 $\epsilon z$ 时，每条外导线长度都会经由范数的方向导数按 $z$ 线性缩短，因此对所有单位方向 $z$ 最大化加权总节省量，测出的正是 $V^*$ 上的**对偶范数**。形式上，$V^*$ 上的对偶范数定义为
+
+$$
+\|f\|_* := \sup_{\|v\| = 1} |f(v)|.
+$$
+
+在欧氏平面 $L_2$ 上，对偶范数仍是 $\|f\|_* = \|f\|_2$。在非欧氏的 $\ell_\infty$ 测试正方形上，对偶范数为 $\|f\|_* = \|f\|_1$。在光滑单位向量 $x = (1, 0)$ 处，小扰动 $h$ 满足 $\|x + h\|_\infty = 1 + h_1$，故其导数为 $f(v) = v_1$，恰有 $\|f\|_* = 1$。
+
+一般地，任取两个使范数 $\|\cdot\|$ 可微的单位向量 $x, y \in V$（光滑点）。可微性意味着存在唯一线性泛函 $f, g \in V^*$（分别称为 $x, y$ 处的 **Fréchet 导数**），满足 $\|x + h\| = \|x\| + f(h) + o(\|h\|)$，$y$ 处同理。对小 $|\lambda|$，由径向齐次性 $\|x + \lambda x\| = 1 + \lambda$ 立得 $f(x) = 1$。对任意单位向量 $v$ 与 $\lambda > 0$，再由三角不等式 $\|x + \lambda v\| \le 1 + \lambda$ 得 $f(v) \le 1$。由此必有 $\|f\|_* = 1$，对称地 $g(y) = \|g\|_* = 1$（且 $-y$ 处导数为 $-g$）。对任意权重 $t, u > 0$，沿单位中继偏移的最大一阶加权节省量恰好就是 $\|tf \pm ug\|_*$。我们先证明：对任意 $t, u > 0$，对偶范数都满足平行四边形上界
+
+$$
+\|tf + ug\|_*^2 + \|tf - ug\|_*^2 \le 2(t^2 + u^2).
+$$
+
+**步骤 3.2（反证与平移缺口 $\delta$ 的存在性）。** 假设上式不成立。令 $S := t^2 + u^2$，$A_\pm := \|tf \pm ug\|_*$，于是 $A_+^2 + A_-^2 > 2S$。仅靠不平移的 $\delta = 0$ 并不足以得出矛盾：$A_+^2 + A_-^2 > 2S$ 只保证两项中至少一项大于 $\sqrt{S}$，另一项仍可能未获缩减，从而使 Log-Sum-Exp 上界中的最大值居高不下。调节非零平移 $\delta \neq 0$ 正是为了重新平衡两项预算，让 $T_+$ 与 $T_-$ **同时**得到严格为正的一阶线性节省。由三角不等式与 Cauchy–Schwarz 不等式，
+
+$$
+A_\pm \le t\|f\|_* + u\|g\|_* = t + u \;\Longrightarrow\; A_\pm^2 \le (t + u)^2 \le 2(t^2 + u^2) = 2S.
+$$
+
+由此立得两个关键结论：其一，$A_\pm^2 > 2S - A_\mp^2 \ge 0$，故 $A_+ > 0$ 且 $A_- > 0$；其二，
+
+$$
+-S \le S - A_-^2 \;<\; A_+^2 - S \le S.
+$$
+
+因此开区间 $(S - A_-^2,\, A_+^2 - S)$ 非空且包含于 $(-S, S)$ 内。任取其中一点 $\delta$，自动满足 $-S < \delta < S$，并且同时给出两条严格不等式：
+
+$$
+A_+ > \sqrt{S + \delta} > 0, \qquad A_- > \sqrt{S - \delta} > 0.
+$$
+
+**步骤 3.3（双中继排布与一阶泰勒净节省）。** 选取单位向量 $z_+, z_- \in V$ 使对偶范数达到最大，即 $(tf + ug)(z_+) = A_+$ 与 $(tf - ug)(z_-) = A_-$。将四个外端点置于 $x, -x, y, -y$，把第 2 节的四角十字 $\{\pm e_1, \pm e_2\}$ 推广到任意一对光滑单位方向。[^relay-distinct] 对 $T_+$，在 $+\epsilon z_+$ 处汇接 $x, y$、在 $-\epsilon z_+$ 处汇接 $-x, -y$；对 $T_-$，则在 $+\epsilon z_-$ 处汇接 $x, -y$、在 $-\epsilon z_-$ 处汇接 $-x, y$（见下图）。同时实现这至多 8 个 site，使谱导线距离等于 $\sigma\|\cdot\|$，其中 $\sigma > 0$ 为全局尺度因子。
+
+<CrossingRigidityFigure lang="zh" />
+
+目标双导线乘积的两条导线长度为 $\sigma\|x - (-x)\| = 2\sigma$ 与 $\sigma\|y - (-y)\| = 2\sigma$，因而其归一化对数代价趋向
+
+$$
+\frac{H\bigl(E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)\bigr)}{2n\sigma}
+  = \frac{2\sigma\log_2 d_X + 2\sigma\log_2 d_Y}{2n\sigma}
+  = t + u + o_n(1).
+$$
+
+对 $T_+$ 应用第 2 节的中继分解：由中心对称性，$\|(-x) - (-\epsilon z_+)\| = \|x - \epsilon z_+\|$ 且 $\|(-y) - (-\epsilon z_+)\| = \|y - \epsilon z_+\|$，内部导线长度则为 $2\epsilon\sigma$。利用 $\otimes$-可加性、限制单调性与 $H(E_{ab}(q)) = d(a,b)\log_2 q$，将 $H(T_+)$ 除以 $2n\sigma$ 得
+
+$$
+\frac{H(T_+)}{2n\sigma} \le t\|x - \epsilon z_+\| + u\|y - \epsilon z_+\| + \epsilon\sqrt{S + \delta} + o_n(1).
+$$
+
+对 $T_-$ 将 $y$ 换为 $-y$、$z_+$ 换为 $z_-$、$\delta$ 换为 $-\delta$，得到完全对称的界。由于 $\|\cdot\|$ 在 $x, y, -y$ 处可微（导数依次为 $f, g, -g$），当 $\epsilon \downarrow 0$ 时展开至一阶：
+
+$$
+\begin{aligned}
+t\|x - \epsilon z_+\| + u\|y - \epsilon z_+\|
+  &= t\bigl(1 - \epsilon f(z_+)\bigr) + u\bigl(1 - \epsilon g(z_+)\bigr) + o(\epsilon) \\[4pt]
+  &= t + u - \epsilon A_+ + o(\epsilon), \\[6pt]
+\frac{H(T_\pm)}{2n\sigma}
+  &\le t + u - \epsilon\bigl(A_\pm - \sqrt{S \pm \delta}\bigr) + o(\epsilon) + o_n(1).
+\end{aligned}
+$$
+
+两项的一阶净节省 $\epsilon(A_\pm - \sqrt{S \pm \delta})$ 均**严格大于零**。固定足够小的 $\epsilon \in (0, 1)$，并固定这至多 8 个 site 的联合实现（与 $n$ 无关）。令 $n \to \infty$，对 $T_+ + T_-$ 应用第 1 节的 Log-Sum-Exp 上界，此时附加项 $\kappa(\{\pm x, \pm y\})/(2n\sigma) \to 0$。所得上界严格小于目标极限 $t + u$，从而导出矛盾，证得上述对偶平行四边形上界。
+
+**步骤 3.4（从光滑梯度到全空间平行四边形定律）。** 步骤 3.1–3.3 已对所有光滑点处的 Fréchet 导数证得对偶平行四边形上界，下面我们将其延拓至整个对偶单位球 $B_{V^*}$。有限维凸函数在单位球面上的可微点稠密。对任意单位向量 $v \in V$，取光滑单位向量列 $v_j \to v$ 及其导数 $f_j \in V^*$，则
+
+$$
+f_j(v) = f_j(v_j) - f_j(v_j - v) \ge 1 - \|v - v_j\| \longrightarrow 1.
+$$
+
+记 $K$ 为光滑点导数的闭凸包或对偶单位球 $B_{V^*}$。由上式可见，这两个集合拥有完全相同的**支撑函数**
+
+$$
+h_K(v) := \sup_{f \in K} f(v) = \|v\|.
+$$
+
+由 **Hahn–Banach 分离定理**（$\mathbb{R}^2$ 中沿一切方向具有相同极大值的两个闭凸集必重合），两者相等。因为 $(f, g) \mapsto \|tf + ug\|_*^2 + \|tf - ug\|_*^2$ 联合凸且连续，该不等式自动延拓至全部 $f, g \in B_{V^*}$。零向量情形显然；对任意非零向量 $a, b \in V^*$，令 $t := \|a\|_* > 0$、$u := \|b\|_* > 0$，并取单位向量 $f := a/t,\, g := b/u \in B_{V^*}$，即得
+
+$$
+\|a + b\|_*^2 + \|a - b\|_*^2 \le 2\bigl(\|a\|_*^2 + \|b\|_*^2\bigr).
+$$
+
+将 $(a + b,\, a - b)$ 代入上式，立刻得到反向不等式：
+
+$$
+4\|a\|_*^2 + 4\|b\|_*^2 \le 2\bigl(\|a + b\|_*^2 + \|a - b\|_*^2\bigr).
+$$
+
+两式合并正是精确的**平行四边形定律**。由经典的 **Jordan–von Neumann 定理**（[Jordan and von Neumann, 1935](#ref-jvn-1935)），$\|\cdot\|_*$ 必来自 $V^*$ 上的内积；有限维对偶性随即将该内积结构传回原平面 $V$。
+
+<div class="sidenote">
+<strong>为何尖角救不了 $\ell_1$（以及 $\ell_\infty, \ell_1$ 如何在 $t = u = 1$ 处立即被排除）。</strong>
+敏锐的读者可能会问：像 $\ell_1$ 这样在 $(\pm 1, 0), (0, \pm 1)$ 处有尖角（不可微）的范数，是否能借此躲开步骤 3.1？其实步骤 3.1 只需单位圆上<em>任意</em>一对光滑单位向量；令 $t = u = 1$（$S = 2,\, 2S = 4$）即可立即淘汰两者：
+<ul>
+<li><strong>$V = (\mathbb{R}^2, \|\cdot\|_\infty)$（对偶范数 $\|\cdot\|_1$）：</strong>取光滑单位向量 $x = (1, 0)$、$y = (0, 1)$，对应导数 $f = (1, 0)$、$g = (0, 1)$。于是 $\|f + g\|_1 = \|(1, 1)\|_1 = 2$ 且 $\|f - g\|_1 = \|(1, -1)\|_1 = 2$，给出 $A_+^2 + A_-^2 = 4 + 4 = 8 > 4$。此时即使取 $\delta = 0$，中继方向 $z_\pm = (1, \pm 1)$ 也直接带来严格节省 $\epsilon(2 - \sqrt{2}) > 0$。</li>
+<li><strong>$V = (\mathbb{R}^2, \|\cdot\|_1)$（对偶范数 $\|\cdot\|_\infty$）：</strong>取光滑单位向量 $x = (1/2, 1/2)$、$y = (1/2, -1/2)$，对应导数 $f = (1, 1)$、$g = (1, -1)$。于是 $f + g = (2, 0)$、$f - g = (0, 2)$ 的 $\|\cdot\|_\infty$ 范数均为 $2$，同样给出 $A_+^2 + A_-^2 = 8 > 4$。</li>
+</ul>
+两种非欧氏范数都在首次交叉检验中被彻底否决。
+</div>
+
+## 4. 从赋范平面到全局 $\mathrm{CAT}(0)$：Busemann 凸性、欧氏扇区与切锥 pointed ultralimit
+
+第 3 节的 Norm Rigidity 证明了任何*平坦赋范平面*必须服从 $L_2$ 内积，但一般的完备测地谱空间 $X$ 既不必是向量空间，也可以像双曲曲面或度量树一样剧烈弯曲。如何把只适用于平坦平面的刚性，提升为全局非正曲率定理？桥梁是**同步测地凸性**与**局部切锥放缩**。
+
+由谱空间的联合凸性（所有 site 沿同步测地线按比例 $t$ 插值时，任意张量价格 $H$ 均呈凸性）与测地延拓定理（[OpenAI, 2026a](#ref-openai-2026a)），任意谱空间都可保价嵌入某个完备测地谱空间。更直接地，在**任意**谱空间 $X$ 中，取两对端点 $(a, b)$ 与 $(c, e)$，并设 $p, q$ 分别是它们按比例 $t \in [0, 1]$ 分割的度量内插点。也就是说，$p$ 满足 $d(a, p) = t\,d(a, b)$ 且 $d(p, b) = (1 - t)d(a, b)$，$q$ 在 $c, e$ 间同理。将联合凸性应用于单条二元导线，便直接给出 **Busemann 凸性** $d(p, q) \le (1 - t)\,d(a, c) + t\,d(b, e)$。取 $(c, e) = (a, b)$ 立得 $d(p, q) \le 0$，因而每个比例 $t$ 处的内插点都自动**唯一**。特别地，每个测地谱空间都自动是唯一测地的，下文构造的切锥 pointed ultralimit $X_\omega$ 亦不例外。记此唯一内插点为 $[a, b]_t$，上式便写作
+
+$$
+d\bigl([a, b]_t,\, [c, e]_t\bigr) \le (1 - t)\,d(a, c) + t\,d(b, e) \qquad (0 \le t \le 1).
+$$
+
+具体而言，两条测地线的中点（$t = 1/2$）间距绝不超过两端点间距的算术平均——在欧氏平面 $\mathbb{R}^2$ 的直线上处处取等，而在双曲空间的测地线上则严格收缩。注意 Busemann 凸性弱于 $\mathrm{CAT}(0)$（例如严格凸的非欧氏赋范空间 $L_4$ 满足 Busemann 凸性，却不是 $\mathrm{CAT}(0)$）。下面的核心定理表明，一旦叠加上第 3 节的 Norm Rigidity，Busemann 凸性立即跃升为 $\mathrm{CAT}(0)$ 曲率。
+
+**定理（曲率定理；[OpenAI, 2026a](#ref-openai-2026a)）。** 每个完备测地谱空间 $X$ 都是 $\mathrm{CAT}(0)$ 空间。结合测地延拓定理，任意谱空间都可保价嵌入某个完备 $\mathrm{CAT}(0)$ 谱空间（称为 **Hadamard 谱空间**）。
+
+在一般弯曲空间 $X$ 上无法直接验证 $\mathrm{CAT}(0)$ 不等式，因为 Norm Rigidity 引理只适用于平坦的赋范平面。为此，证明分三步把平坦刚性搬运到弯曲空间：
+
+- **步骤 4.1**：利用 Busemann 凸性证明任意一对线性分离的测地射线都张成平坦半范数扇区，再由 Norm Rigidity 将其锁定为精确欧氏扇区；
+- **步骤 4.2**：在中点 $m$ 处作切锥 pointed ultralimit，借 Busemann 凸性把一般测地线的分离“拉直”为线性，从而导出平方中点不等式；
+- **步骤 4.3**：通过二进归纳将中点不等式提升为全局 $\mathrm{CAT}(0)$ 曲率，并顺势给出欧氏矩形与立方体的等距填充。
+
+### 步骤 4.1：线性分离射线张成精确欧氏扇区
+
+固定完备测地谱空间 $X$。考虑从同一起点 $o$ 出发的两条常速测地线段 $a, b : [0, R] \to X$（或定义在 $[0, \infty)$ 上的两条射线）。假设它们的间距**精确按线性增长**：存在常数 $c \ge 0$ 使对一切 $r$ 均有 $d(a(r), b(r)) = c r$。在坐标三角形 $\{u, v \ge 0,\; u + v \le R\}$（对射线则为整个第一象限）上定义二维插值映射
+
+$$
+\Psi(u, v) := \bigl[a(u + v),\, b(u + v)\bigr]_{v / (u + v)}, \qquad \Psi(0, 0) := o.
+$$
+
+在 $\mathbb{R}^2$ 中取 $a(r) = r e_1$ 与 $b(r) = r e_2$ 时，半径 $r = u + v$ 处的横跨线段从 $(r, 0)$ 直线连到 $(0, r)$，于是 $\Psi(u, v) = (u, v)$ 正好恢复第一象限的普通直角坐标。
+
+该映射具有两条关键的平直化性质：
+
+**1. 仿射线段映为测地线。** 任取参数域内两点的仿射内插 $(u, v) = (1 - t)(u_1, v_1) + t(u_2, v_2)$，记像点测地内插为 $w := [\Psi(u_1, v_1), \Psi(u_2, v_2)]_t$。当 $u_i + v_i > 0$ 时，两端点分别位于 $a(u_i + v_i)$ 与 $b(u_i + v_i)$ 间测地线的 $v_i / (u_i + v_i)$ 处。在原点 $(0, 0)$ 处，等式 $d(\Psi(0, 0), a(0)) = 0 = c v_i$ 平凡成立。将 $w$ 与边界点 $a(u + v) = [a(u_1 + v_1), a(u_2 + v_2)]_t$ 用 Busemann 凸性比较，立得
+
+$$
+\begin{aligned}
+d\bigl(\Psi(u_i, v_i),\, a(u_i + v_i)\bigr) &= \frac{v_i}{u_i + v_i} \cdot c(u_i + v_i) = c v_i \qquad (u_i + v_i > 0), \\[6pt]
+d\bigl(w,\, a(u + v)\bigr) &\le (1 - t)\,c v_1 + t\,c v_2 = c v,
+\end{aligned}
+$$
+
+对称地还有 $d(w, b(u + v)) \le c u$。两者之和不超过 $c(u + v) = d(a(u + v), b(u + v))$；由三角不等式与测地线唯一性，必处处取等且 $w = \Psi(u, v)$。
+
+**2. 平移不变速度诱导欧氏半范数。** 对任意内点 $p$ 与方向向量 $\xi \in \mathbb{R}^2$，由于仿射线段映为常速测地线，曲线 $h \mapsto \Psi(p + h\xi)$ 在 $h = 0$ 附近有确定速率 $N_p(\xi)$。任取两个内点 $p, q$，将过 $p, q$ 的直线在区域内部沿 $q$ 方向略微延长，即可取到内点 $z$ 与 $s \in (0, 1)$ 使 $q = (1 - s)p + sz$。此时有 $(1 - s)(p + h\xi / (1 - s)) + sz = q + h\xi$。将 $p + h\xi / (1 - s)$ 与 $p$ 同步向 $z$ 内插至比例 $s$，由 Busemann 凸性即得
+
+$$
+d\bigl(\Psi(q + h\xi),\, \Psi(q)\bigr) \le (1 - s)\,d\!\left(\Psi\!\left(p + \frac{h\xi}{1 - s}\right),\, \Psi(p)\right).
+$$
+
+两边除以 $|h|$ 即得 $N_q(\xi) \le N_p(\xi)$；互换 $p, q$ 便得与基点无关的统一速率 $N(\xi)$。绝对齐次性与小线段上的三角不等式使 $N$ 成为 $\mathbb{R}^2$ 上的半范数，连续性将 $d(\Psi(p), \Psi(q)) = N(p - q)$ 延拓至整个扇区边界。若 $\dim(\mathbb{R}^2 / \ker N) \le 1$，则存在线性泛函 $\ell$ 使 $N(\xi) = |\ell(\xi)| = \sqrt{\ell(\xi)^2}$，这已是退化欧氏半范数。若 $\dim(\mathbb{R}^2 / \ker N) = 2$，则 $N$ 为真正的范数，且 $\Psi$ 将参数域的非空内部**等距嵌入** $X$。此时，第 3 节的 Norm Rigidity 引理迫使 $N$ 必为**精确欧氏 $L_2$ 范数**。因此任意线性分离的一对射线都张成（可能退化的）欧氏扇区。
+
+### 步骤 4.2：中点处的 Pointed Ultralimit 与平方中点不等式
+
+一般测地线的分离并非线性——但只要把中点邻域无限放大，Busemann 凸性就会把分离“拉直”成线性的。
+
+**引理（平方中点不等式；[OpenAI, 2026a](#ref-openai-2026a)）。** 对 $X$ 中任意三点 $x, y, z$ 及中点 $m := [x, y]_{1/2}$，恒有
+
+$$
+d(z, x)^2 + d(z, y)^2 \ge 2\,d(z, m)^2 + \frac{1}{2}\,d(x, y)^2.
+$$
+
+且当取等时，从 $m$ 出发分别通往 $(x, z)$ 与 $(y, z)$ 的两个测地扇区均具有（可能退化的）欧氏距离。
+
+证明的核心是**切锥放缩**。取从 $m$ 分别通往 $x, y, z$ 的三条常速测地线段（参数化在 $[0, 1]$ 上）。随后将 $X$ 的度量乘以正整数 $j \to \infty$ 逐级放大，并取以 $m$ 为基点的 **pointed ultralimit** $(X_\omega, m_\omega)$。具体而言，乘以 $j$ 就像把光滑流形在 $m$ 处无限放大成切平面；非主超滤子则同步为所有有界距离序列抽取一致的收敛值，把 $m$ 的无穷小邻域放大为一个完备度量切锥。将 $d$ 与 $H$ 同乘以 $j$ 时，$\kappa(J) = H(\Delta_J(2))$ 同步放大 $j$ 倍，从而保持 $\Phi_J = 2^{H/\kappa(J)}$ 不变。因此，重标度后的谱价格在超极限下保留全部谱公理，$X_\omega$ 仍是一个测地谱空间。
+
+记 $A := d(x, m) = d(y, m)$，$B := d(z, m)$，并设 $A, B > 0$。[^degenerate-midpoint] 对从 $m$ 出发的任意两条线段 $a, b$ 与任意 $0 < \lambda \le 1$，在比例 $\lambda$ 处应用 Busemann 凸性得
+
+$$
+d\bigl(a(\lambda s),\, b(\lambda s)\bigr) \le (1 - \lambda)\,d(m, m) + \lambda\,d\bigl(a(s),\, b(s)\bigr) = \lambda\,d\bigl(a(s),\, b(s)\bigr),
+$$
+
+可见比值 $s \mapsto d(a(s), b(s)) / s$ 在 $(0, 1]$ 上非负且**单调不减**（并以速率之和为上界），因此它在 $s \downarrow 0$ 处的右极限存在：
+
+$$
+c := \lim_{s \downarrow 0} \frac{d(a(s), b(s))}{s}.
+$$
+
+将定义域同乘 $j$ 得
+
+$$
+j \cdot d\bigl(a(r/j),\, b(r/j)\bigr) = r \cdot \frac{d\bigl(a(r/j),\, b(r/j)\bigr)}{r/j} \longrightarrow c r,
+$$
+
+取超极限便在 $X_\omega$ 中得到三条从 $m_\omega$ 出发的射线，其等参数间距精确按线性增长。
+
+其中通往 $x$ 与 $y$ 的两条极限射线恰好拼成一条过 $m_\omega$ 的完整测地直线。由步骤 4.1，它们各自与通往 $z$ 的射线张成精确欧氏扇区，对应某个欧氏夹角余弦 $\alpha, \beta \in [-1, 1]$。在 $X_\omega$ 中，取 $x$-射线与 $y$-射线在参数 $T$ 处的两点，经由 $z$-射线参数 $1$ 处应用三角不等式：
+
+$$
+2TA \le \sqrt{(TA)^2 + B^2 - 2TAB\alpha} + \sqrt{(TA)^2 + B^2 - 2TAB\beta}.
+$$
+
+当 $T \to \infty$ 时展开两个平方根：
+
+$$
+\sqrt{(TA)^2 + B^2 - 2TAB\gamma} = TA - B\gamma + O(T^{-1}) \qquad (\gamma \in \{\alpha, \beta\}),
+$$
+
+两端减去 $2TA$ 并令 $T \to \infty$，立得
+
+$$
+0 \le -B(\alpha + \beta) \;\Longrightarrow\; \alpha + \beta \le 0.
+$$
+
+（几何上，$\alpha + \beta \le 0$ 正对应过测地线上一点的两邻角之和至少为 $\pi$。）再凭借比值 $d(a(s), b(s)) / s$ 的单调性回到尺度 $1$：原距离 $d(z, x), d(z, y)$ 均不小于对应的极限扇区在参数 $1$ 处的欧氏距离，于是
+
+$$
+\begin{aligned}
+d(z, x)^2 + d(z, y)^2
+  &\ge \bigl(A^2 + B^2 - 2AB\alpha\bigr) + \bigl(A^2 + B^2 - 2AB\beta\bigr) \\[6pt]
+  &= 2(A^2 + B^2) - 2AB(\alpha + \beta) \\[6pt]
+  &\ge 2(A^2 + B^2) = 2\,d(z, m)^2 + \frac{1}{2}\,d(x, y)^2.
+\end{aligned}
+$$
+
+若上式取等，不仅必有 $\alpha + \beta = 0$，原比值在 $s = 1$ 处还必须恰好等于其在 $s \downarrow 0$ 时的极限。由此，单调性迫使该比值在 $(0, 1]$ 上恒为常数；再由步骤 4.1 可知，原空间中的这两个扇区直接具有精确的欧氏距离。
+
+### 步骤 4.3：二进归纳、四点不等式与欧氏矩形/立方体填充
+
+对任意二进分数 $s = j / 2^r \in [0, 1]$（其中 $0 \le j \le 2^r$ 为整数）反复迭代平方中点不等式并按连续性取极限，便得到完整的 **$\mathrm{CAT}(0)$ 平方距离不等式（CN 不等式，取自 Bruhat–Tits 的法语 *courbure négative*）**：
+
+$$
+d\bigl(z,\, [x, y]_s\bigr)^2 \le (1 - s)\,d(z, x)^2 + s\,d(z, y)^2 - s(1 - s)\,d(x, y)^2 \qquad (0 \le s \le 1).
+$$
+
+几何上看，CN 不等式把欧氏平面 $\mathbb{R}^2$ 中的中线恒等式（$s = 1/2$ 时精确取等）强化为中线长度的上界，迫使每个测地三角形都不比对应的欧氏比较三角形更宽。由经典的中点刻画定理（[Bridson and Haefliger, 1999, Ch. II.1](#ref-bh-1999)），每个完备测地谱空间 $X$ 由此确认为 $\mathrm{CAT}(0)$ 空间。再将平方中点不等式沿对角线 $AC$（中点为 $m$）分别应用于 $z = B$ 与 $z = D$，两式相加并结合
+
+$$
+d(B, D)^2 \le \bigl(d(B, m) + d(m, D)\bigr)^2 \le 2\,d(B, m)^2 + 2\,d(m, D)^2,
+$$
+
+立即推出第 1 节已预告的 **$\mathrm{CAT}(0)$ 四点不等式**：
+
+$$
+d(A, C)^2 + d(B, D)^2 \le d(A, B)^2 + d(B, C)^2 + d(C, D)^2 + d(D, A)^2.
+$$
+
+更进一步，四点不等式的**取等条件**是在抽象谱空间内构造欧氏平面的钥匙——它把第 1 节里的四角正方形从反例变成了刚性几何脚手架。假设 $A, B, C, D \in X$ 的六个两两距离恰与 $a \times b$ 欧氏矩形一致，其中循环边长为 $d(A, B) = d(C, D) = a$ 与 $d(B, C) = d(D, A) = b$（$a, b > 0$）。特别地，取 $a = b = 1$ 即恢复对角线长为 $\sqrt{2}$ 的单位正方形。记 $E_s := [A, B]_s$、$F_t := [D, C]_t$：
+
+1. **公共中点与欧氏扇区**：四点不等式取等首先迫使 $d(B, m) = d(m, D) = d(B, D) / 2$，故 $m = [B, D]_{1/2}$ 为两条对角线的公共中点。由平方中点引理的取等情形，围绕 $m$ 的各个扇区均为欧氏扇区，从而确定 $d(E_s, m)$ 与 $d(F_t, m)$ 的精确欧氏值。
+2. **边点到对顶点的距离**：对 $d(E_s, C)$ 与 $d(E_s, D)$，沿 $AB$ 应用 CN 不等式给出欧氏上界；而对对角线 $AC$ 或 $BD$ 应用平方中点不等式（取 $z = E_s$ 并代入已知的 $d(E_s, m)$），则给出恰好匹配的下界。对称地，同一论证也确定 $d(F_s, A)$ 与 $d(F_s, B)$。
+3. **对边跨距公式**：考虑四点 $(A, E_s, F_s, D)$：其两条对角线均为 $\sqrt{s^2 a^2 + b^2}$，三条已知边长分别为 $sa, sa, b$。对其应用四点不等式得 $d(E_s, F_s) \ge b$，结合 Busemann 凸性 $d(E_s, F_s) \le b$，恰好夹逼出 $d(E_s, F_s) = b$。对 $DC$ 的子线段应用 CN 不等式可知，对每个固定的 $0 < s < 1$，函数 $f(t) := d(E_s, F_t)^2 - a^2(t - s)^2 - b^2$ 在 $t \in [0, 1]$ 上是凸函数，且在 $t = 0, s, 1$ 三处均为零。由于两端点为零的凸函数恒满足 $f \le 0$，却又在严格内点 $s$ 处达到极大值 $0$，它必定恒为零。
+4. **逐维立方体填充**：按坐标逐维重复这一插值过程，并保持一条归纳不变量。每新增一个坐标轴时，任意两条平行于新轴的线段要么重合，要么其四个端点在上一维阶段恰好构成一个欧氏矩形。矩形跨距公式由此将任何与缩放欧氏立方体顶点等距的配置填充为 $X$ 内部一个紧、凸、**等距嵌入的欧氏立方体**。
+
+## 5. 反向收束：欧氏谱平面如何锁定精确交叉下界
+
+第 2–4 节沿着单向主线推进：*Shifted Crossing $\implies$ 赋范平面 $L_2$ 刚性 $\implies$ 全局 $\mathrm{CAT}(0)$ 曲率*。现在我们反向收束这条逻辑链。[OpenAI (2026a)](#ref-openai-2026a) 的 **spectral flat** 定理保证了任意域 $k$（及其代数闭包 $\bar{k}$）上都存在欧氏 spectral flat——即导线度量与欧氏空间 $\mathbb{R}^d$（此处取平面 $\mathbb{R}^2$）等距的谱空间。反过来，这块欧氏平面就成为一把精确标尺，锁定 Shifted Crossing 在 $\delta = 0$ 时的精确指数下界。更令人惊叹的是，正如 **border rank**（低秩张量的代数极限）可以严格低于普通张量秩，人们难免担心代数极限会击穿这一下界。然而，欧氏 spectral flat 连 **Zariski 闭包**（所有在该集合上恒为零的多项式之公共零点集）也一并挡在了 $\sqrt{t^2+u^2}$ 之外。
+
+**推论（精确公共交叉指数；[OpenAI, 2026a](#ref-openai-2026a)）。** 固定 $t, u > 0$ 以及 Shifted Crossing 定理在 $\delta = 0$ 时的导线维数 $d_X, d_Y$。令 $R_n$ 为最小正整数 $R$，使得 $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y) = T_+ + T_-$，其中 $T_+, T_-$ 分别在 cut $X_+Y_+ \mid X_-Y_-$ 与 $X_+Y_- \mid X_-Y_+$ 上具有不超过 $R$ 的 flattening rank。则在**任意域 $k$** 上均有
+
+$$
+\lim_{n \to \infty} \frac{\log_2 R_n}{n} = \sqrt{t^2 + u^2}.
+$$
+
+若对每个 $n$ 允许该双导线张量积落入上述和张量在代数闭包 $\bar{k}$ 上的 Zariski 闭包中，该极限保持完全不变。
+
+**证明。** 上界直接由 $\delta = 0$ 的 Shifted Crossing 定理给出。为证下界，记 $a := \sqrt{t^2 + u^2}$。在域 $k$ 上的欧氏谱平面内取一对标准正交基 $e_1, e_2$，将端点 $X_+, X_-$ 置于 $e_1, -e_1$，将 $Y_+, Y_-$ 置于 $e_2, -e_2$——再一次回到贯穿第 1–4 节的四角单位正方形。目标双导线张量积的导线代价为 $H = 2n(t + u) + o(n)$。
+
+假设对某个严格小于 $a$ 的指数 $\rho < a$（以及无穷多个 $n$），存在两条 cut 的 flattening rank 均不超过 $2^{n\rho}$ 的分解 $T_+ + T_-$。在欧氏平面中选取单位中继方向
+
+$$
+z_\pm := \frac{t e_1 \pm u e_2}{a},
+$$
+
+并将两组中继中心分别置于 $\pm\epsilon z_+$ 与 $\pm\epsilon z_-$。利用与第 3 节完全相同的中继分解（此处尺度 $\sigma = 1$），因为 $\langle e_1, z_\pm \rangle = t / a$ 且 $\langle \pm e_2, z_\pm \rangle = u / a$，每个分解项的代价除以 $2n$ 满足
+
+$$
+\begin{aligned}
+\frac{H(T_\pm)}{2n}
+  &\le t\|e_1 - \epsilon z_\pm\|_2 + u\|\pm e_2 - \epsilon z_\pm\|_2 + \epsilon\rho + o_n(1) \\[6pt]
+  &= t + u - \epsilon(a - \rho) + O(\epsilon^2) + o_n(1).
+\end{aligned}
+$$
+
+取定足够小的 $\epsilon > 0$，使严格为正的一阶节省 $\epsilon(a - \rho)$ 足以主导 $O(\epsilon^2)$。对 $T_+ + T_-$ 应用第 1 节的 Log-Sum-Exp 上界时，归一化附加项为 $\kappa(\{\pm e_1, \pm e_2\}) / (2n)$（分子与 $n$ 无关），在 $n \to \infty$ 时趋于 $0$。因此，对充分大的 $n$，总上界严格低于目标代价 $t + u$，引发矛盾。
+
+为何结论同样适用于代数闭包 $\bar{k}$ 上的 Zariski 闭包？先**固定 $n$**（环境维数 $D = (d_X d_Y)^2$ 为常数），记 $\mathcal{A}$ 为 $\bar{k}$ 上所有低 cut-rank 的和张量 $T_+ + T_-$ 构成的集合。由上述 Log-Sum-Exp 上界，每个非零 $U \in \mathcal{A}$ 均满足 $H(U) \le B$，其中 $B$ 为该固定 $n$ 下的代价上限。任取非零张量 $T \in \overline{\mathcal{A}}$（特别是目标双导线张量积 $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$）。关键一步是将每个张量 $U$ 提升为 $m$ 次张量幂 $U^{\otimes m}$，其分量恰为 $U$ 的 $D$ 个坐标的全部 $m$ 次单项式。（例如 $D = 2$、坐标为 $(x, y)$ 时，$U^{\otimes m}$ 只依赖 $m + 1$ 个对称单项式 $x^m, x^{m-1}y, \dots, y^m$。）因此，任何在 $\{U^{\otimes m} : U \in \mathcal{A}\}$ 上为零的线性泛函，本质上都是在 $\mathcal{A}$ 上恒为零的 $m$ 次齐次多项式。由此，该多项式必在 $\overline{\mathcal{A}}$ 上也恒为零，从而在 $T^{\otimes m}$ 处为零。
+
+现在对这对 $(\mathcal{A}, T)$ 应用固定 site 配置下的闭包引理（[OpenAI, 2026a](#ref-openai-2026a)）。由上述单项式拉回可知，$T^{\otimes m}$ 必落入线性张成 $\operatorname{span}\{U^{\otimes m} : U \in \mathcal{A}\}$。由于 $U^{\otimes m}$ 在其 $m$ 个因子间完全对称，统计 $D$ 个坐标上的互异 $m$ 次单项式便将这一张成空间的维数压制为关于 $m$ 的多项式：
+
+$$
+M_m := \binom{m + D - 1}{D - 1},
+$$
+
+故存在正整数 $1 \le r \le M_m$、非零标量 $c_i \in \bar{k}^\times$ 与张量 $U_i \in \mathcal{A}$，使 $T^{\otimes m}$ 可表为这 $r$ 个 $m$ 次张量幂的线性组合。由 $\otimes$-可加性以及非零标量乘法不改变局域限制等价类，
+
+$$
+\begin{aligned}
+T^{\otimes m} &= \sum_{i=1}^{r} c_i U_i^{\otimes m}, \\[4pt]
+H(T^{\otimes m}) &= m H(T), \qquad H(c_i U_i^{\otimes m}) = m H(U_i) \le m B.
+\end{aligned}
+$$
+
+注意上式中的每个 $m$ 次张量幂仍配置在**相同的四个 site** $\{\pm e_1, \pm e_2\}$ 上（只是将各 site 处的局部向量空间取为各自的 $m$ 次张量幂），因此常数 $\kappa(\{\pm e_1, \pm e_2\})$ 与 $m$ 无关。应用第 1 节的 Log-Sum-Exp 上界并除以 $m$，得
+
+$$
+\begin{aligned}
+H(T) &\le B + \frac{\kappa(\{\pm e_1, \pm e_2\})}{m}\log_2 r \\[6pt]
+     &\le B + \frac{\kappa(\{\pm e_1, \pm e_2\})}{m}\log_2 M_m \xrightarrow{\;m \to \infty\;} B,
+\end{aligned}
+$$
+
+因为当 $D$ 固定时 $M_m$ 仅随 $m$ 多项式增长。因此对每个固定的 $n$，$H(T) \le B$ 对每个非零 $T \in \overline{\mathcal{A}}$ 均成立——特别是对目标双导线张量积 $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$ 成立。先取 $m \to \infty$，再令 $n \to \infty$ 并令 $\rho \uparrow a$，矛盾闭合，两条下界同时证毕。
+
+<div class="sidenote">
+<strong>学术边界与延伸阅读。</strong>
+Jordan–von Neumann 内积刻画（[1935](#ref-jvn-1935)）、Strassen 渐近谱（[1988](#ref-strassen-1988)）与 Bridson–Haefliger 的 $\mathrm{CAT}(0)$ 中点理论（[1999](#ref-bh-1999)）为经典同行评审基石。Shifted Crossing 定理、Norm Rigidity 引理、全局 $\mathrm{CAT}(0)$ 曲率定理及精确交叉下界则出自 2026 年 11 月未经同行评审的预印本 [OpenAI (2026a)](#ref-openai-2026a)。该工作整合了 2026 年 10–11 月同样未经同行评审的交叉构造 [Claude (Anthropic), 2026](#ref-anthropic-2026) 与 [Khoruzhii, 2026](#ref-khoruzhii-2026)，并由 [Sutherland (2026)](#ref-sutherland-2026) 完成了独立多内核 Lean 4 导出审计。想回到宏观视角——看这套 $\mathrm{CAT}(0)$ 刚性如何将平坦欧氏下界限制在 $\omega \ge 2$，并迫使突破 $\omega > 2$ 的构造转向负曲率度量树——请参阅[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)。
+</div>
+
+## 参考文献
+
+### 经典与同行评审文献
+1. <span id="ref-jvn-1935" class="scroll-mt-20"></span>**Jordan and von Neumann (1935).** P. Jordan and J. von Neumann, "On Inner Products in Linear, Metric Spaces," *Annals of Mathematics* **36**(3), 719–723 (1935).
+2. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+3. <span id="ref-bh-1999" class="scroll-mt-20"></span>**Bridson and Haefliger (1999).** M. R. Bridson and A. Haefliger, *Metric Spaces of Non-Positive Curvature*, Grundlehren der mathematischen Wissenschaften **319**, Springer (1999).
+
+### 2026 预印本与形式化验证审计
+4. <span id="ref-anthropic-2026" class="scroll-mt-20"></span>**Claude (Anthropic) (2026).** Claude (Anthropic), *A $2^{o(n)}$ time algorithm for 3-SAT*, Hexagon 2610.00577v1, October 26, 2026. [Hexagon](https://hexagonmath.org/2610.00577v1)
+5. <span id="ref-khoruzhii-2026" class="scroll-mt-20"></span>**Khoruzhii (2026).** K. Khoruzhii, *Crossing decomposition for subquadratic noncommutative circuits*, Lemmata, November 2, 2026 (updated November 27, 2026). [Lemmata](https://lemmata.iol.berlin/crossing-decomposition)
+6. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** OpenAI (`openai/math`), *Euclidean Geometry in the Asymptotic Spectrum of Tensors*, unrefereed preprint and Lean 4 formalization (incorporating crossing constructions of Anthropic and Khoruzhii), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+7. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math` Family 379*, MIT technical audit log, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)
+
+[^spectral-conventions]: 标准边界约定：Strassen 谱点作用于满足 $|J| \ge 2$ 的有限 site 集合；对零张量约定 $H(0) = -\infty$ 且 $2^{-\infty} = 0$（从而 $\Phi_J(0) = 0$，零分量平凡满足所有上界）。此外，常数 $\kappa(J)$ 对应[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中的 $\delta(S)$，本文改记以避开 Shifted Crossing 的平移参数 $\delta$。
+[^relay-merge]: 若任意两个辅助中继点彼此重合，或与某个外端点重合，只需将其合并至同一 site 并在该处一并收缩对应的张量因子。
+[^relay-distinct]: 因为 $(t + u)^2 + (t - u)^2 = 2S$，假设 $A_+^2 + A_-^2 > 2S$ 排除了 $f = \pm g$ 并迫使 $x \neq \pm y$；故 $\{x, -x, y, -y\}$ 是单位球面上四个互异的 site，且当 $0 < \epsilon < 1$ 时它们也均与内部中继点 $\pm\epsilon z_\pm$ 互异。
+[^degenerate-midpoint]: 若 $A = 0$（即 $x = y = m$）或 $B = 0$（即 $z = m$），平方中点不等式及其退化扇区取等情形均在单条测地线段上平凡成立。同样地，下文的极限速率 $c \ge 0$ 允许 $c = 0$，在步骤 4.1 中对应塌缩为一维的退化欧氏扇区。

@@ -9,6 +9,8 @@ const { lang = 'en' } = Astro.props;
 const isZh = lang === 'zh';
 
 const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number) =>
+  `left:${((x / 184) * 100).toFixed(2)}%;top:${(((y + 8) / 184) * 100).toFixed(2)}%;`;
 
 const kAB = k('AB');
 const kAC = k('AC');
@@ -26,6 +28,18 @@ const kCat0Ineq = k('d(U, V) \\le d_{\\mathrm{Euc}}(\\bar{U}, \\bar{V})');
 const kTSLe2 = k('t, s \\le 2');
 const kTrunk = k('A \\to O');
 const kBC = k('B, C');
+
+const kSymA = k('A');
+const kSymB = k('B');
+const kSymC = k('C');
+const kSymO = k('O');
+const kSymU = k('U');
+const kSymV = k('V');
+const kBarA = k('\\bar{A}');
+const kBarB = k('\\bar{B}');
+const kBarC = k('\\bar{C}');
+const kBarU = k('\\bar{U}');
+const kBarV = k('\\bar{V}');
 ---
 
 <figure
@@ -90,7 +104,16 @@ const kBC = k('B, C');
           <span class="rounded px-1.5 py-0.5 text-[0.72rem] badge-sphere" set:html={kPos} />
         </div>
         <div class="text-[0.72rem] text-[var(--ink-muted)]">{isZh ? '向外鼓起：胖三角形' : 'Bulges outward: fat'}</div>
-        <svg data-role="svg-sph" viewBox="0 -8 184 184" class="w-full max-w-[190px] h-auto select-none block" role="img" aria-label={isZh ? '正曲率球面 (4,4,4) 测地三角形' : 'Positively curved spherical (4,4,4) triangle'}></svg>
+        <div class="cat0-stage w-full max-w-[190px]" style="aspect-ratio: 1 / 1;">
+          <svg data-role="svg-sph" viewBox="0 -8 184 184" class="block w-full h-auto select-none" role="img" aria-label={isZh ? '正曲率球面 (4,4,4) 测地三角形' : 'Positively curved spherical (4,4,4) triangle'}></svg>
+          <div class="cat0-overlay" aria-hidden="true">
+            <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(92, 5)} set:html={kSymA} />
+            <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(11, 155)} set:html={kSymB} />
+            <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(173, 155)} set:html={kSymC} />
+            <span data-lbl="sph-u" class="cat0-math cat0-r cat0-pill text-[var(--accent)]" style={pos(33.5, 69.08)} set:html={kSymU} />
+            <span data-lbl="sph-v" class="cat0-math cat0-l cat0-pill text-[var(--cat0-q)]" style={pos(150.5, 69.08)} set:html={kSymV} />
+          </div>
+        </div>
         <div class="text-[0.78rem] text-[var(--cat0-sphere)] whitespace-nowrap">
           <span set:html={kSphEq} />{' '}
           <strong data-val="sph" class="font-mono-meta inline-block w-9 text-left">2.67</strong>
@@ -104,7 +127,16 @@ const kBC = k('B, C');
           <span class="rounded px-1.5 py-0.5 text-[0.72rem] badge-flat" set:html={kZero} />
         </div>
         <div class="text-[0.72rem] text-[var(--ink-muted)]">{isZh ? '标准参照尺（边长 4, 4, 4）' : 'Flat reference (4, 4, 4)'}</div>
-        <svg data-role="svg-euc" viewBox="0 -8 184 184" class="w-full max-w-[190px] h-auto select-none block" role="img" aria-label={isZh ? '欧氏平面 (4,4,4) 参照三角形' : 'Flat Euclidean (4,4,4) comparison triangle'}></svg>
+        <div class="cat0-stage w-full max-w-[190px]" style="aspect-ratio: 1 / 1;">
+          <svg data-role="svg-euc" viewBox="0 -8 184 184" class="block w-full h-auto select-none" role="img" aria-label={isZh ? '欧氏平面 (4,4,4) 参照三角形' : 'Flat Euclidean (4,4,4) comparison triangle'}></svg>
+          <div class="cat0-overlay" aria-hidden="true">
+            <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(92, 4.5)} set:html={kBarA} />
+            <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(11, 155)} set:html={kBarB} />
+            <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(173, 155)} set:html={kBarC} />
+            <span data-lbl="euc-u" class="cat0-math cat0-r cat0-pill text-[var(--accent)]" style={pos(46, 81.65)} set:html={kBarU} />
+            <span data-lbl="euc-v" class="cat0-math cat0-l cat0-pill text-[var(--cat0-q)]" style={pos(138, 81.65)} set:html={kBarV} />
+          </div>
+        </div>
         <div class="text-[0.78rem] text-[var(--ink)] whitespace-nowrap">
           <span set:html={kEucEq} />{' '}
           <strong data-val="euc" class="font-mono-meta inline-block w-9 text-left">2.00</strong>
@@ -118,7 +150,17 @@ const kBC = k('B, C');
           <span class="rounded px-1.5 py-0.5 text-[0.72rem] badge-tree" set:html={kNeg} />
         </div>
         <div class="text-[0.72rem] text-[var(--ink-muted)]">{isZh ? '压成 Y 字：零面积' : 'Collapsed to Y: zero area'}</div>
-        <svg data-role="svg-tree" viewBox="0 -8 184 184" class="w-full max-w-[190px] h-auto select-none block" role="img" aria-label={isZh ? '负无穷曲率树 / tripod (4,4,4) 测地三角形' : 'Negatively curved tree tripod (4,4,4) triangle'}></svg>
+        <div class="cat0-stage w-full max-w-[190px]" style="aspect-ratio: 1 / 1;">
+          <svg data-role="svg-tree" viewBox="0 -8 184 184" class="block w-full h-auto select-none" role="img" aria-label={isZh ? '负无穷曲率树 / tripod (4,4,4) 测地三角形' : 'Negatively curved tree tripod (4,4,4) triangle'}></svg>
+          <div class="cat0-overlay" aria-hidden="true">
+            <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(92, 5)} set:html={kSymA} />
+            <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(11, 155)} set:html={kSymB} />
+            <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(173, 155)} set:html={kSymC} />
+            <span class="cat0-math cat0-c cat0-hub text-[var(--cat0-tree)]" style={pos(92, 125)} set:html={kSymO} />
+            <span data-lbl="tree-u" class="cat0-math cat0-r cat0-pill text-[var(--accent)]" style={pos(76, 90.7)} set:html={kSymU} />
+            <span data-lbl="tree-v" class="cat0-math cat0-l cat0-pill text-[var(--cat0-q)]" style={pos(108, 90.7)} set:html={kSymV} />
+          </div>
+        </div>
         <div class="text-[0.78rem] text-[var(--cat0-tree)] whitespace-nowrap">
           <span set:html={kTreeEq} />{' '}
           <strong data-val="tree" class="font-mono-meta inline-block w-9 text-left">0.00</strong>
@@ -198,6 +240,28 @@ const kBC = k('B, C');
     color: var(--accent);
     font-weight: 600;
   }
+  .cat0-stage { position: relative; container-type: inline-size; }
+  .cat0-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .cat0-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+    font-size: 6.8cqw;
+    font-weight: 600;
+  }
+  .cat0-hub { font-size: 6.5cqw; }
+  .cat0-math :global(.katex) { font-size: 1em; line-height: 1; }
+  .cat0-c { transform: translate(-50%, -50%); }
+  .cat0-r { transform: translate(-100%, -50%); }
+  .cat0-l { transform: translate(0, -50%); }
+  .cat0-pill {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    padding: 0 2px;
+    border-radius: 3px;
+  }
 </style>
 
 <script>
@@ -207,11 +271,9 @@ const kBC = k('B, C');
   function createSvgEl(
     tag: string,
     attrs: Record<string, string | number> = {},
-    text: string | null = null,
   ): SVGElement {
     const node = document.createElementNS(SVG_NS, tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-    if (text !== null) node.textContent = text;
     return node;
   }
 
@@ -242,33 +304,10 @@ const kBC = k('B, C');
     return [p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u];
   }
 
-  const MATH_SERIF = "Georgia, 'Times New Roman', serif";
-
-  function drawMathLabel(
-    svg: SVGSVGElement,
-    x: number,
-    y: number,
-    text: string,
-    opts: { anchor?: 'start' | 'middle' | 'end'; fill?: string; size?: number; overbar?: boolean } = {},
-  ): void {
-    const anchor = opts.anchor ?? 'middle';
-    const fill = opts.fill ?? 'var(--ink)';
-    const size = opts.size ?? 12.5;
-    svg.appendChild(createSvgEl('text', {
-      x, y, 'text-anchor': anchor,
-      'font-family': MATH_SERIF, 'font-style': 'italic', 'font-size': size, 'font-weight': 700, fill,
-    }, text));
-    if (opts.overbar) {
-      const yBar = y - 11.2;
-      const [x1, x2] =
-        anchor === 'end' ? [x - 8.2, x + 0.6] :
-        anchor === 'start' ? [x + 0.8, x + 9.6] :
-        [x - 3.6, x + 5.2];
-      svg.appendChild(createSvgEl('line', {
-        x1, y1: yBar, x2, y2: yBar,
-        stroke: fill, 'stroke-width': 1.15, 'stroke-linecap': 'round',
-      }));
-    }
+  function placeLbl(el: HTMLElement | null, x: number, y: number): void {
+    if (!el) return;
+    el.style.left = `${((x / 184) * 100).toFixed(2)}%`;
+    el.style.top = `${(((y + 8) / 184) * 100).toFixed(2)}%`;
   }
 
   function drawVerts(
@@ -277,20 +316,12 @@ const kBC = k('B, C');
     B: Pt,
     C: Pt,
     O: Pt | null = null,
-    overbar = false,
   ): void {
-    const verts: Array<[Pt, string, Pt]> = [
-      [A, 'A', [92, 12]],
-      [B, 'B', [11, 159]],
-      [C, 'C', [173, 159]],
-    ];
-    for (const [pt, lb, lblPt] of verts) {
+    for (const pt of [A, B, C]) {
       svg.appendChild(createSvgEl('circle', { cx: pt[0], cy: pt[1], r: 3.5, fill: 'var(--ink)' }));
-      drawMathLabel(svg, lblPt[0], lblPt[1], lb, { anchor: 'middle', fill: 'var(--ink)', overbar });
     }
     if (O) {
       svg.appendChild(createSvgEl('circle', { cx: O[0], cy: O[1], r: 3.8, fill: 'var(--cat0-tree)' }));
-      drawMathLabel(svg, 92, 129, 'O', { anchor: 'middle', fill: 'var(--cat0-tree)', size: 12 });
     }
   }
 
@@ -301,6 +332,8 @@ const kBC = k('B, C');
     same: boolean,
     t: number,
     s: number,
+    lblU: HTMLElement | null,
+    lblV: HTMLElement | null,
     opts: { isTree?: boolean; isEuc?: boolean } = {},
   ): void {
     svg.appendChild(createSvgEl('circle', {
@@ -313,22 +346,22 @@ const kBC = k('B, C');
     }));
     let uX: number, uY: number, vX: number, vY: number;
     if (same) {
-      uX = U[0] - 16; uY = t < 0.4 ? U[1] + 4 : U[1] - 7;
-      vX = V[0] + 16; vY = s < 0.4 ? V[1] + 4 : V[1] - 7;
+      uX = U[0] - 16; uY = t < 0.4 ? U[1] - 0.5 : U[1] - 11.5;
+      vX = V[0] + 16; vY = s < 0.4 ? V[1] - 0.5 : V[1] - 11.5;
     } else if (opts.isTree) {
       uX = t > 3.5 ? U[0] - 10 : (t > 2 ? U[0] - 9 : U[0] - 13);
-      uY = t > 2 ? U[1] - 12 : (t >= 1.7 ? U[1] - 7 : U[1] + 4);
+      uY = t > 2 ? U[1] - 16.5 : (t >= 1.7 ? U[1] - 11.5 : U[1] - 0.5);
       vX = s > 3.5 ? V[0] + 10 : (s > 2 ? V[0] + 9 : V[0] + 13);
-      vY = s > 2 ? V[1] - 12 : (s >= 1.7 ? V[1] - 7 : V[1] + 4);
+      vY = s > 2 ? V[1] - 16.5 : (s >= 1.7 ? V[1] - 11.5 : V[1] - 0.5);
     } else {
       const isSph = !opts.isEuc;
-      uX = t > 3.5 ? U[0] - 10 : U[0] - 13;
-      uY = t > 3.5 ? U[1] - 12 : (isSph ? U[1] - 3 : U[1] + 4);
-      vX = s > 3.5 ? V[0] + 10 : V[0] + 13;
-      vY = s > 3.5 ? V[1] - 12 : (isSph ? V[1] - 3 : V[1] + 4);
+      uX = t >= 3.4 ? U[0] - 10 : U[0] - 13;
+      uY = t >= 3.4 ? U[1] - 16.5 : (isSph ? U[1] - 7.5 : U[1] - 1.5);
+      vX = s >= 3.4 ? V[0] + 10 : V[0] + 13;
+      vY = s >= 3.4 ? V[1] - 16.5 : (isSph ? V[1] - 7.5 : V[1] - 1.5);
     }
-    drawMathLabel(svg, uX, uY, 'U', { anchor: 'end', fill: 'var(--accent)', overbar: opts.isEuc });
-    drawMathLabel(svg, vX, vY, 'V', { anchor: 'start', fill: 'var(--cat0-q)', overbar: opts.isEuc });
+    placeLbl(lblU, uX, uY);
+    placeLbl(lblV, vX, vY);
   }
 
   function bindCat0Widget(root: HTMLElement): void {
@@ -338,6 +371,12 @@ const kBC = k('B, C');
     const svgSph = root.querySelector<SVGSVGElement>('[data-role="svg-sph"]');
     const svgEuc = root.querySelector<SVGSVGElement>('[data-role="svg-euc"]');
     const svgTree = root.querySelector<SVGSVGElement>('[data-role="svg-tree"]');
+    const lblSphU = root.querySelector<HTMLElement>('[data-lbl="sph-u"]');
+    const lblSphV = root.querySelector<HTMLElement>('[data-lbl="sph-v"]');
+    const lblEucU = root.querySelector<HTMLElement>('[data-lbl="euc-u"]');
+    const lblEucV = root.querySelector<HTMLElement>('[data-lbl="euc-v"]');
+    const lblTreeU = root.querySelector<HTMLElement>('[data-lbl="tree-u"]');
+    const lblTreeV = root.querySelector<HTMLElement>('[data-lbl="tree-v"]');
     const slT = root.querySelector<HTMLInputElement>('[data-role="sl-t"]');
     const slS = root.querySelector<HTMLInputElement>('[data-role="sl-s"]');
     const tVal = root.querySelector<HTMLElement>('[data-role="t-val"]');
@@ -405,7 +444,7 @@ const kBC = k('B, C');
         }));
       }
       drawVerts(svgSph, vA, vB, vC);
-      drawUV(svgSph, sU, sV, Math.hypot(sU[0] - sV[0], sU[1] - sV[1]) < 2, t, s);
+      drawUV(svgSph, sU, sV, Math.hypot(sU[0] - sV[0], sU[1] - sV[1]) < 2, t, s, lblSphU, lblSphV);
 
       // 2. Euclidean
       svgEuc.innerHTML = '';
@@ -420,8 +459,8 @@ const kBC = k('B, C');
         x1: eU[0], y1: eU[1], x2: eV[0], y2: eV[1],
         stroke: 'var(--ink)', 'stroke-width': 2.2, 'stroke-dasharray': '5 3',
       }));
-      drawVerts(svgEuc, vA, vB, vC, null, true);
-      drawUV(svgEuc, eU, eV, Math.hypot(eU[0] - eV[0], eU[1] - eV[1]) < 2, t, s, { isEuc: true });
+      drawVerts(svgEuc, vA, vB, vC);
+      drawUV(svgEuc, eU, eV, Math.hypot(eU[0] - eV[0], eU[1] - eV[1]) < 2, t, s, lblEucU, lblEucV, { isEuc: true });
 
       // 3. Tree / Tripod
       svgTree.innerHTML = '';
@@ -440,7 +479,7 @@ const kBC = k('B, C');
         'stroke-width': 2.8, 'stroke-dasharray': '5 3', 'stroke-linejoin': 'round',
       }));
       drawVerts(svgTree, vA, vB, vC, vO);
-      drawUV(svgTree, tU, tV, Math.hypot(tU[0] - tV[0], tU[1] - tV[1]) < 2, t, s, { isTree: true });
+      drawUV(svgTree, tU, tV, Math.hypot(tU[0] - tV[0], tU[1] - tV[1]) < 2, t, s, lblTreeU, lblTreeV, { isTree: true });
 
       const isTrunk = t <= 2 && s <= 2;
       const isBranch = t > 2 && s > 2;

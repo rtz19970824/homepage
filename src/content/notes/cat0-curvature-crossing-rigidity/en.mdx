@@ -1,0 +1,539 @@
+---
+title: 'From Shifted Crossing to $\mathrm{CAT}(0)$ Curvature and $L_2$ Rigidity'
+date: 2026-12-29
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 4
+summary: 'Why the geometric mean of cut-ranks collapses on the four-corner square, and how the Shifted Crossing decomposition generates the Euclidean square-root exponent $\sqrt{t^2+u^2}$ inside multilinear algebra. We then trace how dual parallelogram rigidity and tangent-cone rescaling force every complete geodesic spectral space to be $\mathrm{CAT}(0)$.'
+---
+
+import CrossingRigidityFigure from '../../../components/notes/CrossingRigidityFigure.astro';
+import ShiftedCrossingFigure from '../../../components/notes/ShiftedCrossingFigure.astro';
+
+*Written in collaboration with Gemini Neon.*
+
+In [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0), we surveyed a remarkable geometric conclusion: every complete geodesic spectral space is $\mathrm{CAT}(0)$, meaning its geodesic triangles are no wider than Euclidean comparison triangles of the same side lengths. As a result, any normed plane realized by spectral wire distances must be Euclidean $L_2$. That holds even when the underlying tensors live over the two-element field $\mathbb{F}_2$, where neither real inner products nor Euclidean lengths exist. A sharp proof question immediately arises: **what mechanism inside pure multilinear algebra forces every spectral space to obey the Pythagorean and parallelogram laws governed by exponent $2$?**
+
+This proof deep-dive unpacks the complete five-stage chain of [OpenAI (2026a)](#ref-openai-2026a) from a single integral tensor identity to global nonpositive curvature:
+
+- **Section 1**: A four-corner square counterexample shows why averaging log cut-ranks breaks direct-sum additivity, and yields the **Log-Sum-Exp upper bound** governing ordinary tensor sums.
+- **Section 2**: The integral **Shifted Crossing Theorem** splits a two-wire crossing product into an ordinary sum whose two cut-rank exponents obey exact sum-of-squares conservation over every field.
+- **Section 3**: Routing the two summands through opposite relay centers inside an arbitrary normed plane extracts a first-order saving that proves the **Norm Rigidity Lemma**—only inner-product norms survive.
+- **Section 4**: Combining Busemann convexity with Euclidean sectors and a tangent-cone ultralimit lifts planar rigidity to the global **$\mathrm{CAT}(0)$ Curvature Theorem** and isometric cube filling.
+- **Section 5**: Closing the loop in reverse, a Euclidean spectral plane pins down the exact **sharp common crossing exponent** over every field—and even inside the Zariski closure.
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">Quick Recap: Core Primitives (click to expand)</summary>
+
+Here are the four primitives developed in [Why 3-Tensors Break Linear Algebra](/notes/why-3-tensors-break-linear-algebra) and [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0):
+
+- **Placed tensors and operations ($\le, \oplus, \otimes$)**: A **placed tensor** on a finite site set $J$ assigns one tensor leg (and local vector space) to each $j \in J$. **Local linear restriction** $T \le T'$ applies an independent linear map at each site; $\oplus$ is the block-diagonal direct sum, and $\otimes$ is the site-wise tensor product.
+- **Strassen spectral points ($\Phi \in \Delta(k, J)$)**: A real-valued functional on $J$-tensors over a field $k$ that is $\le$-monotone, $\oplus$-additive, and $\otimes$-multiplicative, normalized by $\Phi(\Delta_J(q)) = q$ on the $q$-label shared diagonal tensor $\Delta_J(q)$ (carrying $\log_2 q$ shared bits across $J$).
+- **Spectral spaces $(X, d, H)$**: A metric space $(X, d)$ paired with a $\le$-monotone, $\otimes$-additive logarithmic cost $H$ on placed tensors, calibrated on $q$-dimensional identity wires $E_{ab}(q)$ (defined formally in Section 1) by $H(E_{ab}(q)) = d(a, b)\log_2 q$, so that normalizing $H$ on any positive-diameter finite subset $J \subset X$ yields a Strassen spectral point $\Phi_J$.
+- **$\mathrm{CAT}(0)$ spaces and the four-point inequality**: A geodesic metric space whose triangles are no wider than Euclidean comparison triangles of the same side lengths—equivalently, every quadrilateral obeys the four-point inequality (the sum of squared diagonals never exceeds the sum of the four squared sides). Any normed plane embedded isometrically into a $\mathrm{CAT}(0)$ space must therefore be Euclidean $L_2$.
+
+</details>
+
+## 1. Why the Geometric Mean of Cut-Ranks Fails: The Four-Corner Counterexample and Log-Sum-Exp Bound
+
+To see why genuine spectral spaces must obey the squared-distance parallelogram law and $\mathrm{CAT}(0)$ rigidity, start by watching the most natural naive candidate collapse. Given any nonempty bipartition $J = P \sqcup Q$ of a finite site set $J$, grouping the tensor indices in $P$ into rows and the indices in $Q$ into columns flattens a tensor $T$ into an ordinary matrix $M_{P \mid Q}(T)$. Its ordinary matrix rank is the **flattening rank** (or **cut-rank**) across $P \mid Q$, written $\operatorname{rk}_{P \mid Q}(T)$. Any single cut satisfies all the Strassen spectral axioms (recapped above) and defines a valid Strassen spectral point ([Strassen, 1988](#ref-strassen-1988)). Can we build a new spectral space simply by averaging logarithmic cut-ranks across multiple cuts?
+
+No. Place four sites $A, B, C, D$ in cyclic order at the corners of a square, and take the vertical midline cut $C_V := \{A, D\} \mid \{B, C\}$ and the horizontal midline cut $C_H := \{A, B\} \mid \{C, D\}$. Let side indicators $C_V(x), C_H(x) \in \{0, 1\}$ record which side of each cut contains site $x$. To write the counterexample explicitly, fix any finite site set $J$ containing distinct sites $a, b$ and any integer $q \ge 1$. Assign standard-basis spaces $V_a = V_b = k^q$, and assign trivial $1$-dimensional spaces $V_s = k$ (with unit scalar $1^{(s)}$ for $s \in J \setminus \{a, b\}$, superscripts marking sites). The **$q$-dimensional identity wire** between $a$ and $b$ is then the placed tensor
+
+$$
+E_{ab}(q) := \sum_{i=1}^q e_i^{(a)} \otimes e_i^{(b)} \otimes \bigotimes_{s \in J \setminus \{a, b\}} 1^{(s)} \;\in\; \bigotimes_{s \in J} V_s,
+$$
+
+whose coordinate matrix on $\{a, b\}$ (suppressing the $1$-dimensional trivial factors) is the $q \times q$ identity matrix $I_q$ with entries $\delta_{ik}$.
+
+Take a horizontal binary wire $U_1 := E_{AB}(2)$ (carrying $1$ bit between $A$ and $B$, trivial at $C, D$) and a vertical binary wire $U_2 := E_{AD}(2)$:
+
+- Wire $U_1$ crosses $C_V$ (flattening to the $2 \times 2$ identity matrix) but stays inside one side of $C_H$ (flattening to a $4 \times 1$ column vector), so $(\operatorname{rk}_{C_V}(U_1),\, \operatorname{rk}_{C_H}(U_1)) = (2, 1)$.
+- Symmetrically, wire $U_2$ crosses $C_H$ but stays inside one side of $C_V$, so $(\operatorname{rk}_{C_V}(U_2),\, \operatorname{rk}_{C_H}(U_2)) = (1, 2)$.
+- Under the block-diagonal direct sum $U_1 \oplus U_2$, flattening ranks add across every cut, giving $(\operatorname{rk}_{C_V}(U_1 \oplus U_2),\, \operatorname{rk}_{C_H}(U_1 \oplus U_2)) = (3, 3)$.
+
+Averaging the two log cut-ranks corresponds to the multiplicative geometric mean $G(T) := \sqrt{\operatorname{rk}_{C_V}(T)\operatorname{rk}_{C_H}(T)}$, which immediately violates direct-sum additivity ($\oplus$):
+
+$$
+\begin{aligned}
+G(U_1) &= \sqrt{2 \cdot 1} = \sqrt{2}, \qquad G(U_2) = \sqrt{1 \cdot 2} = \sqrt{2}, \\[6pt]
+G(U_1 \oplus U_2) &= \sqrt{3 \cdot 3} = 3 \;\neq\; 2\sqrt{2} = G(U_1) + G(U_2).
+\end{aligned}
+$$
+
+Equally telling is the metric induced by this naive average:
+
+$$
+d_{\mathrm{avg}}(x, y) := \log_2 G\bigl(E_{xy}(2)\bigr) = \frac{1}{2}\bigl(\mathbf{1}_{C_V(x) \neq C_V(y)} + \mathbf{1}_{C_H(x) \neq C_H(y)}\bigr).
+$$
+
+Each outer edge crosses one cut (length $1/2$), while both diagonals $AC$ and $BD$ cross both cuts (length $1$). That is the scaled $\ell_1$ Hamming square, which blatantly violates the $\mathrm{CAT}(0)$ four-point inequality:
+
+$$
+d_{\mathrm{avg}}(A, C)^2 + d_{\mathrm{avg}}(B, D)^2 = 1^2 + 1^2 = 2 \;>\; 4 \cdot \left(\frac{1}{2}\right)^2 = 1.
+$$
+
+The failure of $\oplus$-additivity and the appearance of a fat $\ell_1$ quadrilateral are two sides of the same coin. Returning to a spectral space $(X, d, H)$ (governed by the spectral-space axioms recapped above), on any positive-diameter finite subset $J \subset X$ the $2$-label shared diagonal tensor takes the explicit form
+
+$$
+\Delta_J(2) := e_0^{\otimes J} + e_1^{\otimes J},
+$$
+
+and with $\kappa(J) := H(\Delta_J(2)) > 0$, the rescaled functional $\Phi_J(T) := 2^{H(T)/\kappa(J)}$ must be strictly $\oplus$-additive.[^spectral-conventions]
+
+That exact $\oplus$-additivity supplies our master weapon for **ordinary tensor sums**. Let $T_1, \dots, T_M$ be tensors placed on the same site set $J$, sharing the same local vector space $V_j$ at each $j \in J$. Let $W_j$ denote the direct sum of $M$ copies of $V_j$; then $T_1 \oplus \dots \oplus T_M$ lives in the tensor product of the spaces $W_j$. At each site $j \in J$, define the summation map $\pi_j : W_j \to V_j$ by $(v_1, \dots, v_M) \mapsto v_1 + \dots + v_M$. Since $\pi_j$ restricts to the identity on every summand $V_j \hookrightarrow W_j$, multilinearity gives
+
+$$
+\left(\bigotimes_{j \in J} \pi_j\right)(T_1 \oplus \dots \oplus T_M) \;=\; T_1 + \dots + T_M,
+$$
+
+establishing the local linear restriction $T_1 + \dots + T_M \le T_1 \oplus \dots \oplus T_M$.
+
+Applying $\Phi_J$, using restriction monotonicity and direct-sum additivity, and taking $\kappa(J)\log_2(\cdot)$ yields the **Log-Sum-Exp upper bound** ([OpenAI, 2026a](#ref-openai-2026a)):
+
+$$
+\begin{aligned}
+\Phi_J\!\left(\sum_{i=1}^M T_i\right) &\le \Phi_J\!\left(\bigoplus_{i=1}^M T_i\right) = \sum_{i=1}^M \Phi_J(T_i), \\[8pt]
+H\!\left(\sum_{i=1}^M T_i\right) &\le \kappa(J)\log_2\!\left(\sum_{i=1}^M 2^{H(T_i)/\kappa(J)}\right) \\[4pt]
+&\le \max_{1 \le i \le M} H(T_i) + \kappa(J)\log_2 M.
+\end{aligned}
+$$
+
+At asymptotic scale this bound is ruthless: for $M = 2$ summands ($T = T_+ + T_-$), the penalty $+\kappa(J)$ is a **fixed constant independent of any dimension-scaling parameter $n$** (even as wire dimensions grow as $2^{\Theta(n)}$). Dividing by $n$ and sending $n \to \infty$ erases $+\kappa(J)$ completely—meaning that **no ordinary-sum decomposition can allow both summands to stay exponentially cheaper than the target tensor**.
+
+## 2. The Algebraic Engine: The Shifted Crossing Theorem
+
+Section 1's Log-Sum-Exp bound turns any ordinary sum decomposition $T_+ + T_-$ of two crossing wires—with small flattening ranks across their complementary cuts—into a sharp constraint on spectral distances. Specifically, a flattening-rank bound $r_\pm \approx 2^{n\rho}$ routes each summand through a **dual-relay network**. We gather each cut side's two terminals to a relay center $\pm\epsilon z$ via outer wires, then bridge the two relays with one internal wire of dimension $r_\pm$ (formally justified via local linear restriction at the end of this section). Because the two relays sit distance $2\epsilon$ apart, that internal bridge adds normalized cost $2\epsilon\rho$. How small must $\rho$ be to separate the Euclidean $L_2$ plane from non-Euclidean norms such as $\ell_\infty$? Place two crossing wires of dimensions $d_X \approx 2^{nt}$ and $d_Y \approx 2^{nu}$ on the four points $(\pm 1, 0),\, (0, \pm 1)$ (testing equal bit-width rates $t = u = 1$). Then pull the two relay centers apart from the origin by a tiny step $\epsilon$ along a unit direction $z$. Comparing first-order outer-wire savings against the internal bridge cost $2\epsilon\rho$ immediately pinpoints the threshold:
+
+- **Euclidean $L_2$ plane**: Pulling along the unit vector $(1/\sqrt{2}, 1/\sqrt{2})$ shortens the four outer wires by $4 \cdot (\epsilon/\sqrt{2}) = 2\sqrt{2}\,\epsilon$ at first order, so the break-even internal exponent is precisely $\rho = \sqrt{2} = \sqrt{1^2 + 1^2}$.
+- **Non-Euclidean $\ell_\infty$ plane**: Pulling along the unit vector $(1, 1)$ shortens the four outer wires by a full $4\epsilon$. A linear exponent $\rho = t + u = 2$ adds cost $4\epsilon$ and lets $\ell_\infty$ survive. Pushing the internal exponent down to the **Euclidean threshold $\sqrt{t^2 + u^2}$** ($\sqrt{2}$ when $t = u = 1$) instead leaves $L_2$ intact while strictly undercutting $\ell_\infty$ ($2\epsilon\sqrt{2} < 4\epsilon$), forcing a contradiction via Log-Sum-Exp.
+
+Originating in crossing constructions of Anthropic ([Claude (Anthropic), 2026](#ref-anthropic-2026)) and the integral exterior-algebra operator decomposition of [Khoruzhii (2026)](#ref-khoruzhii-2026), the following theorem of [OpenAI (2026a)](#ref-openai-2026a) supplies that exact algebraic engine with a tunable shift parameter $\delta$. Assign local spaces of dimensions $d_X$ and $d_Y$ to four distinct sites $J = \{X_+, X_-, Y_+, Y_-\}$. After canceling the trivial $1$-dimensional factors $k$ at each site, the site-wise tensor product of the identity wires $E_{X_+X_-}(d_X)$ and $E_{Y_+Y_-}(d_Y)$ is the $4$-tensor
+
+$$
+\begin{aligned}
+V_{X_+} = V_{X_-} &= k^{d_X}, \qquad V_{Y_+} = V_{Y_-} = k^{d_Y}, \\[4pt]
+E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)
+&= \sum_{i=1}^{d_X}\sum_{j=1}^{d_Y} e_i^{(X_+)} \otimes e_i^{(X_-)} \otimes e_j^{(Y_+)} \otimes e_j^{(Y_-)} \\[4pt]
+&\in\; k^{d_X} \otimes k^{d_X} \otimes k^{d_Y} \otimes k^{d_Y}.
+\end{aligned}
+$$
+
+When we index coordinates by $(i, k, j, \ell)$ in $(X_+, X_-, Y_+, Y_-)$ order ($1 \le i, k \le d_X$, $1 \le j, \ell \le d_Y$), the entry array is $\delta_{ik}\delta_{j\ell}$. Flattening across either crossing cut $X_+Y_+ \mid X_-Y_-$ or $X_+Y_- \mid X_-Y_+$ therefore produces the $(d_X d_Y) \times (d_X d_Y)$ identity matrix of rank $d_X d_Y$.
+
+**Theorem (Shifted Crossing; [OpenAI, 2026a](#ref-openai-2026a)).** Let $t, u > 0$, set $S := t^2 + u^2$, and take any shift $-S < \delta < S$. There exist positive integers $d_X, d_Y$ (depending on $n$) satisfying
+
+$$
+\log_2 d_X = nt + o(n), \qquad \log_2 d_Y = nu + o(n),
+$$
+
+for which this two-wire tensor product admits an **ordinary sum decomposition**
+
+$$
+E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y) = T_+ + T_-.
+$$
+
+Across the crossing cuts $X_+Y_+ \mid X_-Y_-$ and $X_+Y_- \mid X_-Y_+$, respectively, $T_+$ and $T_-$ have flattening ranks $r_+$ and $r_-$ bounded by
+
+$$
+r_+ \le 2^{n\sqrt{S + \delta} + o(n)}, \qquad r_- \le 2^{n\sqrt{S - \delta} + o(n)}.
+$$
+
+Crucially, the tensors $T_+, T_-$ and both matrix factorizations can be chosen **over $\mathbb{Z}$**. Applying the canonical unital ring homomorphism $\mathbb{Z} \to k$ (embedding $\mathbb{Z}$ in characteristic $0$, or reducing modulo $p$ in characteristic $p$) ensures the exact same choices work **over every field $k$** (including $\mathbb{F}_2$).
+
+The four steps below unpack the linear algebra, weighted-degree combinatorics, shift mechanism, and characteristic-free integrality behind this theorem (summarized in the figure at the end of this section).
+
+**1. How an operator identity directly produces $T_+ + T_-$.** As shown above, the two-wire tensor product has coordinate array $\delta_{ik}\delta_{j\ell}$. Index the $X$-wire basis by $i, k \in \{1, \dots, d_X\}$, and embed the $d_Y$-dimensional $Y$-wire space $\mathcal{W}_Y$ inside a larger ambient vector space $\mathcal{W} \supseteq \mathcal{W}_Y$. Suppose linear operators $A_{i,m}, B_{k,m}$ on $\mathcal{W}$ map $\mathcal{W}_Y$ through intermediate subspaces $\mathcal{W}_+, \mathcal{W}_- \subset \mathcal{W}$, satisfying $B_{k,m}(\mathcal{W}_Y) \subset \mathcal{W}_+$ and $A_{i,m}(\mathcal{W}_Y) \subset \mathcal{W}_-$. Suppose further that on $\mathcal{W}_Y$ they obey the signed commutator/anticommutator identity:
+
+$$
+\left.\sum_m \bigl(A_{i,m} B_{k,m} \pm B_{k,m} A_{i,m}\bigr)\right|_{\mathcal{W}_Y} = \delta_{ik}\,\operatorname{Id}_{\mathcal{W}_Y}.
+$$
+
+Taking the $(j, \ell)$ matrix entry of both sides on $\mathcal{W}_Y$ expands the first product over a basis $s$ of $\mathcal{W}_+$ and the second over a basis $s$ of $\mathcal{W}_-$. Absorbing the sign $\pm$ into the second summand splits the crossing tensor directly into an ordinary sum $T_+ + T_-$:
+
+$$
+\delta_{ik}\delta_{j\ell}
+\;=\; \underbrace{\sum_{m, s} (A_{i,m})_{js}(B_{k,m})_{s\ell}}_{(T_+)_{i,k,j,\ell}}
+\;+\; \underbrace{\Bigl(\pm \sum_{m, s} (B_{k,m})_{js}(A_{i,m})_{s\ell}\Bigr)}_{(T_-)_{i,k,j,\ell}}.
+$$
+
+Follow the indices to see the cut swap. In $T_+$, the factor $(A_{i,m})_{js}$ depends only on $(i, j)$ (sites $X_+, Y_+$) and $(B_{k,m})_{s\ell}$ only on $(k, \ell)$ (sites $X_-, Y_-$), giving a matrix factorization across $X_+Y_+ \mid X_-Y_-$. In $T_-$, merely reversing the multiplication order puts $(k, j)$ ($X_-, Y_+$) in the first factor and $(i, \ell)$ ($X_+, Y_-$) in the second, switching automatically to the crossed cut $X_+Y_- \mid X_-Y_+$. Each flattening rank $r_\pm$ is therefore bounded by the number of index pairs $(m, s)$, namely $\mathrm{poly}(n) \cdot \dim \mathcal{W}_\pm$ (since the auxiliary index $m$ takes only polynomially many values in $n$, contributing $o(n)$ to the exponent).
+
+This reduces the entire theorem to one concrete design question: how do we build subspaces $\mathcal{W}_Y$ and $\mathcal{W}_\pm$ inside $\mathcal{W}$ so that $d_X \approx 2^{nt}$ operators acting on the $d_Y \approx 2^{nu}$-dimensional space $\mathcal{W}_Y$ route through intermediate spaces $\mathcal{W}_\pm$ of dimension $2^{n\sqrt{t^2+u^2}+o(n)}$ (at $\delta = 0$) rather than $2^{n(t+u)}$?
+
+**2. Concrete realizations, weighted degree, and $c$-cancellation.** First, where do concrete linear operators obeying $A_p B_q \pm B_q A_p = \delta_{pq}\,\operatorname{Id}$ actually come from? Algebra offers two canonical realizations on spaces $\mathcal{W}$ spanned by monomials in variables indexed by $p = 0, 1, 2, \dots$:
+
+- **Commutator ($-$) on polynomials:** on $k[x_0, x_1, \dots]$, multiplication $X_q$ by $x_q$ and differentiation $D_p = \partial/\partial x_p$ satisfy $D_p X_q - X_q D_p = \delta_{pq}\operatorname{Id}$.
+- **Anticommutator ($+$) on an exterior algebra:** on $\Lambda(e_0, e_1, \dots)$ (square-free $0/1$ monomials with $e_p \wedge e_p = 0$), wedge-insertion $e_q \wedge (\cdot)$ and contraction $\iota_p$ (deleting $e_p$ with a sign) satisfy $\iota_p(e_q \wedge \cdot) + e_q \wedge (\iota_p \cdot) = \delta_{pq}\operatorname{Id}$.
+
+Because *both* realizations are built from monomials and their raising/lowering generators, every basis monomial and operator naturally carries an **additive weighted degree** $E$ (called **"energy"** in physics-inspired Fock-space terminology). Composing an operator of degree shift at most $E_X$ with a monomial in the degree-$\le E_Y$ subspace $\mathcal{W}_{E_Y}$ therefore stays inside $\mathcal{W}_{E_X + E_Y}$. Two elementary choices then turn this additive degree budget into a Pythagorean exponent:
+
+- **Quadratic budget spec ($E \propto K^2$).** Weighted degrees **add linearly** ($E_{\text{mid}} \le E_X + E_Y$). For the bit-count $\log_2 \dim \mathcal{W}_E$ to combine by Pythagoras ($\sqrt{t^2 + u^2}$) instead of adding ($t + u$), the degree budget must therefore scale as the **square** of the bit-count $K$: $E \propto K^2$, or equivalently $\dim \mathcal{W}_E \approx 2^{c\sqrt{E}}$.
+- **Linearly increasing weights $\to$ distinct odd-integer partitions.** On the exterior algebra $\Lambda(e_0, e_1, \dots)$, if every $0/1$ variable $e_p$ had standard degree $1$, picking $K$ variables would cost $1 + \dots + 1 = K$ (**linear**, collapsing right back to $t + u$). Instead, assign variable $e_p$ a **linearly increasing degree** $p + 1/2$, which doubles cleanly to the odd integers $1, 3, 5, \dots$. Counting $0/1$ exterior monomials $I \subset \{0, 1, 2, \dots\}$ with total weight $e(I) \le E$ (doubled, at most $2E$) is then literally counting **partitions into distinct odd integers**. For example, at $2E = 8$, $1 + 7$ and $3 + 5$ correspond to $\{0, 3\}$ and $\{1, 2\}$.
+
+Let $Q(E) := |\{I \subset \{0, 1, 2, \dots\} : e(I) \le E\}|$ count these subsets, where the subset degree $e(I)$ and the cumulative degree of the first $K$ variables are
+
+$$
+\begin{aligned}
+e(I) &:= \sum_{p \in I}\left(p + \frac{1}{2}\right) \le E \;\Longleftrightarrow\; \sum_{p \in I}(2p + 1) \le 2E, \\[6pt]
+\sum_{p=0}^{K-1} \left(p + \frac{1}{2}\right) &= \frac{1 + 3 + \dots + (2K - 1)}{2} = \frac{K^2}{2}.
+\end{aligned}
+$$
+
+For $K = \lfloor \sqrt{2E} \rfloor$, every subset of $\{0, \dots, K - 1\}$ has weighted degree at most $K^2/2 \le E$, immediately yielding $Q(E) \ge 2^{\lfloor \sqrt{2E} \rfloor}$. Optimizing an exponential Markov bound on the product generating function over independent variables yields the matching upper bound $\log_2 Q(E) \le (c + o(1))\sqrt{E}$. The corresponding Hardy–Ramanujan saddle-point evaluation then locks in the exact two-sided asymptotic $\log_2 Q(E) = (c + o(1))\sqrt{E}$ with $c = \pi/(\sqrt{3}\ln 2)$. Composing the single-variable raising and lowering generators over each subset $I$ with $e(I) \le E_X$ produces $d_X = Q(E_X)$ composite $X$-wire operators. Each operator shifts total weighted degree by at most $e(I) \le E_X$, while Step 1's auxiliary sum over $m$ cancels lower-order cross-terms between subsets. Crucially, the **exact same** counting function $Q(\cdot)$ and constant $c$ therefore govern both outer wires and intermediate spaces. Setting $E_X = (nt/c)^2$ and $E_Y = (nu/c)^2$ gives $d_X = Q(E_X) = 2^{nt + o(n)}$ and $d_Y = Q(E_Y) = 2^{nu + o(n)}$. Because these $X$-wire operators shift total degree by at most $E_X$, intermediate states from $\mathcal{W}_Y := \mathcal{W}_{E_Y}$ stay capped inside $\mathcal{W}_{E_X + E_Y}$, where $c$ cancels identically:
+
+$$
+\log_2 Q(E_X + E_Y) \;=\; c\sqrt{\left(\frac{nt}{c}\right)^2 + \left(\frac{nu}{c}\right)^2} + o(n) \;=\; n\sqrt{t^2 + u^2} + o(n),
+$$
+
+dropping the log-dimension from linear $n(t + u)$ directly to the sharp Pythagorean exponent $n\sqrt{t^2 + u^2}$.
+
+**3. Why the shift $\pm\delta$ moves the two bounds in equal and opposite directions.** Look back at either single-variable identity from Step 2: $D_p X_p - X_p D_p = \operatorname{Id}$ on polynomials, or $\iota_p(e_p \wedge \cdot) + e_p \wedge (\iota_p \cdot) = \operatorname{Id}$ on the exterior algebra. In each identity, one generator raises weighted degree by $+(p + 1/2)$ and the other lowers it by $-(p + 1/2)$. In the first product ($D_p X_p$ or $\iota_p(e_p \wedge \cdot)$), the raiser acts *first*, pushing the intermediate degree **up**; in the reversed product, the lowerer acts *first*, pulling it **down** by the exact same amount. The shifted variant of [OpenAI (2026a)](#ref-openai-2026a) applies this exact asymmetry at the macroscopic degree ("energy") shift $\Delta = (n/c)^2\delta$. Offsetting the two operator families in opposite directions by $\pm\Delta$—while preserving the outer-wire bounds and operator identity—shifts the intermediate subspaces $\mathcal{W}_\pm := \mathcal{W}_{E_\pm}$ to degree caps $E_\pm := E_X + E_Y \pm \Delta = (n/c)^2(S \pm \delta) > 0$. This explains why the theorem requires $-S < \delta < S$. Applying $\log_2 Q(E_\pm) = (c + o(1))\sqrt{E_\pm}$ cancels $c$ once again to give $\log_2 Q(E_\pm) = n\sqrt{S \pm \delta} + o(n)$, yielding the flattening-rank bounds $2^{n\sqrt{S+\delta}+o(n)}$ and $2^{n\sqrt{S-\delta}+o(n)}$.
+
+**4. Why choose the exterior algebra over polynomials (and why $\mathbb{F}_2$ needs it).** Why did Step 2 pick the exterior-algebra realization instead of the polynomial one? In $k[x_0, x_1, \dots]$, allowing repeated powers $x_q^h$—as in the bosonic crossing construction of [Claude (Anthropic) (2026)](#ref-anthropic-2026)—corresponds to *unrestricted* partitions and gives the same $2^{\Theta(\sqrt{E})}$ scaling. However, operator identities built from $h$-th powers $D_q^h, X_q^h$ leave a scalar factor $h!\,\delta_{ik}\operatorname{Id}$ on the right-hand side (since $D_q^h(x_q^h) = h!$ once lower-order terms cancel across the sum over $m$). Over $\mathbb{C}$ one simply divides by $h!$, whereas in characteristic $p$ ($p \le h$), $h! \equiv 0 \pmod p$ collapses the identity to $0 = 0$. [Khoruzhii (2026)](#ref-khoruzhii-2026) instead uses the **exterior algebra over $\mathbb{Z}$**, where $0/1$ variables forbid repetition and turn unrestricted partitions into **distinct** odd-integer partitions. Every matrix entry then remains integral, and the right-hand side is strictly $1 \cdot \delta_{ik}\operatorname{Id}$ with zero division. Pushing these integral tensors forward along $\mathbb{Z} \to k$ (reducing modulo $p$ in characteristic $p$) makes the **exact same** Shifted Crossing decomposition hold over every field $k$—including $\mathbb{F}_2$—forcing even $\mathbb{F}_2$ spectral spaces to obey Euclidean $L_2$ rigidity.
+
+Watch how $\delta$ builds **sum-of-squares conservation** directly into multilinear algebra. Left unsplit, the product $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$ has flattening rank $d_X d_Y \approx 2^{n(t+u)}$ across both cuts (linear exponent $t + u$). Splitting it as an ordinary sum $T_+ + T_-$ forces the normalized internal-wire exponents $\rho_\pm := \sqrt{S \pm \delta}$ to satisfy the exact sum-of-squares identity
+
+$$
+\rho_+^2 + \rho_-^2 = (S + \delta) + (S - \delta) = 2(t^2 + u^2),
+$$
+
+dropping both simultaneously to $\sqrt{t^2 + u^2} < t + u$ at $\delta = 0$, and letting $\delta \neq 0$ shift capacity freely from one internal wire to the other.
+
+Converting a flattening-rank bound into a wire-network cost requires only a simple dual-relay routing: gather the two terminals on each side of the cut into an auxiliary relay center $c_\pm$, and bridge $c_+$ to $c_-$ with a single internal wire of dimension $r_+$. Concretely, if the four-terminal tensor $T_+$ has flattening rank $r_+$ across $X_+Y_+ \mid X_-Y_-$, its flattened matrix factors as the product of a $(d_X d_Y) \times r_+$ matrix and an $r_+ \times (d_X d_Y)$ matrix over $k$. Place two auxiliary relay centers $c_+, c_-$ anywhere in the spectral space. Connect $X_+, Y_+$ to $c_+$ and $X_-, Y_-$ to $c_-$ with identity wires of dimensions $d_X, d_Y$, then join $c_+$ to $c_-$ by an internal wire of dimension $r_+$. At $c_+$, the incoming tensor space has dimension $N := d_X d_Y r_+$. Contracting its three indices against the first $(d_X d_Y) \times r_+$ factor is simply a local linear functional $k^N \to k$, leaving a trivial $1$-dimensional space at $c_+$ (and analogously at $c_-$). Contracting away both relay sites recovers $T_+$ on the original four outer sites by **local linear restriction**.[^relay-merge] Symmetrically, routing $T_-$ through a second pair of relay centers $c'_+, c'_-$ realizes the same construction across $X_+Y_- \mid X_-Y_+$.
+
+<ShiftedCrossingFigure lang="en" />
+
+## 3. Normed Plane Rigidity: Why Only $L_2$ Survives Double-Wire Crossing
+
+Armed with the dual-relay realization of Shifted Crossing, we now stress-test an arbitrary real normed plane $V$. Whenever the metric of $V$ is realized (up to any positive scale factor) on finite subsets of even a single nonempty open set by spectral wire distances over a fixed field $k$, the norm has no room to deform—it must come from an inner product.
+
+**Lemma (Norm Rigidity; [OpenAI, 2026a](#ref-openai-2026a)).** Let $V$ be a real normed plane. If every finite subset of some nonempty open set in $V$ is realized at some positive scale by a spectral wire metric over a fixed field $k$, then the norm on $V$ comes from an inner product.
+
+The proof unfolds in four tight steps:
+
+**Step 3.1 (Smooth unit vectors and the dual parallelogram target).** By translation and positive dilation, any finite configuration in $V$ fits inside the open set. Why shift the test to the dual space $V^*$? Moving a relay center from $0$ by $\epsilon z$ shortens each outer wire linearly in $z$ via the norm's directional derivative, so maximizing the weighted total saving over all unit directions $z$ directly measures a **dual norm** on $V^*$. Formally, the dual norm on $V^*$ is defined by
+
+$$
+\|f\|_* := \sup_{\|v\| = 1} |f(v)|.
+$$
+
+On the Euclidean plane $L_2$, the dual norm is again $\|f\|_* = \|f\|_2$. On our non-Euclidean $\ell_\infty$ test square, the dual norm is $\|f\|_* = \|f\|_1$. At the smooth unit vector $x = (1, 0)$, small perturbations $h$ satisfy $\|x + h\|_\infty = 1 + h_1$, so the derivative is $f(v) = v_1$ with $\|f\|_* = 1$.
+
+In general, pick two unit vectors $x, y \in V$ at which $\|\cdot\|$ is differentiable (smooth points). Differentiability supplies unique linear functionals $f, g \in V^*$—the **Fréchet derivatives** at $x$ and $y$—satisfying $\|x + h\| = \|x\| + f(h) + o(\|h\|)$ (and similarly at $y$). For small $|\lambda|$, radial homogeneity $\|x + \lambda x\| = 1 + \lambda$ forces $f(x) = 1$. For any unit vector $v$ and $\lambda > 0$, the triangle inequality $\|x + \lambda v\| \le 1 + \lambda$ gives $f(v) \le 1$. Thus $\|f\|_* = 1$, and symmetrically $g(y) = \|g\|_* = 1$ (with derivative $-g$ at $-y$). For weights $t, u > 0$, the maximum first-order weighted saving over unit relay shifts is precisely $\|tf \pm ug\|_*$. We first prove that for all $t, u > 0$, the dual norm obeys the upper parallelogram inequality
+
+$$
+\|tf + ug\|_*^2 + \|tf - ug\|_*^2 \le 2(t^2 + u^2).
+$$
+
+**Step 3.2 (Opening the contradiction gap $\delta$).** Suppose the inequality fails. Set $S := t^2 + u^2$ and $A_\pm := \|tf \pm ug\|_*$, so $A_+^2 + A_-^2 > 2S$. An unshifted split ($\delta = 0$) is not enough on its own: $A_+^2 + A_-^2 > 2S$ guarantees only that at least one of $A_+$ or $A_-$ exceeds $\sqrt{S}$, leaving the other term potentially unreduced and the maximum in Log-Sum-Exp unchanged. Tuning a nonzero shift $\delta \neq 0$ rebalances both budgets so that $T_+$ and $T_-$ *simultaneously* gain a strictly positive linear saving. By the triangle inequality and Cauchy–Schwarz,
+
+$$
+A_\pm \le t\|f\|_* + u\|g\|_* = t + u \;\Longrightarrow\; A_\pm^2 \le (t + u)^2 \le 2(t^2 + u^2) = 2S.
+$$
+
+Two crucial facts follow at once. First, $A_\pm^2 > 2S - A_\mp^2 \ge 0$, so both $A_+ > 0$ and $A_- > 0$. Second,
+
+$$
+-S \le S - A_-^2 \;<\; A_+^2 - S \le S.
+$$
+
+Hence the open interval $(S - A_-^2,\, A_+^2 - S)$ is nonempty and contained in $(-S, S)$. Any $\delta$ picked inside this interval automatically satisfies $-S < \delta < S$ and yields two strict gaps simultaneously:
+
+$$
+A_+ > \sqrt{S + \delta} > 0, \qquad A_- > \sqrt{S - \delta} > 0.
+$$
+
+**Step 3.3 (Relay placement and first-order Taylor saving).** Choose unit vectors $z_+, z_- \in V$ attaining the dual maxima $(tf + ug)(z_+) = A_+$ and $(tf - ug)(z_-) = A_-$. Place the four outer terminals at $x, -x, y, -y$, generalizing Section 2's four-corner cross $\{\pm e_1, \pm e_2\}$ to any two smooth unit directions.[^relay-distinct] For $T_+$, route $x, y$ through $+\epsilon z_+$ and $-x, -y$ through $-\epsilon z_+$; for $T_-$, route $x, -y$ through $+\epsilon z_-$ and $-x, y$ through $-\epsilon z_-$ (see the figure below). Realize these at most 8 sites simultaneously with spectral wire distances equal to $\sigma\|\cdot\|$, where $\sigma > 0$ is the global scale factor.
+
+<CrossingRigidityFigure lang="en" />
+
+The target two-wire product has wire lengths $\sigma\|x - (-x)\| = 2\sigma$ and $\sigma\|y - (-y)\| = 2\sigma$, so its normalized log price approaches
+
+$$
+\frac{H\bigl(E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)\bigr)}{2n\sigma}
+  = \frac{2\sigma\log_2 d_X + 2\sigma\log_2 d_Y}{2n\sigma}
+  = t + u + o_n(1).
+$$
+
+For $T_+$, symmetry gives $\|(-x) - (-\epsilon z_+)\| = \|x - \epsilon z_+\|$ and $\|(-y) - (-\epsilon z_+)\| = \|y - \epsilon z_+\|$, while the internal wire has length $2\epsilon\sigma$. By $\otimes$-additivity, restriction monotonicity, and $H(E_{ab}(q)) = d(a,b)\log_2 q$, dividing $H(T_+)$ by $2n\sigma$ gives
+
+$$
+\frac{H(T_+)}{2n\sigma} \le t\|x - \epsilon z_+\| + u\|y - \epsilon z_+\| + \epsilon\sqrt{S + \delta} + o_n(1).
+$$
+
+For $T_-$, replace $y$ by $-y$, $z_+$ by $z_-$, and $\delta$ by $-\delta$. Expanding to first order as $\epsilon \downarrow 0$ using differentiability at $x, y, -y$ (with derivatives $f, g, -g$) gives
+
+$$
+\begin{aligned}
+t\|x - \epsilon z_+\| + u\|y - \epsilon z_+\|
+  &= t\bigl(1 - \epsilon f(z_+)\bigr) + u\bigl(1 - \epsilon g(z_+)\bigr) + o(\epsilon) \\[4pt]
+  &= t + u - \epsilon A_+ + o(\epsilon), \\[6pt]
+\frac{H(T_\pm)}{2n\sigma}
+  &\le t + u - \epsilon\bigl(A_\pm - \sqrt{S \pm \delta}\bigr) + o(\epsilon) + o_n(1).
+\end{aligned}
+$$
+
+Both linear savings $\epsilon(A_\pm - \sqrt{S \pm \delta})$ are **strictly positive**. Fix $\epsilon \in (0, 1)$ small enough for both terms and fix the joint realization of these at most 8 sites independently of $n$. Applying Section 1's Log-Sum-Exp bound to $T_+ + T_-$ adds only $\kappa(\{\pm x, \pm y\})/(2n\sigma) \to 0$ as $n \to \infty$, contradicting the target limit $t + u$ and proving the dual upper parallelogram inequality above.
+
+**Step 3.4 (Extending to all of $V^*$ and Jordan–von Neumann).** Steps 3.1–3.3 establish the dual upper parallelogram bound for Fréchet derivatives at smooth points, and we now extend it to the entire dual unit ball $B_{V^*}$. By finite-dimensional convexity, $\|\cdot\|$ is differentiable on a dense set of unit vectors. For any unit vector $v \in V$, take smooth unit vectors $v_j \to v$ with derivatives $f_j \in V^*$; then
+
+$$
+f_j(v) = f_j(v_j) - f_j(v_j - v) \ge 1 - \|v - v_j\| \longrightarrow 1.
+$$
+
+Let $K$ denote either the closed convex hull of smooth gradients or the dual unit ball $B_{V^*}$. Both sets then share the exact same **support function**
+
+$$
+h_K(v) := \sup_{f \in K} f(v) = \|v\|.
+$$
+
+By **Hahn–Banach separation** (two closed convex sets in $\mathbb{R}^2$ with identical directional maxima must coincide), the two sets are equal. Joint convexity and continuity of $(f, g) \mapsto \|tf + ug\|_*^2 + \|tf - ug\|_*^2$ extend the bound to all $f, g \in B_{V^*}$. The zero case is immediate; for nonzero $a, b \in V^*$, setting $t := \|a\|_* > 0$, $u := \|b\|_* > 0$, and unit vectors $f := a/t,\, g := b/u \in B_{V^*}$ gives
+
+$$
+\|a + b\|_*^2 + \|a - b\|_*^2 \le 2\bigl(\|a\|_*^2 + \|b\|_*^2\bigr).
+$$
+
+Substituting $(a + b,\, a - b)$ immediately yields the reverse inequality:
+
+$$
+4\|a\|_*^2 + 4\|b\|_*^2 \le 2\bigl(\|a + b\|_*^2 + \|a - b\|_*^2\bigr).
+$$
+
+Together they establish the exact **parallelogram law** on $V^*$. By the classical **Jordan–von Neumann theorem** ([Jordan and von Neumann, 1935](#ref-jvn-1935)), $\|\cdot\|_*$ comes from an inner product on $V^*$, and finite-dimensional duality transfers the inner product back to $V$.
+
+<div class="sidenote">
+<strong>Why corners do not rescue $\ell_1$ (and how $\ell_\infty, \ell_1$ both fail at $t = u = 1$).</strong>
+A sharp reader might wonder whether a norm with corners—like $\ell_1$ at $(\pm 1, 0), (0, \pm 1)$—escapes Step 3.1 because the norm is nondifferentiable there. Step 3.1 only needs <em>any</em> pair of smooth unit vectors; setting $t = u = 1$ ($S = 2,\, 2S = 4$) eliminates both norms immediately:
+<ul>
+<li><strong>$V = (\mathbb{R}^2, \|\cdot\|_\infty)$ (dual norm $\|\cdot\|_1$):</strong> Smooth unit vectors $x = (1, 0)$ and $y = (0, 1)$ have dual gradients $f = (1, 0)$ and $g = (0, 1)$. Then $\|f + g\|_1 = \|(1, 1)\|_1 = 2$ and $\|f - g\|_1 = \|(1, -1)\|_1 = 2$, giving $A_+^2 + A_-^2 = 4 + 4 = 8 > 4$. Even at $\delta = 0$, the relay directions $z_\pm = (1, \pm 1)$ already deliver a strict saving $\epsilon(2 - \sqrt{2}) > 0$.</li>
+<li><strong>$V = (\mathbb{R}^2, \|\cdot\|_1)$ (dual norm $\|\cdot\|_\infty$):</strong> Smooth unit vectors $x = (1/2, 1/2)$ and $y = (1/2, -1/2)$ have dual gradients $f = (1, 1)$ and $g = (1, -1)$. Then $f + g = (2, 0)$ and $f - g = (0, 2)$ both have $\|\cdot\|_\infty$-norm $2$, again giving $A_+^2 + A_-^2 = 8 > 4$.</li>
+</ul>
+Both non-Euclidean norms are ruled out immediately on the first crossing test.
+</div>
+
+## 4. From Normed Planes to Global $\mathrm{CAT}(0)$: Busemann Convexity, Euclidean Sectors, and Tangent-Cone Ultralimits
+
+Section 3's Norm Rigidity pins every *flat normed plane* to $L_2$, yet an arbitrary complete geodesic spectral space $X$ need not be a vector space at all—it can curve like a hyperbolic surface or branch like a metric tree. How do we lift planar rigidity to a global nonpositive-curvature theorem? The bridge combines **simultaneous geodesic convexity** with **local tangent-cone rescaling**.
+
+By joint convexity (the convexity of every tensor price $H$ under simultaneous fraction-$t$ geodesic interpolation of sites) and the geodesic extension theorem for spectral spaces ([OpenAI, 2026a](#ref-openai-2026a)), every spectral space embeds with prices unchanged into a complete geodesic spectral space. More directly, in **any** spectral space $X$, take two endpoint pairs $(a, b)$ and $(c, e)$ with metric interval points $p, q$ at fraction $t \in [0, 1]$. That is, $d(a, p) = t\,d(a, b)$ and $d(p, b) = (1 - t)d(a, b)$, with $q$ defined analogously between $c$ and $e$. Applying joint convexity to a single binary wire then yields **Busemann convexity**, $d(p, q) \le (1 - t)\,d(a, c) + t\,d(b, e)$. Setting $(c, e) = (a, b)$ forces $d(p, q) \le 0$, so each interval point at fraction $t$ is automatically **unique**. In particular, every geodesic spectral space is automatically uniquely geodesic—including the tangent-cone pointed ultralimit $X_\omega$ constructed below. Denoting this unique point by $[a, b]_t$, we can write the inequality as
+
+$$
+d\bigl([a, b]_t,\, [c, e]_t\bigr) \le (1 - t)\,d(a, c) + t\,d(b, e) \qquad (0 \le t \le 1).
+$$
+
+Concretely, the midpoints ($t = 1/2$) of two geodesics separate no faster than the average of their endpoint distances—with exact equality on straight lines in $\mathbb{R}^2$, and strict shrinking on hyperbolic geodesics. Note that Busemann convexity alone is weaker than $\mathrm{CAT}(0)$ (every strictly convex normed space such as $L_4$ is Busemann convex without being $\mathrm{CAT}(0)$). Once paired with Section 3's Norm Rigidity, however, Busemann convexity upgrades all the way to $\mathrm{CAT}(0)$.
+
+**Theorem (Curvature; [OpenAI, 2026a](#ref-openai-2026a)).** Every complete geodesic spectral space $X$ is $\mathrm{CAT}(0)$. Combined with geodesic extension, every spectral space embeds with prices unchanged into a complete $\mathrm{CAT}(0)$ spectral space (a **Hadamard spectral space**).
+
+We cannot verify the $\mathrm{CAT}(0)$ inequality directly on a curved space $X$, because the Norm Rigidity Lemma applies only to flat normed planes. The proof therefore transports flat rigidity into curved geometry in three steps:
+
+- **Step 4.1**: Use Busemann convexity to show that any pair of linearly separating rays spans a flat seminorm sector, then lock it to an exact Euclidean sector via Norm Rigidity.
+- **Step 4.2**: Take a tangent-cone pointed ultralimit at a midpoint $m$, where Busemann convexity straightens arbitrary separation into a linear limit and yields the squared midpoint inequality.
+- **Step 4.3**: Lift that midpoint bound via dyadic induction to global $\mathrm{CAT}(0)$ curvature and isometric Euclidean rectangle/cube filling.
+
+### Step 4.1: Linearly Separating Rays Span Exact Euclidean Sectors
+
+Fix a complete geodesic spectral space $X$. Consider two constant-speed geodesic segments $a, b : [0, R] \to X$ (or rays on $[0, \infty)$) starting at a common origin $o$. Suppose their separation grows *exactly linearly*, meaning $d(a(r), b(r)) = c r$ for some constant $c \ge 0$ and all $r$. On the coordinate triangle $\{u, v \ge 0,\; u + v \le R\}$ (or the entire first quadrant for rays), define the interpolation map
+
+$$
+\Psi(u, v) := \bigl[a(u + v),\, b(u + v)\bigr]_{v / (u + v)}, \qquad \Psi(0, 0) := o.
+$$
+
+In $\mathbb{R}^2$ with $a(r) = r e_1$ and $b(r) = r e_2$, the cross-segment at radius $r = u + v$ runs linearly from $(r, 0)$ to $(0, r)$, so $\Psi(u, v) = (u, v)$ simply recovers ordinary Cartesian coordinates on the first quadrant.
+
+This map flattens the sector through two crisp mechanisms:
+
+**1. Affine segments map to geodesics.** Let $(u, v) = (1 - t)(u_1, v_1) + t(u_2, v_2)$ be an affine interpolation of two parameter pairs, and put $w := [\Psi(u_1, v_1), \Psi(u_2, v_2)]_t$. When $u_i + v_i > 0$, each endpoint sits at fraction $v_i / (u_i + v_i)$ along the geodesic from $a(u_i + v_i)$ to $b(u_i + v_i)$. At the origin, $d(\Psi(0, 0), a(0)) = 0 = c v_i$ holds trivially. Comparing $w$ with $a(u + v) = [a(u_1 + v_1), a(u_2 + v_2)]_t$ via Busemann convexity therefore gives
+
+$$
+\begin{aligned}
+d\bigl(\Psi(u_i, v_i),\, a(u_i + v_i)\bigr) &= \frac{v_i}{u_i + v_i} \cdot c(u_i + v_i) = c v_i \qquad (u_i + v_i > 0), \\[6pt]
+d\bigl(w,\, a(u + v)\bigr) &\le (1 - t)\,c v_1 + t\,c v_2 = c v,
+\end{aligned}
+$$
+
+and symmetrically $d(w, b(u + v)) \le c u$. Their sum is bounded by $c(u + v) = d(a(u + v), b(u + v))$; the triangle inequality and uniqueness of geodesics force equality and hence $w = \Psi(u, v)$.
+
+**2. Translation-invariant speed induces a Euclidean seminorm.** For any interior point $p$ and direction $\xi \in \mathbb{R}^2$, the curve $h \mapsto \Psi(p + h\xi)$ is a constant-speed geodesic near $h = 0$ with some speed $N_p(\xi)$. Given any two interior points $p, q$, extend the line from $p$ through $q$ slightly past $q$ inside the interior to pick an interior point $z$ and $s \in (0, 1)$ with $q = (1 - s)p + sz$. Then $(1 - s)(p + h\xi / (1 - s)) + sz = q + h\xi$. Applying Busemann convexity to the simultaneous fraction-$s$ interpolation of $p + h\xi / (1 - s)$ and $p$ toward $z$ yields
+
+$$
+d\bigl(\Psi(q + h\xi),\, \Psi(q)\bigr) \le (1 - s)\,d\!\left(\Psi\!\left(p + \frac{h\xi}{1 - s}\right),\, \Psi(p)\right).
+$$
+
+Dividing by $|h|$ gives $N_q(\xi) \le N_p(\xi)$, and swapping $p$ and $q$ shows $N_p(\xi) = N(\xi)$ is independent of $p$. Absolute homogeneity and the triangle inequality on short segments make $N$ a seminorm on $\mathbb{R}^2$, and continuity extends $d(\Psi(p), \Psi(q)) = N(p - q)$ to the boundary. If $\dim(\mathbb{R}^2 / \ker N) \le 1$, then $N(\xi) = |\ell(\xi)| = \sqrt{\ell(\xi)^2}$ for a linear functional $\ell$, which is already a degenerate Euclidean seminorm. If $\dim(\mathbb{R}^2 / \ker N) = 2$, then $N$ is a genuine norm and $\Psi$ embeds the nonempty interior of its domain **isometrically** into $X$, so Section 3's Norm Rigidity Lemma forces $N$ to be an **exact Euclidean $L_2$ norm**. Every linearly separating pair of rays spans a (possibly degenerate) Euclidean sector.
+
+### Step 4.2: Pointed-Ultralimit Rescaling at the Midpoint and the Squared Midpoint Inequality
+
+Arbitrary geodesics need not separate linearly—but zooming infinitely far into their common origin lets Busemann convexity straighten their separation into a linear limit.
+
+**Lemma (Squared Midpoint Inequality; [OpenAI, 2026a](#ref-openai-2026a)).** For any $x, y, z \in X$ and midpoint $m := [x, y]_{1/2}$,
+
+$$
+d(z, x)^2 + d(z, y)^2 \ge 2\,d(z, m)^2 + \frac{1}{2}\,d(x, y)^2.
+$$
+
+At equality, the two sectors spanned at $m$ by the segments to $(x, z)$ and to $(y, z)$ have (possibly degenerate) Euclidean distances.
+
+The proof zooms into $m$ via a **tangent cone**. Parametrize the three geodesic segments from $m$ to $x, y, z$ on $[0, 1]$, rescale distances in $X$ by integers $j \to \infty$, and pass to a **pointed ultralimit** $(X_\omega, m_\omega)$ at $m$. Concretely, rescaling by $j$ zooms around $m$ like blowing up a smooth manifold to its tangent plane; the non-principal ultrafilter selects a coherent limit for every bounded sequence of distances simultaneously, turning the infinitesimal neighborhood of $m$ into a complete metric cone. Multiplying both $d$ and $H$ by $j$ scales $\kappa(J) = H(\Delta_J(2))$ by $j$ and leaves $\Phi_J = 2^{H/\kappa(J)}$ unchanged. Consequently, rescaled spectral prices preserve every spectral-space axiom in the limit, so $X_\omega$ remains a geodesic spectral space.
+
+Put $A := d(x, m) = d(y, m)$ and $B := d(z, m)$, assuming $A, B > 0$.[^degenerate-midpoint] For any two original segments $a, b$ from $m$ and any $0 < \lambda \le 1$, Busemann convexity at fraction $\lambda$ gives
+
+$$
+d\bigl(a(\lambda s),\, b(\lambda s)\bigr) \le (1 - \lambda)\,d(m, m) + \lambda\,d\bigl(a(s),\, b(s)\bigr) = \lambda\,d\bigl(a(s),\, b(s)\bigr),
+$$
+
+so $s \mapsto d(a(s), b(s)) / s$ is nonnegative and **nondecreasing** on $(0, 1]$ (bounded above by the sum of their speeds). Hence its right-hand limit at zero exists:
+
+$$
+c := \lim_{s \downarrow 0} \frac{d(a(s), b(s))}{s}.
+$$
+
+Rescaling domains by $j$ gives
+
+$$
+j \cdot d\bigl(a(r/j),\, b(r/j)\bigr) = r \cdot \frac{d\bigl(a(r/j),\, b(r/j)\bigr)}{r/j} \longrightarrow c r,
+$$
+
+so passing to the ultralimit produces three rays from $m_\omega$ in $X_\omega$ whose equal-parameter separations grow exactly linearly.
+
+The limiting rays for $x$ and $y$ form opposite halves of one geodesic line through $m_\omega$. By Step 4.1, each pairs with the $z$-ray to span an exact Euclidean sector with some Euclidean angle cosines $\alpha, \beta \in [-1, 1]$. Applying the triangle inequality between the $x$- and $y$-rays at parameter $T$, passing through the $z$-ray at parameter $1$, gives
+
+$$
+2TA \le \sqrt{(TA)^2 + B^2 - 2TAB\alpha} + \sqrt{(TA)^2 + B^2 - 2TAB\beta}.
+$$
+
+Expanding each square root as $T \to \infty$,
+
+$$
+\sqrt{(TA)^2 + B^2 - 2TAB\gamma} = TA - B\gamma + O(T^{-1}) \qquad (\gamma \in \{\alpha, \beta\}),
+$$
+
+subtracting $2TA$, and sending $T \to \infty$ forces
+
+$$
+0 \le -B(\alpha + \beta) \;\Longrightarrow\; \alpha + \beta \le 0.
+$$
+
+(Geometrically, $\alpha + \beta \le 0$ states that the two adjacent angles along a geodesic line sum to at least $\pi$.) By monotonicity of $d(a(s), b(s)) / s$, pulling back to scale $1$ shows that each original distance $d(z, x)$ and $d(z, y)$ is at least its limiting sector distance at parameter $1$:
+
+$$
+\begin{aligned}
+d(z, x)^2 + d(z, y)^2
+  &\ge \bigl(A^2 + B^2 - 2AB\alpha\bigr) + \bigl(A^2 + B^2 - 2AB\beta\bigr) \\[6pt]
+  &= 2(A^2 + B^2) - 2AB(\alpha + \beta) \\[6pt]
+  &\ge 2(A^2 + B^2) = 2\,d(z, m)^2 + \frac{1}{2}\,d(x, y)^2.
+\end{aligned}
+$$
+
+At equality, not only does $\alpha + \beta = 0$, but each original ratio at $s = 1$ must equal its limit as $s \downarrow 0$. Monotonicity then forces the ratio to be constant on $(0, 1]$, so Step 4.1 gives Euclidean distances on both original sectors directly.
+
+### Step 4.3: Dyadic Induction, the Four-Point Inequality, and Filling Euclidean Rectangles and Cubes
+
+Iterating the squared midpoint inequality on dyadic fractions $s = j / 2^r \in [0, 1]$ (for integers $0 \le j \le 2^r$) and passing to the limit by continuity yields the full **$\mathrm{CAT}(0)$ squared-distance (CN) inequality** (named after Bruhat–Tits's *courbure négative*):
+
+$$
+d\bigl(z,\, [x, y]_s\bigr)^2 \le (1 - s)\,d(z, x)^2 + s\,d(z, y)^2 - s(1 - s)\,d(x, y)^2 \qquad (0 \le s \le 1).
+$$
+
+Operationally, the CN inequality strengthens the Euclidean median identity (exact equality at $s = 1/2$ in $\mathbb{R}^2$) into an upper bound on median length, forcing every geodesic triangle to stay at least as thin as its Euclidean comparison triangle. By the classical midpoint characterization ([Bridson and Haefliger, 1999, Ch. II.1](#ref-bh-1999)), every complete geodesic spectral space $X$ is $\mathrm{CAT}(0)$. Applying the squared midpoint inequality on diagonal $AC$ (with midpoint $m$) to $z = B$ and $z = D$, adding the two bounds, and combining with
+
+$$
+d(B, D)^2 \le \bigl(d(B, m) + d(m, D)\bigr)^2 \le 2\,d(B, m)^2 + 2\,d(m, D)^2
+$$
+
+recovers Section 1's **$\mathrm{CAT}(0)$ four-point inequality**:
+
+$$
+d(A, C)^2 + d(B, D)^2 \le d(A, B)^2 + d(B, C)^2 + d(C, D)^2 + d(D, A)^2.
+$$
+
+The **equality case** of this four-point bound lets us build Euclidean flats inside an abstract spectral space—turning Section 1's four-corner square from a counterexample into a rigid geometric scaffold. Suppose four points $A, B, C, D \in X$ have the six pairwise distances of an $a \times b$ Euclidean rectangle, with cyclic side lengths $d(A, B) = d(C, D) = a$ and $d(B, C) = d(D, A) = b$ ($a, b > 0$). In particular, $a = b = 1$ recovers the unit square with diagonals $\sqrt{2}$. Put $E_s := [A, B]_s$ and $F_t := [D, C]_t$:
+
+1. **Common midpoint and Euclidean sectors**: Equality in the four-point chain forces $d(B, m) = d(m, D) = d(B, D) / 2$, so $m = [B, D]_{1/2}$ is the common diagonal midpoint. The equality clause of the squared midpoint lemma then makes the sectors around $m$ Euclidean, fixing $d(E_s, m)$ and $d(F_t, m)$ to their Euclidean values.
+2. **Side-to-corner distances**: For $d(E_s, C)$ and $d(E_s, D)$, the CN inequality along $AB$ gives the Euclidean upper bound, while the squared midpoint inequality on diagonal $AC$ or $BD$ (with $z = E_s$ and the known value of $d(E_s, m)$) supplies the matching lower bound. Symmetrically, the same argument determines $d(F_s, A)$ and $d(F_s, B)$.
+3. **Opposite-side cross-distances**: Consider the four points $(A, E_s, F_s, D)$, whose diagonals both equal $\sqrt{s^2 a^2 + b^2}$ and whose three known sides have lengths $sa, sa, b$. The four-point inequality gives $d(E_s, F_s) \ge b$, matching Busemann convexity $d(E_s, F_s) \le b$ to force $d(E_s, F_s) = b$. Applying the CN inequality to subsegments of $DC$ shows that, for each fixed $0 < s < 1$, the function $f(t) := d(E_s, F_t)^2 - a^2(t - s)^2 - b^2$ is convex on $t \in [0, 1]$ and vanishes at $t = 0, s, 1$. Because a convex function vanishing at both endpoints obeys $f \le 0$ everywhere yet reaches its maximum $0$ at the interior point $s$, it must vanish identically.
+4. **Coordinate-by-coordinate cube filling**: Repeating this interpolation one axis at a time preserves the inductive invariant that any two segments parallel to the newly added axis either coincide or have four endpoints forming a Euclidean rectangle in the previous stage. The rectangle cross-distance formula therefore fills any corner configuration matching a scaled Euclidean cube into a compact, convex, **isometrically embedded Euclidean cube** inside $X$.
+
+## 5. Closing the Loop: How a Euclidean Spectral Plane Pins Down the Sharp Crossing Lower Bound
+
+Sections 2–4 ran in one direction: *Shifted Crossing $\implies$ $L_2$ norm rigidity $\implies$ global $\mathrm{CAT}(0)$ curvature*. We now close the loop in reverse. The spectral-flat theorem of [OpenAI (2026a)](#ref-openai-2026a) guarantees a Euclidean **spectral flat**—a spectral space whose wire metric is isometric to Euclidean space $\mathbb{R}^d$ (here $\mathbb{R}^2$)—over every field $k$ and its algebraic closure $\bar{k}$. In return, that Euclidean plane becomes an exact ruler pinning down the unshifted crossing exponent $\sqrt{t^2 + u^2}$. Remarkably, just as **border rank** (algebraic limits of low-rank tensors) can strictly beat ordinary tensor rank, one might worry that algebraic limits could breach this lower bound. Yet the Euclidean spectral flat blocks even the **Zariski closure** (the common zero locus of all polynomials vanishing on a set) from dipping below $\sqrt{t^2 + u^2}$.
+
+**Corollary (Sharp Common Crossing Exponent; [OpenAI, 2026a](#ref-openai-2026a)).** Fix $t, u > 0$ and the wire dimensions $d_X, d_Y$ from the Shifted Crossing Theorem at $\delta = 0$. Let $R_n$ be the smallest integer $R$ for which $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y) = T_+ + T_-$, where $T_+$ and $T_-$ have flattening rank at most $R$ across $X_+Y_+ \mid X_-Y_-$ and $X_+Y_- \mid X_-Y_+$, respectively. Over **every field $k$**,
+
+$$
+\lim_{n \to \infty} \frac{\log_2 R_n}{n} = \sqrt{t^2 + u^2}.
+$$
+
+The limit remains identical if, for each $n$, one permits membership in the Zariski closure of such sums over the algebraic closure $\bar{k}$.
+
+**Proof.** The upper bound is immediate from Shifted Crossing at $\delta = 0$. For the lower bound, write $a := \sqrt{t^2 + u^2}$. Inside a Euclidean spectral plane over $k$, pick orthonormal vectors $e_1, e_2$ and place $X_+, X_-$ at $e_1, -e_1$ and $Y_+, Y_-$ at $e_2, -e_2$—returning one final time to the four-corner unit square of Sections 1–4. The target two-wire product has log price $H = 2n(t + u) + o(n)$.
+
+Suppose for contradiction that for some $\rho < a$ (and infinitely many $n$), both flattening ranks are at most $2^{n\rho}$. Choose the unit relay directions
+
+$$
+z_\pm := \frac{t e_1 \pm u e_2}{a},
+$$
+
+and place the relay centers at $\pm\epsilon z_+$ and $\pm\epsilon z_-$. By the same relay factorization as Section 3 (now with scale $\sigma = 1$), since $\langle e_1, z_\pm \rangle = t / a$ and $\langle \pm e_2, z_\pm \rangle = u / a$, dividing each summand's price by $2n$ yields
+
+$$
+\begin{aligned}
+\frac{H(T_\pm)}{2n}
+  &\le t\|e_1 - \epsilon z_\pm\|_2 + u\|\pm e_2 - \epsilon z_\pm\|_2 + \epsilon\rho + o_n(1) \\[6pt]
+  &= t + u - \epsilon(a - \rho) + O(\epsilon^2) + o_n(1).
+\end{aligned}
+$$
+
+Fix $\epsilon > 0$ small enough that the strict saving $\epsilon(a - \rho)$ dominates $O(\epsilon^2)$. Applying Section 1's Log-Sum-Exp bound to $T_+ + T_-$ adds only the normalized penalty $\kappa(\{\pm e_1, \pm e_2\}) / (2n)$ (whose numerator is independent of $n$), which vanishes as $n \to \infty$. For all large $n$, the resulting upper bound falls strictly below the target price $t + u$—a contradiction.
+
+Why does the same bound hold on the Zariski closure over $\bar{k}$? Hold $n$ **fixed** (ambient dimension $D = (d_X d_Y)^2$), and let $\mathcal{A}$ be the set of low-cut-rank sums $T_+ + T_-$ over $\bar{k}$. By the Log-Sum-Exp bound above, every nonzero $U \in \mathcal{A}$ obeys $H(U) \le B$, where $B$ is that fixed-$n$ price ceiling. Take any nonzero tensor $T \in \overline{\mathcal{A}}$ (in particular, the target two-wire product $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$). The key move is to lift each tensor $U$ to its $m$-th tensor power $U^{\otimes m}$, whose entries are all degree-$m$ monomials in the $D$ coordinates of $U$. (For instance, at $D = 2$ with coordinates $(x, y)$, $U^{\otimes m}$ depends only on the $m + 1$ symmetric monomials $x^m, x^{m-1}y, \dots, y^m$.) Any linear functional vanishing on $\{U^{\otimes m} : U \in \mathcal{A}\}$ is therefore a homogeneous degree-$m$ polynomial vanishing on $\mathcal{A}$. Consequently, it must also vanish on $\overline{\mathcal{A}}$, and hence at $T^{\otimes m}$.
+
+Now apply the fixed-placement closure lemma ([OpenAI, 2026a](#ref-openai-2026a)) to this pair $(\mathcal{A}, T)$. By the monomial pullback above, $T^{\otimes m}$ lies in $\operatorname{span}\{U^{\otimes m} : U \in \mathcal{A}\}$. Because $U^{\otimes m}$ is symmetric across its $m$ factors, counting distinct degree-$m$ monomials in $D$ coordinates bounds this span's dimension polynomially in $m$:
+
+$$
+M_m := \binom{m + D - 1}{D - 1},
+$$
+
+so $T^{\otimes m}$ is an ordinary sum of $r$ scalar multiples of $m$-th tensor powers from $\mathcal{A}$ for some integer $1 \le r \le M_m$ ($c_i \in \bar{k}^\times$, $U_i \in \mathcal{A}$). By additivity under $\otimes$ and the fact that nonzero scalar multiplication leaves local restriction equivalence unchanged,
+
+$$
+\begin{aligned}
+T^{\otimes m} &= \sum_{i=1}^{r} c_i U_i^{\otimes m}, \\[4pt]
+H(T^{\otimes m}) &= m H(T), \qquad H(c_i U_i^{\otimes m}) = m H(U_i) \le m B.
+\end{aligned}
+$$
+
+Notice that each $m$-th tensor power above still lives on the **same four sites** $\{\pm e_1, \pm e_2\}$ (taking the $m$-th tensor power of the local vector space at each site), so the constant $\kappa(\{\pm e_1, \pm e_2\})$ stays independent of $m$. Applying Section 1's Log-Sum-Exp bound and dividing by $m$ gives
+
+$$
+\begin{aligned}
+H(T) &\le B + \frac{\kappa(\{\pm e_1, \pm e_2\})}{m}\log_2 r \\[6pt]
+     &\le B + \frac{\kappa(\{\pm e_1, \pm e_2\})}{m}\log_2 M_m \xrightarrow{\;m \to \infty\;} B,
+\end{aligned}
+$$
+
+since $M_m$ grows polynomially in $m$ while $D$ is fixed. Thus $H(T) \le B$ holds for every nonzero $T \in \overline{\mathcal{A}}$—in particular, for the target two-wire product $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$—at each fixed $n$. Only after sending $m \to \infty$ do we let $n \to \infty$ and then $\rho \uparrow a$, closing the contradiction and finishing both lower bounds.
+
+<div class="sidenote">
+<strong>Epistemic Boundary and Further Reading.</strong>
+The Jordan–von Neumann inner-product characterization ([1935](#ref-jvn-1935)), Strassen's asymptotic spectrum ([1988](#ref-strassen-1988)), and Bridson–Haefliger's $\mathrm{CAT}(0)$ midpoint theory ([1999](#ref-bh-1999)) are peer-reviewed classical foundations. The Shifted Crossing Theorem, Norm Rigidity Lemma, global $\mathrm{CAT}(0)$ Curvature Theorem, and Sharp Crossing lower bound originate in the unrefereed November 2026 preprint [OpenAI (2026a)](#ref-openai-2026a). That work builds on the unrefereed October–November 2026 crossing constructions of [Claude (Anthropic), 2026](#ref-anthropic-2026) and [Khoruzhii, 2026](#ref-khoruzhii-2026), with independent multi-kernel Lean 4 export audits by [Sutherland, 2026](#ref-sutherland-2026). To zoom back out and see how this $\mathrm{CAT}(0)$ rigidity traps flat Euclidean lower bounds on $\omega$ at $\omega \ge 2$—driving $\omega > 2$ constructions toward negatively curved metric trees—see [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0).
+</div>
+
+## References
+
+### Classical and Peer-Reviewed Foundations
+1. <span id="ref-jvn-1935" class="scroll-mt-20"></span>**Jordan and von Neumann (1935).** P. Jordan and J. von Neumann, "On Inner Products in Linear, Metric Spaces," *Annals of Mathematics* **36**(3), 719–723 (1935).
+2. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+3. <span id="ref-bh-1999" class="scroll-mt-20"></span>**Bridson and Haefliger (1999).** M. R. Bridson and A. Haefliger, *Metric Spaces of Non-Positive Curvature*, Grundlehren der mathematischen Wissenschaften **319**, Springer (1999).
+
+### 2026 Preprints and Formal Verification Audits
+4. <span id="ref-anthropic-2026" class="scroll-mt-20"></span>**Claude (Anthropic) (2026).** Claude (Anthropic), *A $2^{o(n)}$ time algorithm for 3-SAT*, Hexagon 2610.00577v1, October 26, 2026. [Hexagon](https://hexagonmath.org/2610.00577v1)
+5. <span id="ref-khoruzhii-2026" class="scroll-mt-20"></span>**Khoruzhii (2026).** K. Khoruzhii, *Crossing decomposition for subquadratic noncommutative circuits*, Lemmata, November 2, 2026 (updated November 27, 2026). [Lemmata](https://lemmata.iol.berlin/crossing-decomposition)
+6. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** OpenAI (`openai/math`), *Euclidean Geometry in the Asymptotic Spectrum of Tensors*, unrefereed preprint and Lean 4 formalization (incorporating crossing constructions of Anthropic and Khoruzhii), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+7. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math` Family 379*, MIT technical audit log, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)
+
+[^spectral-conventions]: Standard boundary conventions: Strassen spectral points act on finite site sets with $|J| \ge 2$; for the zero tensor we set $H(0) = -\infty$ with $2^{-\infty} = 0$ (so $\Phi_J(0) = 0$ and zero summands satisfy all upper bounds trivially). The constant $\kappa(J)$ was denoted $\delta(S)$ in [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0); we rename it here to avoid colliding with the Shifted Crossing shift parameter $\delta$.
+[^relay-merge]: If two auxiliary relay centers coincide with each other or with an outer terminal, we merge them into a single site and contract the corresponding tensor factors there.
+[^relay-distinct]: Since $(t + u)^2 + (t - u)^2 = 2S$, the assumption $A_+^2 + A_-^2 > 2S$ rules out $f = \pm g$ and forces $x \neq \pm y$; thus $\{x, -x, y, -y\}$ are four distinct unit-sphere sites, and for $0 < \epsilon < 1$ they stay distinct from the interior relays $\pm\epsilon z_\pm$.
+[^degenerate-midpoint]: If $A = 0$ (so $x = y = m$) or $B = 0$ (so $z = m$), both the squared midpoint inequality and its degenerate-sector equality clause hold trivially on a single geodesic segment. Likewise, the limiting rate $c \ge 0$ below permits $c = 0$, which yields a collapsed $1$-dimensional Euclidean sector in Step 4.1.
