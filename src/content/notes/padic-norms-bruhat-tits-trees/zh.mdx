@@ -21,9 +21,9 @@ import BruhatTitsTreeWidget from '../../../components/notes/BruhatTitsTreeWidget
 下文承接三篇姊妹篇中的四个基础概念：[《为什么 3-张量击穿了线性代数》](/notes/zh/why-3-tensors-break-linear-algebra)、[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)与[《从 Shifted Crossing 到 $\mathrm{CAT}(0)$ 曲率与 $L_2$ 刚性》](/notes/zh/cat0-curvature-crossing-rigidity)：
 
 - **Placed tensor 与 cut-rank**：配置在有限点集 $S \subset \mathbb{R}^2$ 上的 **placed tensor** 为每个点 $x \in S$ 分配一条 leg（及其局部空间 $V_x$）。它配备局域线性限制（$\le$）、直和（$\oplus$）与逐 leg 张量积（$\otimes$）。任取二分划 $S = P \sqcup Q$，将张量展平为矩阵，其矩阵秩即为跨越 $P \mid Q$ 的 **cut-rank**。
-- **Strassen 渐近谱与平面谱泛函 $\mathcal{P}$**：Strassen 谱点对 $\le$ 单调、对 $\oplus$ 可加、对 $\otimes$ 可乘，并在对角张量上归一化。转向 $S \subset \mathbb{R}^2$ 上的对数导线代价，即得平面谱泛函 $\mathcal{P}$：长为 $\ell$ 的 $d$ 态导线代价为 $\ell \log_2 d$。
-- **$\mathrm{CAT}(0)$ 范数刚性**：任何由张量谱导线距离实现的完备测地空间皆为 $\mathrm{CAT}(0)$ 空间。这一性质迫使其中包含的任意赋范平面必为欧氏 $L_2$ 平面，从而将更紧的张量下界推向负曲率度量树。
-- **跨文记号桥接**：[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)用 $\Delta_S(q)$ 记 $q$ 态共享指标对角张量，用 $\delta(S)$ 记其尺度因子（归一化高斯平均宽度 $W(S)$）。遵循算术张量文献（[OpenAI, 2026b](#ref-openai-2026b)），本文用 $D_I(d)$ 记 $I \subseteq S$ 上的 $d$ 态共享指标张量，并用 $\Delta(I)$ 记凸包 $\operatorname{conv}(I)$ 的半周长（恰等于二维高斯平均宽度 $W(I)$）。
+- **Strassen 渐近谱与平面谱泛函 $\mathcal{P}$**：Strassen 谱点对 $\le$ 单调、对 $\oplus$ 可加、对 $\otimes$ 可乘，并在 diagonal tensor 上归一化。转向 $S \subset \mathbb{R}^2$ 上的对数谱代价，即得平面谱泛函 $\mathcal{P}$：端点相距 $\ell$ 的 $d$ 维恒等算子代价为 $\ell \log_2 d$。
+- **$\mathrm{CAT}(0)$ 范数刚性**：任何由张量谱度量实现的完备测地空间皆为 $\mathrm{CAT}(0)$ 空间。这一性质迫使其中包含的任意赋范平面必为欧氏 $L_2$ 平面，从而将更紧的张量下界推向负曲率度量树。
+- **跨文记号桥接**：[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)用 $\Delta_S(q)$ 记 $q$ 维 diagonal tensor，用 $\delta(S)$ 记其尺度因子（归一化高斯平均宽度 $W(S)$）。遵循算术张量文献（[OpenAI, 2026b](#ref-openai-2026b)），本文用 $D_I(d)$ 记 $I \subseteq S$ 上的 $d$ 维 diagonal tensor，并用 $\Delta(I)$ 记凸包 $\operatorname{conv}(I)$ 的半周长（恰等于二维高斯平均宽度 $W(I)$）。
 
 </details>
 
@@ -241,7 +241,7 @@ $$\|(x, y)\|_M := \max\bigl(8|x - y|_2,\, |y|_2\bigr) \;\Longrightarrow\; d\bigl
 
 ### 双误差稳定性：守住中间干净比特带
 
-为了把上述“双盲区攻击”严格化，考虑安放在平面点集 $S \subset \mathbb{R}^2$ 上的共享指标 placed tensor $Y$。每个因子 $D_I(d)$ 将点集 $I$ 上的 leg 绑定到同一 $d$ 态基指标，$\Delta(I)$ 为凸包 $\operatorname{conv}(I)$ 的半周长——分别对应姊妹篇中的 $\Delta_I(d)$ 与[二维高斯平均宽度 $\delta(I) = W(I)$](/notes/zh/shadow-prices-mean-width-cat0)。整体几何导线成本 $w(Y)$ 按半周长加权汇总各因子的比特代价：
+为了把上述“双盲区攻击”严格化，考虑安放在平面点集 $S \subset \mathbb{R}^2$ 上、由 diagonal tensor 作张量积构成的目标 placed tensor $Y$。每个因子 $D_I(d)$ 是 $I$ 上的 $d$ 维 diagonal tensor，$\Delta(I)$ 为凸包 $\operatorname{conv}(I)$ 的半周长——分别对应姊妹篇中的 $\Delta_I(d)$ 与[二维高斯平均宽度 $\delta(I) = W(I)$](/notes/zh/shadow-prices-mean-width-cat0)。整体几何对角代价 $w(Y)$ 按半周长加权汇总各因子的比特代价：
 
 $$
 \begin{gathered}
@@ -305,12 +305,12 @@ $$\frac{\partial}{\partial p_L}\!\left(\frac{\mathsf{h}}{p_Z}\right) \;=\; \frac
 
 对 $p_G$ 亦对称成立；由连续性，单调性延拓至 $p_L = 0$ 或 $p_G = 0$ 的边界。因此右端在 $[0, \alpha] \times [0, \beta]$ 上于 $(p_L, p_G) = (\alpha, \beta)$（即 $p_Z = \theta$）处取到最大值。两端同乘 $\theta > 0$，即还原上文的双误差界。
 
-只要 $K_L, K_G$ 受控（尤其是 $b = 0$ 的纯整数 witness 情形，此时 $\beta = 0$），上式就迫使 $\mathcal{P}(Z)$ 紧贴 $w(Y)$。更重要的是，这一障碍能分辨一切矩阵展平都看不见的真正多方张量几何。在单位等边三角形 $S = \{x_1, x_2, x_3\}$ 上，比较共享指标张量 $D_S(d)$ 与 [Coppersmith 与 Winograd（1990）](#ref-cw-1990) 提出的 **little Coppersmith–Winograd 张量** $T_{\mathrm{CW}}(d)$（$d \ge 2$）。后者是三条秩为 $d - 1$ 的两两导线之和，每条导线在第三条 leg 上固定携带基向量 $e_0$：
+只要 $K_L, K_G$ 受控（尤其是 $b = 0$ 的纯整数 witness 情形，此时 $\beta = 0$），上式就迫使 $\mathcal{P}(Z)$ 紧贴 $w(Y)$。更重要的是，这一障碍能分辨一切矩阵展平都看不见的真正多方张量几何。在单位等边三角形 $S = \{x_1, x_2, x_3\}$ 上，比较 $S$ 上的 $d$ 维 diagonal tensor $D_S(d)$ 与 [Coppersmith 与 Winograd（1990）](#ref-cw-1990) 提出的 **little Coppersmith–Winograd tensor** $T_{\mathrm{CW}}(d)$（$d \ge 2$）。后者是三个 $(d - 1)$ 维两两恒等算子之和，每项在第三条 leg 上固定携带基向量 $e_0$：
 
 $$T_{\mathrm{CW}}(d) := \sum_{j=1}^{d-1}\bigl(e_j \otimes e_j \otimes e_0 + e_j \otimes e_0 \otimes e_j + e_0 \otimes e_j \otimes e_j\bigr).$$
 
-- **完全相同的 cut-rank**：沿三条 leg 的任意非平凡二分划必为 $1$-对-$2$。跨越 cut 的两条导线在单点 leg 上共享同一组 $d - 1$ 个基向量 $e_1, \dots, e_{d-1}$（合计贡献秩 $d - 1$），而未跨越 cut 的导线在该 leg 上固定携带 $e_0$（贡献秩 $1$）。因此 $T_{\mathrm{CW}}(d)$ 与 $D_S(d)$ 拥有完全相同的 cut-rank $1 + (d - 1) = d$。
-- **严格的谱间距**：单位等边三角形半周长为 $\Delta(S) = 3/2$，而每条单位边是半周长 $\Delta = 1$ 的退化两点多边形（故每条秩-$(d-1)$ 导线满足 $\mathcal{P} = \log_2(d - 1)$）；对三条导线直接应用 $J = 3$ 的次可加性，即得
+- **完全相同的 cut-rank**：沿三条 leg 的任意非平凡二分划必为 $1$-对-$2$。跨越 cut 的两个恒等项在单点 leg 上共用同一组 $d - 1$ 个基向量 $e_1, \dots, e_{d-1}$（合计贡献秩 $d - 1$），而未跨越 cut 的一项在该 leg 上固定携带 $e_0$（贡献秩 $1$）。因此 $T_{\mathrm{CW}}(d)$ 与 $D_S(d)$ 拥有完全相同的 cut-rank $1 + (d - 1) = d$。
+- **严格的谱间距**：单位等边三角形半周长为 $\Delta(S) = 3/2$，而每条单位边是半周长 $\Delta = 1$ 的退化两点多边形（故每个 $(d-1)$ 维恒等算子项满足 $\mathcal{P} = \log_2(d - 1)$）；对这三项直接应用 $J = 3$ 的次可加性，即得
 
   $$
   \begin{aligned}
@@ -319,7 +319,7 @@ $$T_{\mathrm{CW}}(d) := \sum_{j=1}^{d-1}\bigl(e_j \otimes e_j \otimes e_0 + e_j 
   \end{aligned}
   $$
 
-为了在**任意**平面谱泛函 $\mathcal{P}$ 下排除满足 $\mathcal{P}(Z) \le \mathcal{P}(T_{\mathrm{CW}}(d))$ 的 witness $Z$，我们先给每个 $d \times d \times d$ 误差张量 $A \in \{L, G\}$ 建立一致几何上界。将 $A$ 作为局域线性缩并 $(\mathbb{C}^d)^{\otimes 3} \to \mathbb{C}$ 置于重心 $o$ 处（距各顶点 $x_i$ 为 $1/\sqrt{3}$），并由三条导线 $E_{x_i o}(d) := D_{\{x_i, o\}}(d)$ 接入。将由此推出的 $K_L, K_G$ 上界（结合 $\alpha + \beta = 1 - \theta$）与 $(1/2)\log_2 d - O(1)$ 的谱间距代入双误差定理；只要左端的 $\log_2 d$ 首项系数大于右端，在 $d$ 足够大时便导出矛盾：
+为了在**任意**平面谱泛函 $\mathcal{P}$ 下排除满足 $\mathcal{P}(Z) \le \mathcal{P}(T_{\mathrm{CW}}(d))$ 的 witness $Z$，我们先给每个 $d \times d \times d$ 误差张量 $A \in \{L, G\}$ 建立一致几何上界。将 $A$ 作为局域线性缩并 $(\mathbb{C}^d)^{\otimes 3} \to \mathbb{C}$ 置于重心 $o$ 处（距各顶点 $x_i$ 为 $1/\sqrt{3}$），对三个 $d$ 维恒等算子 $E_{x_i o}(d) := D_{\{x_i, o\}}(d)$ 的张量积在 $o$ 处施加 $A$（即局域线性限制）。将由此推出的 $K_L, K_G$ 上界（结合 $\alpha + \beta = 1 - \theta$）与 $(1/2)\log_2 d - O(1)$ 的谱间距代入双误差定理；只要左端的 $\log_2 d$ 首项系数大于右端，在 $d$ 足够大时便导出矛盾：
 
 $$
 \begin{aligned}
@@ -335,11 +335,11 @@ $$
 
 ### 同时 adelic 比较：单一 $L_2$ 高度约束全部素数
 
-双误差界一次只让单个模数与单个实嵌入对决。然而，一个丢番图对象完全可以把轻微的降秩分散摊薄到**众多素数**上。这样一来，任意单个素数处都不显著掉秩，但全部素数累积的总损失却极其巨大（正如第 2 节的乘积公式将所有素数累加起来与单一实数大小平衡）。随后出现的**同时 adelic 比较定理**（[OpenAI, 2026d](#ref-openai-2026d)）把**全部素数 $p$** 与**全部赋值尺度 $\lambda > 0$** 统一进一条全局不等式。固定数域 $K/\mathbb{Q}$：存在定义在代数闭包 $\overline{\mathbb{Q}}$ 上的特征-$0$ 基准复杂度泛函 $H$。对每个素数 $p$ 与尺度 $\lambda > 0$，还配有关于 $(v, P_1)$ 的概率分布，其中 $v \mid p$ 是 $|\cdot|_p$ 到 $K$ 的延拓位点，$P_1$ 度量残存 $p$-局域复杂度。参数 $\lambda > 0$ 权衡 $p$-adic 赋值深度与几何导线长度，通过沿 leg 坐标 $\mathbf{x} \in (\mathbb{R}^2)^{|S|}$ 的一致伸缩定义：
+双误差界一次只让单个模数与单个实嵌入对决。然而，一个丢番图对象完全可以把轻微的降秩分散摊薄到**众多素数**上。这样一来，任意单个素数处都不显著掉秩，但全部素数累积的总损失却极其巨大（正如第 2 节的乘积公式将所有素数累加起来与单一实数大小平衡）。随后出现的**同时 adelic 比较定理**（[OpenAI, 2026d](#ref-openai-2026d)）把**全部素数 $p$** 与**全部赋值尺度 $\lambda > 0$** 统一进一条全局不等式。固定数域 $K/\mathbb{Q}$：存在定义在代数闭包 $\overline{\mathbb{Q}}$ 上的特征-$0$ 基准复杂度泛函 $H$。对每个素数 $p$ 与尺度 $\lambda > 0$，还配有关于 $(v, P_1)$ 的概率分布，其中 $v \mid p$ 是 $|\cdot|_p$ 到 $K$ 的延拓位点，$P_1$ 度量残存 $p$-局域复杂度。参数 $\lambda > 0$ 权衡 $p$-adic 赋值深度与几何长度，通过沿 leg 坐标 $\mathbf{x} \in (\mathbb{R}^2)^{|S|}$ 的一致伸缩定义：
 
 $$P_\lambda(T; \mathbf{x}) := \lambda P_1(T; \mathbf{x}/\lambda).$$
 
-为何 $\lambda$ 不会在 $\lambda P_1(T; \mathbf{x}/\lambda)$ 中直接抵消？因为 $P_1$ 同时融合了两部分：几何导线长度项关于坐标 $\mathbf{x}$ 是一次齐次的，乘以 $\lambda$ 恰好抵消 $\mathbf{x}/\lambda$ 伸缩；而 $p$-adic 赋值项与 $\mathbf{x}$ 无关，因此随 $\lambda$ 线性放大。例如，纯导线代价 $s \ln d$ 保持不变（$\lambda(s/\lambda)\ln d = s\ln d$），而纯 $p$-adic 标量项 $\ln |x|_p$ 则线性放大为 $\lambda \ln |x|_p$。这里 $\mathbb{E}_{\lambda, p}$ 按该 $(\lambda, p)$-分布取平均，涵盖数域 $K$ 中的素数分裂（$p$ 在 $K$ 中分解出的位点 $v \mid p$）以及 $P_1$ 在 Strassen 谱中的凸混合。差值 $H(T) - P_\lambda(T)$ 则度量素数 $p$ 上的谱损失。遵循数论高度惯例，下文从二进制 $\log_2$（比特）切换为自然对数 $\ln$（奈特），并在固定坐标 $\mathbf{x}$ 下将 $P_\lambda(T; \mathbf{x})$ 简记为 $P_\lambda(T)$。
+为何 $\lambda$ 不会在 $\lambda P_1(T; \mathbf{x}/\lambda)$ 中直接抵消？因为 $P_1$ 同时融合了两部分：几何长度项关于坐标 $\mathbf{x}$ 是一次齐次的，乘以 $\lambda$ 恰好抵消 $\mathbf{x}/\lambda$ 伸缩；而 $p$-adic 赋值项与 $\mathbf{x}$ 无关，因此随 $\lambda$ 线性放大。例如，纯两点恒等算子代价 $s \ln d$ 保持不变（$\lambda(s/\lambda)\ln d = s\ln d$），而纯 $p$-adic 标量项 $\ln |x|_p$ 则线性放大为 $\lambda \ln |x|_p$。这里 $\mathbb{E}_{\lambda, p}$ 按该 $(\lambda, p)$-分布取平均，涵盖数域 $K$ 中的素数分裂（$p$ 在 $K$ 中分解出的位点 $v \mid p$）以及 $P_1$ 在 Strassen 谱中的凸混合。差值 $H(T) - P_\lambda(T)$ 则度量素数 $p$ 上的谱损失。遵循数论高度惯例，下文从二进制 $\log_2$（比特）切换为自然对数 $\ln$（奈特），并在固定坐标 $\mathbf{x}$ 下将 $P_\lambda(T; \mathbf{x})$ 简记为 $P_\lambda(T)$。
 
 具体来说，一条 leg $V_x$ 上的 Bruhat–Tits 格或超度量范数通过重加权各个 $p$-adic 方向起作用。回到贯穿全文的矩阵 $M$：第 3 节将其 $2$-adic 像格 $M(\mathbb{Z}_2^2)$ 定格在 Bruhat–Tits 树向下第 $3$ 条边处，使一个方向按 $|24|_2 = 1/8$ 缩减。这种缩减直接拉低 $P_\lambda(M)$ 使其低于满秩基准 $H(M)$，定量刻画出模 $8$ 降秩。在此约定下，设 $T$ 为任意非零 placed tensor，其系数取自 $K$ 的代数整数环 $\mathcal{O}_K \subset K$，则恒有
 

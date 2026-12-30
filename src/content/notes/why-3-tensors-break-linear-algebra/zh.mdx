@@ -31,7 +31,7 @@ $$
 
 为何要研究 $3$ 阶张量代数？想想最经典的 $n \times n$ 矩阵乘法：教科书算法需要 $n^3$ 次标量乘法，对 $2 \times 2$ 分块就是 $8$ 次。1969 年，[Strassen](#ref-strassen-1969) 发现了一个只需 $7$ 次标量乘法的 $2 \times 2$ 恒等式；将其递归套用到 $2^N \times 2^N$ 分块矩阵上，仅仅省下 $1$ 次乘法（$7 < 8$）就把复杂度从 $O(n^3)$ 一举压到 $O(n^{2.8074})$（指数 $\log_2 7 \approx 2.8074$）。确定真正的**矩阵乘法指数** $\omega$——对任意 $\varepsilon > 0$ 均使 $n \times n$ 矩阵乘法能在 $O(n^{\omega + \varepsilon})$ 步内完成的最小指数——本质上就是一个关于 $3$ 阶张量的秩与高次幂的问题。
 
-记 $e_i \in \mathbb{F}^r$ 为第 $i$ 个标准基向量，记 $e_{ij}$ 为相应形状的标准矩阵单位（第 $(i,j)$ 项为 $1$、其余为 $0$）。下文将反复使用两类基准张量：**对角单位张量** $\langle r\rangle$（$r$ 次独立标量乘法）与**矩阵乘法张量** $\langle a,b,c\rangle$（编码 $a \times b$ 矩阵 $X$ 与 $b \times c$ 矩阵 $Y$ 之积）。将 $\langle a,b,c\rangle$ 代入上文的双线性映射公式，循环迹下标 $e_{ki}$ 恰好输出 $(XY)^\top$，同时令三个模态的循环对称性一目了然：
+记 $e_i \in \mathbb{F}^r$ 为第 $i$ 个标准基向量，记 $e_{ij}$ 为相应形状的标准矩阵单位（第 $(i,j)$ 项为 $1$、其余为 $0$）。下文将反复使用两类基准张量：**unit diagonal tensor** $\langle r\rangle$（$r$ 次独立标量乘法）与**矩阵乘法张量** $\langle a,b,c\rangle$（编码 $a \times b$ 矩阵 $X$ 与 $b \times c$ 矩阵 $Y$ 之积）。将 $\langle a,b,c\rangle$ 代入上文的双线性映射公式，循环迹下标 $e_{ki}$ 恰好输出 $(XY)^\top$，同时令三个模态的循环对称性一目了然：
 
 $$
 \begin{aligned}
@@ -101,7 +101,7 @@ $$
 
 换言之，$S \le T$ 的意思是：**只要手里有一个计算 $T$ 的黑盒，仅靠对输入做免费的线性预处理（$A^\top, B^\top$）并对输出做免费的线性后处理（$C$），无需任何额外乘法，就能精准模拟出 $S$。** 三个微型算例立刻能把后文全部打通：
 
-- **坐标截断**：丢弃多余分量即可将较大的对角张量限制到较小的对角张量：
+- **坐标截断**：丢弃多余分量即可将较大的 diagonal tensor 限制到较小的 diagonal tensor：
 
   $$
   \langle 1\rangle \le \langle 2\rangle, \qquad A = B = C = \begin{pmatrix} 1 & 0 \end{pmatrix} \in \mathbb{F}^{1 \times 2}.
@@ -599,7 +599,7 @@ V(X) &:= \bigl\{v \in \overline{\operatorname{GL}^3 \cdot X} : \|v\|_F = 1\bigr\
 \end{aligned}
 $$
 
-如何设计最简测试直和 $S \oplus T$ 来暴露随 $q$ 变化的裂口？像 $\langle 1\rangle \oplus \langle 1\rangle = \langle 2\rangle$ 或 $\langle 2\rangle \oplus \langle 3\rangle = \langle 5\rangle$ 这样的对角直和毫无用处：每个模态的最优边缘谱都是**均匀分布**，而均匀谱上恒有 $r_q(1/D, \dots, 1/D) = D$，所有 $q$ 完全重合且平凡通过直和加性。要想拉出依赖 $q$ 的缺口，就必须迫使 $S \oplus T$ 的最优边缘出现**非均匀谱**。最极简的做法是将两块等值但各模态秩错配的张量配对。取两个不对称的双模态“导线”张量（各自本质上只是连接两个模态的单位阵，第三个模态为平凡的一维）：$S = \langle 2,1,1\rangle$（flattening rank $(2,1,2)$）与 $T = \langle 1,2,1\rangle$（flattening rank $(2,2,1)$）。秩 $1$ 模态与秩 $2$ 模态叠加后，便在第二、三模态上自然逼出非均匀谱 $(1/2, 1/4, 1/4)$。单看每一块，均匀态对任意 $q \in (0, \infty]$ 都给出相同取值，因此任何满足加性的谱点在 $S \oplus T$ 上都必须精确命中两者之和：
+如何设计最简测试直和 $S \oplus T$ 来暴露随 $q$ 变化的裂口？像 $\langle 1\rangle \oplus \langle 1\rangle = \langle 2\rangle$ 或 $\langle 2\rangle \oplus \langle 3\rangle = \langle 5\rangle$ 这样的对角直和毫无用处：每个模态的最优边缘谱都是**均匀分布**，而均匀谱上恒有 $r_q(1/D, \dots, 1/D) = D$，所有 $q$ 完全重合且平凡通过直和加性。要想拉出依赖 $q$ 的缺口，就必须迫使 $S \oplus T$ 的最优边缘出现**非均匀谱**。最极简的做法是将两块等值但各模态秩错配的张量配对。取两个不对称的两模态恒等张量（各自为耦合两个模态的 $2 \times 2$ 单位阵，第三模态为平凡一维）：$S = \langle 2,1,1\rangle$（flattening rank $(2,1,2)$）与 $T = \langle 1,2,1\rangle$（flattening rank $(2,2,1)$）。秩 $1$ 模态与秩 $2$ 模态叠加后，便在第二、三模态上自然逼出非均匀谱 $(1/2, 1/4, 1/4)$。单看每一块，均匀态对任意 $q \in (0, \infty]$ 都给出相同取值，因此任何满足加性的谱点在 $S \oplus T$ 上都必须精确命中两者之和：
 
 $$
 \begin{gathered}
@@ -746,13 +746,13 @@ $$
 
    只能给出平凡 flattening 下界 $\omega \ge 2$（与 [Alman 等人, 2025](#ref-alman-2025) 经同行评议确认的最佳上界 $\omega < 2.371339$ 之间仍有巨大鸿沟）。
 
-为何 $F^\theta$ 会止步于 $n^2$？从代数分解看，$\langle n,n,n\rangle$ 恰好拆成三条成对“导线”的张量积：
+为何 $F^\theta$ 会止步于 $n^2$？从代数分解看，$\langle n,n,n\rangle$ 恰好拆成三个两两恒等算子的张量积：
 
 $$
 \langle n,n,n\rangle \cong \langle n,1,1\rangle \otimes \langle 1,n,1\rangle \otimes \langle 1,1,n\rangle.
 $$
 
-由于 $F^\theta$ 只读取三个模态各自的边缘熵，这三条导线以 $n$ 为底的对数谱估值之和恒等于 $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$，从而将 $\log_2 F^\theta(\langle n,n,n\rangle)$ 锁死在 $2\log_2 n$。无论怎样选取 $\theta$，$F^\theta$ 都无法捕捉三个模态之间真正的三方度量几何耦合。在[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，我们将彻底跳出边缘熵框架，为 placed tensor（各模态锚定在度量空间诸点上的张量）构造谱泛函（[OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)）。它们脱胎于**欧氏高斯平均宽度**（点云沿随机高斯方向的平均跨度）与**负曲率 $\mathrm{CAT}(0)$ 度量空间几何**（三角形不比欧氏三角形更“胖”的度量空间），适用于任意域，并开启突破 $\omega \ge 2$ 壁垒的几何路线。
+由于 $F^\theta$ 只读取三个模态各自的边缘熵，这三个恒等因子以 $n$ 为底的对数谱估值之和恒等于 $(\theta_1 + \theta_3) + (\theta_1 + \theta_2) + (\theta_2 + \theta_3) = 2$，从而将 $\log_2 F^\theta(\langle n,n,n\rangle)$ 锁死在 $2\log_2 n$。无论怎样选取 $\theta$，$F^\theta$ 都无法捕捉三个模态之间真正的三方度量几何耦合。在[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，我们将彻底跳出边缘熵框架，为 placed tensor（各模态锚定在度量空间诸点上的张量）构造谱泛函（[OpenAI, 2026a](#ref-openai-2026a)–[b](#ref-openai-2026b)）。它们脱胎于**欧氏高斯平均宽度**（点云沿随机高斯方向的平均跨度）与**负曲率 $\mathrm{CAT}(0)$ 度量空间几何**（三角形不比欧氏三角形更“胖”的度量空间），适用于任意域，并开启突破 $\omega \ge 2$ 壁垒的几何路线。
 
 [^fekete]: **Fekete 引理**指出：对任意次可加数列 $a_{m+n} \le a_m + a_n$，比值 $a_N / N$ 在 $N \to \infty$ 时必收敛于它在 $N \ge 1$ 上的下确界。在张量上，Kronecker 乘积满足 $\operatorname{R}(X \otimes Y) \le \operatorname{R}(X)\operatorname{R}(Y)$ 与 $\operatorname{Q}(X \otimes Y) \ge \operatorname{Q}(X)\operatorname{Q}(Y)$。此外，对任意非零张量 $X$，$\langle 1\rangle \le X$ 给出 $\operatorname{Q}(X) \ge 1$；而任何限制 $\langle q\rangle = (A \otimes B \otimes C)(X)$ 都满足第一模态展平恒等式 $\langle q\rangle_{(1)} = A X_{(1)} (B \otimes C)^\top$，从而迫使 $q = \operatorname{rank}(\langle q\rangle_{(1)}) \le \operatorname{rank}(A) \le d_1(X)$，即 $1 \le \operatorname{Q}(X) \le d_1(X)$。将 Fekete 引理分别应用于 $a_N := \log \operatorname{R}(T^{\otimes N})$ 与 $b_N := -\log \operatorname{Q}(T^{\otimes N})$（满足 $b_N / N \ge -\log d_1(T)$），即可保证两个有限极限存在并分别等于下确界与上确界。
 

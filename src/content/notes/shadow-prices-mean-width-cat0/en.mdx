@@ -4,7 +4,7 @@ date: 2026-12-29
 tags: ["Mathematics", "Tensor Geometry", "Convex Geometry"]
 draft: false
 order: 2
-summary: 'How rescaled Strassen spectral points turn tensor networks into nonpositively curved $\mathrm{CAT}(0)$ metric spaces, why Euclidean wire lengths lock shared-label costs to Gaussian mean width and trap flat lower bounds on the matrix multiplication exponent at $\omega \ge 2$, and why reaching $\omega = 9/4$ requires leaving normed spaces for negatively curved geometries such as metric trees.'
+summary: 'How rescaled Strassen spectral points turn tensor networks into nonpositively curved $\mathrm{CAT}(0)$ metric spaces, why Euclidean pairwise distances lock multi-site diagonal tensor costs to Gaussian mean width and trap flat lower bounds on the matrix multiplication exponent at $\omega \ge 2$, and why reaching $\omega = 9/4$ requires leaving normed spaces for negatively curved geometries such as metric trees.'
 ---
 
 import ThreeLayersFigure from '../../../components/notes/ThreeLayersFigure.astro';
@@ -17,9 +17,9 @@ How can a classic invariant from high-dimensional Euclidean convex geometry—th
 
 From an applied mathematician's viewpoint—anchored in linear algebra, convex geometry, and high-dimensional probability—the story unfolds in four crisp acts:
 
-- **Rescaling Strassen's spectrum** trades dimensionless rank invariants for spatially localized *logarithmic spectral functionals* whose wire costs automatically obey the triangle inequality.
-- **Gaussian mean width** emerges as the unique, dimension-independent multi-party cost compatible with Euclidean wire lengths.
-- **Behrend packing and Minkowski symmetrization** lock every flat Euclidean triangle's shared-label cost to half its perimeter, trapping flat lower bounds at the quadratic barrier.
+- **Rescaling Strassen's spectrum** trades dimensionless rank invariants for spatially localized *logarithmic spectral functionals* whose local linear contractions of identity operators automatically yield the triangle inequality.
+- **Gaussian mean width** emerges as the unique, dimension-independent multi-site diagonal tensor cost compatible with Euclidean pairwise distances.
+- **Behrend packing and Minkowski symmetrization** lock every flat Euclidean triangle's diagonal tensor cost to half its perimeter, trapping flat lower bounds at the quadratic barrier.
 - **Nonpositive-curvature rigidity** rules out every non-Euclidean vector norm, leaving curved or tree-like metric spaces—epitomized by the unit-arm tripod—as the sole geometric route past the quadratic wall.
 
 <details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
@@ -28,7 +28,7 @@ From an applied mathematician's viewpoint—anchored in linear algebra, convex g
 We draw four definitions directly from [Why 3-Tensors Break Linear Algebra](/notes/why-3-tensors-break-linear-algebra):
 
 - **Tensor operations ($\le$, $\oplus$, $\otimes$):** Local linear restriction $T \le T'$ means $T = (A_1 \otimes \dots \otimes A_r)(T')$ for linear maps $A_i$ on each leg. Direct sum $T \oplus T'$ stacks tensors on disjoint basis blocks, while tensor product $T \otimes T'$ pairs them multiplicatively across matching legs.
-- **Diagonal tensor $\langle q \rangle$ and rank:** The $q$-term diagonal $\langle q \rangle$ sums $q$ disjoint rank-$1$ basis triples $e_i \otimes e_i \otimes e_i$ ($i = 1, \dots, q$), encoding $q$ independent scalar multiplications. A $3$-tensor $T$ has tensor rank $\le R$ precisely when $T \le \langle R \rangle$.
+- **Diagonal tensor $\langle q \rangle$ and rank:** The $q$-term diagonal $\langle q \rangle$ sums $q$ disjoint rank-$1$ basis triples $e_s \otimes e_s \otimes e_s$ ($s = 0, \dots, q - 1$), encoding $q$ independent scalar multiplications. A $3$-tensor $T$ has tensor rank $\le R$ precisely when $T \le \langle R \rangle$.
 - **Matrix multiplication tensor $\langle n, n, n \rangle$:** Multiplying two $n \times n$ matrices defines the $3$-tensor $\langle n, n, n \rangle$ summing $e_{\ell i} \otimes e_{ij} \otimes e_{j\ell}$ over $1 \le i, j, \ell \le n$, whose optimal rank scales as $\operatorname{R}(\langle n, n, n \rangle) = n^{\omega + o(1)}$.
 - **Strassen spectral points and weak duality:** A spectral point $\Phi \in \Delta(\mathcal{T}(k))$ maps $3$-tensors over $k$ to $\mathbb{R}_{\ge 0}$, is monotone under $\le$, additive under $\oplus$, multiplicative under $\otimes$, and normalized by $\Phi(\langle q \rangle) = q$. Every such $\Phi$ certifies weak duality $\omega \ge \log_2 \Phi(\langle 2, 2, 2 \rangle)$.
 
@@ -38,24 +38,37 @@ We draw four definitions directly from [Why 3-Tensors Break Linear Algebra](/not
 
 To keep tensor algebra from colliding with Euclidean geometry, the framework separates three distinct layers: an **algebraic layer** of tensors over an arbitrary field $k$, a **spectral layer** of logarithmic complexity functionals $H$, and a **geometric layer** of external metric sites $\mathcal{X}$.
 
-On a single $2$-party matrix channel, classical rank is dimensionless: every rank-$2$ wire scores $1$ bit, leaving no notion of "near" versus "far." Strassen's classical $3$-tensor theory ([Strassen, 1988](#ref-strassen-1988)) extends this dimensionless baseline to three fixed, unplaced legs with rigid normalization $\log_2 \Phi(\langle 2 \rangle) = 1$ for a Strassen spectral point $\Phi$. Classical spectral families construct explicit combinatorial-support and entanglement-entropy spectral points on $3$-tensors—notably Strassen's support functionals $\zeta^\theta$ ([Strassen, 1991](#ref-strassen-1991)) and quantum functionals $F^\theta$ ([Christandl, Vrana, and Zuiddam, 2023](#ref-cvz-2023)). Yet all of them stall at $\langle n, n, n \rangle \mapsto n^2$, trapping lower bounds at $\omega \ge 2$. This dimensionless baseline fractures once we notice that $\langle n, n, n \rangle$ is not an isolated $3$-party object: it factors as a cycle of three pairwise communication wires $E_{ab}(n), E_{bc}(n), E_{ca}(n)$ across three parties $a, b, c$:
+On a single $2$-leg matrix, classical rank is dimensionless: every rank-$2$ identity operator scores $1$ bit, leaving no notion of "near" versus "far." Strassen's classical $3$-tensor theory ([Strassen, 1988](#ref-strassen-1988)) extends this dimensionless baseline to three fixed, unplaced legs with rigid normalization $\log_2 \Phi(\langle 2 \rangle) = 1$ for a Strassen spectral point $\Phi$. Classical spectral families construct explicit combinatorial-support and entanglement-entropy spectral points on $3$-tensors—notably Strassen's support functionals $\zeta^\theta$ ([Strassen, 1991](#ref-strassen-1991)) and quantum functionals $F^\theta$ ([Christandl, Vrana, and Zuiddam, 2023](#ref-cvz-2023)). Yet all of them stall at $\langle n, n, n \rangle \mapsto n^2$, trapping lower bounds at $\omega \ge 2$. This dimensionless baseline fractures once we notice that $\langle n, n, n \rangle$ is not an isolated $3$-party object: it factors as a tensor product of three pairwise identity operators $E_{ab}(n), E_{bc}(n), E_{ca}(n)$ across three sites $a, b, c$:
 
 $$
 \langle n, n, n \rangle = E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n).
 $$
 
-In classical $3$-tensor notation, these three $n$-dimensional pairwise identity channels are written $\langle n, 1, 1 \rangle, \langle 1, n, 1 \rangle, \langle 1, 1, n \rangle$, each padding its $2$-leg wire with a trivial $1$-dimensional factor on the third leg. More generally, on any finite leg set $S$, define the **$q$-label shared diagonal tensor** $\Delta_S(q)$ and the two-site **$q$-symbol wire** $E_{ab}(q)$:
+In classical $3$-tensor notation, these three $n$-dimensional pairwise identity operators are written $\langle n, 1, 1 \rangle, \langle 1, n, 1 \rangle, \langle 1, 1, n \rangle$, each padding its $2$-leg identity tensor with a trivial $1$-dimensional factor on the third leg. More generally, on any finite leg set $S$, define the **$q$-dimensional diagonal tensor** $\Delta_S(q)$ and the two-site **$q$-dimensional identity operator** $E_{ab}(q)$:
 
 $$
 \begin{gathered}
-\Delta_S(q) := \sum_{i=1}^q \bigotimes_{s \in S} e_i^{(s)} \in \bigotimes_{s \in S} k^q, \\[6pt]
-E_{ab}(q) := \Delta_{\{a,b\}}(q) = \sum_{i=1}^q e_i^{(a)} \otimes e_i^{(b)},
+\Delta_S(q) := \sum_{s=0}^{q-1} \bigotimes_{v \in S} e_s^{(v)} \in \bigotimes_{v \in S} k^q, \\[6pt]
+E_{ab}(q) := \Delta_{\{a,b\}}(q) = \sum_{s=0}^{q-1} e_s^{(a)} \otimes e_s^{(b)},
 \end{gathered}
 $$
 
-where the superscript $(s)$ marks the standard basis of $k^q$ at site $s \in S$. Operationally, $E_{ab}(q)$ is a $q$-symbol noiseless wire between $a$ and $b$ (a single shared bit $e_1 \otimes e_1 + e_2 \otimes e_2$ at $q = 2$). By contrast, $\Delta_{\{a,b,c\}}(q) = \langle q \rangle$ broadcasts the same $q$-way label to all three parties ($e_1 \otimes e_1 \otimes e_1 + e_2 \otimes e_2 \otimes e_2$ at $q = 2$). Tensor rank $\le R$ then reads $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$.
+where the superscript $(v)$ marks the standard basis of $k^q$ at site $v \in S$. Literally, $E_{ab}(q)$ is the $q \times q$ identity operator $\operatorname{Id}_q$ placed on $\{a, b\}$ (intuitively an identity wire between $a$ and $b$, reducing to $e_0 \otimes e_0 + e_1 \otimes e_1$ at $q = 2$), whereas $\Delta_{\{a,b,c\}}(q) = \langle q \rangle$ is the $3$-site $q$-dimensional diagonal tensor ($e_0 \otimes e_0 \otimes e_0 + e_1 \otimes e_1 \otimes e_1$ at $q = 2$). Tensoring any placed tensor with $E_{ab}(q)$ and applying a local linear map at site $a$ executes both **leg transport** and **diagonal-index copying**:
 
-Classical Strassen theory cannot compare $2$-party wires and $3$-party diagonals on a common scale: pinning $\log_2 \Phi(\Delta_S(2)) = 1$ on every leg subset $S$ erases spatial distance. Instead, form a **placed tensor** $(T; x)$ by tagging each leg of $T$ with an external site $x_i \in \mathcal{X}$, so the same algebraic tensor $\langle 2, 2, 2 \rangle$ can carry different costs on nearby versus distant sites. We score all placed tensors with a single coherent **logarithmic spectral functional** $H$—like a unified shadow-price ledger in LP duality—that is monotone under $\le$, additive under $\otimes$, and assigns each subset $S \subset \mathcal{X}$ a free **diagonal scale factor** $\delta(S) \ge 0$ and pairwise **wire distance** $d(a, b)$:
+$$
+\begin{aligned}
+\Bigl(\sum_{h=0}^{q-1} e_h^{(a)} \otimes T_h\Bigr) \otimes E_{ab}(q)
+  &\;\xrightarrow{\;e_h^{(a)} \otimes e_s^{(a)} \mapsto \delta_{h,s}\;}\;
+  \sum_{h=0}^{q-1} e_h^{(b)} \otimes T_h, \\[4pt]
+\Bigl(\sum_{h=0}^{q-1} e_h^{(a)} \otimes T_h\Bigr) \otimes E_{ab}(q)
+  &\;\xrightarrow{\;e_h^{(a)} \otimes e_s^{(a)} \mapsto \delta_{h,s}\, e_h^{(a)}\;}\;
+  \sum_{h=0}^{q-1} e_h^{(a)} \otimes e_h^{(b)} \otimes T_h.
+\end{aligned}
+$$
+
+The first local contraction moves the $a$-leg cleanly to site $b$, while the second duplicates its diagonal index onto both $a$ and $b$. Meanwhile, since $\Delta_{\{a,b,c\}}(R) = \langle R \rangle$, tensor rank $\le R$ reads $\langle n, n, n \rangle \le \Delta_{\{a,b,c\}}(R)$.
+
+Classical Strassen theory cannot compare $2$-site identity operators and $3$-site diagonal tensors on a common scale: pinning $\log_2 \Phi(\Delta_S(2)) = 1$ on every leg subset $S$ erases spatial distance. Instead, form a **placed tensor** $(T; x)$ by tagging each leg of $T$ with an external site $x_i \in \mathcal{X}$, so the same algebraic tensor $\langle 2, 2, 2 \rangle$ can carry different costs on nearby versus distant sites. We score all placed tensors with a single coherent **logarithmic spectral functional** $H$—intuitively like a unified "shadow-price ledger" in LP duality—that is monotone under $\le$, additive under $\otimes$, and assigns each subset $S \subset \mathcal{X}$ a free **diagonal scale factor** $\delta(S) \ge 0$ and pairwise **spectral distance** $d(a, b)$:
 
 $$
 \begin{gathered}
@@ -96,38 +109,38 @@ $$
 
 On a triangle $S = \{a, b, c\}$, this rescaling immediately identifies our ratio bound $\omega \ge P/\delta(S)$ with Strassen's weak duality $\omega \ge \log_2 \Phi_S(\langle 2, 2, 2 \rangle)$.
 
-Under these axioms, the wire distance $d(a, b)$ is immediately symmetric ($d(a, b) = d(b, a)$), and merging coincident legs collapses any self-wire to $d(a, a) = 0$.[^self-wire] For the triangle inequality, relay a bit from $a$ to $b$ and from $b$ to $c$ by contracting site $b$'s two legs via the coordinate bilinear pairing ($e_i \otimes e_j \mapsto \delta_{ij}$). Dropping the resulting $1$-dimensional dummy factor at $b$ by unused-site invariance recovers a direct wire from $a$ to $c$:
+Under these axioms, the distance $d(a, b)$ is immediately symmetric ($d(a, b) = d(b, a)$), and merging coincident legs collapses any same-site identity operator to $d(a, a) = 0$.[^self-wire] For the triangle inequality, form the tensor product $E_{ab}(2) \otimes E_{bc}(2)$ and contract the two legs at site $b$ via the coordinate bilinear pairing ($e_h \otimes e_s \mapsto \delta_{h,s}$). Dropping the resulting $1$-dimensional trivial factor at $b$ by unused-site invariance yields the local linear restriction to $E_{ac}(2)$:
 
 $$
 E_{ac}(2) \le E_{ab}(2) \otimes E_{bc}(2) \quad \Longrightarrow \quad d(a, c) \le d(a, b) + d(b, c).
 $$
 
-In one line, **wire relay is the triangle inequality**. Every spectral space is automatically a metric (or pseudometric) space.
+In one line, **local linear contraction of identity operators yields the triangle inequality** (intuitively, relaying a wire through $b$). Every spectral space is automatically a metric (or pseudometric) space.
 
 <ThreeLayersFigure lang="en" />
 
-### How Point Configurations and Wire Geometry Index Strassen Spectral Points
+### How Point Configurations and Metric Geometry Index Strassen Spectral Points
 
 A natural point of confusion is *where* this geometry actually lives—and how $2$-point distances reach $3$-tensors or $m$-tensors. We are **not** putting a metric between points of Strassen's spectrum $\Delta(k, S)$, nor assembling a $3$-tensor spectral point bottom-up out of isolated $2$-site matrix ranks. Instead, the construction runs **top-down**—intuitively like placing pins on a map and reading off a custom spectral point for that geometric configuration:
 
-- **Finite point configurations slice genuine spectral points out of one global $H$**: A single spectral space $(\mathcal{X}, H)$ scores tensors of *all* orders simultaneously on arbitrary finite subsets $S \subset \mathcal{X}$, with an $m$-point set specifying the $m$ leg locations of an $m$-tensor. Pick any finite set $S \subset \mathcal{X}$ of positive diameter ($d(u, v) > 0$ for some $u, v \in S$). Sending both basis vectors $e_1, e_2 \mapsto 1$ at every $s \in S \setminus \{u, v\}$ and dropping the resulting $1$-dimensional dummy factors gives $E_{uv}(2) \le \Delta_S(2)$, forcing $\delta(S) \ge d(u, v) > 0$. Restricting $H$ to tensors on $S$, normalizing by $\delta(S)$, and exponentiating then slices out a genuine Strassen spectral point $\Phi_S = 2^{H / \delta(S)} \in \Delta(k, S)$.
-- **Pairwise wires encode the metric of $\mathcal{X}$ inside $\Phi_S$**: By unused-site invariance, each pairwise wire $E_{uv}(2)$ embeds inside $S$ as a higher-order tensor padded with trivial $1$-dimensional legs on $S \setminus \{u, v\}$ (such as $\langle 2, 1, 1 \rangle = E_{uv}(2) \otimes 1^{(w)}$ on a triangle). Inside $\Phi_S$, its logarithmic value therefore records the distance $d(u, v)$ up to the common scale factor $\delta(S)$:
+- **Finite point configurations slice genuine spectral points out of one global $H$**: A single spectral space $(\mathcal{X}, H)$ scores tensors of *all* orders simultaneously on arbitrary finite subsets $S \subset \mathcal{X}$, with an $m$-point set specifying the $m$ leg locations of an $m$-tensor. Pick any finite set $S \subset \mathcal{X}$ of positive diameter ($d(u, v) > 0$ for some $u, v \in S$). Sending both basis vectors $e_0, e_1 \mapsto 1$ at every $s \in S \setminus \{u, v\}$ and dropping the resulting $1$-dimensional trivial factors gives $E_{uv}(2) \le \Delta_S(2)$, forcing $\delta(S) \ge d(u, v) > 0$. Restricting $H$ to tensors on $S$, normalizing by $\delta(S)$, and exponentiating then slices out a genuine Strassen spectral point $\Phi_S = 2^{H / \delta(S)} \in \Delta(k, S)$.
+- **Pairwise identity operators encode the metric of $\mathcal{X}$ inside $\Phi_S$**: By unused-site invariance, each pairwise identity operator $E_{uv}(2)$ embeds inside $S$ as a higher-order tensor padded with trivial $1$-dimensional legs on $S \setminus \{u, v\}$ (such as $\langle 2, 1, 1 \rangle = E_{uv}(2) \otimes 1^{(w)}$ on a triangle). Inside $\Phi_S$, its logarithmic value therefore records the distance $d(u, v)$ up to the common scale factor $\delta(S)$:
 
 $$
 \log_2 \Phi_S\bigl(E_{uv}(2)\bigr) = \frac{d(u, v)}{\delta(S)} \qquad (u, v \in S).
 $$
 
   On a standalone two-site set $S = \{u, v\}$ with $d(u, v) > 0$, every rank-$r$ matrix is restriction-equivalent to the $r \times r$ identity $\Delta_{\{u, v\}}(r)$. Matrix rank is therefore the unique Strassen spectral point, and $\log_2 \Phi_{\{u, v\}}(E_{uv}(2)) = 1$ carries no distance information. Non-trivial distances appear only because unused-site invariance couples $\{u, v\}$ coherently across all larger subsets $S \supset \{u, v\}$, ensuring $\delta(S)\,\log_2 \Phi_S(E_{uv}(2))$ consistently recovers the same $d(u, v)$.
-- **Moving three points in $\mathbb{R}^2$ moves $\Phi_S$ across $\Delta(k, 3)$**: Identify an ordered triple of sites with the three standard tensor legs and write $\Delta(k, 3) := \Delta(k, \{1, 2, 3\})$. Consider a Euclidean spectral space $(\mathbb{R}^2, H)$ with $d(u, v) = \|u - v\|_2$, where Sections 2–3 prove $\delta(S)$ equals half a triangle's perimeter. A **unit equilateral triangle** $(1, 1, 1)$ has $\delta(S) = 3/2$ and slices out a $3$-tensor spectral point $\Phi_S \in \Delta(k, 3)$. It scores $\log_2 \Phi_S(\langle 2, 1, 1 \rangle) = 2/3$ on each wire, $\log_2 \Phi_S(\langle 2, 2, 2 \rangle) = 2$ on matrix multiplication, and $\log_2 \Phi_S(\langle 2 \rangle) = 1$ on the diagonal tensor. Pinching it into an **isosceles triangle** $(1, 1, 1/5)$ (perimeter $11/5$, $\delta(S') = 11/10$) slices out a *different* spectral point $\Phi_{S'} \in \Delta(k, 3)$. Its three wires score $10/11,\, 10/11,\, 2/11$, preserving the exact side-length ratio $5 : 5 : 1$.
-- **Metric geometry vs. induced topology**: Note the precise division of labor. Quantitative **metric geometry**—the distance $d(u, v)$ itself, not merely topology—governs the pairwise wire coordinates $d(u, v) / \delta(S)$ inside $\Phi_S$, and uniquely forces $\delta(S)$ to equal Gaussian mean width on a Euclidean flat (Sections 2–3). It also governs curvature rigidity: $L_1$ and $L_2$ induce the same topology on $\mathbb{R}^2$, yet Section 4 shows that only $L_2$ satisfies the nonpositive-curvature $\mathrm{CAT}(0)$ condition. Meanwhile, the **topology and Cauchy completion induced by $d$** supply the continuity and limit structure needed to pass from finite point sets to convex hulls, geodesic midpoints, and complete metric spaces.
+- **Moving three points in $\mathbb{R}^2$ moves $\Phi_S$ across $\Delta(k, 3)$**: Identify an ordered triple of sites with the three standard tensor legs and write $\Delta(k, 3) := \Delta(k, \{1, 2, 3\})$. Consider a Euclidean spectral space $(\mathbb{R}^2, H)$ with $d(u, v) = \|u - v\|_2$, where Sections 2–3 prove $\delta(S)$ equals half a triangle's perimeter. A **unit equilateral triangle** $(1, 1, 1)$ has $\delta(S) = 3/2$ and slices out a $3$-tensor spectral point $\Phi_S \in \Delta(k, 3)$. It scores $\log_2 \Phi_S(\langle 2, 1, 1 \rangle) = 2/3$ on each embedded identity operator, $\log_2 \Phi_S(\langle 2, 2, 2 \rangle) = 2$ on matrix multiplication, and $\log_2 \Phi_S(\langle 2 \rangle) = 1$ on the diagonal tensor. Pinching it into an **isosceles triangle** $(1, 1, 1/5)$ (perimeter $11/5$, $\delta(S') = 11/10$) slices out a *different* spectral point $\Phi_{S'} \in \Delta(k, 3)$. Its three identity operators score $10/11,\, 10/11,\, 2/11$, preserving the exact side-length ratio $5 : 5 : 1$.
+- **Metric geometry vs. induced topology**: Note the precise division of labor. Quantitative **metric geometry**—the distance $d(u, v)$ itself, not merely topology—governs the pairwise identity-operator values $d(u, v) / \delta(S)$ inside $\Phi_S$, and uniquely forces $\delta(S)$ to equal Gaussian mean width on a Euclidean flat (Sections 2–3). It also governs curvature rigidity: $L_1$ and $L_2$ induce the same topology on $\mathbb{R}^2$, yet Section 4 shows that only $L_2$ satisfies the nonpositive-curvature $\mathrm{CAT}(0)$ condition. Meanwhile, the **topology and Cauchy completion induced by $d$** supply the continuity and limit structure needed to pass from finite point sets to convex hulls, geodesic midpoints, and complete metric spaces.
 
-In short, suppose a spectral space $(\mathbb{R}^D, H)$ with exact Euclidean wire distances $d(u, v) = \|u - v\|_2$ exists over a field $k$ (even $\mathbb{F}_2$). Then every finite Euclidean point cloud $S \subset \mathbb{R}^D$ with $|S| \ge 2$ slices out a genuine Strassen spectral point $\Phi_S \in \Delta(k, S)$, whose pairwise logarithmic wire values recover exact Euclidean distances up to the common scale factor $\delta(S)$. Explicitly, [OpenAI (2026a)](#ref-openai-2026a) proves that such a Euclidean spectral flat exists over every field $k$ (taken as input here), whereas Sections 2–3 prove the *rigidity* half: once any Euclidean flat exists, $\delta(S)$ is uniquely forced to equal Gaussian mean width $W(S)$.
+In short, suppose a spectral space $(\mathbb{R}^D, H)$ with exact Euclidean spectral metric $d(u, v) = \|u - v\|_2$ exists over a field $k$ (even $\mathbb{F}_2$). Then every finite Euclidean point cloud $S \subset \mathbb{R}^D$ with $|S| \ge 2$ slices out a genuine Strassen spectral point $\Phi_S \in \Delta(k, S)$, whose pairwise logarithmic identity-operator values recover exact Euclidean distances up to the common scale factor $\delta(S)$. Explicitly, [OpenAI (2026a)](#ref-openai-2026a) proves that such a Euclidean spectral flat exists over every field $k$ (taken as input here), whereas Sections 2–3 prove the *rigidity* half: once any Euclidean flat exists, $\delta(S)$ is uniquely forced to equal Gaussian mean width $W(S)$.
 
 ## 2. Gaussian Mean Width $W(S)$ and Exact Landmarks
 
-Section 1 turned binary wire values into a metric $d(a, b)$ on $\mathcal{X}$, leaving the multi-party diagonal scale factors $\delta(S)$ to be determined. The most natural testbed is a **spectral flat**—an isometric copy of $\mathbb{R}^D$ inside a spectral space where every binary wire takes exact Euclidean distance $d(u, v) = \|u - v\|_2$. In 1D and 2D, geometric size feels effortless: two points $\{u, v\}$ have length $\|u - v\|_2$, and a 2D polygon $K$ has half-perimeter $\operatorname{per}(K)/2$ (giving $3/2$ on our unit equilateral triangle $\triangle$). Yet trying to lift that single-number scale to an arbitrary finite cloud $S \subset \mathbb{R}^D$ across *any* dimension $D$ fractures naive Euclidean baselines. Before writing down a formula for $\delta(S)$, ask what structural specification Euclidean geometry forces on it:
+Section 1 turned two-site identity-operator values into a metric $d(a, b)$ on $\mathcal{X}$, leaving the multi-site diagonal scale factors $\delta(S)$ to be determined. The most natural testbed is a **spectral flat**—an isometric copy of $\mathbb{R}^D$ inside a spectral space where every two-site identity operator takes exact Euclidean distance $d(u, v) = \|u - v\|_2$. In 1D and 2D, geometric size feels effortless: two points $\{u, v\}$ have length $\|u - v\|_2$, and a 2D polygon $K$ has half-perimeter $\operatorname{per}(K)/2$ (giving $3/2$ on our unit equilateral triangle $\triangle$). Yet trying to lift that single-number scale to an arbitrary finite cloud $S \subset \mathbb{R}^D$ across *any* dimension $D$ fractures naive Euclidean baselines. Before writing down a formula for $\delta(S)$, ask what structural specification Euclidean geometry forces on it:
 
-- **Pairwise agreement:** On any two-point set $\{u, v\}$, it must recover the wire length $\|u - v\|_2$.
+- **Pairwise agreement:** On any two-point set $\{u, v\}$, it must recover the pairwise distance $\|u - v\|_2$.
 - **Rigid-motion and dimension invariance:** Translating, rotating, or embedding $S$ into a higher-dimensional $\mathbb{R}^{D'}$ by padding trailing zeros cannot change its intrinsic cost.
 - **Genuine multi-party spread:** Adding a third site off a segment—say, the third vertex of $\triangle$—must increase the cost beyond a single pairwise edge.
 
@@ -195,7 +208,7 @@ W(T_{m-1}) &= \sqrt{\pi}\,\mathbb{E}\!\left[\max_{1 \le i \le m} Z_i\right] \\[4
 \end{aligned}
 $$
 
-This growth sits strictly between two baselines: the constant bipartition matrix-rank floor $1$ (flattening cut-rank, unpacked in the sidenote below) and the linear spanning-tree ceiling $m - 1$. The ceiling holds because an $(m - 1)$-edge spanning tree of binary wires restricts to $\Delta_S(2)$ once each internal vertex locks all incident wire legs to a common index.
+This growth sits strictly between two baselines: the constant bipartition matrix-rank floor $1$ (flattening cut-rank, unpacked in the sidenote below) and the linear spanning-tree ceiling $m - 1$. The ceiling holds because an $(m - 1)$-edge spanning tree of $2$-dimensional identity operators $E_{uv}(2)$ restricts to $\Delta_S(2)$ via local diagonal contractions at internal vertices.
 
 <div class="sidenote">
 <strong>Conceptual Trap 3 — Flattening Cut-Rank, and Why Naive Averages Fail.</strong>
@@ -209,14 +222,14 @@ M_{A \mid B}(T) \in \Bigl(\bigotimes_{s \in A} V_s\Bigr) \otimes \Bigl(\bigotime
 \end{gathered}
 $$
 
-Intuitively, $\operatorname{rk}_{A \mid B}(T)$ counts how many independent channels cross the cut: for a single binary wire $E_{ab}(2)$, $\operatorname{rk}_{A \mid B} = 2$ if the cut separates $a$ from $b$, and $\operatorname{rk}_{A \mid B} = 1$ if $a, b$ stay on the same side. Yet two natural attempts to build a logarithmic spectral functional from cut-ranks fail:
+Intuitively, $\operatorname{rk}_{A \mid B}(T)$ counts how many independent dimensions cross the cut: for a $2$-dimensional identity operator $E_{ab}(2)$, $\operatorname{rk}_{A \mid B} = 2$ if the cut separates $a$ from $b$, and $\operatorname{rk}_{A \mid B} = 1$ if $a, b$ stay on the same side. Yet two natural attempts to build a logarithmic spectral functional from cut-ranks fail:
 
 <ol class="list-decimal pl-5 space-y-2.5 my-2">
 <li>
-<strong>Blindness to 3-way sharing:</strong> Every bipartition $A \sqcup B$ of a triangle $\{a, b, c\}$ isolates one vertex from the other two, so every flattening cut-rank scores $\log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$. Terence Tao's slice rank $\operatorname{sr}$ (the minimum number of summands $v^{(s)} \otimes T'$ splitting off a single leg; [Tao, 2016](#ref-tao-2016)) likewise gives $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = 1$, missing the true Euclidean cost $3/2$.
+<strong>Blindness to 3-site diagonal structure:</strong> Every bipartition $A \sqcup B$ of a triangle $\{a, b, c\}$ isolates one vertex from the other two, so every flattening cut-rank scores $\log_2 \operatorname{rk}_{A \mid B}(\Delta_\triangle(2)) = 1$. Terence Tao's slice rank $\operatorname{sr}$ (the minimum number of summands $v^{(s)} \otimes T'$ splitting off a single leg; [Tao, 2016](#ref-tao-2016)) likewise gives $\log_2 \operatorname{sr}(\Delta_\triangle(2)) = 1$, missing the true Euclidean cost $3/2$.
 </li>
 <li>
-<strong>Averaging log cut-ranks breaks $\oplus$-additivity:</strong> Integrating $\log_2 \operatorname{rk}_{A \mid B}$ over random hyperplanes matches $W(S)$ on diagonals by the Cauchy–Crofton formula (the measure of random hyperplanes cutting a convex body is proportional to its mean width). Yet this fails on general tensors. Consider a 4-corner square with vertical cut $C_{\mathrm{v}}$ and horizontal cut $C_{\mathrm{h}}$. Averaging $\log_2 \operatorname{rk}_{\mathrm{v}}$ and $\log_2 \operatorname{rk}_{\mathrm{h}}$ takes the geometric mean of two Strassen points, destroying direct-sum additivity. Specifically, a horizontal binary wire $U_{\mathrm{h}}$ crossing $C_{\mathrm{v}}$ has cut-ranks $(2, 1)$, while a vertical binary wire $U_{\mathrm{v}}$ crossing $C_{\mathrm{h}}$ has $(1, 2)$. Their direct sum $U_{\mathrm{h}} \oplus U_{\mathrm{v}}$ therefore has cut-ranks $(3, 3)$. Defining the geometric mean $G(T)$ gives:
+<strong>Averaging log cut-ranks breaks $\oplus$-additivity:</strong> Integrating $\log_2 \operatorname{rk}_{A \mid B}$ over random hyperplanes matches $W(S)$ on diagonal tensors by the Cauchy–Crofton formula (the measure of random hyperplanes cutting a convex body is proportional to its mean width). Yet this fails on general tensors. Consider a 4-corner square with vertical cut $C_{\mathrm{v}}$ and horizontal cut $C_{\mathrm{h}}$. Averaging $\log_2 \operatorname{rk}_{\mathrm{v}}$ and $\log_2 \operatorname{rk}_{\mathrm{h}}$ takes the geometric mean of two Strassen points, destroying direct-sum additivity. Specifically, a horizontal identity operator $U_{\mathrm{h}}$ crossing $C_{\mathrm{v}}$ has cut-ranks $(2, 1)$, while a vertical identity operator $U_{\mathrm{v}}$ crossing $C_{\mathrm{h}}$ has $(1, 2)$. Their direct sum $U_{\mathrm{h}} \oplus U_{\mathrm{v}}$ therefore has cut-ranks $(3, 3)$. Defining the geometric mean $G(T)$ gives:
 
 $$
 \begin{aligned}
@@ -232,11 +245,11 @@ $$
 <p>Thus true spectral points cannot be manufactured by simply averaging log cut-ranks.</p>
 </div>
 
-Taken together, Section 2 leaves us with a single sharp geometric candidate: Gaussian mean width $W(S)$ is the unique dimension-independent extension of wire length (reducing to half-perimeter $P/2$ on every 2D polygon), whereas naive cut-rank averages fail to construct a valid Strassen spectral functional. What remains is the *rigidity* question: why must the algebraic diagonal scale $\delta(S)$ of *any* Euclidean spectral flat match $W(S)$ on every triangle—and from there, on every finite point cloud?
+Taken together, Section 2 leaves us with a single sharp geometric candidate: Gaussian mean width $W(S)$ is the unique dimension-independent extension of pairwise Euclidean distance (reducing to half-perimeter $P/2$ on every 2D polygon), whereas naive cut-rank averages fail to construct a valid Strassen spectral functional. What remains is the *rigidity* question: why must the algebraic diagonal scale $\delta(S)$ of *any* Euclidean spectral flat match $W(S)$ on every triangle—and from there, on every finite point cloud?
 
 ## 3. The Forced Mean-Width Law and the Flat $\omega \ge 2$ Pinch
 
-Section 2 motivated Gaussian mean width $W(S)$ as a natural *candidate* diagonal scale matching Euclidean wire lengths. Now we show it is the *only* possibility: knowing nothing beyond pairwise Euclidean distances on a flat $\mathbb{R}^D$ forces $\delta(S) = W(S)$ with zero wiggle room, and that rigidity traps every flat matrix multiplication lower bound at $\omega \ge 2$.
+Section 2 motivated Gaussian mean width $W(S)$ as a natural *candidate* diagonal scale matching Euclidean pairwise distances. Now we show it is the *only* possibility: knowing nothing beyond pairwise Euclidean distances on a flat $\mathbb{R}^D$ forces $\delta(S) = W(S)$ with zero wiggle room, and that rigidity traps every flat matrix multiplication lower bound at $\omega \ge 2$.
 
 Place the $n \times n$ matrix multiplication tensor at the vertices of a unit equilateral triangle $\triangle = \{a, b, c\}$ in a spectral flat:
 
@@ -247,7 +260,7 @@ $$
 \end{aligned}
 $$
 
-whose total wire cost is $H(\langle n, n, n \rangle) = 3\log_2 n$, whereas $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$. Comparing the two produces a two-sided squeeze that pins $\delta(\triangle) = 3/2$:
+whose total log cost is $H(\langle n, n, n \rangle) = 3\log_2 n$, whereas $H(\Delta_\triangle(q)) = \delta(\triangle)\log_2 q$. Comparing the two produces a two-sided squeeze that pins $\delta(\triangle) = 3/2$:
 
 - **Upper bound $\delta(\triangle) \le 3/2$ via Behrend's 3-AP-free set ([Behrend, 1946](#ref-behrend-1946))**: To pack $M = n^{2 - o(1)}$ disjoint rank-$1$ triples into $\langle n, n, n \rangle$ (beating the naive $n$-term diagonal), pick a Behrend three-term arithmetic progression (3-AP)-free subset $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$ of size $|B| = n^{1 - o(1)}$ and zero out non-matching basis vectors locally on each leg (valid over *any* field $k$):
 
@@ -363,7 +376,7 @@ In particular, **$\mathrm{CAT}(0)$** means triangles are *no fatter than Euclide
 
 Why can we not escape $\omega = 2$ by switching vector norms on $\mathbb{R}^N$ ($N \ge 2$)? Two theorems slam that door shut:
 
-- **Spectral spaces are $\mathrm{CAT}(0)$**: On any four-point configuration $(A, B, C, D)$, [OpenAI (2026a)](#ref-openai-2026a) proves a shifted crossing decomposition (unpacked in our companion proof deep-dive, [From Crossing Rigidity to CAT(0) Curvature](/notes/cat0-curvature-crossing-rigidity)). It splits two crossing wires into a sum $T_+ + T_-$ routed through opposite auxiliary relays, and their cut-rank exponents obey an exact quadratic sum-of-squares conservation law that lifts to the $\mathrm{CAT}(0)$ comparison inequality. At the algebraic bottleneck, we need the reusable **Log-Sum-Exp lemma**: the local sum map $(u, v) \mapsto u + v$ on each leg gives $T_+ + T_- \le T_+ \oplus T_-$, so $\Phi_S = 2^{H/\delta(S)}$ monotonicity, $\oplus$-additivity, and taking $\delta(S)\log_2(\cdot)$ yield:
+- **Spectral spaces are $\mathrm{CAT}(0)$**: On any four-point configuration $(A, B, C, D)$, [OpenAI (2026a)](#ref-openai-2026a) proves a shifted crossing decomposition (unpacked in our companion proof deep-dive, [From Crossing Rigidity to CAT(0) Curvature](/notes/cat0-curvature-crossing-rigidity)). It splits the tensor product of two crossing identity operators into a sum $T_+ + T_-$, each realized via local linear contractions at opposite auxiliary sites (intuitively, relay centers), and their cut-rank exponents obey an exact quadratic sum-of-squares conservation law that lifts to the $\mathrm{CAT}(0)$ comparison inequality. At the algebraic bottleneck, we need the reusable **Log-Sum-Exp lemma**: the local sum map $(u, v) \mapsto u + v$ on each leg gives $T_+ + T_- \le T_+ \oplus T_-$, so $\Phi_S = 2^{H/\delta(S)}$ monotonicity, $\oplus$-additivity, and taking $\delta(S)\log_2(\cdot)$ yield:
 
 $$
 \begin{aligned}
@@ -372,7 +385,7 @@ H(T_+ + T_-) &\le \max\bigl(H(T_+),\, H(T_-)\bigr) + \delta(S).
 \end{aligned}
 $$
 
-  Thus splitting *any* tensor into two summands costs at most a constant $+\delta(S)$, which vanishes as $+\delta(S)/\log_2 q \to 0$ once we divide by $\log_2 q$ as the wire dimension $q \to \infty$. Combined with the shifted crossing decomposition and quadratic curvature lift of [OpenAI (2026a)](#ref-openai-2026a), this establishes full $\mathrm{CAT}(0)$ nonpositive curvature on every complete geodesic spectral space.
+  Thus splitting *any* tensor into two summands costs at most a constant $+\delta(S)$, which vanishes as $+\delta(S)/\log_2 q \to 0$ once we divide by $\log_2 q$ as the identity-operator dimension $q \to \infty$. Combined with the shifted crossing decomposition and quadratic curvature lift of [OpenAI (2026a)](#ref-openai-2026a), this establishes full $\mathrm{CAT}(0)$ nonpositive curvature on every complete geodesic spectral space.
 - **Classical norm rigidity ([Bridson and Haefliger, 1999, Prop. II.1.14](#ref-bh-1999))**: Among *all* norms on $\mathbb{R}^N$ ($N \ge 2$), a normed vector space is $\mathrm{CAT}(0)$ **if and only if** the norm comes from an inner product (Euclidean $L_2$). To see why, let $m$ be the midpoint of $x$ and $y$, and substitute the $\mathrm{CAT}(0)$ triangle comparison $d(z, m) \le d(\bar{z}, \bar{m})$ directly into the Euclidean median identity on the comparison triangle $\bar{\triangle}(\bar{x}, \bar{y}, \bar{z})$. This yields the **squared midpoint inequality**:
 
 $$
