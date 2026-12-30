@@ -146,7 +146,7 @@ $$
   \end{gathered}
   $$
 
-  在 $\mathbb{R}$ 或 $\mathbb{C}$ 上，两边除以 $\varepsilon^h$ 便得到一条由秩至多为 $r$ 的张量构成的曲线 $T(\varepsilon) = T + O(\varepsilon)$，在 $\varepsilon \to 0$ 时收敛于 $T$；而把 $\varepsilon^h$ 留在等号右侧，则使这一定义在没有实数极限的有限域（如 $\mathbb{F}_2$）上也完全成立。**直觉**：矩阵的子式连续性保证有界秩集闭合，故 border rank 恒等于矩阵秩。对 $3$ 阶张量则不然：$r$ 项幅值达 $O(\varepsilon^{-h})$ 的秩 $1$ 项可先让主项抵消，在余项里析出更高秩的“导数型”张量 $T$，落于秩 $\le r$ 集合的拓扑**边界（border）**上。这恰如两点差分逼近切向量，第 2 节将以 $W$ 为例显式构造。
+  在 $\mathbb{R}$ 或 $\mathbb{C}$ 上，两边除以 $\varepsilon^h$ 便得到一条由秩至多为 $r$ 的张量构成的曲线 $T(\varepsilon) = T + O(\varepsilon)$，在 $\varepsilon \to 0$ 时收敛于 $T$；而把 $\varepsilon^h$ 留在等号右侧，则使这一定义在没有实数极限的有限域（如 $\mathbb{F}_2$）上也完全成立。**直觉**：矩阵的子式连续性保证有界秩集闭合，故 border rank 恒等于矩阵秩。对 $3$ 阶张量则不然：$r$ 项幅值达 $O(\varepsilon^{-h})$ 的秩 $1$ 项可先让主项抵消，在余项里析出更高秩的“导数型”张量 $T$，落于秩 $\le r$ 集合的拓扑**边界**（border）上。这恰如两点差分逼近切向量，第 2 节将以 $W$ 为例显式构造。
 
 - **subrank** $\operatorname{Q}(T)$：单份拷贝中最多可提取出的独立标量乘法个数：
 
@@ -267,14 +267,14 @@ $$
   \end{gathered}
   $$
 
-  对于 $\mathbb{F}_2$ 等极小有限域，我们先把 $P(\varepsilon)$ 写成 $r^N$ 个多项式秩 $1$ 项 $U_\ell(\varepsilon) \otimes V_\ell(\varepsilon) \otimes W_\ell(\varepsilon)$ 之和（每个因子次数至多为 $Nh$），再按次数展开各模态因子。直接提取 $\varepsilon^{Nh}$ 的系数，即可把 $T^{\otimes N}$ 写成常值秩 $1$ 张量之和；其中每一项贡献 $(Nh+2)(Nh+1)/2$ 组非负整数三元组 $d_1 + d_2 + d_3 = Nh$：
+  对于 $\mathbb{F}_2$ 等极小有限域，我们先把 $P(\varepsilon)$ 写成 $r^N$ 个多项式秩 $1$ 项 $\tilde{u}_\ell(\varepsilon) \otimes \tilde{v}_\ell(\varepsilon) \otimes \tilde{w}_\ell(\varepsilon)$ 之和（每个因子次数至多为 $Nh$），再按次数展开各模态因子。直接提取 $\varepsilon^{Nh}$ 的系数，即可把 $T^{\otimes N}$ 写成常值秩 $1$ 张量之和；其中每一项贡献 $(Nh+2)(Nh+1)/2$ 组非负整数三元组 $d_1 + d_2 + d_3 = Nh$：
 
   $$
   \begin{aligned}
-  U_\ell(\varepsilon) &= \sum_{d_1=0}^{Nh} U_{\ell,d_1}\varepsilon^{d_1}, \qquad
-    V_\ell(\varepsilon) = \sum_{d_2=0}^{Nh} V_{\ell,d_2}\varepsilon^{d_2}, \\
-  W_\ell(\varepsilon) &= \sum_{d_3=0}^{Nh} W_{\ell,d_3}\varepsilon^{d_3}, \\[6pt]
-  T^{\otimes N} &= \sum_{\ell=1}^{r^N} \sum_{d_1+d_2+d_3=Nh} U_{\ell,d_1} \otimes V_{\ell,d_2} \otimes W_{\ell,d_3} \\[6pt]
+  \tilde{u}_\ell(\varepsilon) &= \sum_{d_1=0}^{Nh} \tilde{u}_{\ell,d_1}\varepsilon^{d_1}, \qquad
+    \tilde{v}_\ell(\varepsilon) = \sum_{d_2=0}^{Nh} \tilde{v}_{\ell,d_2}\varepsilon^{d_2}, \\
+  \tilde{w}_\ell(\varepsilon) &= \sum_{d_3=0}^{Nh} \tilde{w}_{\ell,d_3}\varepsilon^{d_3}, \\[6pt]
+  T^{\otimes N} &= \sum_{\ell=1}^{r^N} \sum_{d_1+d_2+d_3=Nh} \tilde{u}_{\ell,d_1} \otimes \tilde{v}_{\ell,d_2} \otimes \tilde{w}_{\ell,d_3} \\[6pt]
     &\implies \operatorname{R}(T^{\otimes N}) \le \binom{Nh+2}{2}\, r^N = O(N^2)\, r^N.
   \end{aligned}
   $$
@@ -373,6 +373,8 @@ $$
 
 远超 [Strassen（1969）](#ref-strassen-1969)著名的 $7$ 次乘法界 $\log_2 7 \approx 2.8074$。
 
+合在一起，Bini 的 border rank 退化与 Schönhage 的渐近打包奠定了理论的**上界**一侧，锁定了 $\widetilde{\operatorname{R}}(W) = 2$ 并将 $\omega$ 压低至 $2.5480$ 以下。与之对偶的难题——为 $\omega$ 证明**下界**（或为 $\widetilde{\operatorname{Q}}(W)$ 证明**上界**以排除 $\langle 2 \rangle \lesssim W$），并给出渐近可转化性 $S \lesssim T$ 的一般判据——仍全然悬而未决，这正是第 3 节中 Strassen 渐近谱登场的舞台。
+
 ## 3. Strassen 渐近谱：极小极大对偶与谱估值
 
 Border rank 与直和打包给出了惊人的渐近复杂度**上界**，却把另一半问题留成了悬念：究竟什么决定了**下界**，多份 $T$ 又在何时能渐近模拟多份 $S$？Strassen 的答案是用一整片**渐近谱**取代单一矩阵秩。其中每个谱点都是一个正值的**谱估值（spectral valuation）**，恰似线性规划对偶中的影子价格：它为每个张量资源定价，在直和下严格可加、在张量积下严格可乘。正如线性规划对偶将原问题成本与对偶价格配对，在这些谱估值上取极小与极大便构成精确的**极小极大对偶**，同时锁定 $\widetilde{\operatorname{Q}}(T)$ 与 $\widetilde{\operatorname{R}}(T)$。
@@ -392,15 +394,15 @@ $$
 3. **张量乘性**：$\phi(S \otimes T) = \phi(S)\,\phi(T)$；
 4. **单位归一化**：对任意 $r \in \mathbb{N}$，$\phi(\langle r\rangle) = r$。
 
-这些泛函的全体构成 **Strassen 渐近谱** $\Delta(\mathcal{T}(\mathbb{F}))$（注意此处 $\Delta$ 记谱空间，与上文的概率单纯形 $\Delta_{s-1}$ 不同）。在矩阵情形 $\mathcal{T}_2(\mathbb{F})$ 中，谱空间退化为单点 $\Delta(\mathcal{T}_2(\mathbb{F})) = \{\operatorname{rank}\}$。升至 $3$ 阶张量后，$\Delta(\mathcal{T}(\mathbb{F}))$ 成为一个结构丰富的紧致 Hausdorff 空间，三个 flattening rank $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3$ 便是其中的典范谱点。但三者在 $\langle 2\rangle$ 与 $W$ 上皆取值 $2$，足见我们仍需更精细的谱点。
+这些泛函的全体构成 **Strassen 渐近谱** $\Delta(\mathcal{T}(\mathbb{F}))$（注意此处 $\Delta$ 记谱空间，与上文的概率单纯形 $\Delta_{s-1}$ 不同）。在矩阵情形 $\mathcal{T}_2(\mathbb{F})$ 中，谱空间退化为单点 $\Delta(\mathcal{T}_2(\mathbb{F})) = \{\operatorname{rank}\}$。升至 $3$ 阶张量后，$\Delta(\mathcal{T}(\mathbb{F}))$ 成为一个结构丰富的紧致 Hausdorff 空间，三个 flattening rank $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3$ 便是其中的典范谱点。各模态展平分别将 $\oplus$、$\otimes$、$\le$ 与 $\langle r\rangle$ 映为矩阵分块直和、Kronecker 积、双侧映射与单位阵 $I_r$，因此由矩阵秩立得四条公理。但三者在 $\langle 2\rangle$ 与 $W$ 上皆取值 $2$，足见我们仍需更精细的谱点。
 
-$\Delta(\mathcal{T}(\mathbb{F}))$ 为何天然紧致且 Hausdorff？由于 $T \le \langle \operatorname{R}(T)\rangle$ 将每个谱值锁定在闭区间 $[0, \operatorname{R}(T)]$ 内，在逐点收敛拓扑下，渐近谱嵌入为如下乘积方盒的闭子集：
+$\Delta(\mathcal{T}(\mathbb{F}))$ 为何天然紧致且 Hausdorff？因为 $T \le \langle \operatorname{R}(T)\rangle$ 将每个谱值锁定在闭区间 $[0, \operatorname{R}(T)]$ 内，且四条公理全为在逐点极限下保持的等式与非严格不等式，渐近谱在逐点收敛拓扑下便嵌入为如下乘积方盒的闭子集：
 
 $$
 \Delta\bigl(\mathcal{T}(\mathbb{F})\bigr) \hookrightarrow \prod_{T \in \mathcal{T}(\mathbb{F})} \bigl[0, \operatorname{R}(T)\bigr].
 $$
 
-因此，每个坐标求值 $\phi \mapsto \phi(T)$ 按定义即连续。由 Tychonoff 定理立得紧致性（从而每个 $\phi \mapsto \phi(T)$ 必取到最小值与最大值），且不同函数必在某个张量上取值相异，故 Hausdorff 性亦一目了然。各模态展平分别将 $\oplus$、$\otimes$、$\le$ 与 $\langle r\rangle$ 映为矩阵分块直和、Kronecker 积、双侧映射与单位阵 $I_r$，因此由矩阵秩立得四条公理。Strassen 对偶定理证明，这组谱点完备刻画了渐近可转化性：
+因此，每个坐标求值 $\phi \mapsto \phi(T)$ 按定义即连续。由 Tychonoff 定理（紧空间的任意乘积仍为紧空间）立得紧致性，从而每个 $\phi \mapsto \phi(T)$ 必取到最小值与最大值；不同函数必在某个张量上取值相异，故 Hausdorff 性亦一目了然。Strassen 对偶定理证明，这组谱点完备刻画了渐近可转化性：
 
 $$
 S \lesssim T \iff \forall \phi \in \Delta(\mathcal{T}(\mathbb{F})),\quad \phi(S) \le \phi(T).
@@ -492,7 +494,7 @@ Zorn 引理保证了最优谱点的存在，但我们究竟该如何亲手写出
   \end{aligned}
   $$
 
-  在 $\langle 2\rangle = e_{000} + e_{111}$ 上立即可作检验：在两个对角非零点上赋等权 $(1/2, 1/2)$ 使三轴边缘熵皆为 $1$，故 $\zeta^\theta(\langle 2\rangle) = 2$。对所有张量，$\zeta^\theta$ 恒满足单调性与次可乘性（普遍给出 $\widetilde{\operatorname{Q}}(T) \le \zeta^\theta(T)$）。[Strassen（1991）](#ref-strassen-1991)进一步证明，在关于 $\oplus$ 与 $\otimes$ 封闭的 **oblique tensor** 子类上，$\zeta^\theta$ 满足全部四条谱公理，即 $\zeta^\theta \in \Delta(\mathcal{T}_{\mathrm{oblique}})$。所谓 oblique tensor，是指存在基底及三轴全序，使支集在逐分量偏序下构成反链——任意两个不同非零坐标 $(i,j,k) \neq (i',j',k')$ 均不同时满足 $i \le i',\, j \le j',\, k \le k'$。这一子类包含全部 **tight tensor**——即存在单射整数标注 $\alpha_1, \alpha_2, \alpha_3$，使支集落在单一加性超平面 $\alpha_1(i) + \alpha_2(j) + \alpha_3(k) = 0$ 上的张量。例如，$W$ 的三个非零坐标恰满足 $i + j + k - 1 = 0$，所有 $\langle a,b,c\rangle$ 亦然。
+  在 $\langle 2\rangle = e_{000} + e_{111}$ 上立即可作检验：在两个对角非零点上赋等权 $(1/2, 1/2)$ 使三轴边缘熵皆为 $1$，故 $\zeta^\theta(\langle 2\rangle) = 2$。对所有张量，$\zeta^\theta$ 恒满足单调性与次可乘性（普遍给出 $\widetilde{\operatorname{Q}}(T) \le \zeta^\theta(T)$）。[Strassen（1991）](#ref-strassen-1991)进一步证明，在关于 $\oplus$ 与 $\otimes$ 封闭的 **oblique tensor** 子类上，$\zeta^\theta$ 满足全部四条谱公理，即 $\zeta^\theta \in \Delta(\mathcal{T}_{\mathrm{oblique}})$。所谓 oblique tensor，是指存在基底及三轴全序，使支集在逐分量偏序下构成反链——任意两个不同非零坐标 $(i,j,k) \neq (i',j',k')$ 均不同时满足 $i \le i',\, j \le j',\, k \le k'$。这一子类包含全部 **tight tensor**——即存在单射整数标注 $\alpha_1, \alpha_2, \alpha_3$，使支集落在单一加性超平面 $\alpha_1(i) + \alpha_2(j) + \alpha_3(k) = 0$ 上的张量。例如，$W$ 的三个非零坐标恰满足 $i + j + k - 1 = 0$，所有 $\langle a,b,c\rangle$ 也都是 tight tensor。
 
 - **量子泛函 $F^\theta$（[Christandl、Vrana 与 Zuiddam, 2023](#ref-cvz-2023)；复数域 $\mathbb{C}$）**：操作上看，$F^\theta(T)$ 在三个模态上同时施加可逆线性变换，将 $T$（及其高次幂 $T^{\otimes n}$）尽可能均匀地**三向白化**，并度量三个展平同时达到的均衡程度。形式地说，我们在 $T^{\otimes n}$ 的 $\operatorname{GL}^3$-轨道闭包内优化单位范数张量 $v$（$\|v\|_F = 1$）；其中 $\operatorname{GL}^3$ 联合作用在每个模态的 $n$ 份拷贝上，取闭包则自动涵括奇异投影与 $\varepsilon \to 0$ 退化。沿第 $m$ 模态展平得到 $v_{(m)}$ 及其归一化 Gram 矩阵 $\rho_m(v)$（下式中 $^\dagger$ 表共轭转置），其特征值恰为 $v_{(m)}$ 的奇异值平方，并以特征值 Shannon 熵 $H(\rho_m(v))$ 打分。外层优化由此从下确界翻转为上确界：不当基底会虚增支集稠密度，而扭曲张量却使奇异值向少数方向集中、**压低** $H(\rho_m(v))$。取上确界即寻找最佳三向白化，再令 $n \to \infty$ 以正则化多拷贝缩放：
 
@@ -506,7 +508,7 @@ Zorn 引理保证了最优谱点的存在，但我们究竟该如何亲手写出
   \end{aligned}
   $$
 
-  在 $\langle 2\rangle = e_{000} + e_{111}$ 上，$n = 1$ 时的单位态 $(e_{000} + e_{111})/\sqrt{2}$ 已使三个模态的 Gram 矩阵全为均匀的 $\operatorname{diag}(1/2, 1/2)$，立得 $F^\theta(\langle 2\rangle) = 2$。乘积态 $v_1 \otimes v_2$ 给出平凡超可乘性（保证 Fekete 极限存在）。[Christandl、Vrana 与 Zuiddam（2023）](#ref-cvz-2023)进一步证得深刻的次可乘性与 $\oplus$-加性，彻底消除了 tight tensor 限制：每个 $F^\theta$ 都是 $\Delta(\mathcal{T}(\mathbb{C}))$ 中的全域谱点，且在 $W$ 与 $\langle a,b,c\rangle$ 等 tight tensor 上与 $\zeta^\theta$ 精确重合。
+  在 $\langle 2\rangle = e_{000} + e_{111}$ 上，$n = 1$ 时的单位态 $(e_{000} + e_{111})/\sqrt{2}$ 已使三个模态的 Gram 矩阵全为均匀的 $\operatorname{diag}(1/2, 1/2)$，立得 $F^\theta(\langle 2\rangle) = 2$。乘积态 $v_1 \otimes v_2$ 给出平凡超可乘性（保证 Fekete 极限存在）。[Christandl、Vrana 与 Zuiddam（2023）](#ref-cvz-2023)进一步证得深刻的次可乘性与 $\oplus$-加性，彻底消除了 oblique tensor 限制：每个 $F^\theta$ 都是 $\Delta(\mathcal{T}(\mathbb{C}))$ 中的全域谱点，且在 $W$ 与 $\langle a,b,c\rangle$ 等 tight tensor 上与 $\zeta^\theta$ 精确重合。
 
 <div class="sidenote">
 
@@ -566,12 +568,13 @@ $$
 
 为何 Strassen 渐近谱唯一锁定了 $q \to 1$（Shannon / von Neumann 熵）？
 
-因为**直和加性分两步淘汰了其他一切选择**。在单拷贝上，如下对称候选泛函 $\Phi_q$ 对**一切** $q \neq 1$ 都破坏直和加性。而在 $n \to \infty$ 正则化下，所有 $q < 1$ 保持严格超加性，所有 $q > 1$ 则全部坍缩回 Shannon 泛函 $q = 1$：
+因为**直和加性分两步淘汰了其他一切选择**。在单拷贝上，如下对称候选泛函 $\Phi_q$ 对**一切** $q \neq 1$ 都破坏直和加性。经 $n \to \infty$ 正则化为 $\widetilde{\Phi}_q$（由乘积态 $v \otimes v'$ 与 Fekete 引理保证对每个张量 $X$ 极限均存在）后，所有 $q < 1$ 保持严格超加性，所有 $q > 1$ 则全部坍缩回 Shannon 泛函 $q = 1$：
 
 $$
 \begin{aligned}
 V(X) &:= \bigl\{v \in \overline{\operatorname{GL}^3 \cdot X} : \|v\|_F = 1\bigr\}, \\[6pt]
-\Phi_q(X) &:= \sup_{v \in V(X)} \prod_{m=1}^3 r_q\bigl(\rho_m(v)\bigr)^{1/3}.
+\Phi_q(X) &:= \sup_{v \in V(X)} \prod_{m=1}^3 r_q\bigl(\rho_m(v)\bigr)^{1/3}, \\[6pt]
+\widetilde{\Phi}_q(X) &:= \lim_{n \to \infty} \Phi_q\bigl(X^{\otimes n}\bigr)^{1/n}.
 \end{aligned}
 $$
 
@@ -595,7 +598,7 @@ $$
 
 事实上，稠密轨道 $\operatorname{GL}^3 \cdot (S \oplus T)$ 中的每个单位张量 $v$ 都可分解为 $v = v_S + v_T$（即 $S$ 块与 $T$ 块在 $\operatorname{GL}^3$ 作用下的像，一般不再正交）。其中，$v_S$ 的第二模态秩为 $1$、第一模态秩为 $2$，而 $v_T$ 的第三模态秩为 $1$、第一模态秩为 $2$。令 $P_2 = u_2 u_2^\dagger$ 与 $P_3 = u_3 u_3^\dagger$ 分别为秩 $1$ 正交投影，依次投向 $v_S$ 的一维第二模态支集与 $v_T$ 的一维第三模态支集（下文仍用 $P_2, P_3$ 简记其作用于全空间的提升算子）。
 
-由于 $P_2$ 与 $P_3$ 作用在不同模态上，二者相互交换（$P_2 P_3 = P_3 P_2$）。又因 $(I - P_2)v_S = 0$ 且 $(I - P_3)v_T = 0$，立得 $(I - P_2)(I - P_3)v = 0$，整理为 $v = (P_2 + P_3 - P_2 P_3)v$；与 $v$ 作内积即得下式中的范数恒等式。此外，对 $m \in \{2, 3\}$，秩 $1$ 投影 $P_m = u_m u_m^\dagger$ 在第 $m$ 模态展平上的 Rayleigh 商给出 $\|P_m v\|_F^2 = u_m^\dagger \rho_m(v)\, u_m \le \lambda_1(\rho_m)$。最后，$(I - P_2)v = (I - P_2)v_T$ 与 $(I - P_3)v = (I - P_3)v_S$ 的第一模态秩各自至多为 $2$。显式写出逼近残差 $v - (I - P_m)v = P_m v$，并对降序特征值 $\lambda_1(\rho_m) \ge \dots \ge \lambda_d(\rho_m)$ 应用 **Eckart–Young 定理**（矩阵到任意秩 $\le 2$ 逼近的 Frobenius 距离平方至少等于其余奇异值平方的尾部之和），即得
+由于 $P_2$ 与 $P_3$ 作用在不同模态上，二者相互交换（$P_2 P_3 = P_3 P_2$）。又因 $(I - P_2)v_S = 0$ 且 $(I - P_3)v_T = 0$，立得 $(I - P_2)(I - P_3)v = 0$，整理为 $v = (P_2 + P_3 - P_2 P_3)v$；与 $v$ 作内积即得下式中的范数恒等式。此外，对 $m \in \{2, 3\}$，秩 $1$ 投影 $P_m = u_m u_m^\dagger$ 在第 $m$ 模态展平上的 Rayleigh 商给出 $\|P_m v\|_F^2 = u_m^\dagger \rho_m(v)\, u_m \le \lambda_1(\rho_m)$。最后，$(I - P_2)v = (I - P_2)v_T$ 与 $(I - P_3)v = (I - P_3)v_S$ 的第一模态秩各自至多为 $2$。显式写出逼近残差 $v - (I - P_m)v = P_m v$，并对降序特征值 $\lambda_1(\rho_m) \ge \dots \ge \lambda_{d_m}(\rho_m)$ 应用 **Eckart–Young 定理**（矩阵到任意秩 $\le 2$ 逼近的 Frobenius 距离平方至少等于其余奇异值平方的尾部之和），即得
 
 $$
 \begin{aligned}
@@ -608,7 +611,7 @@ $$
 \end{aligned}
 $$
 
-由连续性，上述谱不等式推广至整个轨道闭包 $V(S \oplus T)$。对一切 $q \in (0, \infty]$，$r_q$ 均满足 **Schur-凹性**（即概率分布越均匀取值越大——形式地说，在**优超（majorization）**序下递减，其中降序概率向量 $x$ 优超 $y$ 指 $x$ 的每个前缀和都不小于 $y$ 的对应前缀和）。由于 $S \oplus T$ 的第二、三模态均为 $3$ 维空间，必有 $\lambda_1(\rho_2), \lambda_1(\rho_3) \ge 1/3$。记 $a$ 为 $\lambda_1(\rho_2)$ 与 $\lambda_1(\rho_3)$ 中的较小者。若 $a \ge 1/2$，则第二、三模态上的 $3$ 维谱均优超 $(1/2, 1/4, 1/4)$，第一模态谱也优超均匀谱 $(1/4, 1/4, 1/4, 1/4)$，因此每个 $r_q(\rho_m)$ 都不超过等权态的取值。而在剩余区间 $a \in [1/3, 1/2]$ 上，取紧边界 $\lambda_1(\rho_2) + \lambda_1(\rho_3) = 1$ 与 $\lambda_3(\rho_1) + \lambda_4(\rho_1) = a$ 便锁定了领头特征值。随后由 Schur-凹性，在各模态内将剩余质量均匀摊平即可同时最大化每一项（在 $[1/3, 1/2]$ 上恒有 $a \ge (1-a)/2$，故排序合法）。这便把所有可行谱上 $r_q(\rho_1)\, r_q(\rho_2)\, r_q(\rho_3)$ 的最大值归约为如下单参数乘积
+由连续性，上述谱不等式推广至整个轨道闭包 $V(S \oplus T)$。对一切 $q \in (0, \infty]$，$r_q$ 均满足 **Schur-凹性**，即概率分布越均匀取值越大——形式地说，在**优超**（majorization）序下递减，其中降序概率向量 $x$ 优超 $y$ 指 $x$ 的每个前缀和都不小于 $y$ 的对应前缀和。由于 $S \oplus T$ 的第二、三模态均为 $3$ 维空间，必有 $\lambda_1(\rho_2), \lambda_1(\rho_3) \ge 1/3$。记 $a$ 为 $\lambda_1(\rho_2)$ 与 $\lambda_1(\rho_3)$ 中的较小者。若 $a \ge 1/2$，则第二、三模态上的 $3$ 维谱均优超 $(1/2, 1/4, 1/4)$，第一模态谱也优超均匀谱 $(1/4, 1/4, 1/4, 1/4)$，因此每个 $r_q(\rho_m)$ 都不超过等权态的取值。而在剩余区间 $a \in [1/3, 1/2]$ 上，取紧边界 $\lambda_1(\rho_2) + \lambda_1(\rho_3) = 1$ 与 $\lambda_3(\rho_1) + \lambda_4(\rho_1) = a$ 便锁定了领头特征值。随后由 Schur-凹性，在各模态内将剩余质量均匀摊平即可同时最大化每一项（在 $[1/3, 1/2]$ 上恒有 $a \ge (1-a)/2$，故排序合法）。这便把所有可行谱上 $r_q(\rho_1)\, r_q(\rho_2)\, r_q(\rho_3)$ 的最大值归约为如下单参数乘积
 
 $$
 \begin{aligned}
@@ -641,23 +644,34 @@ $$
 
 拖动滑块即可清晰看到 $q = 1$ 处的锐利相变：
 
-- **当 $q < 1$ 时**：$r_q(1/2, 1/4, 1/4) > 2\sqrt{2}$，使 $\Phi_q(S \oplus T) > \Phi_q(S) + \Phi_q(T)$ 严格**超加**。即便取高次张量幂 $n \to \infty$，它也依然恒超加——因为乘积态 $v^{\otimes n}$ 在上确界中已直接达到每份拷贝 $\Phi_q(S \oplus T)$。这便将全部 $q < 1$ 彻底逐出 $\Delta(\mathcal{T})$。
+- **当 $q < 1$ 时**：$r_q(1/2, 1/4, 1/4) > 2\sqrt{2}$，使 $\Phi_q(S \oplus T) > \Phi_q(S) + \Phi_q(T) = 2^{5/3}$ 严格**超加**，且正则化永远无法弥合这一缺口。由于 flattening rank 将 $S$ 与 $T$ 各自封顶于 $(2, 2, 1)$（在模态重排意义下），且两者自身即可触顶，必有 $\widetilde{\Phi}_q(S) = \widetilde{\Phi}_q(T) = 2^{2/3}$。与此同时，乘积态 $v^{\otimes n}$ 保证 $\widetilde{\Phi}_q(S \oplus T) \ge \Phi_q(S \oplus T) > 2^{5/3} = \widetilde{\Phi}_q(S) + \widetilde{\Phi}_q(T)$，从而将全部 $q < 1$ 永久逐出 Strassen 渐近谱 $\Delta(\mathcal{T})$。
 - **当 $q > 1$ 时**：$r_q(1/2, 1/4, 1/4) < 2\sqrt{2}$，单拷贝严格**次加**（稳定秩 $q \to \infty$ 一路跌至 $2^{4/3} \approx 2.5198$）。仅取张量幂并不能消除这一偏差，因为单态 Rényi 有效秩在张量幂下恒满足尺度不变性：
 
   $$
   r_q(\rho^{\otimes n})^{1/n} = r_q(\rho).
   $$
 
-  真正起作用的是在 $X^{\otimes n}$ 的 $\operatorname{GL}^3$-轨道闭包上作联合优化。操作上看，正则化 $\widetilde{\Phi}_q(X)$（即下方的 $n \to \infty$ 逐拷贝极限）允许联合 $\operatorname{GL}^3$ 投影在 $n$ 份拷贝上舍弃偏斜的尾部块，只保留一层平坦的典型分块。早在 $n = 2$ 时，仅保留两个交叉项 $(S \otimes T) \oplus (T \otimes S)$ 就已使三个边缘谱全部均匀，支集规模分别为 $8, 4, 4$。由于乘积态使 $\Phi_q$ 满足超可乘性，Fekete 引理保证正则化极限 $\widetilde{\Phi}_q(X)$ 存在，并可沿偶数子列求值。对一般偶数 $n$，仅保留 $(S \oplus T)^{\otimes n}$ 中各含 $n/2$ 份 $S$ 与 $T$ 的均衡层，会留下 $M$ 份互不相交的 $S^{\otimes n/2} \otimes T^{\otimes n/2}$ 拷贝，每份的三模态 flattening rank 为 $(2^n, 2^{n/2}, 2^{n/2})$。在这 $M$ 个分块上赋等权后，三个边缘谱全部均匀（此时一切 $r_q$ 均等于支集大小，与 $q$ 无关），各模态规模如下式所示。另一方面，$q > 1$ 时 $r_q(\rho) \le r_1(\rho)$ 将 $\widetilde{\Phi}_q(X)$ 压在 Shannon 量子泛函 $F^{(1/3,1/3,1/3)}(X)$ 之下，迫使所有 $q > 1$ 一并坍缩回 $2^{5/3}$：
+  真正起作用的是在 $X^{\otimes n}$ 的 $\operatorname{GL}^3$-轨道闭包上作联合优化。对**任意**张量 $X$ 及单位态 $v \in V(X^{\otimes k})$，记 $H_j := H(\rho_j(v))$，并将 $v^{\otimes m}$ 在第 $j$ 模态上的 $m$ 重边缘 Gram 矩阵的 **$\delta$-典型特征子空间**定义为特征值 $\lambda$ 落入下述典型带的特征向量张成的子空间。由大数定律，当 $m \to \infty$ 时，该子空间吸收了 $1 - o(1)$ 的概率质量。因此在 $\overline{\operatorname{GL}^3 \cdot X^{\otimes km}}$ 内将 $v^{\otimes m}$ 同时投影到三个模态的 $\delta$-典型特征子空间上，仅损失 $o(1)$ 的范数。重新归一化即得单位态 $w_m \in V(X^{\otimes km})$，其最大边缘特征值 $\lambda_1$ 被压低至该典型带的上沿，连最严苛的 $r_\infty = 1/\lambda_1$ 也一并抬升至 Shannon 速率：
+
+  $$
+  \begin{aligned}
+  \rho_j(v^{\otimes m}) &= \rho_j(v)^{\otimes m}, \qquad
+    \lambda \in \bigl[2^{-m(H_j + \delta)},\, 2^{-m(H_j - \delta)}\bigr], \\[6pt]
+  \lambda_1\bigl(\rho_j(w_m)\bigr) &\le (1 + o(1))\, 2^{-m(H_j - \delta)} \\
+    \implies r_q\bigl(\rho_j(w_m)\bigr) \ge r_\infty\bigl(\rho_j(w_m)\bigr) &\ge (1 - o(1))\, 2^{m(H_j - \delta)} \qquad (j \in \{1, 2, 3\}).
+  \end{aligned}
+  $$
+
+  结合 $q > 1$ 时普遍成立的上界 $r_q(\rho) \le r_1(\rho)$，令 $m \to \infty$、$\delta \to 0$ 与 $k \to \infty$，便迫使 $\widetilde{\Phi}_q(X)$ 对所有 $q > 1$ 恒坍缩回 $F^{(1/3,1/3,1/3)}(X)$。在 $S \oplus T$ 上，这一典型子空间摊平机制呈现出极为直观的形态：联合 $\operatorname{GL}^3$ 投影舍弃偏斜的尾部块，只保留一层平坦的典型分块。早在 $n = 2$ 时，仅保留两个交叉项 $(S \otimes T) \oplus (T \otimes S)$ 就已使三个边缘谱全部均匀，支集规模分别为 $8, 4, 4$。沿偶数 $n$ 取 $(S \oplus T)^{\otimes n}$ 中各含 $n/2$ 份 $S$ 与 $T$ 的均衡层，会留下 $M$ 份互不相交的 $S^{\otimes n/2} \otimes T^{\otimes n/2}$ 拷贝，每份的三模态 flattening rank 为 $(2^n, 2^{n/2}, 2^{n/2})$。在这 $M$ 个分块上赋等权后，三个边缘谱全部均匀（此时一切 $r_q$ 均等于支集大小，与 $q$ 无关），从而对所有 $q > 1$ 精确锁定 $\widetilde{\Phi}_q(S \oplus T) = 2^{5/3}$：
 
   $$
   \begin{gathered}
   M = \binom{n}{n/2} = 2^{n - o(n)}, \\
-  M \cdot 2^n = 2^{2n - o(n)} \approx 4^n, \qquad
-    M \cdot 2^{n/2} = 2^{\frac{3}{2}n - o(n)} \approx (2\sqrt{2})^n, \\[6pt]
-  \bigl(4^n \cdot (2\sqrt{2})^n \cdot (2\sqrt{2})^n\bigr)^{1/(3n)}
-    = \bigl(4 \cdot 2\sqrt{2} \cdot 2\sqrt{2}\bigr)^{1/3} = 2^{5/3}, \\[6pt]
-  \widetilde{\Phi}_q(S \oplus T) := \lim_{n \to \infty} \Phi_q\!\bigl((S \oplus T)^{\otimes n}\bigr)^{1/n}, \\
+  M \cdot 2^n = 2^{2n - o(n)}, \qquad
+    M \cdot 2^{n/2} = 2^{\frac{3}{2}n - o(n)}, \\[6pt]
+  \bigl(2^{2n - o(n)} \cdot 2^{\frac{3}{2}n - o(n)} \cdot 2^{\frac{3}{2}n - o(n)}\bigr)^{1/(3n)}
+    = 2^{5/3 - o(1)} \to 2^{5/3}, \\[6pt]
+  \widetilde{\Phi}_q(S \oplus T) = \lim_{n \to \infty} \Phi_q\!\bigl((S \oplus T)^{\otimes n}\bigr)^{1/n}, \\
   2^{5/3} \le \widetilde{\Phi}_q(S \oplus T)
     \le F^{(1/3,1/3,1/3)}(S \oplus T) = 2^{5/3}.
   \end{gathered}
@@ -673,9 +687,11 @@ $$
   \end{gathered}
   $$
 
+简言之，量子泛函 $F^\theta$ 在整个 $\mathcal{T}(\mathbb{C})$ 上构造出了显式而全域有效的谱点：它唯一地锚定于 Shannon 熵（$q = 1$）之上，且锋利到足以精确锁定 $\widetilde{\operatorname{Q}}(W) = 3 \cdot 2^{-2/3} \approx 1.8899$（即 $\log_2 \widetilde{\operatorname{Q}}(W) = h_2(1/3)$）。手握显式下界工具后，第 5 节将直奔第 1 节的旗舰难题——方阵乘法 $\langle n, n, n\rangle$——检验 $F^\theta$ 能否把 $\omega$ 严格推高至 $2$ 以上。
+
 ## 5. 方阵壁垒与通向几何谱空间的桥梁
 
-第 4 节在复数域 $\mathbb{C}$ 上化解了显式构造难题：量子泛函 $F^\theta$ 提供了显式而普适的谱点，甚至精确锁定了 $\widetilde{\operatorname{Q}}(W)$。接下来最自然的试金石，便是第 1 节的旗舰基准——方阵乘法 $\langle n,n,n\rangle$，用以检验 $F^\theta$ 能否为 $\omega$ 证出非平凡下界。然而我们将迎头撞上一道坚硬的**方阵壁垒**（$\omega \ge 2$），从而不得不跳出边缘熵框架，转向真正的**几何谱空间**。
+现在，我们直接将 $F^\theta$ 投入方阵乘法 $\langle n,n,n\rangle$ 的实战检验。然而它非但没能把 $\omega$ 推高至 $2$ 以上，反而迎头撞上一道坚硬的**方阵壁垒**（$\omega \ge 2$），迫使我们跳出边缘熵框架，转向真正的**几何谱空间**。
 
 回顾第 1 节的矩阵乘法张量 $\langle a,b,c\rangle$。由于每个模态的边缘熵 $H(\rho_m(v))$ 恒不超过对应矩阵 flattening rank 的对数 $\log_2 \operatorname{R}_m(T)$，所有量子泛函都受限于一条普适的 flattening 上界。而在 $\langle a,b,c\rangle$ 上，均匀态恰好精确触顶：它的 $abc$ 个非零点均匀投影到三个模态上，分别占据 $ab, bc, ca$ 个等概率索引：
 
@@ -697,7 +713,7 @@ $$
    F^\theta(\langle n,n,n\rangle) = (n^2)^{\theta_1 + \theta_2 + \theta_3} = n^2,
    $$
 
-   只能给出平凡 flattening 下界 $\omega \ge 2$（与 [Alman 等人（2025）](#ref-alman-2025)经同行评议确认的最佳上界 $\omega < 2.371339$ 之间仍有巨大鸿沟）。
+   只能给出平凡 flattening 下界 $\omega \ge 2$（与 [Alman 等人, 2025](#ref-alman-2025) 经同行评议确认的最佳上界 $\omega < 2.371339$ 之间仍有巨大鸿沟）。
 
 为何 $F^\theta$ 会止步于 $n^2$？从代数分解看，$\langle n,n,n\rangle$ 恰好拆成三条成对“导线”的张量积：
 

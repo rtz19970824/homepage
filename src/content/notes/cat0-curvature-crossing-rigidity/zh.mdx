@@ -12,14 +12,14 @@ import ShiftedCrossingFigure from '../../../components/notes/ShiftedCrossingFigu
 
 *本文与 Gemini Neon 协作撰写。*
 
-在[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，我们以宏观视角梳理了一条惊人的几何主线：每个完备测地谱空间都是 $\mathrm{CAT}(0)$ 空间（即测地三角形不比同边长欧氏比较三角形更宽）。这一结论迫使任何由导线距离实现的赋范平面都必须服从欧氏 $L_2$ 范数。即便底层的张量定义在二元域 $\mathbb{F}_2$ 上，这一点依然成立——尽管 $\mathbb{F}_2$ 上既没有实内积，也无从谈起欧氏长度。一个深层问题随即浮现：**纯多线性代数里究竟藏着什么机制，迫使每个抽象谱空间都服从以平方（指数 $2$）为特征的勾股定理与平行四边形律？**
+在[《谱空间、高斯平均宽度，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，我们以宏观视角梳理了一条惊人的几何刚性定理。给定一个完备测地度量空间 $(X, d)$，我们自然要追问：**$(X, d)$ 必须具备怎样的几何结构，才可能承载一个合法的谱空间 $(X, d, H)$**——即一个对数张量代价 $H$，使其在每个正直径有限子集上归一化后都构成合法的 Strassen 谱点（见下方快速回顾）？答案极为苛刻：**唯有非正曲率的 $\mathrm{CAT}(0)$ 空间才能承载它。** 在任何非 $\mathrm{CAT}(0)$ 几何上——例如球面，或非欧氏的 $\ell_1$、$\ell_\infty$ 与 $L_p$ 平面（$p \neq 2$）——都**不存在**任何合法的谱泛函 $H$。即便底层张量定义在二元域 $\mathbb{F}_2$ 上，这一结论依然成立，尽管 $\mathbb{F}_2$ 上既没有实内积，也无从谈起欧氏长度。纯多线性代数里究竟藏着什么机制，能一举排除所有非 $\mathrm{CAT}(0)$ 几何，并将范数指数锁定在 $2$？
 
-这篇证明详解将完整拆解 [OpenAI (2026a)](#ref-openai-2026a) 从纯代数恒等式到全局非正曲率的五步推理链：
+这篇证明详解将完整拆解 [OpenAI (2026a)](#ref-openai-2026a) 从单一整系数张量恒等式到全局非正曲率的五步推理链：
 
-- **第 1 节**：通过一个可手算验证的四角正方形反例，看清为何对不同 cut 的对数 cut-rank 取平均会破坏直和可加性，并推导出支配普通张量求和的 **Log-Sum-Exp 上界**。
+- **第 1 节**：通过四角正方形反例锁定 **$\oplus$-可加性**——它是谱空间公理中唯一的几何筛子——并从中提炼出支配普通张量求和的通用主力工具：**Log-Sum-Exp 上界**。
 - **第 2 节**：引入整系数 **Shifted Crossing 定理**，将两条交叉导线拆为普通张量和，使两项的 cut-rank 指数在任意域上都服从精确的平方和守恒。
 - **第 3 节**：在任意赋范平面内用对向中继网络路由两个分解项，借助一阶线性节省证明 **Norm Rigidity 引理**——唯有内积范数得以保留。
-- **第 4 节**：结合 Busemann 凸性、欧氏扇区构造与切锥超极限，将平面刚性提升为全局 **$\mathrm{CAT}(0)$ 曲率定理**与等距立方体填充。
+- **第 4 节**：结合 Busemann 凸性、欧氏扇区构造与切锥 pointed ultralimit，将平面刚性提升为全局 **$\mathrm{CAT}(0)$ 曲率定理**与等距立方体填充。
 - **第 5 节**：反向收束——利用欧氏谱平面本身，在任意域乃至 Zariski 闭包上精确锁定**公共交叉指数**的下界。
 
 <details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
@@ -29,14 +29,16 @@ import ShiftedCrossingFigure from '../../../components/notes/ShiftedCrossingFigu
 
 - **Placed tensor 与基本运算（$\le, \oplus, \otimes$）**：配置在有限 site 集合 $J$ 上的 **placed tensor** 为每个 $j \in J$ 分配一条 leg 及其局部向量空间。**局域线性限制** $T \le T'$ 在每个 site 上独立施加线性映射；$\oplus$ 表示块对角直和，$\otimes$ 表示逐 site 张量积。
 - **Strassen 谱点（$\Phi \in \Delta(k, J)$）**：作用于域 $k$ 上 $J$-张量的实值泛函，满足 $\le$-单调性、$\oplus$-可加性与 $\otimes$-可乘性，并在 $q$-标号共享对角张量 $\Delta_J(q)$（在 $J$ 全部 site 间共享 $\log_2 q$ 比特）上满足归一化条件 $\Phi(\Delta_J(q)) = q$。
-- **谱空间 $(X, d, H)$**：度量空间 $(X, d)$ 配上作用于 placed tensor 的 $\le$-单调、$\otimes$-可加对数代价 $H$，在 $q$ 维恒等导线 $E_{ab}(q)$（第 1 节给出显式定义）上满足刻度条件 $H(E_{ab}(q)) = d(a, b)\log_2 q$，且在每个正直径有限子集 $J \subset X$ 上经归一化后都给出一个 Strassen 谱点 $\Phi_J$。
+- **谱空间 $(X, d, H)$**：度量空间 $(X, d)$ 配上作用于 placed tensor 的 $\le$-单调、$\otimes$-可加对数代价 $H$，它在 $q$ 维恒等导线 $E_{ab}(q)$（第 1 节给出显式定义）上满足刻度条件 $H(E_{ab}(q)) = d(a, b)\log_2 q$。此外，将 $H$ 在任意正直径有限子集 $J \subset X$ 上归一化后，都必须构成合法的 Strassen 谱点 $\Phi_J$。
 - **$\mathrm{CAT}(0)$ 空间与四点不等式**：一类测地度量空间，其任意测地三角形不比同边长欧氏比较三角形更宽——等价地，每个四边形都服从四点不等式（两条对角线平方和不超过四条边平方和）。因此，任何等距嵌入 $\mathrm{CAT}(0)$ 空间的赋范平面都必为欧氏 $L_2$ 空间。
 
 </details>
 
 ## 1. 为什么 cut-rank 的几何平均行不通：四角反例与 Log-Sum-Exp 上界
 
-要想理解真正的谱空间为何必须服从由距离平方支配的平行四边形律与 $\mathrm{CAT}(0)$ 刚性，先看看最自然的朴素构造为何行不通。给定有限 site 集合 $J$ 的任意非空二分划 $J = P \sqcup Q$，我们将 $P$ 中所有指标合并为行、$Q$ 中所有指标合并为列，把张量 $T$ 展平为矩阵 $M_{P \mid Q}(T)$。这张矩阵的普通秩称为跨越 cut $P \mid Q$ 的 **flattening rank**（也称 **cut-rank**），记作 $\operatorname{rk}_{P \mid Q}(T)$。单个 cut 满足上述 Strassen 谱公理（见上方快速回顾），从而给出一个合法的 Strassen 谱点（[Strassen, 1988](#ref-strassen-1988)）。那么，能否直接把多个 cut 的对数 cut-rank 取平均，拼出一个新的谱空间？
+在证明任何合法的谱泛函 $H$ 都无法存在于非 $\mathrm{CAT}(0)$ 空间上之前，我们先追问：究竟是哪条公理在筛除几何？一个谱空间 $(X, d, H)$ 须满足四条公理（见上方快速回顾）：$\le$-单调性、$\otimes$-可加性、导线刻度 $H(E_{ab}(q)) = d(a, b)\log_2 q$，以及归一化后的 $\oplus$-可加性。出人意料的是，**前三条公理极为宽松**。给定有限 site 集合 $J$ 的任意非空二分划 $J = P \sqcup Q$，我们将 $P$ 中指标合并为行、$Q$ 中指标合并为列，即可把张量 $T$ 展平为普通矩阵 $M_{P \mid Q}(T)$。这张矩阵的秩称为跨越 cut $P \mid Q$ 的 **flattening rank**（也称 **cut-rank**），记作 $\operatorname{rk}_{P \mid Q}(T)$；单个 cut 就给出一个合法的 Strassen 谱点（[Strassen, 1988](#ref-strassen-1988)）。因此，对一组分离各点的 cut 取 $\log_2 \operatorname{rk}_{P \mid Q}(T)$ 的任意正权平均，都会自动满足前三条公理，并诱导出一个 $\ell_1$ cut 度量。
+
+这样一来，**$\oplus$-可加性就是唯一的几何筛子**——也是我们用 cut 平均法检验的那条公理。对多个 cut 的对数 cut-rank 取正权平均，还能守住 $\oplus$-可加性吗？
 
 答案是否定的。将四个 site $A, B, C, D$ 顺次排在正方形顶点，考察竖直中线 cut $C_V := \{A, D\} \mid \{B, C\}$ 与水平中线 cut $C_H := \{A, B\} \mid \{C, D\}$。用指示函数 $C_V(x), C_H(x) \in \{0, 1\}$ 记录 site $x$ 位于各自 cut 的哪一侧。为把反例写清楚，任取包含两个不同 site $a, b$ 的有限集合 $J$ 与整数 $q \ge 1$。我们在 $a, b$ 两处配置标准基空间 $V_a = V_b = k^q$，并在其余每个 $s \in J \setminus \{a, b\}$ 处配置 $1$ 维平凡空间 $V_s = k$（单位元记作 $1^{(s)}$，以上标标记 site）。连接 $a, b$ 的 **$q$ 维恒等导线**便定义为如下 placed tensor：
 
@@ -52,7 +54,7 @@ $$
 - 对称地，导线 $U_2$ 跨越 $C_H$ 但不跨越 $C_V$，因此 $(\operatorname{rk}_{C_V}(U_2),\, \operatorname{rk}_{C_H}(U_2)) = (1, 2)$；
 - 在块对角直和 $U_1 \oplus U_2$ 下，每个 cut 的矩阵秩各自相加，故 $(\operatorname{rk}_{C_V}(U_1 \oplus U_2),\, \operatorname{rk}_{C_H}(U_1 \oplus U_2)) = (3, 3)$。
 
-对两个 cut 的对数 cut-rank 取算术平均，等价于考察乘性几何平均 $G(T) := \sqrt{\operatorname{rk}_{C_V}(T)\operatorname{rk}_{C_H}(T)}$。然而，$G$ 立刻违背直和可加性（$\oplus$）：
+对两个 cut 的对数 cut-rank 取算术平均，等价于考察乘性几何平均 $G(T) := \sqrt{\operatorname{rk}_{C_V}(T)\operatorname{rk}_{C_H}(T)}$（由于 $G(\Delta_J(2)) = 2$，它已完成归一化）。然而，$G$ 立刻违背直和可加性（$\oplus$）：
 
 $$
 \begin{aligned}
@@ -73,7 +75,9 @@ $$
 d_{\mathrm{avg}}(A, C)^2 + d_{\mathrm{avg}}(B, D)^2 = 1^2 + 1^2 = 2 \;>\; 4 \cdot \left(\frac{1}{2}\right)^2 = 1.
 $$
 
-直和可加性的破坏，与非欧氏 $\ell_1$ 四边形违背四点不等式并非巧合。回到谱空间 $(X, d, H)$（遵循上方回顾的谱空间公理），在正直径有限子集 $J \subset X$ 上，$2$-标号共享对角张量显式写作
+我们有必要明确这个四角计算的结论边界。它尚未排除 $\ell_1$ 空间上一切可能构造出的泛函；它揭示的是，最自然的 cut 平均构造恰恰折戟于 $\oplus$-可加性，而 $\oplus$-可加性正是我们需要的代数武器。接下来，我们提炼出它最通用的主力推论——支配普通张量求和的 **Log-Sum-Exp 上界**。第 2 至第 4 节将把这条上界与 Shifted Crossing 以及双中继路由结合起来，最终证明：在任何非 $\mathrm{CAT}(0)$ 测地空间上，**任何**合法的谱泛函 $H$ 都无法成立。
+
+现在回到一般的谱空间 $(X, d, H)$。在任意正直径有限子集 $J \subset X$ 上，$2$-标号共享对角张量显式写作
 
 $$
 \Delta_J(2) := e_0^{\otimes J} + e_1^{\otimes J},
@@ -513,7 +517,7 @@ H(T) &\le B + \frac{\kappa(\{\pm e_1, \pm e_2\})}{m}\log_2 r \\[6pt]
 \end{aligned}
 $$
 
-因为当 $D$ 固定时 $M_m$ 仅随 $m$ 多项式增长。因此对每个固定的 $n$，$H(T) \le B$ 对每个非零 $T \in \overline{\mathcal{A}}$ 均成立——特别是对目标双导线张量积 $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$ 成立。先取 $m \to \infty$，再令 $n \to \infty$ 并令 $\rho \uparrow a$，矛盾闭合，两条下界同时证毕。
+因为当 $D$ 固定时 $M_m$ 仅随 $m$ 多项式增长。因此对每个固定的 $n$，$H(T) \le B$ 对每个非零 $T \in \overline{\mathcal{A}}$ 均成立——特别是对目标双导线张量积 $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$ 成立。先取 $m \to \infty$，接着令 $n \to \infty$ 对任意固定的 $\rho < a$ 导出矛盾，再令 $\rho \uparrow a$ 即同时完成两条下界证明。
 
 <div class="sidenote">
 <strong>学术边界与延伸阅读。</strong>

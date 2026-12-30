@@ -12,11 +12,11 @@ import ShiftedCrossingFigure from '../../../components/notes/ShiftedCrossingFigu
 
 *Written in collaboration with Gemini Neon.*
 
-In [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0), we surveyed a remarkable geometric conclusion: every complete geodesic spectral space is $\mathrm{CAT}(0)$, meaning its geodesic triangles are no wider than Euclidean comparison triangles of the same side lengths. As a result, any normed plane realized by spectral wire distances must be Euclidean $L_2$. That holds even when the underlying tensors live over the two-element field $\mathbb{F}_2$, where neither real inner products nor Euclidean lengths exist. A sharp proof question immediately arises: **what mechanism inside pure multilinear algebra forces every spectral space to obey the Pythagorean and parallelogram laws governed by exponent $2$?**
+In [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0), we surveyed a striking geometric rigidity theorem. Start with a complete geodesic metric space $(X, d)$ and ask a foundational question: **what geometric structure must $(X, d)$ satisfy in order to support a valid spectral space $(X, d, H)$**—a logarithmic tensor cost $H$ whose normalization on every positive-diameter finite subset forms a valid Strassen spectral point (recapped below)? The answer is remarkably rigid: **only non-positively curved $\mathrm{CAT}(0)$ spaces can support one.** On any non-$\mathrm{CAT}(0)$ geometry—such as a sphere or a non-Euclidean $\ell_1$, $\ell_\infty$, or $L_p$ plane ($p \neq 2$)—*no* valid spectral functional $H$ can exist at all. This holds even when the underlying tensors live over the two-element field $\mathbb{F}_2$, where neither real inner products nor Euclidean lengths exist. What mechanism inside pure multilinear algebra rules out every non-$\mathrm{CAT}(0)$ geometry and locks the norm exponent to $2$?
 
 This proof deep-dive unpacks the complete five-stage chain of [OpenAI (2026a)](#ref-openai-2026a) from a single integral tensor identity to global nonpositive curvature:
 
-- **Section 1**: A four-corner square counterexample shows why averaging log cut-ranks breaks direct-sum additivity, and yields the **Log-Sum-Exp upper bound** governing ordinary tensor sums.
+- **Section 1**: A four-corner square counterexample isolates **$\oplus$-additivity** as the sole geometric filter among the spectral-space axioms, and extracts its universal workhorse: the **Log-Sum-Exp upper bound** on ordinary tensor sums.
 - **Section 2**: The integral **Shifted Crossing Theorem** splits a two-wire crossing product into an ordinary sum whose two cut-rank exponents obey exact sum-of-squares conservation over every field.
 - **Section 3**: Routing the two summands through opposite relay centers inside an arbitrary normed plane extracts a first-order saving that proves the **Norm Rigidity Lemma**—only inner-product norms survive.
 - **Section 4**: Combining Busemann convexity with Euclidean sectors and a tangent-cone ultralimit lifts planar rigidity to the global **$\mathrm{CAT}(0)$ Curvature Theorem** and isometric cube filling.
@@ -29,14 +29,16 @@ Here are the four primitives developed in [Why 3-Tensors Break Linear Algebra](/
 
 - **Placed tensors and operations ($\le, \oplus, \otimes$)**: A **placed tensor** on a finite site set $J$ assigns one tensor leg (and local vector space) to each $j \in J$. **Local linear restriction** $T \le T'$ applies an independent linear map at each site; $\oplus$ is the block-diagonal direct sum, and $\otimes$ is the site-wise tensor product.
 - **Strassen spectral points ($\Phi \in \Delta(k, J)$)**: A real-valued functional on $J$-tensors over a field $k$ that is $\le$-monotone, $\oplus$-additive, and $\otimes$-multiplicative, normalized by $\Phi(\Delta_J(q)) = q$ on the $q$-label shared diagonal tensor $\Delta_J(q)$ (carrying $\log_2 q$ shared bits across $J$).
-- **Spectral spaces $(X, d, H)$**: A metric space $(X, d)$ paired with a $\le$-monotone, $\otimes$-additive logarithmic cost $H$ on placed tensors, calibrated on $q$-dimensional identity wires $E_{ab}(q)$ (defined formally in Section 1) by $H(E_{ab}(q)) = d(a, b)\log_2 q$, so that normalizing $H$ on any positive-diameter finite subset $J \subset X$ yields a Strassen spectral point $\Phi_J$.
+- **Spectral space $(X, d, H)$**: A metric space $(X, d)$ paired with a $\le$-monotone, $\otimes$-additive logarithmic cost $H$ on placed tensors calibrated on $q$-dimensional identity wires $E_{ab}(q)$ (explicitly defined in Section 1) by $H(E_{ab}(q)) = d(a, b)\log_2 q$. Normalizing $H$ on any positive-diameter finite subset $J \subset X$ must yield a valid Strassen spectral point $\Phi_J$.
 - **$\mathrm{CAT}(0)$ spaces and the four-point inequality**: A geodesic metric space whose triangles are no wider than Euclidean comparison triangles of the same side lengths—equivalently, every quadrilateral obeys the four-point inequality (the sum of squared diagonals never exceeds the sum of the four squared sides). Any normed plane embedded isometrically into a $\mathrm{CAT}(0)$ space must therefore be Euclidean $L_2$.
 
 </details>
 
 ## 1. Why the Geometric Mean of Cut-Ranks Fails: The Four-Corner Counterexample and Log-Sum-Exp Bound
 
-To see why genuine spectral spaces must obey the squared-distance parallelogram law and $\mathrm{CAT}(0)$ rigidity, start by watching the most natural naive candidate collapse. Given any nonempty bipartition $J = P \sqcup Q$ of a finite site set $J$, grouping the tensor indices in $P$ into rows and the indices in $Q$ into columns flattens a tensor $T$ into an ordinary matrix $M_{P \mid Q}(T)$. Its ordinary matrix rank is the **flattening rank** (or **cut-rank**) across $P \mid Q$, written $\operatorname{rk}_{P \mid Q}(T)$. Any single cut satisfies all the Strassen spectral axioms (recapped above) and defines a valid Strassen spectral point ([Strassen, 1988](#ref-strassen-1988)). Can we build a new spectral space simply by averaging logarithmic cut-ranks across multiple cuts?
+Before proving that no valid spectral functional $H$ can survive on a non-$\mathrm{CAT}(0)$ space, we should ask which axiom actually filters the geometry. A spectral space $(X, d, H)$ must obey four axioms (recapped above): $\le$-monotonicity, $\otimes$-additivity, wire calibration $H(E_{ab}(q)) = d(a, b)\log_2 q$, and $\oplus$-additivity after normalization. Surprisingly, the **first three are completely permissive**. For any nonempty bipartition $J = P \sqcup Q$ of a finite site set $J$, grouping the indices in $P$ into rows and those in $Q$ into columns flattens a tensor $T$ into an ordinary matrix $M_{P \mid Q}(T)$. Its matrix rank is the **flattening rank** (or **cut-rank**) $\operatorname{rk}_{P \mid Q}(T)$, and any single cut defines a valid Strassen spectral point ([Strassen, 1988](#ref-strassen-1988)). Consequently, any positive weighted average of $\log_2 \operatorname{rk}_{P \mid Q}(T)$ across a separating family of cuts automatically satisfies the first three axioms—and induces an $\ell_1$ cut-metric.
+
+That leaves **$\oplus$-additivity as the sole geometric filter**—the exact axiom on trial when we average across cuts. Can a positive average of log cut-ranks still preserve $\oplus$-additivity?
 
 No. Place four sites $A, B, C, D$ in cyclic order at the corners of a square, and take the vertical midline cut $C_V := \{A, D\} \mid \{B, C\}$ and the horizontal midline cut $C_H := \{A, B\} \mid \{C, D\}$. Let side indicators $C_V(x), C_H(x) \in \{0, 1\}$ record which side of each cut contains site $x$. To write the counterexample explicitly, fix any finite site set $J$ containing distinct sites $a, b$ and any integer $q \ge 1$. Assign standard-basis spaces $V_a = V_b = k^q$, and assign trivial $1$-dimensional spaces $V_s = k$ (with unit scalar $1^{(s)}$ for $s \in J \setminus \{a, b\}$, superscripts marking sites). The **$q$-dimensional identity wire** between $a$ and $b$ is then the placed tensor
 
@@ -52,7 +54,7 @@ Take a horizontal binary wire $U_1 := E_{AB}(2)$ (carrying $1$ bit between $A$ a
 - Symmetrically, wire $U_2$ crosses $C_H$ but stays inside one side of $C_V$, so $(\operatorname{rk}_{C_V}(U_2),\, \operatorname{rk}_{C_H}(U_2)) = (1, 2)$.
 - Under the block-diagonal direct sum $U_1 \oplus U_2$, flattening ranks add across every cut, giving $(\operatorname{rk}_{C_V}(U_1 \oplus U_2),\, \operatorname{rk}_{C_H}(U_1 \oplus U_2)) = (3, 3)$.
 
-Averaging the two log cut-ranks corresponds to the multiplicative geometric mean $G(T) := \sqrt{\operatorname{rk}_{C_V}(T)\operatorname{rk}_{C_H}(T)}$, which immediately violates direct-sum additivity ($\oplus$):
+Averaging the two log cut-ranks corresponds to the multiplicative geometric mean $G(T) := \sqrt{\operatorname{rk}_{C_V}(T)\operatorname{rk}_{C_H}(T)}$ (already normalized since $G(\Delta_J(2)) = 2$), which immediately violates direct-sum additivity ($\oplus$):
 
 $$
 \begin{aligned}
@@ -73,7 +75,9 @@ $$
 d_{\mathrm{avg}}(A, C)^2 + d_{\mathrm{avg}}(B, D)^2 = 1^2 + 1^2 = 2 \;>\; 4 \cdot \left(\frac{1}{2}\right)^2 = 1.
 $$
 
-The failure of $\oplus$-additivity and the appearance of a fat $\ell_1$ quadrilateral are two sides of the same coin. Returning to a spectral space $(X, d, H)$ (governed by the spectral-space axioms recapped above), on any positive-diameter finite subset $J \subset X$ the $2$-label shared diagonal tensor takes the explicit form
+Let us keep the scope of this four-corner calculation clear. It does not yet rule out *every* conceivable functional on an $\ell_1$ space; rather, it shows why the natural cut-averaging construction crashes specifically on $\oplus$-additivity, and confirms that $\oplus$-additivity is the exact algebraic weapon we need. Next, we extract its universal workhorse consequence—the **Log-Sum-Exp bound** on ordinary tensor sums—which Sections 2–4 will pair with Shifted Crossing and dual-relay routing to prove that *no* valid spectral functional $H$ of any kind can survive on a non-$\mathrm{CAT}(0)$ geodesic space.
+
+Return now to an arbitrary spectral space $(X, d, H)$. On any positive-diameter finite subset $J \subset X$, the $2$-label shared diagonal tensor takes the explicit form
 
 $$
 \Delta_J(2) := e_0^{\otimes J} + e_1^{\otimes J},
@@ -513,7 +517,7 @@ H(T) &\le B + \frac{\kappa(\{\pm e_1, \pm e_2\})}{m}\log_2 r \\[6pt]
 \end{aligned}
 $$
 
-since $M_m$ grows polynomially in $m$ while $D$ is fixed. Thus $H(T) \le B$ holds for every nonzero $T \in \overline{\mathcal{A}}$—in particular, for the target two-wire product $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$—at each fixed $n$. Only after sending $m \to \infty$ do we let $n \to \infty$ and then $\rho \uparrow a$, closing the contradiction and finishing both lower bounds.
+since $M_m$ grows polynomially in $m$ while $D$ is fixed. Thus $H(T) \le B$ holds for every nonzero $T \in \overline{\mathcal{A}}$—in particular, for the target two-wire product $E_{X_+X_-}(d_X) \otimes E_{Y_+Y_-}(d_Y)$—at each fixed $n$. Only after sending $m \to \infty$ do we let $n \to \infty$ to close the contradiction for any fixed $\rho < a$, and then send $\rho \uparrow a$ to finish both lower bounds.
 
 <div class="sidenote">
 <strong>Epistemic Boundary and Further Reading.</strong>

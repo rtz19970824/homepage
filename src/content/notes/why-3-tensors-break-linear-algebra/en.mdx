@@ -267,14 +267,14 @@ At first glance, border rank looks like a numerical-analysis curiosity: taking $
   \end{gathered}
   $$
 
-  Over tiny finite fields such as $\mathbb{F}_2$, write $P(\varepsilon)$ as the sum of $r^N$ polynomial rank-$1$ terms $U_\ell(\varepsilon) \otimes V_\ell(\varepsilon) \otimes W_\ell(\varepsilon)$ (each factor of degree at most $Nh$) and split every factor by degree. Collecting the $\varepsilon^{Nh}$ coefficient extracts $T^{\otimes N}$ directly as a sum of constant rank-$1$ tensors, with each summand contributing $(Nh+2)(Nh+1)/2$ nonnegative triples $d_1 + d_2 + d_3 = Nh$:
+  Over tiny finite fields such as $\mathbb{F}_2$, write $P(\varepsilon)$ as the sum of $r^N$ polynomial rank-$1$ terms $\tilde{u}_\ell(\varepsilon) \otimes \tilde{v}_\ell(\varepsilon) \otimes \tilde{w}_\ell(\varepsilon)$ (each factor of degree at most $Nh$) and split every factor by degree. Collecting the $\varepsilon^{Nh}$ coefficient extracts $T^{\otimes N}$ directly as a sum of constant rank-$1$ tensors, with each summand contributing $(Nh+2)(Nh+1)/2$ nonnegative triples $d_1 + d_2 + d_3 = Nh$:
 
   $$
   \begin{aligned}
-  U_\ell(\varepsilon) &= \sum_{d_1=0}^{Nh} U_{\ell,d_1}\varepsilon^{d_1}, \qquad
-    V_\ell(\varepsilon) = \sum_{d_2=0}^{Nh} V_{\ell,d_2}\varepsilon^{d_2}, \\
-  W_\ell(\varepsilon) &= \sum_{d_3=0}^{Nh} W_{\ell,d_3}\varepsilon^{d_3}, \\[6pt]
-  T^{\otimes N} &= \sum_{\ell=1}^{r^N} \sum_{d_1+d_2+d_3=Nh} U_{\ell,d_1} \otimes V_{\ell,d_2} \otimes W_{\ell,d_3} \\[6pt]
+  \tilde{u}_\ell(\varepsilon) &= \sum_{d_1=0}^{Nh} \tilde{u}_{\ell,d_1}\varepsilon^{d_1}, \qquad
+    \tilde{v}_\ell(\varepsilon) = \sum_{d_2=0}^{Nh} \tilde{v}_{\ell,d_2}\varepsilon^{d_2}, \\
+  \tilde{w}_\ell(\varepsilon) &= \sum_{d_3=0}^{Nh} \tilde{w}_{\ell,d_3}\varepsilon^{d_3}, \\[6pt]
+  T^{\otimes N} &= \sum_{\ell=1}^{r^N} \sum_{d_1+d_2+d_3=Nh} \tilde{u}_{\ell,d_1} \otimes \tilde{v}_{\ell,d_2} \otimes \tilde{w}_{\ell,d_3} \\[6pt]
     &\implies \operatorname{R}(T^{\otimes N}) \le \binom{Nh+2}{2}\, r^N = O(N^2)\, r^N.
   \end{aligned}
   $$
@@ -373,6 +373,8 @@ $$
 
 far sharper than [Strassen's (1969)](#ref-strassen-1969) famous $7$-product bound $\log_2 7 \approx 2.8074$.
 
+Together, Bini's border-rank degeneration and Schönhage's asymptotic packing establish the *upper-bound* side of the theory, pinning down $\widetilde{\operatorname{R}}(W) = 2$ and pushing $\omega$ below $2.5480$. The dual questions—proving **lower bounds** on $\omega$ (or **upper bounds** on $\widetilde{\operatorname{Q}}(W)$ ruling out $\langle 2 \rangle \lesssim W$) and giving a general criterion for asymptotic convertibility $S \lesssim T$—remain entirely untouched, setting up Strassen's asymptotic spectrum in Section 3.
+
 ## 3. Strassen's Asymptotic Spectrum: Minimax Duality and Spectral Valuations
 
 Border rank and direct-sum packing deliver surprising *upper bounds* on asymptotic complexity, leaving the flip side wide open: what certifies *lower bounds*, and when can many copies of $T$ simulate many copies of $S$? Strassen's answer replaces single-copy rank with an entire **asymptotic spectrum** of positive **spectral valuations** on tensor resources (analogous to shadow prices in linear-programming duality), measuring how much resource value every tensor carries under direct sums and tensor powers. Just as linear-programming duality pairs primal costs with dual prices, maximizing and minimizing these spectral valuations yields an exact **minimax duality** pinning down both $\widetilde{\operatorname{Q}}(T)$ and $\widetilde{\operatorname{R}}(T)$.
@@ -392,15 +394,15 @@ Since single-copy rank loses additivity and multiplicativity, [Strassen (1988)](
 3. **Kronecker multiplicativity**: $\phi(S \otimes T) = \phi(S)\,\phi(T)$.
 4. **Normalization**: $\phi(\langle r\rangle) = r$ for every $r \in \mathbb{N}$.
 
-This collection is **Strassen's asymptotic spectrum** $\Delta(\mathcal{T}(\mathbb{F}))$ (not to be confused with the probability simplex $\Delta_{s-1}$ above). For matrices (writing $\mathcal{T}_2(\mathbb{F})$ for the order-$2$ counterpart), the spectrum collapses to a single point $\Delta(\mathcal{T}_2(\mathbb{F})) = \{\operatorname{rank}\}$. For $3$-tensors, $\Delta(\mathcal{T}(\mathbb{F}))$ is a rich compact Hausdorff space containing the three flattening ranks $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3$ as canonical points. Yet all three evaluate to $2$ on both $\langle 2\rangle$ and $W$, showing why finer spectral points are needed.
+This collection is **Strassen's asymptotic spectrum** $\Delta(\mathcal{T}(\mathbb{F}))$ (not to be confused with the probability simplex $\Delta_{s-1}$ above). For matrices (writing $\mathcal{T}_2(\mathbb{F})$ for the order-$2$ counterpart), the spectrum collapses to a single point $\Delta(\mathcal{T}_2(\mathbb{F})) = \{\operatorname{rank}\}$. For $3$-tensors, $\Delta(\mathcal{T}(\mathbb{F}))$ is a rich compact Hausdorff space containing the three flattening ranks $\operatorname{R}_1, \operatorname{R}_2, \operatorname{R}_3$ as canonical points. Each flattening maps $\oplus$, $\otimes$, $\le$, and $\langle r\rangle$ to matrix block sums, Kronecker products, two-sided maps, and $I_r$, so all four axioms follow directly from matrix rank. Yet all three evaluate to $2$ on both $\langle 2\rangle$ and $W$, showing why finer spectral points are needed.
 
-Why is $\Delta(\mathcal{T}(\mathbb{F}))$ automatically compact and Hausdorff? Because $T \le \langle \operatorname{R}(T)\rangle$ traps every spectral value in $[0, \operatorname{R}(T)]$, the spectrum embeds as a closed subset of the product box below under the topology of pointwise convergence:
+Why is $\Delta(\mathcal{T}(\mathbb{F}))$ automatically compact and Hausdorff? Because $T \le \langle \operatorname{R}(T)\rangle$ traps every spectral value in $[0, \operatorname{R}(T)]$ and all four axioms are equalities or non-strict inequalities preserved under pointwise limits, the spectrum embeds as a closed subset of the product box below under the topology of pointwise convergence:
 
 $$
 \Delta\bigl(\mathcal{T}(\mathbb{F})\bigr) \hookrightarrow \prod_{T \in \mathcal{T}(\mathbb{F})} \bigl[0, \operatorname{R}(T)\bigr].
 $$
 
-Every coordinate evaluation $\phi \mapsto \phi(T)$ is therefore continuous by definition. Compactness follows immediately from Tychonoff's theorem (guaranteeing that every $\phi \mapsto \phi(T)$ attains its minimum and maximum), and Hausdorffness follows because distinct functions differ on some tensor. Each flattening maps $\oplus$, $\otimes$, $\le$, and $\langle r\rangle$ to matrix block sums, Kronecker products, two-sided maps, and $I_r$, so all four axioms follow directly from matrix rank. Strassen's duality theorem proves that this space completely characterizes asymptotic convertibility:
+Every coordinate evaluation $\phi \mapsto \phi(T)$ is therefore continuous by definition. Compactness follows immediately from Tychonoff's theorem (any product of compact spaces is compact), guaranteeing that every $\phi \mapsto \phi(T)$ attains its minimum and maximum; Hausdorffness follows because distinct functions differ on some tensor. Strassen's duality theorem proves that this space completely characterizes asymptotic convertibility:
 
 $$
 S \lesssim T \iff \forall \phi \in \Delta(\mathcal{T}(\mathbb{F})),\quad \phi(S) \le \phi(T).
@@ -506,7 +508,7 @@ Carrying out these two instantiations produces two complementary families:
   \end{aligned}
   $$
 
-  On $\langle 2\rangle = e_{000} + e_{111}$, already at $n = 1$ the unit state $(e_{000} + e_{111})/\sqrt{2}$ yields $\rho_m = \operatorname{diag}(1/2, 1/2)$ on every mode, giving $F^\theta(\langle 2\rangle) = 2$. Product states $v_1 \otimes v_2$ give trivial supermultiplicativity (ensuring the Fekete limit exists). Deeply, [Christandl, Vrana, and Zuiddam (2023)](#ref-cvz-2023) proved submultiplicativity and $\oplus$-additivity without any tightness restriction: every $F^\theta$ is a genuine universal point in $\Delta(\mathcal{T}(\mathbb{C}))$, coinciding with $\zeta^\theta$ on tight tensors like $W$ and $\langle a,b,c\rangle$.
+  On $\langle 2\rangle = e_{000} + e_{111}$, already at $n = 1$ the unit state $(e_{000} + e_{111})/\sqrt{2}$ yields $\rho_m = \operatorname{diag}(1/2, 1/2)$ on every mode, giving $F^\theta(\langle 2\rangle) = 2$. Product states $v_1 \otimes v_2$ give trivial supermultiplicativity (ensuring the Fekete limit exists). Deeply, [Christandl, Vrana, and Zuiddam (2023)](#ref-cvz-2023) proved submultiplicativity and $\oplus$-additivity without any obliqueness restriction: every $F^\theta$ is a genuine universal point in $\Delta(\mathcal{T}(\mathbb{C}))$, coinciding with $\zeta^\theta$ on tight tensors like $W$ and $\langle a,b,c\rangle$.
 
 <div class="sidenote">
 
@@ -566,12 +568,13 @@ $$
 
 Why does Strassen's spectrum force us to pick $q \to 1$ (Shannon / von Neumann entropy)?
 
-Because **$\oplus$-additivity eliminates every other choice in two stages**. On a single copy, the symmetric candidate $\Phi_q$ below breaks $\oplus$-additivity for *every* $q \neq 1$. Under $n \to \infty$ regularization, every $q < 1$ remains strictly superadditive while every $q > 1$ collapses right back onto the Shannon functional $q = 1$:
+Because **$\oplus$-additivity eliminates every other choice in two stages**. On a single copy, the symmetric candidate $\Phi_q$ below breaks $\oplus$-additivity for *every* $q \neq 1$. Under $n \to \infty$ regularization into $\widetilde{\Phi}_q$ (whose limit exists for every tensor $X$ by Fekete's lemma on product states $v \otimes v'$), every $q < 1$ remains strictly superadditive while every $q > 1$ collapses right back onto the Shannon functional $q = 1$:
 
 $$
 \begin{aligned}
 V(X) &:= \bigl\{v \in \overline{\operatorname{GL}^3 \cdot X} : \|v\|_F = 1\bigr\}, \\[6pt]
-\Phi_q(X) &:= \sup_{v \in V(X)} \prod_{m=1}^3 r_q\bigl(\rho_m(v)\bigr)^{1/3}.
+\Phi_q(X) &:= \sup_{v \in V(X)} \prod_{m=1}^3 r_q\bigl(\rho_m(v)\bigr)^{1/3}, \\[6pt]
+\widetilde{\Phi}_q(X) &:= \lim_{n \to \infty} \Phi_q\bigl(X^{\otimes n}\bigr)^{1/n}.
 \end{aligned}
 $$
 
@@ -595,7 +598,7 @@ $$
 
 Indeed, every unit tensor $v$ in the dense orbit $\operatorname{GL}^3 \cdot (S \oplus T)$ decomposes as $v = v_S + v_T$ (the $\operatorname{GL}^3$-images of the $S$- and $T$-blocks, no longer orthogonal in general). Here $v_S$ has mode-$2$ rank $1$ and mode-$1$ rank $2$, while $v_T$ has mode-$3$ rank $1$ and mode-$1$ rank $2$. Let $P_2 = u_2 u_2^\dagger$ and $P_3 = u_3 u_3^\dagger$ be the rank-$1$ orthogonal projections onto the $1$-dimensional mode-$2$ support of $v_S$ and mode-$3$ support of $v_T$, respectively (below we write $P_2, P_3$ for their lifted actions on the full tensor space).
 
-Because $P_2$ and $P_3$ act on distinct modes, they commute ($P_2 P_3 = P_3 P_2$). Moreover, $(I - P_2)v_S = 0$ and $(I - P_3)v_T = 0$ immediately force $(I - P_2)(I - P_3)v = 0$, which rearranges to $v = (P_2 + P_3 - P_2 P_3)v$. Taking the inner product with $v$ yields the norm identity below. Next, for $m \in \{2, 3\}$, the Rayleigh quotient of $P_m = u_m u_m^\dagger$ on the mode-$m$ unfolding gives $\|P_m v\|_F^2 = u_m^\dagger \rho_m(v)\, u_m \le \lambda_1(\rho_m)$. Finally, $(I - P_2)v = (I - P_2)v_T$ and $(I - P_3)v = (I - P_3)v_S$ each have mode-$1$ rank at most $2$. Writing the approximation residual as $v - (I - P_m)v = P_m v$ and applying the **Eckart–Young theorem** (the squared Frobenius distance from a matrix to any rank-$\le 2$ approximation is at least the tail sum of its remaining squared singular values) with sorted eigenvalues $\lambda_1(\rho_m) \ge \dots \ge \lambda_d(\rho_m)$ gives
+Because $P_2$ and $P_3$ act on distinct modes, they commute ($P_2 P_3 = P_3 P_2$). Moreover, $(I - P_2)v_S = 0$ and $(I - P_3)v_T = 0$ immediately force $(I - P_2)(I - P_3)v = 0$, which rearranges to $v = (P_2 + P_3 - P_2 P_3)v$. Taking the inner product with $v$ yields the norm identity below. Next, for $m \in \{2, 3\}$, the Rayleigh quotient of $P_m = u_m u_m^\dagger$ on the mode-$m$ unfolding gives $\|P_m v\|_F^2 = u_m^\dagger \rho_m(v)\, u_m \le \lambda_1(\rho_m)$. Finally, $(I - P_2)v = (I - P_2)v_T$ and $(I - P_3)v = (I - P_3)v_S$ each have mode-$1$ rank at most $2$. Writing the approximation residual as $v - (I - P_m)v = P_m v$ and applying the **Eckart–Young theorem** (the squared Frobenius distance from a matrix to any rank-$\le 2$ approximation is at least the tail sum of its remaining squared singular values) with sorted eigenvalues $\lambda_1(\rho_m) \ge \dots \ge \lambda_{d_m}(\rho_m)$ gives
 
 $$
 \begin{aligned}
@@ -641,23 +644,34 @@ $$
 
 Dragging $q$ across the slider exposes the sharp phase transition at $q = 1$:
 
-- **For $q < 1$**: $r_q(1/2, 1/4, 1/4) > 2\sqrt{2}$, so $\Phi_q(S \oplus T) > \Phi_q(S) + \Phi_q(T)$ is strictly **superadditive**. This superadditivity persists in the $n \to \infty$ tensor-power limit, because the product state $v^{\otimes n}$ already achieves $\Phi_q(S \oplus T)$ per copy inside the supremum. Every $q < 1$ is therefore disqualified from $\Delta(\mathcal{T})$.
+- **For $q < 1$**: $r_q(1/2, 1/4, 1/4) > 2\sqrt{2}$, so $\Phi_q(S \oplus T) > \Phi_q(S) + \Phi_q(T) = 2^{5/3}$ is strictly **superadditive**, and regularization never heals this gap. Because flattening ranks cap both $S$ and $T$ at $(2, 2, 1)$ (up to mode order) and each tensor achieves its cap, $\widetilde{\Phi}_q(S) = \widetilde{\Phi}_q(T) = 2^{2/3}$. Meanwhile, product states $v^{\otimes n}$ give $\widetilde{\Phi}_q(S \oplus T) \ge \Phi_q(S \oplus T) > 2^{5/3} = \widetilde{\Phi}_q(S) + \widetilde{\Phi}_q(T)$, permanently disqualifying every $q < 1$ from Strassen's spectrum $\Delta(\mathcal{T})$.
 - **For $q > 1$**: $r_q(1/2, 1/4, 1/4) < 2\sqrt{2}$, so $\Phi_q$ is strictly **subadditive** on a single copy (stable rank $q \to \infty$ drops all the way to $2^{4/3} \approx 2.5198$). Taking tensor powers alone does not fix this, since single-state Rényi rank is scale-invariant under tensor powers:
 
   $$
   r_q(\rho^{\otimes n})^{1/n} = r_q(\rho).
   $$
 
-  Rather, optimizing over the $\operatorname{GL}^3$-orbit closure of $X^{\otimes n}$ changes the game. Operationally, regularizing $\widetilde{\Phi}_q(X)$ (the $n \to \infty$ per-copy limit below) lets joint $\operatorname{GL}^3$ projections across $n$ copies discard unbalanced tail blocks and keep a single flat typical layer. Already at $n = 2$, keeping only the two cross-terms $(S \otimes T) \oplus (T \otimes S)$ makes all three marginals completely uniform, with support sizes $8, 4, 4$. Because product states make $\Phi_q$ supermultiplicative, Fekete's lemma guarantees that the limit $\widetilde{\Phi}_q(X)$ exists and can be evaluated along even $n$. For general even $n$, keeping only the balanced half-and-half layer ($n/2$ copies each of $S$ and $T$) of $(S \oplus T)^{\otimes n}$ leaves $M$ disjoint copies of $S^{\otimes n/2} \otimes T^{\otimes n/2}$, each with flattening ranks $(2^n, 2^{n/2}, 2^{n/2})$. Weighting these $M$ blocks equally makes all three marginals uniform (where every $r_q$ equals the support size, independent of $q$), with mode sizes computed below. Meanwhile, $r_q(\rho) \le r_1(\rho)$ for all $q > 1$ caps $\widetilde{\Phi}_q(X)$ at the Shannon functional $F^{(1/3,1/3,1/3)}(X)$, forcing every $q > 1$ to collapse onto $2^{5/3}$:
+  Rather, optimizing over the $\operatorname{GL}^3$-orbit closure of $X^{\otimes n}$ changes the game. For *any* tensor $X$ and witness $v \in V(X^{\otimes k})$, let $H_j := H(\rho_j(v))$ and define mode $j$'s **$\delta$-typical eigenspace** of the $m$-fold marginal Gram matrix of $v^{\otimes m}$ as the span of eigenvectors whose eigenvalues $\lambda$ lie in the typical band below. By the law of large numbers, this subspace captures probability mass $1 - o(1)$ as $m \to \infty$. Projecting $v^{\otimes m}$ inside $\overline{\operatorname{GL}^3 \cdot X^{\otimes km}}$ onto all three modes' $\delta$-typical eigenspaces therefore loses only $o(1)$ norm. Renormalizing yields a unit state $w_m \in V(X^{\otimes km})$ whose largest marginal eigenvalue $\lambda_1$ is pushed down to the top of that band, lifting even $r_\infty = 1/\lambda_1$ to the Shannon rate:
+
+  $$
+  \begin{aligned}
+  \rho_j(v^{\otimes m}) &= \rho_j(v)^{\otimes m}, \qquad
+    \lambda \in \bigl[2^{-m(H_j + \delta)},\, 2^{-m(H_j - \delta)}\bigr], \\[6pt]
+  \lambda_1\bigl(\rho_j(w_m)\bigr) &\le (1 + o(1))\, 2^{-m(H_j - \delta)} \\
+    \implies r_q\bigl(\rho_j(w_m)\bigr) \ge r_\infty\bigl(\rho_j(w_m)\bigr) &\ge (1 - o(1))\, 2^{m(H_j - \delta)} \qquad (j \in \{1, 2, 3\}).
+  \end{aligned}
+  $$
+
+  Combined with the universal ceiling $r_q(\rho) \le r_1(\rho)$ for $q > 1$, letting $m \to \infty$, $\delta \to 0$, and $k \to \infty$ collapses $\widetilde{\Phi}_q(X)$ identically onto $F^{(1/3,1/3,1/3)}(X)$ for every $q > 1$. On $S \oplus T$, this typical-subspace flattening takes a completely concrete form: joint $\operatorname{GL}^3$ projections discard unbalanced tail blocks and isolate a single flat typical layer. Already at $n = 2$, keeping only the two cross-terms $(S \otimes T) \oplus (T \otimes S)$ makes all three marginals completely uniform, with support sizes $8, 4, 4$. Along even $n$, keeping only the balanced half-and-half layer ($n/2$ copies each of $S$ and $T$) of $(S \oplus T)^{\otimes n}$ leaves $M$ disjoint copies of $S^{\otimes n/2} \otimes T^{\otimes n/2}$, each with flattening ranks $(2^n, 2^{n/2}, 2^{n/2})$. Weighting these $M$ blocks equally makes all three marginals uniform (where every $r_q$ equals the support size, independent of $q$), pinning $\widetilde{\Phi}_q(S \oplus T) = 2^{5/3}$ for all $q > 1$:
 
   $$
   \begin{gathered}
   M = \binom{n}{n/2} = 2^{n - o(n)}, \\
-  M \cdot 2^n = 2^{2n - o(n)} \approx 4^n, \qquad
-    M \cdot 2^{n/2} = 2^{\frac{3}{2}n - o(n)} \approx (2\sqrt{2})^n, \\[6pt]
-  \bigl(4^n \cdot (2\sqrt{2})^n \cdot (2\sqrt{2})^n\bigr)^{1/(3n)}
-    = \bigl(4 \cdot 2\sqrt{2} \cdot 2\sqrt{2}\bigr)^{1/3} = 2^{5/3}, \\[6pt]
-  \widetilde{\Phi}_q(S \oplus T) := \lim_{n \to \infty} \Phi_q\!\bigl((S \oplus T)^{\otimes n}\bigr)^{1/n}, \\
+  M \cdot 2^n = 2^{2n - o(n)}, \qquad
+    M \cdot 2^{n/2} = 2^{\frac{3}{2}n - o(n)}, \\[6pt]
+  \bigl(2^{2n - o(n)} \cdot 2^{\frac{3}{2}n - o(n)} \cdot 2^{\frac{3}{2}n - o(n)}\bigr)^{1/(3n)}
+    = 2^{5/3 - o(1)} \to 2^{5/3}, \\[6pt]
+  \widetilde{\Phi}_q(S \oplus T) = \lim_{n \to \infty} \Phi_q\!\bigl((S \oplus T)^{\otimes n}\bigr)^{1/n}, \\
   2^{5/3} \le \widetilde{\Phi}_q(S \oplus T)
     \le F^{(1/3,1/3,1/3)}(S \oplus T) = 2^{5/3}.
   \end{gathered}
@@ -673,9 +687,11 @@ Dragging $q$ across the slider exposes the sharp phase transition at $q = 1$:
   \end{gathered}
   $$
 
+In short, the quantum functionals $F^\theta$ supply explicit, universal spectral points across all of $\mathcal{T}(\mathbb{C})$, uniquely anchored on Shannon entropy ($q = 1$) and sharp enough to pin down $\widetilde{\operatorname{Q}}(W) = 3 \cdot 2^{-2/3} \approx 1.8899$ (so $\log_2 \widetilde{\operatorname{Q}}(W) = h_2(1/3)$). With explicit lower-bound machinery finally in hand, we turn in Section 5 to Section 1's flagship quest—square matrix multiplication $\langle n, n, n\rangle$—to ask whether $F^\theta$ can push $\omega$ strictly above $2$.
+
 ## 5. The Square-Matrix Barrier and a Bridge to Geometric Spectral Spaces
 
-Section 4 solved the constructibility problem over $\mathbb{C}$: the quantum functionals $F^\theta$ give explicit, universal spectral points that even pin down $\widetilde{\operatorname{Q}}(W)$ exactly. The natural next test is our flagship benchmark from Section 1—square matrix multiplication $\langle n,n,n\rangle$—to see whether $F^\theta$ can prove a nontrivial lower bound on $\omega$. Instead, we hit a hard **Square-Matrix Barrier** at $\omega \ge 2$, forcing a shift from marginal entropies to genuinely **Geometric Spectral Spaces**.
+We now put $F^\theta$ to the test on square matrix multiplication $\langle n,n,n\rangle$. Instead of pushing $\omega$ past $2$, every quantum functional hits a hard **Square-Matrix Barrier** at $\omega \ge 2$, forcing a shift from marginal entropies to genuinely **Geometric Spectral Spaces**.
 
 Recall the matrix multiplication tensor $\langle a,b,c\rangle$ from Section 1. Because each mode's marginal entropy $H(\rho_m(v))$ is bounded above by $\log_2 \operatorname{R}_m(T)$, every quantum functional obeys a universal flattening ceiling. On $\langle a,b,c\rangle$, the uniform state attains this ceiling with equality: its $abc$ nonzero entries project uniformly onto $ab$, $bc$, and $ca$ equiprobable indices along the three modes:
 

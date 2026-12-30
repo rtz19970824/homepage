@@ -9,10 +9,14 @@ const isZh = lang === 'zh';
 
 const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
 const kTwo = k('2');
+const kZero = k('0');
 const kTin = k('t \\in [0, 1]');
 const kT = k('t');
 const kD = k('d');
+const kEq = k('=');
+const kApprox = k('\\approx');
 const kZ2 = k('\\mathbb{Z}^2');
+const kEdgeZ2E = k('\\mathbb{Z}^2 \\to 2\\mid x');
 const kQ22 = k('\\mathbb{Q}_2^2');
 const kDist2 = k('|x - y|_2');
 const kAbsInf = k('|x - y|_\\infty');
@@ -22,12 +26,63 @@ const kN01 = k('\\|(0, 1)\\|_t = 1');
 const kKap = k('\\kappa = -\\infty');
 const kNegInf = k('-\\infty');
 const kDeg3 = k('p + 1 = 3');
+const kA = k('A');
+const kB = k('B');
+const kC = k('C');
+const kO = k('O');
+
+const dArr = Array.from({ length: 8 }, (_, i) => k(String(i)));
+const bArr = Array.from({ length: 8 }, (_, i) => k(`${i.toString(2).padStart(3, '0')}_2`));
+const tVal = Array.from({ length: 21 }, (_, i) => k((i * 0.05).toFixed(2)));
+const tEq = Array.from({ length: 21 }, (_, i) => k(`t = ${(i * 0.05).toFixed(2)}`));
+const pow2t = Array.from({ length: 21 }, (_, i) => k(Math.pow(2, i * 0.05).toFixed(3)));
+const pow2t2 = Array.from({ length: 21 }, (_, i) => k(Math.pow(2, i * 0.05).toFixed(2)));
+
+const btLabels = {
+  L0: kZ2,
+  E: k('2\\mid x'),
+  Y: k('2\\mid y'),
+  S: k('2{\\mid}x{+}y'),
+  E1: k('4\\mid x'),
+  E2: k('4{\\mid}x{+}2y'),
+  Y1: k('4\\mid y'),
+  Y2: k('4{\\mid}2x{+}y'),
+  S1: k('4{\\mid}x{-}y'),
+  S2: k('4{\\mid}x{+}y'),
+};
+
+const btRules = {
+  L0: kZ2,
+  E: k('x \\equiv 0 \\pmod 2'),
+  Y: k('y \\equiv 0 \\pmod 2'),
+  S: k('x + y \\equiv 0 \\pmod 2'),
+  E1: k('x \\equiv 0 \\pmod 4'),
+  E2: k('x + 2y \\equiv 0 \\pmod 4'),
+  Y1: k('y \\equiv 0 \\pmod 4'),
+  Y2: k('2x + y \\equiv 0 \\pmod 4'),
+  S1: k('x - y \\equiv 0 \\pmod 4'),
+  S2: k('x + y \\equiv 0 \\pmod 4'),
+};
+
+const katexMap = {
+  d: dArr, b: bArr, dist: [k('1'), k('1/2'), k('1/4')],
+  two: kTwo, Z: k('\\mathbb{Z}'), le1: k('\\le 1'), le12: k('\\le 1/2'),
+  even_s: k('\\dots 0_2'), odd_s: k('\\dots 1_2'),
+  d2: [k('\\dots 00_2\\;(\\le 1/4)'), k('\\dots 10_2\\;(\\le 1/4)'), k('\\dots 01_2\\;(\\le 1/4)'), k('\\dots 11_2\\;(\\le 1/4)')],
+  n2: { D2_0: k('00'), D2_1: k('10'), D2_2: k('01'), D2_3: k('11') },
+  ax_x: k('x'), ax_y: k('y'), in_sym: k('\\in'), eq: kEq, approx: kApprox,
+  keptFrac: { '64': k('64/64'), '32': k('32/64'), '16': k('16/64') },
+  keptPct: { '64': k('100\\%'), '32': k('50\\%'), '16': k('25\\%') },
+  bt: btLabels, rule: btRules, tri: { L0: kO, E1: kA, Y1: kB, S1: kC },
+  tVal, tEq, pow2t, pow2t2,
+};
 ---
 
 <figure
   class="bt-widget my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5"
   data-widget="bruhat-tits-tree"
   data-lang={lang}
+  data-katex={JSON.stringify(katexMap)}
 >
   <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)] text-xs">
     <div class="flex flex-wrap items-center gap-1.5">
@@ -39,61 +94,76 @@ const kDeg3 = k('p + 1 = 3');
       </button>
     </div>
     <button type="button" data-btn="tripod" aria-pressed="false" class="bt-toggle px-2.5 py-1 rounded border border-[var(--border-strong)] font-medium">
-      <span data-tripod-show>{isZh ? <>显示 Y 形三叉（曲率 <span set:html={kNegInf} />）</> : <>Show Y-Tripod (Curvature <span set:html={kNegInf} />)</>}</span>
-      <span data-tripod-hide class="hidden">{isZh ? '隐藏 Y 形三叉' : 'Hide Y-Tripod'}</span>
+      <span data-tripod-show>{isZh ? <>显示 Y-tripod（曲率 <span set:html={kNegInf} />）</> : <>Show Y-Tripod (Curvature <span set:html={kNegInf} />)</>}</span>
+      <span data-tripod-hide class="hidden">{isZh ? '隐藏 Y-tripod' : 'Hide Y-Tripod'}</span>
     </button>
   </div>
 
   <div data-geodesic-bar class="flex flex-wrap items-center gap-3 py-2.5 border-b border-[var(--border)] text-xs">
     <label class="font-medium text-[var(--ink)] flex flex-wrap items-center gap-2 shrink-0">
       <span>
-        {isZh ? '连续测地线 ' : 'Continuous geodesic '}<span set:html={kTin} />{isZh ? '（' : ' ('}<span set:html={kZ2} />{isZh ? ' → 2|x）：' : ' → 2|x):'}
+        {isZh ? '连续测地线 ' : 'Continuous geodesic '}<span set:html={kTin} />{isZh ? '（' : ' ('}<span set:html={kEdgeZ2E} />{isZh ? '）：' : '):'}
       </span>
       <input data-slider="t" type="range" min="0" max="1" step="0.05" value="1.00" class="w-28 sm:w-36 accent-[var(--accent)] cursor-pointer" />
     </label>
-    <span data-t-vals class="font-mono-meta text-[var(--ink-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-      <span><span set:html={kT} /> = <strong class="text-[var(--ink)]" data-val="t">1.00</strong></span>
+    <span data-t-vals class="text-[var(--ink-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+      <span><span set:html={kT} /> <span set:html={kEq} /> <strong class="text-[var(--ink)]" data-val="t" set:html={tVal[20]} /></span>
       <span>|</span>
-      <span><span set:html={kN10} /> = <strong class="text-[var(--ink)]" data-val="pow2t">2.000</strong></span>
+      <span><span set:html={kN10} /> <span data-val="pow2t-op" set:html={kEq} /> <strong class="text-[var(--ink)]" data-val="pow2t" set:html={pow2t[20]} /></span>
       <span>|</span>
       <span set:html={kN01} />
     </span>
-    <span data-t-hint class="hidden font-mono-meta text-[var(--ink-muted)]">
-      {isZh ? '拖动滑块沿 ' : 'Drag slider along '}<span set:html={kZ2} />{isZh ? ' → 2|x 边连续滑动' : ' → 2|x edge'}
+    <span data-t-hint class="hidden text-[var(--ink-muted)]">
+      {isZh ? '拖动滑块沿 ' : 'Drag slider along '}<span set:html={kEdgeZ2E} />{isZh ? ' 边连续滑动' : ' edge'}
     </span>
   </div>
 
   <div class="w-full overflow-x-auto py-2">
-    <svg data-stage viewBox="0 0 660 288" class="w-full min-w-[540px] h-auto select-none block" role="img" aria-label={isZh ? '2-adic 超度量球与 Bruhat–Tits 3-正则树交互图' : 'Interactive 2-adic ultrametric balls and Bruhat–Tits 3-regular tree'}></svg>
+    <div class="w-full min-w-[540px]">
+      <div data-hdr="m1" class="hidden grid-cols-2 gap-3 pb-1.5 px-1 text-[0.82rem] font-semibold text-[var(--ink)]">
+        <span>{isZh ? <>1. <span set:html={kTwo} />-adic 嵌套球</> : <>1. Nested <span set:html={kTwo} />-adic Balls</>}</span>
+        <span>{isZh ? '2. 同步二叉树（点击两个数字）' : '2. Synced Binary Tree (Click Two)'}</span>
+      </div>
+      <div data-hdr="m2" class="grid grid-cols-2 gap-3 pb-1.5 px-1 text-[0.82rem] font-semibold text-[var(--ink)]">
+        <span>{isZh ? '左侧：当前范数的单位球（2D 网格）' : 'Left: Unit Ball of Current Norm (2D Grid)'}</span>
+        <span>{isZh ? '右侧：Bruhat–Tits 树（点击节点）' : 'Right: Bruhat–Tits Tree (Click)'}</span>
+      </div>
+      <div class="bt-stage w-full" style="aspect-ratio: 660 / 288;">
+        <svg data-stage viewBox="0 0 660 288" class="w-full h-auto select-none block" role="img" aria-label={isZh ? '2-adic 超度量球与 Bruhat–Tits 3-正则树交互图' : 'Interactive 2-adic ultrametric balls and Bruhat–Tits 3-regular tree'}></svg>
+        <div data-overlay class="bt-overlay" aria-hidden="true"></div>
+      </div>
+    </div>
   </div>
 
   <div data-readout class="pt-2.5 border-t border-[var(--border)] text-xs text-[var(--ink-muted)] leading-relaxed">
     <div data-panel="m1" class="hidden">
-      <strong class="font-mono-meta text-[var(--ink)]">
-        {isZh ? '已选：' : 'Selected: '}<span class="bt-dot bt-dot-accent" aria-hidden="true"></span><span data-val="a">0</span>{isZh ? '（' : ' ('}<span data-val="a-bin">000</span><sub>2</sub>{isZh ? '）与 ' : ') & '}<span class="bt-dot bt-dot-crimson" aria-hidden="true"></span><span data-val="b">4</span>{isZh ? '（' : ' ('}<span data-val="b-bin">100</span><sub>2</sub>{isZh ? '）' : ')'}
+      <strong class="text-[var(--ink)]">
+        {isZh ? '已选：' : 'Selected: '}<span class="bt-dot bt-dot-accent" aria-hidden="true"></span><span data-val="a" set:html={dArr[0]} />{isZh ? '（' : ' ('}<span data-val="a-bin" set:html={bArr[0]} />{isZh ? '）与 ' : ') & '}<span class="bt-dot bt-dot-crimson" aria-hidden="true"></span><span data-val="b" set:html={dArr[4]} />{isZh ? '（' : ' ('}<span data-val="b-bin" set:html={bArr[4]} />{isZh ? '）' : ')'}
       </strong>
-      {' ｜ '}<span set:html={kDist2} /> = <strong class="font-mono-meta text-[var(--accent)]" data-val="dist">1/4</strong>
-      {' · '}<span set:html={kAbsInf} /> = <strong class="font-mono-meta text-[var(--ink)]" data-val="diff">4</strong>{' '}<span data-val="m1-note"></span>
+      {' ｜ '}<span set:html={kDist2} /> <span set:html={kEq} /> <strong class="text-[var(--accent)]" data-val="dist" set:html={katexMap.dist[2]} />
+      {' · '}<span set:html={kAbsInf} /> <span set:html={kEq} /> <strong class="text-[var(--ink)]" data-val="diff" set:html={dArr[4]} />{' '}<span data-val="m1-note"></span>
     </div>
     <div data-panel="m2-tripod" class="hidden">
-      <strong class="text-[var(--g-crimson)]">{isZh ? 'Y 形三叉已标出：' : 'Y-Tripod active: '}</strong>
-      {isZh ? '任意三点 A、B、C 之间的三条测地线必在枢纽 O（' : 'All three geodesics between A, B, and C collapse through hub O ('}<span set:html={kZ2} />{isZh ? '）汇合——三角形内部面积恒为 0，故曲率 ' : ') — zero interior area, so curvature '}<span set:html={kKap} />{isZh ? '。' : '.'}
+      <strong class="text-[var(--g-crimson)]">{isZh ? 'Y-tripod 已标出：' : 'Y-Tripod active: '}</strong>
+      {isZh
+        ? <>任意三点 <span set:html={kA} />、<span set:html={kB} />、<span set:html={kC} /> 之间的三条测地线必在枢纽 <span set:html={kO} />（<span set:html={kZ2} />）汇合——三角形内部面积恒为 <span set:html={kZero} />，故曲率 <span set:html={kKap} />。</>
+        : <>All three geodesics between <span set:html={kA} />, <span set:html={kB} />, and <span set:html={kC} /> collapse through hub <span set:html={kO} /> (<span set:html={kZ2} />) — zero interior area, so curvature <span set:html={kKap} />.</>}
     </div>
     <div data-panel="m2-geo" class="hidden">
       <strong class="text-[var(--g-teal)]">{isZh ? '边内连续范数 ' : 'Interior norm '}<span set:html={kNormT} /></strong>
       {isZh
-        ? <>（<span set:html={kT} /> = <span class="font-mono-meta" data-val="geo-t">0.30</span>）：在 <span set:html={kQ22} /> 上仍是合法超度量范数，到 <span set:html={kZ2} /> 的条件数距离 <span set:html={kD} /> = <strong class="font-mono-meta text-[var(--g-teal)]" data-val="geo-d">0.30</strong>。</>
-        : <> (<span set:html={kT} /> = <span class="font-mono-meta" data-val="geo-t">0.30</span>): genuine ultrametric norm on <span set:html={kQ22} /> at condition-number distance <span set:html={kD} /> = <strong class="font-mono-meta text-[var(--g-teal)]" data-val="geo-d">0.30</strong> from <span set:html={kZ2} />.</>}
+        ? <>（<span set:html={kT} /> <span set:html={kEq} /> <span data-val="geo-t" set:html={tVal[6]} />）：在 <span set:html={kQ22} /> 上仍是合法超度量范数，到 <span set:html={kZ2} /> 的条件数距离 <span set:html={kD} /> <span set:html={kEq} /> <strong class="text-[var(--g-teal)]" data-val="geo-d" set:html={tVal[6]} />。</>
+        : <> (<span set:html={kT} /> <span set:html={kEq} /> <span data-val="geo-t" set:html={tVal[6]} />): genuine ultrametric norm on <span set:html={kQ22} /> at condition-number distance <span set:html={kD} /> <span set:html={kEq} /> <strong class="text-[var(--g-teal)]" data-val="geo-d" set:html={tVal[6]} /> from <span set:html={kZ2} />.</>}
     </div>
     <div data-panel="m2-node">
-      <strong class="text-[var(--ink)]">{isZh ? '当前节点「' : 'Node "'}<span data-val="node-lbl">2|x</span>{isZh ? '」：' : '": '}</strong>
-      <span data-val="node-rule">{isZh ? '指数-2 子格 1：2 | x（x ≡ 0 mod 2）' : 'Index-2 sublattice 1: 2 | x (x ≡ 0 mod 2)'}</span>{isZh ? <>。每个顶点的度数恒为 <span set:html={kDeg3} />：1 条边回退，2 条新枝向外永不闭合。</> : <>. Every vertex has degree <span set:html={kDeg3} />: one edge returns to the parent, two new branches split outward with zero cycles.</>}
+      <strong class="text-[var(--ink)]">{isZh ? '当前节点「' : 'Node "'}<span data-val="node-lbl" set:html={btLabels.E} />{isZh ? '」：' : '": '}</strong>
+      <span data-val="node-rule">{isZh ? <>指数-2 子格 1：<span set:html={btRules.E} /></> : <>Index-2 sublattice 1: <span set:html={btRules.E} /></>}</span>{isZh ? <>。每个顶点的度数恒为 <span set:html={kDeg3} />：1 条边回退，2 条新枝向外永不闭合。</> : <>. Every vertex has degree <span set:html={kDeg3} />: one edge returns to the parent, two new branches split outward with zero cycles.</>}
     </div>
   </div>
 
   <figcaption class="mt-2.5 text-xs text-[var(--ink-subtle)] leading-relaxed">
     {isZh ? (
-      <>交互提示：模式 1 点击任意两个整数观察 <span set:html={kTwo} />-adic 距离与最近公共祖先；模式 2 点击树节点切换格点单位球、拖动 <span set:html={kT} /> 滑块沿树边连续移动超度量范数，或切换 Y 形三叉查看曲率 <span set:html={kNegInf} />。</>
+      <>交互提示：模式 1 点击任意两个整数观察 <span set:html={kTwo} />-adic 距离与最近公共祖先；模式 2 点击树节点切换格点单位球、拖动 <span set:html={kT} /> 滑块沿树边连续移动超度量范数，或切换 Y-tripod 查看曲率 <span set:html={kNegInf} />。</>
     ) : (
       <>Interactive guide: in Mode 1, click any two integers to inspect their <span set:html={kTwo} />-adic distance and lowest common ancestor; in Mode 2, click tree vertices to inspect index-2 sublattices, drag <span set:html={kT} /> to slide a real-valued norm continuously along the edge, or toggle the Y-tripod for curvature <span set:html={kNegInf} />.</>
     )}
@@ -108,7 +178,7 @@ const kDeg3 = k('p + 1 = 3');
     --bt-teal: var(--g-teal);
   }
   :global(html.dark) .bt-widget,
-  :global(html[data-theme="dark"]) .bt-widget {
+  :global(html[data-theme='dark']) .bt-widget {
     --g-crimson: #FCA5A5;
     --g-teal: #5EEAD4;
   }
@@ -129,30 +199,56 @@ const kDeg3 = k('p + 1 = 3');
     transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
   }
   .bt-tab:hover, .bt-toggle:hover { background: var(--surface-hover); }
-  .bt-tab.is-active {
-    background: var(--accent);
-    color: var(--bg);
-    border-color: var(--accent);
+  .bt-tab.is-active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .bt-toggle.is-active { background: var(--bt-crimson); color: var(--bg); border-color: var(--bt-crimson); }
+
+  /* Safari-safe HTML KaTeX overlay locked 1:1 to 660x288 SVG via cqw */
+  .bt-stage { position: relative; container-type: inline-size; }
+  .bt-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .bt-overlay :global(.bt-lbl) {
+    position: absolute; display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap; line-height: 1; font-family: var(--font-sans);
   }
-  .bt-toggle.is-active {
-    background: var(--bt-crimson);
-    color: var(--bg);
-    border-color: var(--bt-crimson);
+  .bt-overlay :global(.bt-lbl .katex) { font-size: 1em; line-height: 1; }
+  .bt-overlay :global(.bt-c) { transform: translate(-50%, -50%); }
+  .bt-overlay :global(.bt-l) { transform: translate(0, -50%); }
+  .bt-overlay :global(.bt-r) { transform: translate(-100%, -50%); }
+  .bt-overlay :global(.bt-lg) { font-size: 1.92cqw; }
+  .bt-overlay :global(.bt-md) { font-size: 1.74cqw; }
+  .bt-overlay :global(.bt-sm) { font-size: 1.56cqw; }
+  .bt-overlay :global(.bt-xs) { font-size: 1.32cqw; }
+  .bt-overlay :global(.bt-2xs) { font-size: 1.04cqw; }
+  .bt-overlay :global(.bt-pill-teal) {
+    background: color-mix(in srgb, var(--bt-teal) 10%, color-mix(in srgb, var(--bg) 90%, transparent));
+    border: 1px solid color-mix(in srgb, var(--bt-teal) 28%, transparent);
+    padding: 1px 4px; border-radius: 4px;
   }
 </style>
 
 <script>
   const NS = 'http://www.w3.org/2000/svg';
+  const W = 660;
+  const H = 288;
   const ORDER = [0, 4, 2, 6, 1, 5, 3, 7];
 
-  function el(tag: string, attrs: Record<string, string | number> = {}, text: string | null = null): SVGElement {
+  interface KatexMap {
+    d: string[]; b: string[]; dist: string[];
+    two: string; Z: string; le1: string; le12: string;
+    even_s: string; odd_s: string; d2: string[];
+    n2: Record<string, string>;
+    ax_x: string; ax_y: string; in_sym: string; eq: string; approx: string;
+    keptFrac: Record<string, string>; keptPct: Record<string, string>;
+    bt: Record<string, string>; rule: Record<string, string>;
+    tri: Record<string, string>;
+    tVal: string[]; tEq: string[]; pow2t: string[]; pow2t2: string[];
+  }
+
+  function el(tag: string, attrs: Record<string, string | number> = {}): SVGElement {
     const n = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-    if (text !== null) n.textContent = text;
     return n;
   }
 
-  function bin3(n: number): string { return n.toString(2).padStart(3, '0'); }
   function v2(d: number): number {
     if (d === 0) return 99;
     let k = 0;
@@ -168,30 +264,43 @@ const kDeg3 = k('p + 1 = 3');
 
   interface BTNode {
     x: number; y: number;
-    en: string; zh: string;
-    ruleEn: string; ruleZh: string;
     p: string | null;
+    small?: boolean;
     fn: (x: number, y: number) => boolean;
   }
 
   const BT: Record<string, BTNode> = {
-    L0: { x: 492, y: 166, en: 'Z²', zh: 'Z²', ruleEn: 'Standard lattice Z² (all integer grid points)', ruleZh: '标准整数网格 Z²（全部格点）', p: null, fn: () => true },
-    E:  { x: 492, y: 80,  en: '2|x', zh: '2|x', ruleEn: 'Index-2 sublattice 1: 2 | x (x ≡ 0 mod 2)', ruleZh: '指数-2 子格 1：2 | x（x ≡ 0 mod 2）', p: 'L0', fn: (x) => (x & 1) === 0 },
-    Y:  { x: 428, y: 200, en: '2|y', zh: '2|y', ruleEn: 'Index-2 sublattice 2: 2 | y (y ≡ 0 mod 2)', ruleZh: '指数-2 子格 2：2 | y（y ≡ 0 mod 2）', p: 'L0', fn: (_, y) => (y & 1) === 0 },
-    S:  { x: 556, y: 200, en: '2|x+y', zh: '2|x+y', ruleEn: 'Index-2 sublattice 3: 2 | (x + y) (x + y ≡ 0 mod 2)', ruleZh: '指数-2 子格 3：2 | (x + y)（x + y ≡ 0 mod 2）', p: 'L0', fn: (x, y) => ((x + y) & 1) === 0 },
-    E1: { x: 432, y: 50,  en: '4|x', zh: '4|x', ruleEn: 'Index-2 refinement: x ≡ 0 (mod 4)', ruleZh: '指数-2 细化：x ≡ 0 (mod 4)', p: 'E', fn: (x) => (x & 3) === 0 },
-    E2: { x: 552, y: 50,  en: 'x+2y', zh: 'x+2y', ruleEn: 'Index-2 refinement: x even and x + 2y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：2 | x 且 x + 2y ≡ 0 (mod 4)', p: 'E', fn: (x, y) => (x & 1) === 0 && ((x + 2 * y) & 3) === 0 },
-    Y1: { x: 364, y: 180, en: '4|y', zh: '4|y', ruleEn: 'Index-2 refinement: y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：y ≡ 0 (mod 4)', p: 'Y', fn: (_, y) => (y & 3) === 0 },
-    Y2: { x: 400, y: 252, en: '2x+y', zh: '2x+y', ruleEn: 'Index-2 refinement: y even and 2x + y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：2 | y 且 2x + y ≡ 0 (mod 4)', p: 'Y', fn: (x, y) => (y & 1) === 0 && ((2 * x + y) & 3) === 0 },
-    S1: { x: 620, y: 180, en: 'x−y', zh: 'x−y', ruleEn: 'Index-2 refinement: x − y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：x − y ≡ 0 (mod 4)', p: 'S', fn: (x, y) => (((x - y) % 4) + 4) % 4 === 0 },
-    S2: { x: 584, y: 252, en: '4|x+y', zh: '4|x+y', ruleEn: 'Index-2 refinement: x + y ≡ 0 (mod 4)', ruleZh: '指数-2 细化：x + y ≡ 0 (mod 4)', p: 'S', fn: (x, y) => ((x + y) & 3) === 0 },
+    L0: { x: 492, y: 162, p: null, fn: () => true },
+    E:  { x: 492, y: 74,  p: 'L0', fn: (x) => (x & 1) === 0 },
+    Y:  { x: 428, y: 196, p: 'L0', fn: (_, y) => (y & 1) === 0 },
+    S:  { x: 556, y: 196, p: 'L0', small: true, fn: (x, y) => ((x + y) & 1) === 0 },
+    E1: { x: 430, y: 44,  p: 'E', fn: (x) => (x & 3) === 0 },
+    E2: { x: 554, y: 44,  p: 'E', small: true, fn: (x, y) => (x & 1) === 0 && ((x + 2 * y) & 3) === 0 },
+    Y1: { x: 362, y: 174, p: 'Y', fn: (_, y) => (y & 3) === 0 },
+    Y2: { x: 396, y: 250, p: 'Y', small: true, fn: (x, y) => (y & 1) === 0 && ((2 * x + y) & 3) === 0 },
+    S1: { x: 622, y: 174, p: 'S', small: true, fn: (x, y) => (((x - y) % 4) + 4) % 4 === 0 },
+    S2: { x: 588, y: 250, p: 'S', small: true, fn: (x, y) => ((x + y) & 3) === 0 },
   };
+
+  function ruleHtml(id: string, isZh: boolean, K: KatexMap): string {
+    if (id === 'L0') return isZh ? `标准整数网格 ${K.rule.L0}（全部格点）` : `Standard lattice ${K.rule.L0} (all integer grid points)`;
+    if (id === 'E') return (isZh ? '指数-2 子格 1：' : 'Index-2 sublattice 1: ') + K.rule.E;
+    if (id === 'Y') return (isZh ? '指数-2 子格 2：' : 'Index-2 sublattice 2: ') + K.rule.Y;
+    if (id === 'S') return (isZh ? '指数-2 子格 3：' : 'Index-2 sublattice 3: ') + K.rule.S;
+    if (id === 'E2') return isZh ? `指数-2 细化：${K.bt.E} 且 ${K.rule.E2}` : `Index-2 refinement: ${K.bt.E} and ${K.rule.E2}`;
+    if (id === 'Y2') return isZh ? `指数-2 细化：${K.bt.Y} 且 ${K.rule.Y2}` : `Index-2 refinement: ${K.bt.Y} and ${K.rule.Y2}`;
+    return (isZh ? '指数-2 细化：' : 'Index-2 refinement: ') + K.rule[id];
+  }
 
   function initWidget(root: HTMLElement) {
     if (root.dataset.bound === '1') return;
     root.dataset.bound = '1';
     const isZh = root.dataset.lang === 'zh';
+    const K: KatexMap = JSON.parse(root.dataset.katex || '{}');
     const svg = root.querySelector<SVGSVGElement>('[data-stage]');
+    const overlay = root.querySelector<HTMLElement>('[data-overlay]');
+    const hdrM1 = root.querySelector<HTMLElement>('[data-hdr="m1"]');
+    const hdrM2 = root.querySelector<HTMLElement>('[data-hdr="m2"]');
     const readout = root.querySelector<HTMLElement>('[data-readout]');
     const btnM1 = root.querySelector<HTMLButtonElement>('[data-btn="m1"]');
     const btnM2 = root.querySelector<HTMLButtonElement>('[data-btn="m2"]');
@@ -200,11 +309,21 @@ const kDeg3 = k('p + 1 = 3');
     const sliderT = root.querySelector<HTMLInputElement>('[data-slider="t"]');
     const tVals = root.querySelector<HTMLElement>('[data-t-vals]');
     const tHint = root.querySelector<HTMLElement>('[data-t-hint]');
-    if (!svg || !readout || !btnM1 || !btnM2 || !btnTripod || !geoBar || !sliderT || !tVals || !tHint) return;
+    if (!svg || !overlay || !hdrM1 || !hdrM2 || !readout || !btnM1 || !btnM2 || !btnTripod || !geoBar || !sliderT || !tVals || !tHint) return;
 
-    function setVal(name: string, value: string) {
-      const elNode = root.querySelector<HTMLElement>(`[data-val="${name}"]`);
-      if (elNode) elNode.textContent = value;
+    function setHtml(name: string, html: string) {
+      const node = root.querySelector<HTMLElement>(`[data-val="${name}"]`);
+      if (node) node.innerHTML = html;
+    }
+    function addLbl(x: number, y: number, html: string, cls: string, color = 'var(--ink)', weight = '') {
+      const s = document.createElement('span');
+      s.className = `bt-lbl ${cls}`;
+      s.style.left = `${((x / W) * 100).toFixed(2)}%`;
+      s.style.top = `${((y / H) * 100).toFixed(2)}%`;
+      s.style.color = color;
+      if (weight) s.style.fontWeight = weight;
+      s.innerHTML = html;
+      overlay!.appendChild(s);
     }
     function showPanel(name: 'm1' | 'm2-tripod' | 'm2-geo' | 'm2-node') {
       root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => {
@@ -226,7 +345,6 @@ const kDeg3 = k('p + 1 = 3');
     }
 
     function renderMode1() {
-      if (!svg || !readout) return;
       const idxA = ORDER.indexOf(selA), idxB = ORDER.indexOf(selB);
       const depth = lcaDepth(selA, selB);
       const pathA = getTreePath(idxA), pathB = getTreePath(idxB);
@@ -237,44 +355,42 @@ const kDeg3 = k('p + 1 = 3');
         activeEdges.add(pathB[d] + '-' + pathB[d + 1]);
       }
 
-      svg.appendChild(el('text', { x: 12, y: 18, 'font-size': 13, 'font-weight': 600, fill: 'var(--ink)' }, isZh ? '1. 2-adic 嵌套球' : '1. Nested 2-adic Balls'));
       const outerHi = depth === 0;
-      svg.appendChild(el('rect', {
-        x: 10, y: 30, width: 294, height: 248, rx: 10,
+      svg!.appendChild(el('rect', {
+        x: 10, y: 12, width: 294, height: 264, rx: 10,
         fill: outerHi ? 'var(--accent-soft)' : 'var(--bg)',
         stroke: outerHi ? 'var(--accent)' : 'var(--border-strong)', 'stroke-width': outerHi ? 2.2 : 1.2,
       }));
-      svg.appendChild(el('text', { x: 20, y: 47, 'font-size': 12, fill: 'var(--ink-muted)' }, isZh ? '全体整数 Z（距离 ≤ 1）' : 'All integers Z (dist ≤ 1)'));
+      addLbl(20, 27, isZh ? `全体整数 ${K.Z}（距离 ${K.le1}）` : `All integers ${K.Z} (dist ${K.le1})`, 'bt-l bt-sm', 'var(--ink-muted)');
 
       const d1Meta = [
-        { id: 'D1_0', y: 55, label: isZh ? '偶 (...0₂)  距离 ≤ 1/2' : 'Even (...0₂)  dist ≤ 1/2', c: 'var(--bt-teal)' },
-        { id: 'D1_1', y: 165, label: isZh ? '奇 (...1₂)  距离 ≤ 1/2' : 'Odd (...1₂)  dist ≤ 1/2', c: 'var(--bt-crimson)' },
+        { id: 'D1_0', y: 42, html: isZh ? `偶（${K.even_s}）距离 ${K.le12}` : `Even (${K.even_s}) dist ${K.le12}`, c: 'var(--bt-teal)' },
+        { id: 'D1_1', y: 158, html: isZh ? `奇（${K.odd_s}）距离 ${K.le12}` : `Odd (${K.odd_s}) dist ${K.le12}`, c: 'var(--bt-crimson)' },
       ];
       d1Meta.forEach((b) => {
         const hi = lcaId === b.id;
-        svg.appendChild(el('rect', {
-          x: 20, y: b.y, width: 274, height: 102, rx: 8,
+        svg!.appendChild(el('rect', {
+          x: 20, y: b.y, width: 274, height: 108, rx: 8,
           fill: hi ? 'var(--accent-soft)' : 'transparent',
           stroke: hi ? 'var(--accent)' : b.c, 'stroke-width': hi ? 2.4 : 1.4, 'stroke-opacity': hi ? 1 : 0.72,
         }));
-        svg.appendChild(el('text', { x: 30, y: b.y + 17, 'font-size': 12, 'font-weight': 600, fill: hi ? 'var(--accent)' : b.c }, b.label));
+        addLbl(30, b.y + 15, b.html, 'bt-l bt-sm', hi ? 'var(--accent)' : b.c, '600');
       });
 
-      const d2Labels = ['...00 (≤1/4)', '...10 (≤1/4)', '...01 (≤1/4)', '...11 (≤1/4)'];
       for (let q = 0; q < 4; q++) {
         const bx = q % 2 === 0 ? 30 : 162;
-        const by = q < 2 ? 79 : 189;
+        const by = q < 2 ? 70 : 186;
         const id = 'D2_' + q;
         const hi = lcaId === id;
-        svg.appendChild(el('rect', {
-          x: bx, y: by, width: 122, height: 68, rx: 6,
+        svg!.appendChild(el('rect', {
+          x: bx, y: by, width: 122, height: 72, rx: 6,
           fill: hi ? 'var(--accent-soft)' : 'var(--surface)',
           stroke: hi ? 'var(--accent)' : 'var(--border)', 'stroke-width': hi ? 2.2 : 1,
         }));
-        svg.appendChild(el('text', { x: bx + 8, y: by + 16, 'font-size': 12, fill: hi ? 'var(--accent)' : 'var(--ink-muted)' }, d2Labels[q]));
+        addLbl(bx + 8, by + 13, K.d2[q], 'bt-l bt-xs', hi ? 'var(--accent)' : 'var(--ink-muted)');
         for (let k = 0; k < 2; k++) {
           const idx = q * 2 + k, val = ORDER[idx];
-          const cx = bx + 35 + k * 52, cy = by + 43;
+          const cx = bx + 35 + k * 52, cy = by + 46;
           const isA = val === selA, isB = val === selB;
           const g = el('g', { style: 'cursor:pointer' });
           g.addEventListener('click', () => pickNum(val));
@@ -283,21 +399,17 @@ const kDeg3 = k('p + 1 = 3');
             fill: isA ? 'var(--accent)' : isB ? 'var(--bt-crimson)' : 'var(--bg)',
             stroke: isA || isB ? 'var(--ink)' : 'var(--border-strong)', 'stroke-width': isA || isB ? 2 : 1.2,
           }));
-          g.appendChild(el('text', {
-            x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700,
-            fill: isA || isB ? 'var(--bg)' : 'var(--ink)',
-          }, String(val)));
-          svg.appendChild(g);
+          svg!.appendChild(g);
+          addLbl(cx, cy, K.d[val], 'bt-c bt-lg', isA || isB ? 'var(--bg)' : 'var(--ink)', '700');
         }
       }
 
-      svg.appendChild(el('text', { x: 332, y: 18, 'font-size': 13, 'font-weight': 600, fill: 'var(--ink)' }, isZh ? '2. 同步二叉树（点击两个数字）' : '2. Synced Binary Tree (Click Two)'));
       const pos: Record<string, [number, number]> = {
-        R: [492, 52],
-        D1_0: [412, 108], D1_1: [572, 108],
-        D2_0: [372, 168], D2_1: [452, 168], D2_2: [532, 168], D2_3: [612, 168],
+        R: [492, 40],
+        D1_0: [412, 98], D1_1: [572, 98],
+        D2_0: [372, 160], D2_1: [452, 160], D2_2: [532, 160], D2_3: [612, 160],
       };
-      for (let i = 0; i < 8; i++) pos['L_' + i] = [352 + i * 40, 234];
+      for (let i = 0; i < 8; i++) pos['L_' + i] = [352 + i * 40, 226];
       const edges: [string, string][] = [
         ['R', 'D1_0'], ['R', 'D1_1'],
         ['D1_0', 'D2_0'], ['D1_0', 'D2_1'], ['D1_1', 'D2_2'], ['D1_1', 'D2_3'],
@@ -305,37 +417,31 @@ const kDeg3 = k('p + 1 = 3');
       for (let i = 0; i < 8; i++) edges.push(['D2_' + (i >> 1), 'L_' + i]);
       edges.forEach(([u, v]) => {
         const hi = activeEdges.has(u + '-' + v);
-        svg.appendChild(el('line', {
+        svg!.appendChild(el('line', {
           x1: pos[u][0], y1: pos[u][1], x2: pos[v][0], y2: pos[v][1],
           stroke: hi ? 'var(--accent)' : 'var(--border-strong)', 'stroke-width': hi ? 3 : 1.5,
         }));
       });
 
       const internalLabels: Record<string, string> = isZh
-        ? { R: '根', D1_0: '偶', D1_1: '奇', D2_0: '00', D2_1: '10', D2_2: '01', D2_3: '11' }
-        : { R: 'Z', D1_0: 'E', D1_1: 'O', D2_0: '00', D2_1: '10', D2_2: '01', D2_3: '11' };
-      Object.entries(internalLabels).forEach(([id, txt]) => {
+        ? { R: '根', D1_0: '偶', D1_1: '奇', ...K.n2 }
+        : { R: K.Z, D1_0: 'E', D1_1: 'O', ...K.n2 };
+      Object.entries(internalLabels).forEach(([id, html]) => {
         const [x, y] = pos[id], isLca = id === lcaId;
         if (isLca) {
-          svg.appendChild(el('circle', {
+          svg!.appendChild(el('circle', {
             cx: x, cy: y, r: 19,
             fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6, 'stroke-dasharray': '3 2',
           }));
-          const lcaLeft = id === 'D1_0' || id === 'D2_0' || id === 'D2_2';
-          svg.appendChild(el('text', {
-            x: lcaLeft ? x - 23 : x + 23, y: y - 10, 'text-anchor': lcaLeft ? 'end' : 'start',
-            'font-size': 9.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--accent)',
-          }, 'LCA'));
+          const lcaLeft = id === 'D1_0' || id === 'D2_0' || id === 'D2_2' || id === 'D2_3';
+          addLbl(lcaLeft ? x - 27 : x + 27, y - 10, 'LCA', lcaLeft ? 'bt-r bt-xs' : 'bt-l bt-xs', 'var(--accent)', '700');
         }
-        svg.appendChild(el('circle', {
+        svg!.appendChild(el('circle', {
           cx: x, cy: y, r: isLca ? 14 : 13,
           fill: isLca ? 'var(--accent)' : 'var(--bg)',
           stroke: isLca ? 'var(--ink)' : 'var(--border-strong)', 'stroke-width': isLca ? 2 : 1.2,
         }));
-        svg.appendChild(el('text', {
-          x, y: y + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600,
-          fill: isLca ? 'var(--bg)' : 'var(--ink)',
-        }, txt));
+        addLbl(x, y, html, 'bt-c bt-sm', isLca ? 'var(--bg)' : 'var(--ink)', '600');
       });
 
       for (let i = 0; i < 8; i++) {
@@ -348,77 +454,71 @@ const kDeg3 = k('p + 1 = 3');
           fill: isA ? 'var(--accent)' : isB ? 'var(--bt-crimson)' : 'var(--bg)',
           stroke: isA || isB ? 'var(--ink)' : 'var(--border-strong)', 'stroke-width': isA || isB ? 2 : 1.2,
         }));
-        g.appendChild(el('text', {
-          x, y: y + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700,
-          fill: isA || isB ? 'var(--bg)' : 'var(--ink)',
-        }, String(val)));
-        svg.appendChild(el('text', {
-          x, y: y + 32, 'text-anchor': 'middle', 'font-size': 11.5, 'font-family': 'var(--font-mono)', fill: 'var(--ink-muted)',
-        }, bin3(val)));
-        svg.appendChild(g);
+        svg!.appendChild(g);
+        addLbl(x, y, K.d[val], 'bt-c bt-lg', isA || isB ? 'var(--bg)' : 'var(--ink)', '700');
+        addLbl(x, y + 30, K.b[val], 'bt-c bt-sm', 'var(--ink-muted)');
       }
 
       const diff = Math.abs(selA - selB), k = v2(diff);
-      const distStr = k === 0 ? '1' : '1/' + (1 << k);
-      setVal('a', String(selA));
-      setVal('a-bin', bin3(selA));
-      setVal('b', String(selB));
-      setVal('b-bin', bin3(selB));
-      setVal('dist', distStr);
-      setVal('diff', String(diff));
-      setVal('m1-note', isZh
-        ? `（二进制末尾 ${k} 个 0）。${k === 0 ? '分属奇偶不同大支，必须退回根节点，没有抄近路的闭环。' : '落在同一嵌套球内，最近公共祖先越深，2-adic 距离越小。'}`
-        : `(${k} trailing zero${k === 1 ? '' : 's'}). ${k === 0 ? 'Opposite parity branches force the path back to the root — no shortcut loops.' : 'Both sit inside one nested ball; deeper LCA means smaller 2-adic distance.'}`);
+      setHtml('a', K.d[selA]);
+      setHtml('a-bin', K.b[selA]);
+      setHtml('b', K.d[selB]);
+      setHtml('b-bin', K.b[selB]);
+      setHtml('dist', K.dist[k]);
+      setHtml('diff', K.d[diff]);
+      setHtml('m1-note', isZh
+        ? `（二进制末尾 ${K.d[k]} 个 ${K.d[0]}）。${k === 0 ? '分属奇偶不同大支，必须退回根节点，没有抄近路的闭环。' : `落在同一嵌套球内，最近公共祖先越深，${K.two}-adic 距离越小。`}`
+        : `(${K.d[k]} trailing zero${k === 1 ? '' : 's'}). ${k === 0 ? 'Opposite parity branches force the path back to the root — no shortcut loops.' : `Both sit inside one nested ball; deeper LCA means smaller ${K.two}-adic distance.`}`);
       showPanel('m1');
     }
 
     function renderMode2() {
-      if (!svg || !readout || !sliderT || !tVals || !tHint) return;
       const nd = BT[curNode];
       const inGeo = !showTripod && geoT !== null && geoT > 0 && geoT < 1;
       const activeT = geoT !== null ? geoT : (curNode === 'L0' ? 0 : curNode === 'E' ? 1 : null);
-      const tVal = activeT ?? 1;
-      const pow2t = Math.pow(2, tVal);
+      const tValNum = activeT ?? 1;
+      const tIdx = Math.max(0, Math.min(20, Math.round(tValNum * 20)));
+      const pow2tOp = (tIdx === 0 || tIdx === 20) ? K.eq : K.approx;
       if (activeT !== null && !showTripod) {
-        sliderT.value = String(activeT);
-        setVal('t', activeT.toFixed(2));
-        setVal('pow2t', pow2t.toFixed(3));
-        tVals.classList.remove('hidden');
-        tHint.classList.add('hidden');
+        sliderT!.value = String(activeT);
+        setHtml('t', K.tVal[tIdx]);
+        setHtml('pow2t-op', pow2tOp);
+        setHtml('pow2t', K.pow2t[tIdx]);
+        tVals!.classList.remove('hidden');
+        tHint!.classList.add('hidden');
       } else {
-        tVals.classList.add('hidden');
-        tHint.classList.remove('hidden');
+        tVals!.classList.add('hidden');
+        tHint!.classList.remove('hidden');
       }
 
-      svg.appendChild(el('text', { x: 12, y: 18, 'font-size': 13, 'font-weight': 600, fill: 'var(--ink)' }, isZh ? '左侧：当前范数的单位球（2D 网格）' : 'Left: Unit Ball of Current Norm (2D Grid)'));
-      svg.appendChild(el('rect', { x: 12, y: 30, width: 292, height: 252, rx: 10, fill: 'var(--bg)', stroke: 'var(--border-strong)', 'stroke-width': 1.2 }));
+      svg!.appendChild(el('rect', { x: 12, y: 14, width: 292, height: 268, rx: 10, fill: 'var(--bg)', stroke: 'var(--border-strong)', 'stroke-width': 1.2 }));
 
       for (let i = 0; i < 8; i++) {
-        const gx = 50 + i * 32, gy = 230 - i * 24;
-        svg.appendChild(el('line', { x1: gx, y1: 58, x2: gx, y2: 234, stroke: 'var(--border)', 'stroke-width': 0.8 }));
-        svg.appendChild(el('line', { x1: 46, y1: gy, x2: 278, y2: gy, stroke: 'var(--border)', 'stroke-width': 0.8 }));
-        svg.appendChild(el('text', { x: gx, y: 252, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'var(--font-mono)', fill: 'var(--ink-subtle)' }, String(i)));
-        svg.appendChild(el('text', { x: 34, y: gy + 3, 'text-anchor': 'end', 'font-size': 9.5, 'font-family': 'var(--font-mono)', fill: 'var(--ink-subtle)' }, String(i)));
+        const gx = 50 + i * 32, gy = 224 - i * 24;
+        svg!.appendChild(el('line', { x1: gx, y1: 56, x2: gx, y2: 228, stroke: 'var(--border)', 'stroke-width': 0.8 }));
+        svg!.appendChild(el('line', { x1: 46, y1: gy, x2: 278, y2: gy, stroke: 'var(--border)', 'stroke-width': 0.8 }));
+        addLbl(gx, 244, K.d[i], 'bt-c bt-xs', 'var(--ink-subtle)');
+        addLbl(36, gy, K.d[i], 'bt-r bt-xs', 'var(--ink-subtle)');
       }
-      svg.appendChild(el('text', { x: 286.5, y: 233, 'font-size': 10.5, 'font-weight': 600, 'font-family': 'var(--font-mono)', fill: 'var(--ink-muted)' }, 'x'));
-      svg.appendChild(el('text', { x: 50, y: 48, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 600, 'font-family': 'var(--font-mono)', fill: 'var(--ink-muted)' }, 'y'));
+      addLbl(286, 224, K.ax_x, 'bt-l bt-sm', 'var(--ink-muted)', '600');
+      addLbl(50, 36, K.ax_y, 'bt-c bt-sm', 'var(--ink-muted)', '600');
 
       let kept = 0;
       for (let x = 0; x < 8; x++) {
         for (let y = 0; y < 8; y++) {
-          const cx = 50 + x * 32, cy = 230 - y * 24;
+          const cx = 50 + x * 32, cy = 224 - y * 24;
           if (inGeo) {
             const isEvenX = (x & 1) === 0;
             if (isEvenX) kept++;
-            svg.appendChild(el('circle', {
-              cx, cy, r: isEvenX ? 5.2 : Number((4.8 - 2.1 * tVal).toFixed(2)),
+            svg!.appendChild(el('circle', {
+              cx, cy, r: isEvenX ? 5.2 : Number((4.8 - 2.1 * tValNum).toFixed(2)),
               fill: isEvenX ? 'var(--bt-teal)' : 'var(--bt-crimson)',
-              'fill-opacity': isEvenX ? 0.95 : Number((0.45 * (1 - tVal) + 0.14).toFixed(2)),
+              'fill-opacity': isEvenX ? 0.95 : Number((0.45 * (1 - tValNum) + 0.14).toFixed(2)),
               stroke: isEvenX ? 'none' : 'var(--bt-crimson)',
               'stroke-width': isEvenX ? 0 : 1.1,
             }));
             if ((x === 1 && y === 0) || (x === 0 && y === 1)) {
-              svg.appendChild(el('circle', {
+              svg!.appendChild(el('circle', {
                 cx, cy, r: 8.0, fill: 'none',
                 stroke: x === 1 ? 'var(--bt-crimson)' : 'var(--bt-teal)',
                 'stroke-width': 1.3, 'stroke-dasharray': '2.5 1.8',
@@ -427,7 +527,7 @@ const kDeg3 = k('p + 1 = 3');
           } else {
             const ok = nd.fn(x, y);
             if (ok) kept++;
-            svg.appendChild(el('circle', {
+            svg!.appendChild(el('circle', {
               cx, cy, r: ok ? 5.2 : 2.5,
               fill: ok ? 'var(--accent)' : 'var(--ink-subtle)',
               'fill-opacity': ok ? 0.95 : 0.28,
@@ -435,12 +535,15 @@ const kDeg3 = k('p + 1 = 3');
           }
         }
       }
-      const gridNote = inGeo
-        ? (isZh ? `偶 x ∈ 单位球（32/64）；奇 x 范数 = ${pow2t.toFixed(2)}` : `Even x in ball (32/64); odd x norm = ${pow2t.toFixed(2)}`)
-        : (isZh ? `单位球格点：${kept}/64（占 Z² 的 ${Math.round((kept * 100) / 64)}%）` : `Unit-ball points: ${kept}/64 (${Math.round((kept * 100) / 64)}% of Z²)`);
-      svg.appendChild(el('text', { x: 158, y: 271, 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--ink-muted)' }, gridNote));
+      const gridNoteHtml = inGeo
+        ? (isZh
+          ? `偶 ${K.ax_x} ${K.in_sym} 单位球（${K.keptFrac['32']}）；奇 ${K.ax_x} 范数 ${pow2tOp} ${K.pow2t2[tIdx]}`
+          : `Even ${K.ax_x} in ball (${K.keptFrac['32']}); odd ${K.ax_x} norm ${pow2tOp} ${K.pow2t2[tIdx]}`)
+        : (isZh
+          ? `单位球格点：${K.keptFrac[String(kept)]}（占 ${K.bt.L0} 的 ${K.keptPct[String(kept)]}）`
+          : `Unit-ball points: ${K.keptFrac[String(kept)]} (${K.keptPct[String(kept)]} of ${K.bt.L0})`);
+      addLbl(158, 266, gridNoteHtml, 'bt-c bt-sm', 'var(--ink-muted)');
 
-      svg.appendChild(el('text', { x: 332, y: 18, 'font-size': 13, 'font-weight': 600, fill: 'var(--ink)' }, isZh ? '右侧：Bruhat–Tits 树（点击节点）' : 'Right: Bruhat–Tits Tree (Click)'));
       const tripodEdges = new Set(['L0-E', 'E-E1', 'L0-Y', 'Y-Y1', 'L0-S', 'S-S1']);
       const tripodNodes = new Set(['E1', 'Y1', 'S1', 'L0']);
       const curPath = new Set<string>();
@@ -453,7 +556,7 @@ const kDeg3 = k('p + 1 = 3');
         const p = BT[n.p], key = n.p + '-' + id;
         const isTri = showTripod && tripodEdges.has(key);
         const isCur = !showTripod && curPath.has(key);
-        svg.appendChild(el('line', {
+        svg!.appendChild(el('line', {
           x1: p.x, y1: p.y, x2: n.x, y2: n.y,
           stroke: isTri ? 'var(--bt-crimson)' : isCur ? (inGeo ? 'var(--bt-teal)' : 'var(--accent)') : 'var(--border-strong)',
           'stroke-width': isTri ? 3.8 : isCur ? 3 : 1.7,
@@ -462,11 +565,9 @@ const kDeg3 = k('p + 1 = 3');
           const ang = Math.atan2(n.y - p.y, n.x - p.x);
           for (const dAng of [-0.45, 0.45]) {
             const a = ang + dAng;
-            svg.appendChild(el('line', {
-              x1: Number((n.x + 18 * Math.cos(a)).toFixed(1)),
-              y1: Number((n.y + 18 * Math.sin(a)).toFixed(1)),
-              x2: Number((n.x + 30 * Math.cos(a)).toFixed(1)),
-              y2: Number((n.y + 30 * Math.sin(a)).toFixed(1)),
+            svg!.appendChild(el('line', {
+              x1: Number((n.x + 23 * Math.cos(a)).toFixed(1)), y1: Number((n.y + 23 * Math.sin(a)).toFixed(1)),
+              x2: Number((n.x + 33 * Math.cos(a)).toFixed(1)), y2: Number((n.y + 33 * Math.sin(a)).toFixed(1)),
               stroke: 'var(--border-strong)', 'stroke-width': 1.2, 'stroke-dasharray': '2.5 2', 'stroke-opacity': 0.65,
             }));
           }
@@ -478,77 +579,53 @@ const kDeg3 = k('p + 1 = 3');
         const isTri = showTripod && tripodNodes.has(id);
         const g = el('g', { style: 'cursor:pointer' });
         g.addEventListener('click', () => {
-          showTripod = false;
-          curNode = id;
+          showTripod = false; curNode = id;
           geoT = id === 'L0' ? 0 : id === 'E' ? 1 : null;
-          if (geoT !== null) sliderT.value = String(geoT);
+          if (geoT !== null) sliderT!.value = String(geoT);
           render();
         });
         g.appendChild(el('circle', {
-          cx: n.x, cy: n.y, r: id === 'L0' ? 19 : 18,
+          cx: n.x, cy: n.y, r: id === 'L0' ? 23 : 22.5,
           fill: isCur ? 'var(--accent)' : isTri ? 'var(--bt-crimson)' : 'var(--bg)',
           stroke: isCur || isTri ? 'var(--ink)' : 'var(--border-strong)', 'stroke-width': isCur || isTri ? 2.1 : 1.4,
         }));
-        const nodeTxt = isZh ? n.zh : n.en;
-        g.appendChild(el('text', {
-          x: n.x, y: n.y, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-          'font-size': nodeTxt.length >= 5 || (isZh && id === 'S') ? 9 : 10.5, 'font-weight': 600, 'font-family': 'var(--font-mono)',
-          fill: isCur || isTri ? 'var(--bg)' : 'var(--ink)',
-        }, nodeTxt));
-        if (showTripod && ['E1', 'Y1', 'S1', 'L0'].includes(id)) {
+        svg!.appendChild(g);
+        addLbl(n.x, n.y, K.bt[id], `bt-c ${n.small ? 'bt-2xs' : 'bt-xs'}`, isCur || isTri ? 'var(--bg)' : 'var(--ink)', '600');
+        if (showTripod && tripodNodes.has(id)) {
           const cfg: Record<string, [string, number, number]> = {
-            L0: [isZh ? '枢纽 O' : 'Hub O', 0, 32],
-            E1: ['A', 0, 29],
-            Y1: ['B', 0, -29],
-            S1: ['C', 0, -29],
+            L0: [isZh ? `枢纽 ${K.tri.L0}` : `Hub ${K.tri.L0}`, 0, 38],
+            E1: [K.tri.E1, 0, 37], Y1: [K.tri.Y1, 0, -37], S1: [K.tri.S1, 0, -37],
           };
-          const [lbl, dx, dy] = cfg[id];
-          g.appendChild(el('text', {
-            x: n.x + dx, y: n.y + dy, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-            'font-size': 11.5, 'font-weight': 700, fill: 'var(--bt-crimson)',
-          }, lbl));
+          const [lblHtml, dx, dy] = cfg[id];
+          addLbl(n.x + dx, n.y + dy, lblHtml, 'bt-c bt-md', 'var(--bt-crimson)', '700');
         }
-        svg.appendChild(g);
       });
 
       if (inGeo) {
-        const gx = BT.L0.x;
-        const y0 = BT.L0.y - 19 - 5;
-        const y1 = BT.E.y + 18 + 5;
-        svg.appendChild(el('line', { x1: gx - 5, y1: y0, x2: gx + 5, y2: y0, stroke: 'var(--bt-teal)', 'stroke-width': 1.2, 'stroke-opacity': 0.7 }));
-        svg.appendChild(el('line', { x1: gx - 5, y1: y1, x2: gx + 5, y2: y1, stroke: 'var(--bt-teal)', 'stroke-width': 1.2, 'stroke-opacity': 0.7 }));
-        const gy = y0 + tVal * (y1 - y0);
-        svg.appendChild(el('circle', { cx: gx, cy: gy, r: 6.2, fill: 'var(--bt-teal)', stroke: 'var(--bg)', 'stroke-width': 1.8 }));
-        svg.appendChild(el('text', { x: gx + 14, y: gy, 'dominant-baseline': 'central', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--bt-teal)' }, `t=${tVal.toFixed(2)}`));
+        const gx = BT.L0.x, y0 = BT.L0.y - 23 - 5, y1 = BT.E.y + 22.5 + 5;
+        svg!.appendChild(el('line', { x1: gx - 5, y1: y0, x2: gx + 5, y2: y0, stroke: 'var(--bt-teal)', 'stroke-width': 1.2, 'stroke-opacity': 0.7 }));
+        svg!.appendChild(el('line', { x1: gx - 5, y1: y1, x2: gx + 5, y2: y1, stroke: 'var(--bt-teal)', 'stroke-width': 1.2, 'stroke-opacity': 0.7 }));
+        const gy = y0 + tValNum * (y1 - y0);
+        svg!.appendChild(el('circle', { cx: gx, cy: gy, r: 6.2, fill: 'var(--bt-teal)', stroke: 'var(--bg)', 'stroke-width': 1.8 }));
+        addLbl(gx + 20, gy, K.tEq[tIdx], 'bt-l bt-sm bt-pill-teal', 'var(--bt-teal)', '700');
       }
 
-      if (showTripod) {
-        showPanel('m2-tripod');
-      } else if (inGeo) {
-        setVal('geo-t', tVal.toFixed(2));
-        setVal('geo-d', tVal.toFixed(2));
-        showPanel('m2-geo');
-      } else {
-        setVal('node-lbl', isZh ? nd.zh : nd.en);
-        setVal('node-rule', isZh ? nd.ruleZh : nd.ruleEn);
-        showPanel('m2-node');
-      }
+      if (showTripod) showPanel('m2-tripod');
+      else if (inGeo) { setHtml('geo-t', K.tVal[tIdx]); setHtml('geo-d', K.tVal[tIdx]); showPanel('m2-geo'); }
+      else { setHtml('node-lbl', K.bt[curNode]); setHtml('node-rule', ruleHtml(curNode, isZh, K)); showPanel('m2-node'); }
     }
 
     function render() {
-      if (!svg || !btnM1 || !btnM2 || !btnTripod || !geoBar) return;
-      svg.innerHTML = '';
-      btnM1.classList.toggle('is-active', mode === 1);
-      btnM1.setAttribute('aria-pressed', String(mode === 1));
-      btnM2.classList.toggle('is-active', mode === 2);
-      btnM2.setAttribute('aria-pressed', String(mode === 2));
-      btnTripod.classList.toggle('hidden', mode !== 2);
-      btnTripod.classList.toggle('is-active', showTripod);
-      btnTripod.setAttribute('aria-pressed', String(showTripod));
-      btnTripod.querySelector('[data-tripod-show]')?.classList.toggle('hidden', showTripod);
-      btnTripod.querySelector('[data-tripod-hide]')?.classList.toggle('hidden', !showTripod);
-      geoBar.classList.toggle('hidden', mode !== 2);
-      geoBar.classList.toggle('flex', mode === 2);
+      svg!.innerHTML = ''; overlay!.innerHTML = '';
+      btnM1!.classList.toggle('is-active', mode === 1); btnM1!.setAttribute('aria-pressed', String(mode === 1));
+      btnM2!.classList.toggle('is-active', mode === 2); btnM2!.setAttribute('aria-pressed', String(mode === 2));
+      hdrM1!.classList.toggle('hidden', mode !== 1); hdrM1!.classList.toggle('grid', mode === 1);
+      hdrM2!.classList.toggle('hidden', mode !== 2); hdrM2!.classList.toggle('grid', mode === 2);
+      btnTripod!.classList.toggle('hidden', mode !== 2); btnTripod!.classList.toggle('is-active', showTripod);
+      btnTripod!.setAttribute('aria-pressed', String(showTripod));
+      btnTripod!.querySelector('[data-tripod-show]')?.classList.toggle('hidden', showTripod);
+      btnTripod!.querySelector('[data-tripod-hide]')?.classList.toggle('hidden', !showTripod);
+      geoBar!.classList.toggle('hidden', mode !== 2); geoBar!.classList.toggle('flex', mode === 2);
       if (mode === 1) renderMode1(); else renderMode2();
     }
 
@@ -556,19 +633,14 @@ const kDeg3 = k('p + 1 = 3');
     btnM2.addEventListener('click', () => { mode = 2; render(); });
     btnTripod.addEventListener('click', () => { showTripod = !showTripod; render(); });
     sliderT.addEventListener('input', () => {
-      showTripod = false;
-      const val = Number(sliderT.value);
-      geoT = val;
-      if (val === 0) curNode = 'L0';
-      else if (val === 1) curNode = 'E';
+      showTripod = false; const val = Number(sliderT.value); geoT = val;
+      if (val === 0) curNode = 'L0'; else if (val === 1) curNode = 'E';
       render();
     });
     render();
   }
 
-  function initAll() {
-    document.querySelectorAll<HTMLElement>('[data-widget="bruhat-tits-tree"]').forEach(initWidget);
-  }
+  function initAll() { document.querySelectorAll<HTMLElement>('[data-widget="bruhat-tits-tree"]').forEach(initWidget); }
   initAll();
   document.addEventListener('astro:page-load', initAll);
 </script>
