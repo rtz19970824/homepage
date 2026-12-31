@@ -1,0 +1,473 @@
+---
+title: 'Spectral Flat 上的强制 Gaussian Mean Width 律'
+date: 2026-12-30
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 6
+summary: '在 spectral flat 上只需将两方导线刻度锚定为 Euclidean distance，多方 diagonal tensor 的代价便再无任何自由度：对任意非空有限 site 集 $V \subset \mathbb{R}^D$，经由六步刚性推导（涵盖 homogenization、Minkowski subadditivity、三角形 zonotope 夹逼与 support function 稠密性），二元 diagonal tensor 代价 $\delta(V)$ 在任意域上都被迫等于 Gaussian mean width $W(V)$。'
+---
+
+import SixStepSqueezeFigure from '../../../components/notes/SixStepSqueezeFigure.astro';
+import SupportFunctionLiftFigure from '../../../components/notes/SupportFunctionLiftFigure.astro';
+
+*本文与 Gemini Neon 协作撰写。*
+
+假设有限维 Euclidean space 以 isometry 嵌入任意域 $k$（哪怕是二元域 $\mathbb{F}_2$）上的某个 spectral space。我们把这样一个配备对数 tensor price functional $H$ 的 isometric Euclidean 拷贝 $(\mathbb{R}^D, \|\cdot\|_2, H)$ 称为 **spectral flat**。在这个平坦空间上，我们施加的唯一刻度只约束**两方**导线：对任意两点 $a, b \in \mathbb{R}^D$，二元 identity 导线的代价等于 Euclidean 长度 $H(E_{ab}(2)) = \|a - b\|_2$。现在追问一个看似充满自由度的问题：**跨任意非空有限 site 集合 $V \subset \mathbb{R}^D$ 共享一个比特 $\Delta_V(2)$，代价应当是多少？** 乍看之下，仅固定两两距离远不足以决定多方代价。拿一个 $3\text{–}4\text{–}5$ 直角三角形为例，直径（$5$）、半周长（$6$）与 minimum spanning tree（MST，$7$）在所有两两配对上都与 Euclidean 长度吻合。然而令人震惊的是，这里**不存在任何自由度**：对任意域 $k$ 与任意维数 $D \ge 1$，二元 diagonal tensor 代价 $\delta(V) := H(\Delta_V(2))$ 都被刚性地固定为 convex hull $\operatorname{conv}(V)$ 的 **Gaussian mean width** $W(V)$。$\mathbb{F}_2$ 上的纯 multilinear algebra，究竟如何凭空逼出一个旋转不变的球面积分？
+
+这篇证明详解沿着 [OpenAI (2026a)](#ref-openai-2026a) 的完整六步刚性链，从两方 Euclidean 导线一路推进至全局 Gaussian mean width 律：
+
+- **第 1 节**：利用 leg 配置的 joint convexity 抹去内点（convex hull invariance），自动导出 translation invariance，并将任意 spectral flat 夹在两个 positively homogeneous 极限之间。
+- **第 2 节**：借由成对 leg 的中点插值推出 Minkowski subadditivity 与 Hausdorff continuity，再用 submodularity 裂项求和确立精确 segment additivity，最终通过六边形 zonotope 夹逼唯一确定所有平面三角形。
+- **第 3 节**：把带符号 support function 逼近中的负项移至另一侧，借助细长三角形求导、Gaussian smoothing 与半球 odd measure 消零所证的三角形稠密性，将三角形等式提升至所有 compact convex polytope。
+- **第 4 节**：收束完整六步链条，读出平坦情形下 matrix multiplication exponent 的 $\omega \ge 2$ 壁垒，并将接力棒交给 spectral flat 的构造与 Hilbert space 提升。
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">快速回顾：核心构件与前置引擎（点击展开）</summary>
+
+本文承接 [spectral space、Gaussian mean width 与负曲率总览](/notes/zh/shadow-prices-mean-width-cat0)建立的 spectral space 框架，并直接调用 [Behrend packing、两层 Laurent degeneration 与 submodularity 一文](/notes/zh/behrend-packing-laurent-submodularity)证明的两条无曲率依赖的上界（关于所有 spectral space 为何必为 $\mathrm{CAT}(0)$，另见 [Shifted Crossing 到 $\mathrm{CAT}(0)$ 曲率与 $L_2$ 刚性一文](/notes/zh/cat0-curvature-crossing-rigidity)）：
+
+- **Spectral flat $(\mathbb{R}^D, \|\cdot\|_2, H)$**：域 $k$ 上 spectral space 内的 isometric Euclidean 拷贝。对任意非空有限集 $V \subset \mathbb{R}^D$，二元 diagonal tensor $\Delta_V(2)$ 在 $V$ 的全部 site 间共享 $1$ 比特，代价记作 $\delta(V) := H(\Delta_V(2))$。一般地，$q$ 维 diagonal tensor $\Delta_V(q)$ 的代价为 $H(\Delta_V(q)) = \delta(V)\log_2 q$，两点 identity operator（导线）的代价为 $H(E_{ab}(q)) = \|a - b\|_2 \log_2 q$。[^log-base]
+- **Identity contraction**（导线输运）与 leg 配置的 **joint convexity**：与两点 identity operator $E_{ba}(q)$ 作 tensor product 并在 $b$ 处做局部 contraction（直觉上即“导线输运”），从而将一条 $q$ 维 leg 从 $b$ 移至 $a$，最多增加 $\|a - b\|_2 \log_2 q$ 的代价。任何 spectral space 均可保价嵌入完备 uniquely geodesic 扩张，使 $x \mapsto H(T; x)$ 沿同步匀速 geodesic 满足 joint convexity——在 Euclidean spectral flat 上，geodesic 正是直线段（[OpenAI, 2026a](#ref-openai-2026a)）。
+- **Common-Label Copying Inequality 与 submodularity**：若张量 $T$ 在非空有限集 $I$ 上 diagonal（其 $q$ 值 diagonal index 记作 $h$），将 diagonal index $h$ 复制到新 site $z \notin I$ 最多使 $H$ 增加 $(\delta(I \cup \{z\}) - \delta(I))\log_2 q$。特别地，$\delta$ 在相交有限集上满足 **submodularity**：只要 $A \cap B \neq \emptyset$，就有 $\delta(A \cup B) + \delta(A \cap B) \le \delta(A) + \delta(B)$。
+- **Behrend 三角形上界**：在配备 spectral metric $d$ 的**任意** spectral space 上（无论平坦还是弯曲；在 Euclidean spectral flat 上即 $d(a, b) = \|a - b\|_2$），基于 3-AP-free 集合的导线 restriction（[Behrend, 1946](#ref-behrend-1946)）都将任意三点代价压在半周长以内：$2\,\delta(\{a, b, c\}) \le d(a, b) + d(b, c) + d(c, a)$。
+
+</details>
+
+## 1. Convex Hull Invariance 与 Homogenization
+
+我们的第一步目标是剥离有限 site 集合 $V \subset \mathbb{R}^D$ 中的组合冗余，把隐藏在平坦代价泛函 $H$ 背后的 affine 对称性彻底挖出来。两方导线代价 $\|a - b\|_2$ 天然满足 translation invariance 与放缩下的 positive homogeneity，但公理本身并未预先承诺多方代价 $H(T; x)$ 也服从这两种对称性，更未承诺往 $V$ 内部添加新 site 不耗代价。本节依靠 leg 配置的 joint convexity，先确立 **convex hull invariance**（第 1 步），再自动导出 **translation invariance**，并把原始 spectral flat 夹逼在两个 **positively homogeneous** spectral flat 极限之间（第 2 步）。
+
+### 第 1 步：内点零代价
+
+固定非空有限 site 集合 $V \subset \mathbb{R}^D$。为了检验把同一比特再多共享给一个新 site $z \in \mathbb{R}^D$ 会增加多少代价，我们将二元 diagonal tensor 的原有 leg 钉在每个 $v \in V$ 处，另留一条额外 leg 放在自由变点 $z$ 上。记这个 placed tensor 为 $\Delta_{V; z}(2)$，考察其代价函数 $z \mapsto H(\Delta_{V; z}(2))$。
+
+在 $\mathbb{R}^D$ 中直线段即 geodesic，因此固定 $V$ 上的 leg、仅移动 $z$ 时，joint convexity 直接表明 $z \mapsto H(\Delta_{V; z}(2))$ 是 $\mathbb{R}^D$ 上的 **convex function**。现在把 $z$ 移到任一既有顶点 $v \in V$ 上：此时新旧 leg 重合于 $v$，而 $v$ 处本就持有该共享比特，只需施加局部 linear map $e_i \mapsto e_i \otimes e_i$ 即可零代价复制出一份（逆向用 $e_i \otimes e_j \mapsto e_i$ 还原）。因此对每个 $v \in V$ 都有 $H(\Delta_{V; v}(2)) = \delta(V)$。
+
+$\mathbb{R}^D$ 上的 convex function 只要在 $V$ 的每个点处都不超过 $\delta(V)$，在整个 convex hull $\operatorname{conv}(V)$ 上便必然也不超过 $\delta(V)$。反方向上，丢弃 $z$ 处的 leg 属于 local linear restriction（把 $z$ 处的每个基向量映到标量 $1$），由 monotonicity 立刻得到 $\delta(V) \le H(\Delta_{V; z}(2))$。上下界严丝合缝：
+
+$$
+\delta(V \cup \{z\}) = \delta(V) \qquad \forall\, z \in \operatorname{conv}(V).
+$$
+
+逐点添减有限个内点完全不改变 $\delta$。由此可见，$\delta(V)$ **只取决于** compact convex polytope $K = \operatorname{conv}(V)$，我们可以毫无歧义地写为 $\delta(K) := \delta(V)$。
+
+**标本检验。** 我们将一个具体标本贯穿全篇：边长为 $3\text{–}4\text{–}5$ 的直角三角形
+
+$$
+T_0 := \operatorname{conv}\{A, B, C\} \subset \mathbb{R}^2, \qquad A = (0, 0),\quad B = (4, 0),\quad C = (0, 3),
+$$
+
+其两两导线代价分别为 $4$、$3$、$5$（周长 $P = 12$）。现在在其内心 $M = (1, 1)$ 处增设第四个 site；$M$ 可以显式写成三个顶点的 convex combination：
+
+$$
+M = \frac{5}{12}\,A + \frac{1}{4}\,B + \frac{1}{3}\,C.
+$$
+
+对 convex function $z \mapsto H(\Delta_{V; z}(2))$ 在 $M$ 处应用 convexity，一步即得
+
+$$
+\delta(\{A, B, C, M\}) \le \frac{5}{12}\,\delta(\{A, B, C\}) + \frac{1}{4}\,\delta(\{A, B, C\}) + \frac{1}{3}\,\delta(\{A, B, C\}) = \delta(\{A, B, C\}),
+$$
+
+而丢弃 $M$ 立刻补齐反方向不等式。把共享比特分发给内点 $M$ 确实分文不花。
+
+### 第 2 步：自动成立的 Translation Invariance 与双端 Homogenization
+
+接下来考察：将 placed tensor 整体平移 $v \in \mathbb{R}^D$ 时，代价是否保持不变；将所有 leg 位置按 $t > 0$ 等比放缩时，代价又是否呈线性放缩？出人意料的是，**translation invariance 根本无需取极限**——它由 joint convexity 与 identity contraction 上界（“导线输运”界）一步直接导出。
+
+任取非零张量 $T$，其 $r$ 条 leg 维数分别为 $q_1, \dots, q_r$、配置在 $x = (x_1, \dots, x_r) \in (\mathbb{R}^D)^r$，再固定平移向量 $v \in \mathbb{R}^D$。考虑单变量函数
+
+$$
+x + s v := (x_1 + s v, \dots, x_r + s v), \qquad
+g(s) := H(T;\, x + s v) \qquad (s \in \mathbb{R}).
+$$
+
+所有 leg 以相同速度 $v$ 同步沿直线 geodesic 移动，因此 joint convexity 保证 $g : \mathbb{R} \to \mathbb{R}$ 是整条实轴上的 convex function。另一方面，我们可分两步在平移位置 $x + s v$ 处构造 $T$。先在单点 $x_1 + s v$ 的局部空间内生成整个 $T$（全部 leg 重合，代价为 $0$），[^zero-collapse] 再对每条 leg $j = 2, \dots, r$ 与 identity operator $E_{x_1+sv,\, x_j+sv}(q_j)$ 作 tensor product 并在 $x_1 + s v$ 处做局部 contraction（直觉上即“导线输运”），从而经由 restriction 得到配置在 $x + s v$ 上的 $T$。由于 identity operator 代价只依赖在平移下不变的 Euclidean 位移 $\|x_j - x_1\|_2$，由此得到的上界完全不依赖 $s$：
+
+$$
+g(s) \le \sum_{j=2}^{r} \|x_j - x_1\|_2 \log_2 q_j < \infty \qquad (\forall\, s \in \mathbb{R}).
+$$
+
+定义在整条实轴 $\mathbb{R}$ 上且处处有上界的 convex function 必为**常函数**。于是任何 spectral flat 的代价都自动满足 translation invariance：对所有 $v \in \mathbb{R}^D$ 皆有 $H(T; x + v) = H(T; x)$ 与 $\delta(K + v) = \delta(K)$。
+
+放缩 $t \mapsto H(T; t x)$（$t \ge 0$）则更微妙：仅凭公理，大尺度上的 $\delta(t K)$ 完全可能比小尺度涨得更快。令 $\phi(t) := H(T; t x)$（$t \ge 0$）。当 $t = 0$ 时，所有 leg 坍缩到原点 $0$，任意非零张量都退化为单 site 向量，代价满足 $\phi(0) = 0$。因为 $\phi$ 是 $[0, \infty)$ 上的 convex function 且 $\phi(0) = 0$，其割线斜率 $\phi(t)/t$ 关于 $t > 0$ **单调不减**。在下界方向，将非零张量 $T$ 的每条 leg 经 restriction 投影到某个非零坐标分量，即可把 $T$ 归约至代价为 $0$ 的单位标量 $\langle 1 \rangle$，从而保证 $H(T; t x) \ge 0$。在上界方向，将单点 $t x_1$ 处的 $T$ 与 identity operator $E_{t x_1,\, t x_j}(q_j)$ 作 tensor product 并在 $t x_1$ 处做局部 contraction（同样的“导线输运”估计），再次给 $\phi(t)/t$ 加上一条与 $t$ 无关的常数上限：
+
+$$
+0 \le \frac{H(T; t x)}{t} \le \sum_{j=2}^{r} \|x_j - x_1\|_2 \log_2 q_j \qquad (t > 0).
+$$
+
+上述 monotonicity 配上一致上下界，直接保证对每个非零张量 $T$ 与每个配置 $x$，**两端极限**都存在且有限：
+
+$$
+H_0(T; x) := \lim_{t \downarrow 0} \frac{H(T; t x)}{t}, \qquad
+H_\infty(T; x) := \lim_{t \to \infty} \frac{H(T; t x)}{t}.
+$$
+
+两极限均继承了 joint convexity 与 translation invariance，对 $t$ 做变量替换即得 **positive homogeneity** $H_\star(T; \lambda x) = \lambda H_\star(T; x)$（$\lambda > 0$，$\star \in \{0, \infty\}$）。此外，任意尺度下重标度后的导线代价均为 $\|t a - t b\|_2 / t = \|a - b\|_2$，因而两者保持精确的 Euclidean 导线长度。为确认两极限仍对应相容的 Strassen spectral point（[Strassen, 1988](#ref-strassen-1988)），回忆：对任意满足 $\delta(V) > 0$ 的有限子集 $V \subset \mathbb{R}^D$，对应 spectral point 定义为 $\zeta_V(T; x) := 2^{H(T; x)/\delta(V)}$。它对 direct sum $\oplus$ 可加、对 tensor product $\otimes$ 可乘、满足 restriction monotonicity 且归一化为 $\zeta_V(\Delta_V(q)) = q$，而这类 spectral point 构成的空间在逐点收敛下 compact（因而闭）。现任取正直径有限子集 $V \subset \mathbb{R}^D$（$\operatorname{diam}(V) > 0$）；沿放缩映射 $p \mapsto t p$ 将 $t V$ 上的 spectral point $\zeta_{t V}$ 拉回，便在 $V$ 上定义出 spectral point $\zeta_t$，它对每个 leg 落在 $V$ 内的非零 placed tensor $(T; x)$ 给出
+
+$$
+\zeta_t(T; x)
+:= \zeta_{t V}(T; t x)
+= 2^{H(T;\, t x)/\delta(t V)}
+= 2^{(H(T;\, t x)/t)/(\delta(t V)/t)},
+\qquad
+\frac{\delta(t V)}{t} \ge \operatorname{diam}(V) > 0.
+$$
+
+其中右侧下界来自将 $\Delta_{t V}(2)$ 经 restriction 约化到相距最远的一对 site；因此即便 $t \downarrow 0$ 时 $\delta(t V) \to 0$，重标度分母 $\delta(t V)/t$ 在 $t \downarrow 0$ 与 $t \to \infty$ 两端仍收敛到严格正的有限极限。由于每个 $\zeta_t$ 都落在 $V$ 的 compact asymptotic spectrum 内，其 $t \downarrow 0$ 与 $t \to \infty$ 极限皆为 $V$ 上的合法 Strassen spectral point，且在重叠子集上彼此相容。由此可见，$H_0$ 与 $H_\infty$ 都是名副其实的 positively homogeneous spectral flat（[OpenAI, 2026a](#ref-openai-2026a) 中的 `Homogeneous flat prices`）。
+
+<div class="sidenote">
+<strong>为何必须同时保留 $t \downarrow 0$ 与 $t \to \infty$ 两端。</strong>
+取极限 $H_\infty$ 会改变 spectral functional 本身，因此单单证明 $\delta_\infty(K) = W(K)$ 还不足以确定 $t = 1$ 处的原始代价 $\delta(K)$。正因为割线斜率 $\delta(t K)/t$ 在 $t > 0$ 上单调不减，原始值被牢牢锁进双端夹逼 $\delta_0(K) \le \delta(K) \le \delta_\infty(K)$。只要证明<strong>任意</strong> positively homogeneous spectral flat 都必然迫使 $\delta_{\mathrm{hom}}(K) = W(K)$，左右两壁便会同时塌缩到 $W(K)$，不失一般性地把 $t = 1$ 处的原始 spectral flat 一举锁定。
+</div>
+
+手握双端夹逼之后，我们在第 2 节暂且假定 positive homogeneity $\delta(t K) = t\,\delta(K)$（$t > 0$），借助 Minkowski 几何把线段与三角形的代价精确确定下来。
+
+## 2. Minkowski Subadditivity、Segment Additivity 与三角形 Zonotope 夹逼
+
+第 1 节将问题化归为定义在 compact convex polytope $K \subset \mathbb{R}^D$ 上、满足 **positive homogeneity**、translation invariance 与 joint convexity 的代价 $\delta(K)$。Euclidean vector space 结构究竟如何把这些抽象对称性锻造成精确几何公式？核心运算是 **Minkowski addition**：给定两个 polytope $K, L \subset \mathbb{R}^D$，其 Minkowski sum
+
+$$
+K + L := \{x + y : x \in K,\; y \in L\}
+$$
+
+相当于让一个几何体扫过另一个几何体的每一点。本节先仅凭 joint convexity 证明 **Minkowski subadditivity** 与 **Hausdorff Lipschitz continuity**（第 3 步）。随后调用 submodularity 引擎将其升级为精确 **segment additivity**，并借助六边形 **zonotope**（有限条线段的 Minkowski sum）夹逼，将每个平面三角形 $T$ 的代价锁定为其周长的一半 $\operatorname{per}(T)/2$，精确给出 $\delta(T) = \operatorname{per}(T)/2 = W(T)$（第 4 步）。
+
+### 第 3 步：Minkowski Subadditivity 与 Hausdorff Lipschitz Continuity
+
+为什么 Minkowski sum $K + L$ 的 diagonal tensor 代价绝不会超过 $\delta(K) + \delta(L)$？从操作上看，缩放和 $(K + L)/2$ 无非是所有点对 $(x, y) \in K \times L$ 的中点集合。将 $K$ 的每个顶点与 $L$ 的每个顶点配对，joint convexity 一次就能生成这整片中点集。
+
+列出 $K$ 的全部顶点 $x_1, \dots, x_m$ 与 $L$ 的全部顶点 $y_1, \dots, y_n$，构造一个携带 $m n$ 条 leg 的二元 diagonal tensor $\Delta$——每个有序对 $(i, j)$ 对应一条 leg。比较这同一个 $m n$-leg 张量的三种配置：
+
+- **配置 $A$**：将 leg $(i, j)$ 放在 $x_i$（忽略 $j$）。落在同一顶点 $x_i$ 上的多条 leg 可在局部零代价合并，因此实际占据的 site 集合就是 $\{x_1, \dots, x_m\}$，代价 $H(\Delta; A) = \delta(K)$。
+- **配置 $B$**：将 leg $(i, j)$ 放在 $y_j$（忽略 $i$）。此时占据的 site 集合变为 $\{y_1, \dots, y_n\}$，代价 $H(\Delta; B) = \delta(L)$。
+- **中点配置 $(A + B)/2$**：让每条 leg $(i, j)$ 沿直线段从 $x_i$ 滑向 $y_j$ 的中点 $(x_i + y_j)/2$。所有 $m n$ 个落点的 convex hull 恰好就是 $(K + L)/2$。
+
+在 $t = 1/2$ 处应用 joint convexity，再代入 positive homogeneity $\delta((K + L)/2) = \delta(K + L)/2$，一行即得 **Minkowski subadditivity**：
+
+$$
+\frac{1}{2}\,\delta(K + L)
+= \delta\!\left(\frac{K + L}{2}\right)
+\le \frac{1}{2}\,\delta(K) + \frac{1}{2}\,\delta(L)
+\quad\Longrightarrow\quad
+\delta(K + L) \le \delta(K) + \delta(L).
+$$
+
+**立竿见影的连续性收益。** 两个 compact convex body 之间的 **Hausdorff distance** $d_H(K, L)$ 是满足 $K \subseteq L + \varepsilon B_2^D$ 且 $L \subseteq K + \varepsilon B_2^D$ 的最小 $\varepsilon \ge 0$（其中 $B_2^D$ 为 Euclidean 单位球）。由于 $B_2^D \subseteq C_D := [-1, 1]^D$，取 $\varepsilon := d_H(K, L)$ 即得 $K \subseteq L + \varepsilon C_D$ 与 $L \subseteq K + \varepsilon C_D$。由包含 monotonicity、Minkowski subadditivity 与 positive homogeneity，立刻得出 $\delta$ 关于 Hausdorff distance 满足 **Lipschitz continuity**：
+
+$$
+\bigl|\delta(K) - \delta(L)\bigr| \le \delta(C_D)\,d_H(K, L).
+$$
+
+下一小节我们便会看到：一旦建立精确 segment additivity，把 $C_D$ 拆成 $D$ 条长为 $2$ 的正交线段，就能直接把常数显式确定为 $\delta(C_D) = 2D$。
+
+### 第 4 步：精确 Segment Additivity 与三角形 Zonotope 夹逼
+
+Minkowski subadditivity 说明，给任意 polytope $K$ 加上一条线段 $[0, v]$，总代价最多增加 $\delta([0, v]) = \|v\|_2$，即 $\delta(K + [0, v]) \le \delta(K) + \|v\|_2$。那么拼接 $[0, v]$ 有没有可能享受“批量折扣”，使实际增量严格小于 $\|v\|_2$？
+
+**精确 segment additivity。** [Behrend packing、两层 Laurent degeneration 与 submodularity 一文](/notes/zh/behrend-packing-laurent-submodularity)中的 **submodularity 引擎**彻底杜绝了任何折扣。记 $S$ 为 $K$ 的顶点集，任取整数 $m \ge 1$，构造如下 $m$ 级阶梯：
+
+$$
+A_j := \bigcup_{i=0}^{j} (S + i v), \qquad
+B_j := \bigl(S + (j - 1)v\bigr) \cup (S + j v) \qquad (j = 1, \dots, m).
+$$
+
+记 $A_0 := S$，则每步满足 $A_j = A_{j-1} \cup B_j$ 与 $S + (j - 1)v \subseteq A_{j-1} \cap B_j$。此外，我们有 $\operatorname{conv}(A_m) = K + [0, m v]$，并由 convex hull invariance 与 translation invariance 得到 $\delta(B_j) = \delta(K + [0, v])$。套用 submodularity 与 monotonicity，即可将每级阶梯的增量压在单步增量以内：
+
+$$
+\delta(A_j) - \delta(A_{j-1})
+\le \delta(B_j) - \delta(A_{j-1} \cap B_j)
+\le \delta(K + [0, v]) - \delta(K).
+$$
+
+对 $j = 1$ 到 $m$ 累加，左侧裂项相消为 $\delta(K + [0, m v]) - \delta(K)$。与此同时，任取顶点 $x_0 \in S$，两点 $x_0$ 与 $x_0 + m v$ 都落在 $K + [0, m v]$ 中且相距 $m\|v\|_2$，由包含 monotonicity 得到下界 $m\|v\|_2 \le \delta(K + [0, m v])$。首尾相连即有
+
+$$
+m\|v\|_2
+\le \delta(K + [0, m v])
+\le \delta(K) + m\bigl(\delta(K + [0, v]) - \delta(K)\bigr).
+$$
+
+两边同除以 $m$ 并令 $m \to \infty$，项 $\delta(K)/m$ 归零，强迫 $\|v\|_2 \le \delta(K + [0, v]) - \delta(K)$。与 Minkowski subadditivity 合璧，便对任意 polytope $K \subset \mathbb{R}^D$ 与向量 $v \in \mathbb{R}^D$ 锁定了**精确 segment additivity**：
+
+$$
+\delta(K + [0, v]) = \delta(K) + \|v\|_2.
+$$
+
+立刻回头检验立方体 $C_D = [-1, 1]^D$：记 $\hat{e}_1, \dots, \hat{e}_D$ 为 $\mathbb{R}^D$ 的标准基向量，则 $C_D$ 是 $[0, 2\hat{e}_1] + \dots + [0, 2\hat{e}_D]$ 的平移。从单点（$\delta(\{0\}) = 0$）出发依次加上 $D$ 条长为 $2$ 的正交线段，得 $\delta(C_D) = 2D$，从而把第 3 步的 Hausdorff Lipschitz 界显式钉在 $|\delta(K) - \delta(L)| \le 2D\,d_H(K, L)$。
+
+**线段与三角形上的 Gaussian mean width。** 在夹逼三角形之前，我们先写清目标泛函。对非空 compact convex polytope $K \subset \mathbb{R}^D$，其 **support function** $s_K(u)$ 度量 $K$ 沿方向 $u \in \mathbb{R}^D$ 伸展的最远距离：
+
+$$
+s_K(u) := \max_{x \in K} \langle u, x \rangle.
+$$
+
+$K$ 在单位方向 $u \in \mathbb{S}^{D-1}$ 上的 orthogonal projection 长度为 $s_K(u) + s_K(-u)$。对各方向投影宽度取平均，并归一化使单位线段宽度为 $1$，便得到 **Gaussian mean width**：
+
+$$
+W(K) := \sqrt{2\pi}\,\mathbb{E}\bigl[s_K(G)\bigr]
+= \int_{\mathbb{S}^{D-1}} s_K(u)\,d\sigma_D(u), \qquad G \sim \mathcal{N}(0, I_D).
+$$
+
+这里 $\sigma_D$ 是 $\mathbb{S}^{D-1}$ 上与 Gaussian 期望匹配的唯一旋转不变测度（由极坐标分解 $G = \|G\|_2 U$、$U \sim \operatorname{Unif}(\mathbb{S}^{D-1})$ 导出），并归一化为单位线段宽度等于 $1$：
+
+$$
+\begin{gathered}
+\sigma_D := \sqrt{2\pi}\,\mathbb{E}\bigl[\|G\|_2\bigr]\,\operatorname{Unif}(\mathbb{S}^{D-1}), \\[6pt]
+\int_{\mathbb{S}^{D-1}} (u_1)_+\,d\sigma_D(u) = 1, \qquad a_+ := \max(a, 0).
+\end{gathered}
+$$
+
+本文用 $s_K$ 而非 [spectral space 总览](/notes/zh/shadow-prices-mean-width-cat0)中的 $h_K$ 表示 support function，以免与第 5 步的步长 $h > 0$ 重名。[^mean-width-props] 在线段 $[0, v]$ 上，$s_{[0, v]}(G) = \langle G, v \rangle_+$，故 $W([0, v]) = \|v\|_2$。对任意有向边为 $e_1, e_2, e_3$（$e_1 + e_2 + e_3 = 0$）的平面三角形 $T$，将其边界闭回路投影到方向 $u$ 上恰好一去一回扫过投影区间两遍，因而
+
+$$
+s_T(u) + s_T(-u) = \frac{1}{2}\sum_{i=1}^{3} \bigl|\langle u, e_i \rangle\bigr|.
+$$
+
+利用 $G$ 的符号对称性与 $\sqrt{2\pi}\,\mathbb{E}[|G_1|] = 2$（其中 $G_1 \sim \mathcal{N}(0, 1)$），即得
+
+$$
+W(T)
+= \frac{\sqrt{2\pi}}{2}\,\mathbb{E}\bigl[s_T(G) + s_T(-G)\bigr]
+= \frac{\sqrt{2\pi}}{4}\sum_{i=1}^{3} \mathbb{E}\bigl[|\langle G, e_i \rangle|\bigr]
+= \frac{1}{2}\sum_{i=1}^{3} \|e_i\|_2
+= \frac{1}{2}\operatorname{per}(T).
+$$
+
+代入 $3\text{–}4\text{–}5$ 标本 $T_0$，恰好算出 $W(T_0) = (3 + 4 + 5)/2 = 6$。
+
+**六边形 zonotope 夹逼。** 现在任取非退化三角形 $T = \operatorname{conv}\{p_0, p_1, p_2\}$，其有向边为 $e_1 = p_1 - p_0$、$e_2 = p_2 - p_1$、$e_3 = p_0 - p_2$（满足 $e_1 + e_2 + e_3 = 0$）。由 [Behrend packing、两层 Laurent degeneration 与 submodularity 一文](/notes/zh/behrend-packing-laurent-submodularity)中的 Behrend 3-AP-free 导线 restriction（[Behrend, 1946](#ref-behrend-1946)），原三角形 $T$ 与中心反射 $-T$ 均不超过半周长：
+
+$$
+\delta(T) \le \frac{1}{2}\operatorname{per}(T) = W(T), \qquad \delta(-T) \le W(T).
+$$
+
+为了逼出匹配的下界，将 Minkowski symmetrization $T + (-T)$ 与三条线段生成的 zonotope $[0, e_1] + [0, e_2] + [0, e_3]$ 作对比。因为 $e_1 + e_2 + e_3 = 0$，$\{e_1, e_2, e_3\}$ 的全部子集和与 $T$ 的顶点差集合完全一致：
+
+$$
+\left\{\sum_{i \in I} e_i : I \subseteq \{1, 2, 3\}\right\}
+= \{0, \pm e_1, \pm e_2, \pm e_3\}
+= \{p_i - p_j : 0 \le i, j \le 2\}.
+$$
+
+两边取 convex hull，便将这两个 polytope 同时化为由 $\pm e_1, \pm e_2, \pm e_3$ 张成的中心对称六边形：
+
+$$
+T + (-T) = [0, e_1] + [0, e_2] + [0, e_3].
+$$
+
+<SixStepSqueezeFigure lang="zh" />
+
+对**任意** polytope $K \subset \mathbb{R}^D$，左端连用三次精确 segment additivity，右端套用 Minkowski subadditivity 与 Behrend 上界，即可将所有中间项夹进完全相等的首尾之间：
+
+$$
+\begin{aligned}
+\delta(K) + 2 W(T)
+&= \delta\bigl(K + \sum_{i=1}^{3} [0, e_i]\bigr)
+= \delta\bigl(K + T + (-T)\bigr) \\[6pt]
+&\le \delta(K + T) + \delta(-T)
+\le \delta(K + T) + W(T) \\[6pt]
+&\le \delta(K) + \delta(T) + W(T)
+\le \delta(K) + 2 W(T).
+\end{aligned}
+$$
+
+首尾完全一致，所有不等号皆取等！两边减去 $W(T)$ 即得精确 **triangle additivity**：
+
+$$
+\delta(K + T) = \delta(K) + W(T)
+$$
+
+对任意 polytope $K$ 与任意非退化三角形 $T$ 成立（退化三角形即线段或单点，已由 segment additivity 与 translation invariance 覆盖）。令 $K = \{0\}$ 即唯一确定 $\delta(T) = W(T) = \operatorname{per}(T)/2$，迫使 $3\text{–}4\text{–}5$ 标本付出 $\delta(T_0) = 6$，彻底淘汰直径（$5$）与 MST（$7$）。
+
+<div class="sidenote">
+<strong>平坦性在何处介入——以及弯曲空间如何脱身。</strong>
+留意夹逼两侧的鲜明不对称：Behrend 上界 $\delta(T) \le \operatorname{per}(T)/2$ 纯属组合论证，在<strong>任意</strong> spectral space（包括负曲率 metric tree）上皆成立。相比之下，下界 $\delta(T) \ge \operatorname{per}(T)/2$ 根本依赖平坦向量加法——构造 $T + (-T)$ 并将其密铺为平行平移线段，需要互不发散的平行 geodesic。在曲率 $-\infty$ 的三分支 tripod 上，三条 geodesic 在中心枢纽处捏合，Minkowski symmetrization 不复存在，$\delta$ 因而可以严格跌破半周长。
+</div>
+
+由归纳法，$\delta$ 在所有三角形的有限 Minkowski sum 上都与 $W$ 相等。然而要从三角形一路提升到任意维数 $D$ 中的**全体** compact convex polytope，我们将迎面撞上一堵几何高墙——第 3 节将在 support function 空间里翻越它。
+
+## 3. 经由 Support Function 稠密性从三角形升维至任意 Convex Polytope
+
+第 2 节证明了：对任意 compact convex polytope $K$ 与任意三角形 $T \subset \mathbb{R}^D$，均有 $\delta(K + T) = \delta(K) + W(T)$。归纳可知，只要 $P$ 是缩放三角形的有限 Minkowski sum，便有 $\delta(P) = W(P)$。为什么这还不足以立刻收官任意 polytope $K \subset \mathbb{R}^D$？
+
+为了定量比较 convex polytope 及其 Minkowski sum，将每个 compact convex body $K \subset \mathbb{R}^D$ 映到其 **support function** $s_K \in C(\mathbb{S}^{D-1})$——定义在单位球面上、配备一致 norm $\|f\|_\infty$ 的连续函数。由于 $A \subseteq B + \varepsilon B_2^D$ 当且仅当对所有 $u \in \mathbb{S}^{D-1}$ 都有 $s_A(u) \le s_B(u) + \varepsilon$，映射 $K \mapsto s_K$ 将 Minkowski addition 线性且 isometrically 嵌入 vector space $C(\mathbb{S}^{D-1})$：
+
+$$
+\begin{gathered}
+s_{K + L}(u) = s_K(u) + s_L(u), \qquad s_{t K}(u) = t\,s_K(u) \quad (t \ge 0), \\[6pt]
+d_H(A, B) = \|s_A - s_B\|_\infty.
+\end{gathered}
+$$
+
+**障碍：凸体不能做减法。** 在二维平面（$D = 2$）上，任何凸多边形都是线段与三角形的正 Minkowski sum。但进入 $D \ge 3$ 维后，这条直觉骤然断裂：**存在 Minkowski-indecomposable polytope**。考察三维正四面体 $T_3 \subset \mathbb{R}^3$：只要写成 $T_3 = A + B$，$A$ 的每条棱都必须平行于 $T_3$ 的某条棱，而绕每个三角形面一周时三条边向量只满足差一个标量倍数的唯一线性关系，迫使 $A$ 只能是 $T_3$ 的缩放平移拷贝（或单点）。假设存在三角形的正 Minkowski sum 序列 $P_n$ 在 Hausdorff distance 下收敛到 $T_3$。若将每个三角形加项平移至含原点 $0$ 并归一化为单位周长（$W(T) = 1/2$），全体归一化三角形便构成 compact metric space $\mathcal{K}_\triangle$（含退化为长 $1/2$ 线段的极限）。此时每个 $P_n$ 均可写成正组合与平移之和：
+
+$$
+\begin{gathered}
+P_n = x_n + \sum_{i} c_{n, i} T_{n, i} \qquad (c_{n, i} > 0,\; T_{n, i} \in \mathcal{K}_\triangle), \\[6pt]
+\sum_{i} c_{n, i} = 2 W(P_n) \longrightarrow 2 W(T_3).
+\end{gathered}
+$$
+
+由于 $0 \in T_{n, i}$，平移向量满足 $x_n \in P_n$ 因而保持有界；同时，在 $T_{n, i}$ 处赋质量 $c_{n, i}$ 的离散测度 $\rho_n$ 在 compact 空间 $\mathcal{K}_\triangle$ 上总质量一致有界。于是抽取**子列**，便可同时得到收敛平移 $x_{n_k} \to x$ 与 $\mathcal{K}_\triangle$ 上的有限正 Borel measure **weak-$*$ limit** $\rho$——即对 $\mathcal{K}_\triangle$ 上一切连续测试函数（特别是 $T \mapsto s_T(u)$），对应积分均收敛。用平移后的 $T_3 - x$ 替代 $T_3$ 吸收极限平移，再利用上述 support function 的线性性与 isometry 取极限，便得
+
+$$
+s_{T_3}(u) = \int_{\mathcal{K}_\triangle} s_T(u)\,d\rho(T).
+$$
+
+现任取平面三角形 $T_* \in \operatorname{supp}(\rho)$ 及其充分小的 $\varepsilon$-邻域 $U \subset \mathcal{K}_\triangle$。将积分按 $U$ 与 $\mathcal{K}_\triangle \setminus U$ 拆分，便得到两个 sublinear（满足 positive homogeneity 与 subadditivity）函数的正积分；它们仍保持 sublinear，从而分别是某对 compact convex body $A, B$ 的 support function $s_A, s_B$：
+
+$$
+s_A(u) := \int_U s_T(u)\,d\rho(T), \qquad s_B(u) := \int_{\mathcal{K}_\triangle \setminus U} s_T(u)\,d\rho(T), \qquad d_H\!\bigl(\rho(U)^{-1} A,\, T_*\bigr) = \bigl\|s_{\rho(U)^{-1} A} - s_{T_*}\bigr\|_\infty \le \varepsilon.
+$$
+
+由此可得 $s_{T_3} = s_A + s_B$，即 $T_3 = A + B$ 且 $W(A) = \rho(U)/2 > 0$。由于 $U$ 中每个 $T$ 均满足 $\|s_T - s_{T_*}\|_\infty \le \varepsilon$，在 $U$ 上取平均即得上面的 Hausdorff distance 界。当 $\varepsilon > 0$ 充分小时，归一化加项 $\rho(U)^{-1} A$（宽度恒为 $1/2$）距平面三角形 $T_*$ 不超过 $\varepsilon$，因而不可能是三维正四面体 $T_3$ 的正缩放平移拷贝，与 Minkowski indecomposability 矛盾。因此，Minkowski indecomposability 连用平面三角形正和**近似** $T_3$ 也一并封死！
+
+**逆向构造 support function 提升。** Convex polytope 在 Minkowski addition 下只构成交换半群而非群，我们无法直接从 $K$ 中“减去”三角形。然而在 $C(\mathbb{S}^{D-1})$ 中，**带符号**线性组合完全合法！假设存在三角形 support function 的有限带符号线性组合，在 $\varepsilon > 0$ 误差内一致逼近 $s_K$。按正负系数分组，即可把该组合写为 $s_{P_+} - s_{P_-}$，其中 $P_+$ 与 $P_-$ 各自是缩放三角形的有限 Minkowski sum：
+
+$$
+\|s_K - (s_{P_+} - s_{P_-})\|_\infty \le \varepsilon
+\quad\Longleftrightarrow\quad
+\|s_{K + P_-} - s_{P_+}\|_\infty \le \varepsilon
+\quad\Longleftrightarrow\quad
+d_H(K + P_-,\, P_+) \le \varepsilon.
+$$
+
+把负项 $s_{P_-}$ 移至同侧，就把带符号逼近转化成了两个真实 polytope $K + P_-$ 与 $P_+$ 之间的**纯加法形式的 Hausdorff 逼近**。由精确 triangle additivity，我们有 $\delta(K + P_-) - W(K + P_-) = \delta(K) - W(K)$ 以及 $\delta(P_+) = W(P_+)$。由于 $W$ 同样满足包含 monotonicity、positive homogeneity 与 Minkowski additivity，且 $W(C_D) = 2D$，$\delta$ 与 $W$ 关于 $d_H$ 皆为 $2D$-Lipschitz，于是
+
+$$
+\begin{aligned}
+\bigl|\delta(K) - W(K)\bigr|
+&= \bigl|\delta(K + P_-) - W(K + P_-)\bigr| \\[6pt]
+&\le \bigl|\delta(K + P_-) - \delta(P_+)\bigr|
++ \bigl|W(P_+) - W(K + P_-)\bigr|
+\le 4D\,\varepsilon.
+\end{aligned}
+$$
+
+令 $\varepsilon \downarrow 0$，即迫使 $\delta(K) = W(K)$ 对**每个** compact convex polytope $K \subset \mathbb{R}^D$ 成立！全部证明如今收束为一个干净的泛函分析命题：三角形 support function 张成 $C(\mathbb{S}^{D-1})$ 中的一致稠密子空间——下图概括了这一升降路径，其中右图提前预告了第 5 步的半球 odd measure 消零证明。
+
+<SupportFunctionLiftFigure lang="zh" />
+
+### 第 5 步：三角形 Support Function 的一致稠密性
+
+记 $\mathcal{T} \subset C(\mathbb{S}^{D-1})$ 为 $\mathbb{R}^D$ 中全部三角形（含退化为线段或单点的三角形）support function $s_T$ 所张成的线性子空间。虽然这一稠密性也可从 Schneider 的经典三角形定理推出（最初证于 1996 年，详见 [Schneider, 2014](#ref-schneider-2014)），[OpenAI (2026a)](#ref-openai-2026a) 给出了一个极其简短的自洽证明，仅用到 Hahn–Banach 定理、Riesz representation 定理、一次单侧求导与一维 Gaussian 平均。
+
+由 Hahn–Banach 定理与 Riesz representation 定理，$\mathcal{T}$ 在 $C(\mathbb{S}^{D-1})$ 中一致稠密，当且仅当对 $\mathbb{S}^{D-1}$ 上任意有限 signed Borel measure $\mu$，只要它对全体三角形 $T \subset \mathbb{R}^D$ 均满足
+
+$$
+\int_{\mathbb{S}^{D-1}} s_T(u)\,d\mu(u) = 0,
+$$
+
+就必恒为零（$\mu = 0$）。任取这样一个测度 $\mu$，我们分三步迫使其归零。
+
+**步骤 1：对细长三角形求导，把 $\mu$ 裁切到任意闭半球。** 固定任意单位向量 $v \in \mathbb{S}^{D-1}$、任意向量 $w \in \mathbb{R}^D$ 与小正数 $h > 0$。比较细长三角形 $T_h := \operatorname{conv}\{0, v, h w\}$ 与线段 $I_v := \operatorname{conv}\{0, v\}$。既然 $\mu$ 同时零化 $s_{T_h}$ 与 $s_{I_v}$，它也必然零化两者的差商：
+
+$$
+q_h(u) := \frac{\max\bigl(0,\, \langle v, u \rangle,\, h\langle w, u \rangle\bigr) - \max\bigl(0,\, \langle v, u \rangle\bigr)}{h}.
+$$
+
+逐点观察 $h \downarrow 0$ 时 $q_h(u)$ 在 $\mathbb{S}^{D-1}$ 上的极限：
+
+- 当 $\langle v, u \rangle > 0$ 时，只要 $h > 0$ 足够小使 $h\langle w, u \rangle < \langle v, u \rangle$，最大值始终卡在 $\langle v, u \rangle$ 上，故 $q_h(u) = 0$。
+- 当 $\langle v, u \rangle \le 0$ 时，被减项为 $0$，分子化简为 $h\langle w, u \rangle_+$，故 $q_h(u) = \langle w, u \rangle_+$。
+
+此外，$q_h(u)$ 在整张球面 $\mathbb{S}^{D-1}$ 与所有 $h > 0$ 上一致有界，满足 $0 \le q_h(u) \le \|w\|_2$。由 dominated convergence 定理令 $h \downarrow 0$，即得
+
+$$
+\int_{\mathbb{S}^{D-1}} \mathbf{1}_{\{\langle v, u \rangle \le 0\}}\,\langle w, u \rangle_+\,d\mu(u) = 0.
+$$
+
+对细长三角形做一次单侧求导，就把 $\mu$ 精准裁切到了闭半球 $H_v^- := \{u \in \mathbb{S}^{D-1} : \langle v, u \rangle \le 0\}$ 上！记受限测度 $\nu := \mu|_{H_v^-}$。分别代入 $w$ 与 $-w$ 相加，利用 $\langle w, u \rangle_+ + \langle -w, u \rangle_+ = |\langle w, u \rangle|$ 即得
+
+$$
+\int_{\mathbb{S}^{D-1}} |\langle w, u \rangle|\,d\nu(u) = 0 \qquad (\forall\, w \in \mathbb{R}^D).
+$$
+
+**步骤 2：Gaussian smoothing 迫使 $\nu$ 成为 antipodal odd measure。** 对每个 $w \in \mathbb{R}^D$，测度 $\nu$ 都零化 $|\langle w, u \rangle|$——它是关于 $u$ 的 **even function**，但在 $0$ 处有一个尖折。为了抹平尖折并提取**全部**偶次多项式，固定 $z \in \mathbb{R}^D$ 与 $t \in \mathbb{R}$。令 $w = G + t z$（其中 $G \sim \mathcal{N}(0, I_D)$ 为标准 Gaussian 向量），并由 Fubini 定理取期望。利用 $G$ 的旋转不变性，对任意 $u \in \mathbb{S}^{D-1}$，inner product $\langle G, u \rangle$ 均服从一维标准正态分布 $G_1 \sim \mathcal{N}(0, 1)$，于是
+
+$$
+\int_{\mathbb{S}^{D-1}} b\bigl(t\langle z, u \rangle\bigr)\,d\nu(u) = 0 \qquad (\forall\, t \in \mathbb{R});
+\qquad b(a) := \mathbb{E}\bigl[|G_1 + a|\bigr].
+$$
+
+对光滑函数 $b(a)$ 两次求导便直接得到 Gaussian kernel。记 $\Phi$ 与 $\varphi$ 分别为标准正态分布的累积分布函数与概率密度函数，在期望号内求导可得
+
+$$
+\begin{gathered}
+b'(a) = \mathbb{P}(G_1 + a > 0) - \mathbb{P}(G_1 + a < 0) = 2\Phi(a) - 1, \\[6pt]
+b''(a) = 2\varphi(a) = \sqrt{\frac{2}{\pi}}\,e^{-a^2 / 2}, \qquad
+b(0) = \sqrt{\frac{2}{\pi}} > 0.
+\end{gathered}
+$$
+
+由于 $e^{-a^2 / 2}$ 的 Maclaurin 展开在**每一个**偶次幂上系数都不为零，所有偶阶导数 $b^{(2j)}(0)$（$j \ge 0$）皆严格非零。将上面的积分恒等式在 $t = 0$ 处求 $2j$ 阶导并除以 $b^{(2j)}(0)$，强制得到
+
+$$
+\int_{\mathbb{S}^{D-1}} \langle z, u \rangle^{2j}\,d\nu(u) = 0 \qquad (\forall\, z \in \mathbb{R}^D,\; j \ge 0).
+$$
+
+经由 polarization 恒等式（将任意 $2j$ 次 homogeneous 单项式写成 $2j$ 次幂 $\langle z, u \rangle^{2j}$ 的线性组合），$\nu$ 零化 $\mathbb{S}^{D-1}$ 上的每个偶次多项式。偶次多项式构成含单位元的子代数并分离 antipodal 点对 $\{u, -u\}$，因为对单位球面上满足 $u' \neq \pm u$ 的两点 $u, u'$ 均有 $\langle u, u' \rangle^2 < 1$。因此由 Stone–Weierstrass 定理，它们在 $\mathbb{S}^{D-1}$ 的全体连续 even function 中一致稠密，从而 $\nu$ 零化一切连续 even function。等价地说，**$\nu$ 在 antipodal 反射下是 odd measure**：对任意 Borel 子集 $E \subseteq \mathbb{S}^{D-1}$ 都有 $\nu(-E) = -\nu(E)$。
+
+**步骤 3：半球 odd measure 消零迫使 $\mu$ 全局归零。** 现在收网（见上方右图）。任取**开**半球 $U_v^- := \{u \in \mathbb{S}^{D-1} : \langle v, u \rangle < 0\}$ 中的 Borel 子集 $E$。其 antipodal 像 $-E$ 严格落在相反开半球 $\{u : \langle v, u \rangle > 0\}$ 内，与 $\nu$ 的 support $H_v^-$ 完全不交，因此 $\nu(-E) = 0$。由 odd measure 性质立得
+
+$$
+\mu(E) = \nu(E) = -\nu(-E) = 0.
+$$
+
+由此可见，$\mu$ 在每个方向 $v \in \mathbb{S}^{D-1}$ 对应的开半球 $U_v^-$ 上恒为零。由于这些开半球覆盖整个 compact 球面 $\mathbb{S}^{D-1}$，必有 $\mu = 0$ 恒成立——三角形 support function 确在 $C(\mathbb{S}^{D-1})$ 中张成一致稠密子空间。
+
+### 第 6 步：合拢双端夹逼
+
+第 3–5 步证明了：在**任意** positively homogeneous spectral flat 上，对每个 compact convex polytope $K \subset \mathbb{R}^D$ 都有 $\delta_{\mathrm{hom}}(K) = W(K)$。现在撤去 positive homogeneity 假设，回到最初未经 homogenization 的 spectral flat $(\mathbb{R}^D, \|\cdot\|_2, H)$。回顾第 2 步：割线斜率 $\delta(t K)/t$ 关于 $t > 0$ 单调不减，把 $t = 1$ 处的 $\delta(K)$ 牢牢夹在两个 positively homogeneous 端点 spectral flat $H_0$ 与 $H_\infty$ 之间：
+
+$$
+W(K) = \lim_{t \downarrow 0} \frac{\delta(t K)}{t}
+\le \delta(K)
+\le \lim_{t \to \infty} \frac{\delta(t K)}{t} = W(K).
+$$
+
+左右两端同等于 $W(K)$，将任意非空有限集 $V \subset \mathbb{R}^D$ 的代价彻底锁死在 $\delta(V) = \delta(\operatorname{conv}(V)) = W(V)$。结合 diagonal 标度律 $H(\Delta_V(q)) = \delta(V)\log_2 q$，$V$ 上 $q$ 维 diagonal tensor $\Delta_V(q)$ 的代价恰好为 $(\log_2 q)\,W(V)$（[OpenAI, 2026a](#ref-openai-2026a) 中的 `Mean width of a shared label`）。
+
+把 $\delta = W$ 代回 [Behrend packing、两层 Laurent degeneration 与 submodularity 一文](/notes/zh/behrend-packing-laurent-submodularity)的 Common-Label Copying Inequality，便立刻得到一条几何代价上界。只要 spectral flat 上的**任意** placed tensor $T$ 在非空有限集 $I$ 上 diagonal（带有 $q$ 值 diagonal index $h$），将 diagonal index $h$ 复制到任意新 site $z \in \mathbb{R}^D$ 所得张量 $T'$ 必满足
+
+$$
+H(T') - H(T) \le \bigl(W(I \cup \{z\}) - W(I)\bigr)\log_2 q.
+$$
+
+特别地，当 $z \in \operatorname{conv}(I)$ 时右端归零，结合 restriction monotonicity 立得 $H(T') = H(T)$——这一特例本身已可由第 1 步的 convex hull invariance 与 Common-Label Copying Inequality 联立保证。
+
+## 4. 从强制平坦律迈向存在性与 Hilbert Space
+
+退后一步，纵览我们在任意域 $k$（包括 $\mathbb{F}_2$）上刚拼合完毕的六步刚性链：
+
+1. **Convex hull invariance**：游动 leg 的 joint convexity 配合顶点处的零代价局部复制，证明 $\delta(V) = \delta(\operatorname{conv}(V))$。
+2. **Translation invariance 与双端 homogenization**：单点副本与 identity operator 的局部 contraction 上界（“导线输运”界）把实轴上的凸平移轨迹压成常数，并将 $\delta(K)$ 夹在两个 positively homogeneous 极限 $H_0$ 与 $H_\infty$ 之间。
+3. **Minkowski subadditivity 与 Hausdorff continuity**：对 $m n$-leg 配对 diagonal tensor 做中点插值，给出 $\delta(K + L) \le \delta(K) + \delta(L)$ 及关于 $d_H$ 的 Lipschitz continuity。
+4. **Segment additivity 与三角形 zonotope 夹逼**：submodularity 裂项求和确立 $\delta(K + [0, v]) = \delta(K) + \|v\|_2$，再将 $T + (-T)$ 化作三线段 zonotope 与 Behrend 上界对撞，逼出 $\delta(K + T) = \delta(K) + W(T)$。
+5. **Support function 稠密性**：细长三角形求导、Gaussian smoothing 与半球 odd measure 消零证明三角形 support function 在 $C(\mathbb{S}^{D-1})$ 中一致稠密。
+6. **移项化正与双端合拢**：把 $s_K \approx s_{P_+} - s_{P_-}$ 中的负三角形和移到左侧，锁定 positively homogeneous spectral flat 上的全体 compact convex polytope，最后由双端夹逼迫使原始 spectral flat 满足 $\delta(V) = W(V)$。
+
+**为何 Euclidean spectral flat 卡死在 $\omega = 2$ 壁垒。** 回顾 [spectral space、Gaussian mean width 与负曲率总览](/notes/zh/shadow-prices-mean-width-cat0)中周长为 $P$ 的三角形 $T$ 如何界定 matrix multiplication exponent $\omega$。把矩阵乘法的三方置于 $T$ 的顶点处，$n \times n$ matrix multiplication tensor $\langle n, n, n \rangle$ 便化为三条 $n$ 维导线，总代价为 $P \log_2 n$。与此同时，任何 rank-$R$ 分解 $\langle n, n, n \rangle \le \Delta_T(R)$ 的代价不超过 $\delta(T)\log_2 R$，从而给出 $\omega \ge P/\delta(T)$。在**每一个** Euclidean spectral flat 上，本文定理都将分母固定在 $\delta(T) = W(T) = P/2$，把下界冻结在 $\omega \ge P/(P/2) = 2$——不论放在 $3\text{–}4\text{–}5$ 标本（$12/6 = 2$）还是等边三角形上皆如此。要击穿 $\omega = 2$，就**必须**逃离平坦几何，进入 Minkowski symmetrization 失效的负曲率空间。
+
+**尚待回答的存在性问题。** 留意一条至关重要的逻辑边界：本文所证的一切都属于**唯一性**定理——它表明，**倘若**域 $k$ 上存在 Euclidean spectral flat $(\mathbb{R}^D, \|\cdot\|_2, H)$，其 diagonal tensor 代价就必等于 $W(V)$。但 Euclidean spectral flat 究竟在任意域（包括特征 $2$ 域）上是否真的**存在**？能否从有限维 $\mathbb{R}^D$ 一路提升到无穷维 **Hilbert space**？故事中构造性的另一半将在 [Euclidean spectral flat 存在性与随机 Gaussian frame 的 Hilbert space 提升一文](/notes/zh/spectral-flat-existence-hilbert-lift)中展开。
+
+<div class="sidenote">
+<strong>认知边界与延伸阅读。</strong>
+Behrend 的 3-AP-free 构造（[1946](#ref-behrend-1946)）、Strassen 的 asymptotic spectrum 理论（[1988](#ref-strassen-1988)）与 Schneider 的 convex valuation 与三角形逼近理论（[2014](#ref-schneider-2014)）均属同行评议的经典基石。Homogenization 引理、spectral flat 上的强制 Gaussian mean width 律，以及基于半球 odd measure 消零的三角形 support function 稠密性自洽证明，均源自尚未同行评议的 2026 年 11 月预印本 [OpenAI (2026a)](#ref-openai-2026a)。独立多内核 Lean 4 导出审计（[Sutherland, 2026](#ref-sutherland-2026)）已在 Lean 标准公理下验证了有限维平坦 Gaussian mean width 律（`SpectralFlatLaw.lean`）。
+</div>
+
+## 参考文献
+
+### 经典同行评议文献
+1. <span id="ref-behrend-1946" class="scroll-mt-20"></span>**Behrend (1946).** F. A. Behrend, "On Sets of Integers Which Contain No Three Terms in Arithmetical Progression," *Proc. Natl. Acad. Sci. USA* **32**(12), 331–332 (1946). [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1078964/)
+2. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+3. <span id="ref-schneider-2014" class="scroll-mt-20"></span>**Schneider (2014).** R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory* (2nd ed.), Encyclopedia of Mathematics and Its Applications **151**, Cambridge University Press (2014).
+
+### 2026 年预印本与形式化验证审计
+4. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** OpenAI (`openai/math`), *Euclidean Geometry in the Asymptotic Spectrum of Tensors*, unrefereed preprint and Lean 4 formalization (`SpectralFlatLaw.lean`), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+5. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math` Family 379*, MIT technical audit log, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)
+
+[^log-base]: 以 $2$ 为底度量导线与 diagonal tensor 代价，正好匹配二元刻度 $H(E_{ab}(2)) = \|a - b\|_2$ 与 $\delta(V) = H(\Delta_V(2))$。更换对数底数会在比值 $\log q / \log 2 = \log_2 q$ 中自动约去。
+[^zero-collapse]: 当非零张量 $T$ 的全部 leg 重合于同一 site $p$ 时，$T$ 是单个局部 vector space 里的非零向量，在 restriction 下等价于 $1$ 维单位张量；补加一个辅助 site $b$ 即迫使 $H(T; p) = \delta(\{p, b\})\log_2 1 = 0$。
+[^mean-width-props]: Gaussian 公式直接表明：$W(K)$ 满足 translation invariance（$s_{K+v}(G) = s_K(G) + \langle G, v \rangle$ 且 $\mathbb{E}[\langle G, v \rangle] = 0$），在 isometric embedding $\mathbb{R}^D \hookrightarrow \mathbb{R}^{D'}$ 下不变，在单点集上为零，且满足 $W(V) = W(\operatorname{conv}(V))$。

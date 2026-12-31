@@ -1,0 +1,473 @@
+---
+title: 'The Forced Gaussian Mean-Width Law on Spectral Flats'
+date: 2026-12-30
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 6
+summary: 'Fixing only pairwise wire lengths to Euclidean distance on a spectral flat leaves zero freedom for multi-party diagonal tensors: for every nonempty finite site set $V \subset \mathbb{R}^D$, six rigid steps force the binary diagonal price $\delta(V)$ to equal the Gaussian mean width $W(V)$ over every field, via homogenization, Minkowski subadditivity, the triangle zonotope squeeze, and support-function density.'
+---
+
+import SixStepSqueezeFigure from '../../../components/notes/SixStepSqueezeFigure.astro';
+import SupportFunctionLiftFigure from '../../../components/notes/SupportFunctionLiftFigure.astro';
+
+*Written in collaboration with Gemini Neon.*
+
+Suppose a finite-dimensional Euclidean space embeds isometrically into a spectral space over an arbitrary field $k$—even the two-element field $\mathbb{F}_2$. We call such an isometric Euclidean copy $(\mathbb{R}^D, \|\cdot\|_2, H)$—equipped with its logarithmic tensor price functional $H$—a **spectral flat**. All we calibrate on a flat is the **two-party** wire price: for any two points $a, b \in \mathbb{R}^D$, the binary identity wire costs Euclidean length $H(E_{ab}(2)) = \|a - b\|_2$. Now ask a deceptively open-ended question: **what must a multi-party shared bit $\Delta_V(2)$ cost across an arbitrary nonempty finite set of sites $V \subset \mathbb{R}^D$?** At first glance, fixing only pairwise distances looks vastly underdetermined. On a $3\text{–}4\text{–}5$ right triangle, the diameter ($5$), the half-perimeter ($6$), and the minimum spanning tree ($7$) all agree with Euclidean length on pairs. Yet **zero freedom remains**: across every field $k$ and every dimension $D \ge 1$, the binary diagonal price $\delta(V) := H(\Delta_V(2))$ is rigidly forced to equal the **Gaussian mean width** $W(V)$ of the convex hull $\operatorname{conv}(V)$. How does pure multilinear algebra over $\mathbb{F}_2$ force a rotation-invariant spherical integral?
+
+This proof deep-dive follows the complete six-step rigidity chain of [OpenAI (2026a)](#ref-openai-2026a) from pairwise Euclidean wires to the global mean-width law:
+
+- **Section 1**: Joint convexity of leg placement erases interior points (convex-hull invariance), forces translation invariance automatically, and sandwiches any flat between two positively homogeneous limits.
+- **Section 2**: Paired-leg midpoint interpolation yields Minkowski subadditivity and Hausdorff continuity; telescoping submodularity locks exact segment additivity, and a hexagonal zonotope squeeze pins down every planar triangle.
+- **Section 3**: Moving negative terms across a signed support-function approximation turns triangle density—proved via skinny-triangle derivatives, Gaussian smoothing, and hemisphere oddness—into exact equality for every compact convex polytope.
+- **Section 4**: We assemble the six-step chain, read off the flat matrix-multiplication exponent barrier $\omega \ge 2$, and hand the baton to constructing Euclidean flats and lifting them to Hilbert space.
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">Quick Recap: Core Primitives and Imported Engines (click to expand)</summary>
+
+We build on the spectral-space framework of [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0) and the two curvature-free bounds proved in [Behrend Packing, Two-Layer Laurent Degeneration, and Submodularity in Strassen's Spectrum](/notes/behrend-packing-laurent-submodularity) (see also [From Shifted Crossing to $\mathrm{CAT}(0)$ Curvature and $L_2$ Rigidity](/notes/cat0-curvature-crossing-rigidity) for why every spectral space must be $\mathrm{CAT}(0)$):
+
+- **Spectral flat $(\mathbb{R}^D, \|\cdot\|_2, H)$**: An isometric Euclidean copy inside a spectral space over a field $k$. For every nonempty finite set $V \subset \mathbb{R}^D$, the binary diagonal $\Delta_V(2)$ carries one shared bit across all sites in $V$, with price $\delta(V) := H(\Delta_V(2))$. More generally, a $q$-dimensional diagonal tensor $\Delta_V(q)$ costs $H(\Delta_V(q)) = \delta(V)\log_2 q$, and a two-site identity operator (wire) costs $H(E_{ab}(q)) = \|a - b\|_2 \log_2 q$.[^log-base]
+- **Identity contraction ("wire transport") and joint convexity of placement**: Tensoring with the identity operator $E_{ba}(q)$ and locally contracting at $b$ relocates a $q$-dimensional leg from $b$ to $a$ at cost at most $\|a - b\|_2 \log_2 q$. Embedding any spectral space into its complete uniquely geodesic extension leaves all prices unchanged and makes $x \mapsto H(T; x)$ jointly convex along simultaneous constant-speed geodesics—which on a Euclidean flat are straight line segments ([OpenAI, 2026a](#ref-openai-2026a)).
+- **Common-Label Copying Inequality and submodularity**: If a tensor $T$ is diagonal on a finite nonempty set $I$ (with $q$-valued diagonal index $h$), copying that diagonal index $h$ to a new site $z \notin I$ raises $H$ by at most $(\delta(I \cup \{z\}) - \delta(I))\log_2 q$. In particular, $\delta$ is **submodular** on intersecting finite sets: $\delta(A \cup B) + \delta(A \cap B) \le \delta(A) + \delta(B)$ whenever $A \cap B \neq \emptyset$.
+- **Behrend triangle upper bound**: On *any* spectral space with spectral metric $d$ (flat or curved, where $d(a, b) = \|a - b\|_2$ on a Euclidean flat), a Behrend $3$-AP-free wire restriction ([Behrend, 1946](#ref-behrend-1946)) bounds every triple by half its perimeter: $2\,\delta(\{a, b, c\}) \le d(a, b) + d(b, c) + d(c, a)$.
+
+</details>
+
+## 1. Convex-Hull Invariance and Homogenization
+
+Our first goal is to strip away combinatorial noise from the finite site set $V \subset \mathbb{R}^D$ and uncover the affine symmetries hidden inside the flat price functional $H$. We know that two-site wire prices $\|a - b\|_2$ are translation-invariant and scale linearly with dilation, yet nothing in the axioms initially promises that multi-party prices $H(T; x)$ share either symmetry—or that adding extra interior sites inside $V$ changes nothing. In this section, joint convexity of leg placement establishes **convex-hull invariance** (Step 1), forces **translation invariance** automatically, and sandwiches the original flat between two **positively homogeneous** spectral flats (Step 2).
+
+### Step 1: Interior Points Cost Zero Bits
+
+Fix a nonempty finite set of sites $V \subset \mathbb{R}^D$. To test what happens when we share the same bit with one extra site $z \in \mathbb{R}^D$, pin one leg of a binary diagonal at every $v \in V$ and let one additional leg roam freely at $z$. Call this tensor $\Delta_{V; z}(2)$, and inspect its price as a function $z \mapsto H(\Delta_{V; z}(2))$.
+
+Because straight segments are geodesics in $\mathbb{R}^D$, holding the legs at $V$ fixed while varying $z$ makes $z \mapsto H(\Delta_{V; z}(2))$ a **convex function** on $\mathbb{R}^D$. Now evaluate it at any vertex $v \in V$. When the extra leg sits on $v$, site $v$ already holds the shared bit and can duplicate it locally at zero cost via $e_i \mapsto e_i \otimes e_i$ (reversing via $e_i \otimes e_j \mapsto e_i$). Hence $H(\Delta_{V; v}(2)) = \delta(V)$ for every $v \in V$.
+
+A convex function on $\mathbb{R}^D$ bounded above by $\delta(V)$ at every point of $V$ must remain bounded above by $\delta(V)$ throughout the entire convex hull $\operatorname{conv}(V)$. Conversely, discarding the leg at $z$ is a local restriction (mapping each basis vector at $z$ to the scalar $1$), so monotonicity gives $\delta(V) \le H(\Delta_{V; z}(2))$. Both bounds meet cleanly:
+
+$$
+\delta(V \cup \{z\}) = \delta(V) \qquad \text{for every } z \in \operatorname{conv}(V).
+$$
+
+Adding or removing finite sets of interior points one at a time leaves $\delta$ completely untouched. Thus $\delta(V)$ depends *only* on the compact convex polytope $K = \operatorname{conv}(V)$, allowing us to write $\delta(K) := \delta(V)$ unambiguously.
+
+**Specimen check.** Carry our running specimen across the rest of the proof: the $3\text{–}4\text{–}5$ right triangle
+
+$$
+T_0 := \operatorname{conv}\{A, B, C\} \subset \mathbb{R}^2, \qquad A = (0, 0),\quad B = (4, 0),\quad C = (0, 3),
+$$
+
+whose pairwise wire prices are $4$, $3$, and $5$ (perimeter $P = 12$). Place a fourth site at its incenter $M = (1, 1)$, which is an explicit convex combination of the three vertices:
+
+$$
+M = \frac{5}{12}\,A + \frac{1}{4}\,B + \frac{1}{3}\,C.
+$$
+
+Evaluating $z \mapsto H(\Delta_{V; z}(2))$ at $M$ via convexity immediately gives
+
+$$
+\delta(\{A, B, C, M\}) \le \frac{5}{12}\,\delta(\{A, B, C\}) + \frac{1}{4}\,\delta(\{A, B, C\}) + \frac{1}{3}\,\delta(\{A, B, C\}) = \delta(\{A, B, C\}),
+$$
+
+while discarding $M$ restores the reverse inequality. Delivering the shared bit to $M$ costs literally zero extra bits.
+
+### Step 2: Automatic Translation Invariance and Two-Endpoint Homogenization
+
+Next we ask whether shifting a placed tensor by a vector $v \in \mathbb{R}^D$ leaves its price invariant, and whether dilating all its leg positions by $t > 0$ scales its price linearly. Remarkably, **translation invariance requires no limiting procedure at all**—it falls straight out of joint convexity plus the identity-contraction ("wire transport") bound.
+
+Fix any nonzero tensor $T$ with $r$ legs of dimensions $q_1, \dots, q_r$ placed at $x = (x_1, \dots, x_r) \in (\mathbb{R}^D)^r$, and fix a translation vector $v \in \mathbb{R}^D$. Consider the single-variable function
+
+$$
+x + s v := (x_1 + s v, \dots, x_r + s v), \qquad
+g(s) := H(T;\, x + s v) \qquad (s \in \mathbb{R}).
+$$
+
+Moving all legs simultaneously at constant velocity $v$ traces straight geodesics in $\mathbb{R}^D$, so joint convexity makes $g : \mathbb{R} \to \mathbb{R}$ convex on the entire real line. On the other hand, we can build $T$ at the shifted sites $x + s v$ in two stages. First form a single-site copy of $T$ inside the local space at $x_1 + s v$, which costs $0$ because all legs coincide;[^zero-collapse] then tensor it with the identity operators $E_{x_1+sv,\, x_j+sv}(q_j)$ ($j = 2, \dots, r$) and locally contract at $x_1 + s v$ ("wire transport") to realize $T$ at $x + s v$ by restriction. Because the identity-operator prices depend only on the shift-invariant Euclidean displacements $\|x_j - x_1\|_2$, the resulting upper bound is completely independent of $s$:
+
+$$
+g(s) \le \sum_{j=2}^{r} \|x_j - x_1\|_2 \log_2 q_j < \infty \qquad \text{for all } s \in \mathbb{R}.
+$$
+
+A convex function defined on all of $\mathbb{R}$ that is bounded above everywhere must be **constant**. Hence every spectral flat automatically has translation-invariant prices: $H(T; x + v) = H(T; x)$ and $\delta(K + v) = \delta(K)$ for all $v \in \mathbb{R}^D$.
+
+Dilation $t \mapsto H(T; t x)$ ($t \ge 0$) is subtler—at first glance, $\delta(tK)$ might grow faster at large scales than at small scales. Set $\phi(t) := H(T; t x)$ for $t \ge 0$. At $t = 0$, every leg collapses to the origin $0$, where any nonzero tensor becomes a single-site vector of price $\phi(0) = 0$. Because $\phi$ is convex on $[0, \infty)$ with $\phi(0) = 0$, its secant slope $\phi(t)/t$ is **nondecreasing** in $t > 0$. For the lower bound, restricting every leg of the nonzero tensor $T$ to a nonzero coordinate entry reduces $T$ to the unit scalar $\langle 1 \rangle$ of price $0$, giving $H(T; t x) \ge 0$. For the upper bound, tensoring a single-site copy of $T$ at $t x_1$ with the identity operators $E_{t x_1,\, t x_j}(q_j)$ and locally contracting at $t x_1$ (the same "wire transport" estimate) caps $\phi(t)/t$ by a constant independent of $t$:
+
+$$
+0 \le \frac{H(T; t x)}{t} \le \sum_{j=2}^{r} \|x_j - x_1\|_2 \log_2 q_j \qquad (t > 0).
+$$
+
+Monotonicity of $t \mapsto H(T; t x)/t$ together with these uniform bounds immediately guarantees that **both** endpoint limits exist and are finite for every nonzero $T$ and every placement $x$:
+
+$$
+H_0(T; x) := \lim_{t \downarrow 0} \frac{H(T; t x)}{t}, \qquad
+H_\infty(T; x) := \lim_{t \to \infty} \frac{H(T; t x)}{t}.
+$$
+
+Both limits inherit joint convexity and translation invariance, and rescaling $t$ yields **positive homogeneity** $H_\star(T; \lambda x) = \lambda H_\star(T; x)$ ($\lambda > 0$, $\star \in \{0, \infty\}$). Because $\|t a - t b\|_2 / t = \|a - b\|_2$ at every scale, both also preserve exact Euclidean wire lengths. To confirm that each limit defines compatible Strassen spectral points ([Strassen, 1988](#ref-strassen-1988)), recall that on any finite subset $V \subset \mathbb{R}^D$ with $\delta(V) > 0$, the associated spectral point is $\zeta_V(T; x) := 2^{H(T; x)/\delta(V)}$. This functional is $\oplus$-additive, $\otimes$-multiplicative, restriction-monotone, and normalized by $\zeta_V(\Delta_V(q)) = q$, and the space of such points is compact (hence closed) under pointwise convergence. Fix any finite subset $V \subset \mathbb{R}^D$ with $\operatorname{diam}(V) > 0$; pulling back $\zeta_{t V}$ along the dilation $p \mapsto t p$ defines a spectral point $\zeta_t$ on $V$ evaluating every nonzero placed tensor $(T; x)$ supported in $V$ as
+
+$$
+\zeta_t(T; x)
+:= \zeta_{t V}(T; t x)
+= 2^{H(T;\, t x)/\delta(t V)}
+= 2^{(H(T;\, t x)/t)/(\delta(t V)/t)},
+\qquad
+\frac{\delta(t V)}{t} \ge \operatorname{diam}(V) > 0.
+$$
+
+Here the denominator floor comes from restricting $\Delta_{t V}(2)$ to its farthest pair of sites, so even as $\delta(t V) \to 0$ when $t \downarrow 0$, the rescaled denominator $\delta(t V)/t$ converges to a strictly positive finite limit at both $t \downarrow 0$ and $t \to \infty$. Because each $\zeta_t$ lies in Strassen's compact asymptotic spectrum on $V$, its $t \downarrow 0$ and $t \to \infty$ limits are valid Strassen spectral points on $V$ with compatible prices on overlapping subsets. Thus $H_0$ and $H_\infty$ are bona fide positively homogeneous spectral flats (`Homogeneous flat prices` in [OpenAI, 2026a](#ref-openai-2026a)).
+
+<div class="sidenote">
+<strong>Why we keep both endpoints instead of only $t \to \infty$.</strong>
+Passing to $H_\infty$ changes the spectral functional, so proving $\delta_\infty(K) = W(K)$ alone would not yet determine the original price $\delta(K)$ at $t = 1$. Because the secant slope $\delta(tK)/t$ is nondecreasing in $t > 0$, the original value is trapped in the two-endpoint sandwich $\delta_0(K) \le \delta(K) \le \delta_\infty(K)$. Once we prove that <em>every</em> positively homogeneous spectral flat forces $\delta_{\mathrm{hom}}(K) = W(K)$, both outer walls collapse to $W(K)$ and pin the original flat at $t = 1$ with zero loss of generality.
+</div>
+
+With the two-endpoint sandwich in hand, we now assume positive homogeneity $\delta(tK) = t\,\delta(K)$ ($t > 0$) and turn to Minkowski geometry in Section 2 to pin down segments and triangles.
+
+## 2. Minkowski Subadditivity, Segment Additivity, and the Triangle Zonotope Squeeze
+
+Section 1 reduced our problem to a **positively homogeneous**, translation-invariant, jointly convex flat price $\delta(K)$ defined on compact convex polytopes $K \subset \mathbb{R}^D$. How does the Euclidean vector-space structure turn these abstract symmetries into exact geometric formulas? The key operation is **Minkowski addition**: for two polytopes $K, L \subset \mathbb{R}^D$, their Minkowski sum
+
+$$
+K + L := \{x + y : x \in K,\; y \in L\}
+$$
+
+sweeps one body over every point of the other. In this section we first prove **Minkowski subadditivity** and **Hausdorff Lipschitz continuity** from joint convexity alone (Step 3). We then upgrade subadditivity to **exact segment additivity** via the submodularity engine and execute a hexagonal **zonotope** (finite Minkowski sum of line segments) squeeze to pin every planar triangle $T$ to half its perimeter $\operatorname{per}(T)/2$, locking $\delta(T) = \operatorname{per}(T)/2 = W(T)$ (Step 4).
+
+### Step 3: Minkowski Subadditivity and Hausdorff Lipschitz Continuity
+
+Why should the diagonal price of a Minkowski sum $K + L$ never exceed $\delta(K) + \delta(L)$? Operationally, the scaled sum $(K + L)/2$ is simply the set of midpoints of all pairs $(x, y) \in K \times L$. We can realize those midpoints in a single stroke of joint convexity by pairing every vertex of $K$ with every vertex of $L$.
+
+List the vertices $x_1, \dots, x_m$ of $K$ and $y_1, \dots, y_n$ of $L$, and form a single binary diagonal tensor $\Delta$ carrying $m n$ legs—one leg indexed by each ordered pair $(i, j)$. Compare three placements of this same $m n$-leg tensor:
+
+- **Placement $A$**: put leg $(i, j)$ at $x_i$ (ignoring $j$). Multiple legs sharing the same vertex $x_i$ merge locally without changing the price, so the occupied set is just $\{x_1, \dots, x_m\}$ and $H(\Delta; A) = \delta(K)$.
+- **Placement $B$**: put leg $(i, j)$ at $y_j$ (ignoring $i$). Now the occupied set is $\{y_1, \dots, y_n\}$, giving $H(\Delta; B) = \delta(L)$.
+- **Midpoint placement $(A + B)/2$**: slide every leg $(i, j)$ halfway along the straight segment from $x_i$ to $y_j$, landing at $(x_i + y_j)/2$. The convex hull of all $m n$ landing sites is precisely $(K + L)/2$.
+
+Applying joint convexity at $t = 1/2$ and then positive homogeneity $\delta((K + L)/2) = \delta(K + L)/2$ yields **Minkowski subadditivity** in one line:
+
+$$
+\frac{1}{2}\,\delta(K + L)
+= \delta\!\left(\frac{K + L}{2}\right)
+\le \frac{1}{2}\,\delta(K) + \frac{1}{2}\,\delta(L)
+\quad\Longrightarrow\quad
+\delta(K + L) \le \delta(K) + \delta(L).
+$$
+
+**Immediate continuity payoff.** Recall that the **Hausdorff distance** $d_H(K, L)$ between two compact convex bodies is the smallest $\varepsilon \ge 0$ such that $K \subseteq L + \varepsilon B_2^D$ and $L \subseteq K + \varepsilon B_2^D$, where $B_2^D$ is the Euclidean unit ball. Since $B_2^D \subseteq C_D := [-1, 1]^D$, setting $\varepsilon := d_H(K, L)$ gives $K \subseteq L + \varepsilon C_D$ and $L \subseteq K + \varepsilon C_D$. Inclusion monotonicity, Minkowski subadditivity, and positive homogeneity immediately make $\delta$ **Lipschitz continuous in Hausdorff distance**:
+
+$$
+\bigl|\delta(K) - \delta(L)\bigr| \le \delta(C_D)\,d_H(K, L).
+$$
+
+In the next subsection, once we establish exact segment additivity, decomposing $C_D$ into $D$ orthogonal segments of length $2$ will pin down the explicit constant $\delta(C_D) = 2D$.
+
+### Step 4: Exact Segment Additivity and the Triangle Zonotope Squeeze
+
+Minkowski subadditivity says that elongating any polytope $K$ by a line segment $[0, v]$ adds at most $\delta([0, v]) = \|v\|_2$ to the price: $\delta(K + [0, v]) \le \delta(K) + \|v\|_2$. Could adding $[0, v]$ ever enjoy a "bulk discount," costing strictly less than $\|v\|_2$?
+
+**Exact segment additivity.** The **submodularity engine** from [Behrend Packing, Two-Layer Laurent Degeneration, and Submodularity in Strassen's Spectrum](/notes/behrend-packing-laurent-submodularity) rules out any discount. Let $S$ be the vertex set of $K$, fix an integer $m \ge 1$, and form the $m$-step ladder:
+
+$$
+A_j := \bigcup_{i=0}^{j} (S + i v), \qquad
+B_j := \bigl(S + (j - 1)v\bigr) \cup (S + j v) \qquad (j = 1, \dots, m).
+$$
+
+With $A_0 := S$, each step satisfies $A_j = A_{j-1} \cup B_j$ and $S + (j - 1)v \subseteq A_{j-1} \cap B_j$. Moreover, $\operatorname{conv}(A_m) = K + [0, m v]$, and $\delta(B_j) = \delta(K + [0, v])$ by convex-hull and translation invariance. Applying submodularity and monotonicity bounds each rung by a single-step increment:
+
+$$
+\delta(A_j) - \delta(A_{j-1})
+\le \delta(B_j) - \delta(A_{j-1} \cap B_j)
+\le \delta(K + [0, v]) - \delta(K).
+$$
+
+Summing from $j = 1$ to $m$ telescopes the left side to $\delta(K + [0, m v]) - \delta(K)$. Meanwhile, choosing any vertex $x_0 \in S$ places two points $x_0$ and $x_0 + m v$ inside $K + [0, m v]$ at distance $m\|v\|_2$, so inclusion monotonicity supplies the lower bound $m\|v\|_2 \le \delta(K + [0, m v])$. Combining both ends gives
+
+$$
+m\|v\|_2
+\le \delta(K + [0, m v])
+\le \delta(K) + m\bigl(\delta(K + [0, v]) - \delta(K)\bigr).
+$$
+
+Dividing by $m$ and letting $m \to \infty$ kills $\delta(K)/m$, forcing $\|v\|_2 \le \delta(K + [0, v]) - \delta(K)$. Pairing this with subadditivity locks **exact segment additivity**:
+
+$$
+\delta(K + [0, v]) = \delta(K) + \|v\|_2 \qquad \text{for every polytope } K \text{ and } v \in \mathbb{R}^D.
+$$
+
+As an immediate check, let $\hat{e}_1, \dots, \hat{e}_D$ denote the standard basis vectors of $\mathbb{R}^D$. The cube $C_D = [-1, 1]^D$ is a translate of $[0, 2\hat{e}_1] + \dots + [0, 2\hat{e}_D]$. Starting from a single point ($\delta(\{0\}) = 0$) and adding $D$ orthogonal segments of length $2$ yields $\delta(C_D) = 2D$, pinning Step 3's Hausdorff Lipschitz bound explicitly to $|\delta(K) - \delta(L)| \le 2D\,d_H(K, L)$.
+
+**Gaussian mean width on segments and triangles.** Before squeezing triangles, we fix the target functional. For a nonempty compact convex polytope $K \subset \mathbb{R}^D$, its **support function** $s_K(u)$ measures how far $K$ reaches in direction $u \in \mathbb{R}^D$:
+
+$$
+s_K(u) := \max_{x \in K} \langle u, x \rangle.
+$$
+
+The length of the orthogonal projection of $K$ onto a unit direction $u \in \mathbb{S}^{D-1}$ is $s_K(u) + s_K(-u)$. Averaging this width over directions—normalized so a unit segment has width $1$—defines the **Gaussian mean width**:
+
+$$
+W(K) := \sqrt{2\pi}\,\mathbb{E}\bigl[s_K(G)\bigr]
+= \int_{\mathbb{S}^{D-1}} s_K(u)\,d\sigma_D(u), \qquad G \sim \mathcal{N}(0, I_D).
+$$
+
+Here $\sigma_D$ is the unique rotation-invariant measure on $\mathbb{S}^{D-1}$ matching the Gaussian expectation (via polar factorization $G = \|G\|_2 U$ with $U \sim \operatorname{Unif}(\mathbb{S}^{D-1})$), normalized so that a unit segment has width $1$:
+
+$$
+\begin{gathered}
+\sigma_D := \sqrt{2\pi}\,\mathbb{E}\bigl[\|G\|_2\bigr]\,\operatorname{Unif}(\mathbb{S}^{D-1}), \\[6pt]
+\int_{\mathbb{S}^{D-1}} (u_1)_+\,d\sigma_D(u) = 1, \qquad a_+ := \max(a, 0).
+\end{gathered}
+$$
+
+We write $s_K$ instead of the notation $h_K$ from the [spectral-spaces overview](/notes/shadow-prices-mean-width-cat0) to avoid clashing with the step size $h > 0$ in Step 5.[^mean-width-props] On a segment $[0, v]$, we have $s_{[0, v]}(G) = \langle G, v \rangle_+$, so $W([0, v]) = \|v\|_2$. For any planar triangle $T$ with oriented edge vectors $e_1, e_2, e_3$ ($e_1 + e_2 + e_3 = 0$), projecting its closed boundary onto $u$ traverses the projected interval twice—once out and once back—giving
+
+$$
+s_T(u) + s_T(-u) = \frac{1}{2}\sum_{i=1}^{3} \bigl|\langle u, e_i \rangle\bigr|.
+$$
+
+By sign symmetry of $G$ and $\sqrt{2\pi}\,\mathbb{E}[|G_1|] = 2$ for $G_1 \sim \mathcal{N}(0, 1)$,
+
+$$
+W(T)
+= \frac{\sqrt{2\pi}}{2}\,\mathbb{E}\bigl[s_T(G) + s_T(-G)\bigr]
+= \frac{\sqrt{2\pi}}{4}\sum_{i=1}^{3} \mathbb{E}\bigl[|\langle G, e_i \rangle|\bigr]
+= \frac{1}{2}\sum_{i=1}^{3} \|e_i\|_2
+= \frac{1}{2}\operatorname{per}(T).
+$$
+
+On our $3\text{–}4\text{–}5$ specimen $T_0$, this evaluates to $W(T_0) = (3 + 4 + 5)/2 = 6$.
+
+**The hexagonal zonotope squeeze.** Now let $T = \operatorname{conv}\{p_0, p_1, p_2\}$ be any nondegenerate triangle with oriented edges $e_1 = p_1 - p_0$, $e_2 = p_2 - p_1$, and $e_3 = p_0 - p_2$ (so $e_1 + e_2 + e_3 = 0$). From [Behrend Packing, Two-Layer Laurent Degeneration, and Submodularity in Strassen's Spectrum](/notes/behrend-packing-laurent-submodularity), Behrend's $3$-AP-free wire restriction ([Behrend, 1946](#ref-behrend-1946)) caps both $T$ and its central reflection $-T$ by half their perimeter:
+
+$$
+\delta(T) \le \frac{1}{2}\operatorname{per}(T) = W(T), \qquad \delta(-T) \le W(T).
+$$
+
+To force the matching lower bound, compare the Minkowski symmetrization $T + (-T)$ with the three-segment zonotope $[0, e_1] + [0, e_2] + [0, e_3]$. Because $e_1 + e_2 + e_3 = 0$, the subset sums of $\{e_1, e_2, e_3\}$ coincide identically with the vertex differences of $T$:
+
+$$
+\left\{\sum_{i \in I} e_i : I \subseteq \{1, 2, 3\}\right\}
+= \{0, \pm e_1, \pm e_2, \pm e_3\}
+= \{p_i - p_j : 0 \le i, j \le 2\}.
+$$
+
+Taking convex hulls identifies both polytopes with the centrally symmetric hexagon spanned by $\pm e_1, \pm e_2, \pm e_3$:
+
+$$
+T + (-T) = [0, e_1] + [0, e_2] + [0, e_3].
+$$
+
+<SixStepSqueezeFigure lang="en" />
+
+For *any* polytope $K \subset \mathbb{R}^D$, applying exact segment additivity three times on the left and Minkowski subadditivity plus Behrend's cap on the right traps every intermediate quantity between matching endpoints:
+
+$$
+\begin{aligned}
+\delta(K) + 2 W(T)
+&= \delta\bigl(K + \sum_{i=1}^{3} [0, e_i]\bigr)
+= \delta\bigl(K + T + (-T)\bigr) \\[6pt]
+&\le \delta(K + T) + \delta(-T)
+\le \delta(K + T) + W(T) \\[6pt]
+&\le \delta(K) + \delta(T) + W(T)
+\le \delta(K) + 2 W(T).
+\end{aligned}
+$$
+
+Because both ends match identically, every inequality collapses to an equality! Subtracting $W(T)$ gives **exact triangle additivity**:
+
+$$
+\delta(K + T) = \delta(K) + W(T)
+$$
+
+for every polytope $K$ and every nondegenerate triangle $T$ (and for degenerate triangles—segments or points—it already holds by segment additivity and translation invariance). Setting $K = \{0\}$ locks $\delta(T) = W(T) = \operatorname{per}(T)/2$, forcing our $3\text{–}4\text{–}5$ specimen to cost $\delta(T_0) = 6$ and eliminating both the diameter ($5$) and minimum spanning tree ($7$).
+
+<div class="sidenote">
+<strong>Where flatness enters—and where curved spaces escape.</strong>
+Notice the sharp asymmetry between the two halves of the squeeze. Behrend's upper bound $\delta(T) \le \operatorname{per}(T)/2$ is purely combinatorial and holds in <em>every</em> spectral space, even negatively curved metric trees. By contrast, the lower bound $\delta(T) \ge \operatorname{per}(T)/2$ relies crucially on flat vector addition: forming $T + (-T)$ and tiling it into parallel translated segments requires parallel geodesics that never diverge. On a curvature $-\infty$ tripod, geodesics pinch at the central hub, Minkowski symmetrization ceases to exist, and $\delta$ can drop strictly below half the perimeter.
+</div>
+
+By induction, $\delta$ agrees with $W$ on every finite Minkowski sum of triangles. To lift this from triangles to *all* compact convex polytopes in arbitrary dimension $D$, however, we hit a geometric wall that Section 3 resolves by moving into support-function space.
+
+## 3. Lifting from Triangles to All Polytopes via Support-Function Density
+
+Section 2 proved that $\delta(K + T) = \delta(K) + W(T)$ for every compact convex polytope $K$ and every triangle $T \subset \mathbb{R}^D$. By induction, $\delta(P) = W(P)$ whenever $P$ is a finite Minkowski sum of scaled triangles. Why doesn't this immediately finish the proof for an arbitrary polytope $K \subset \mathbb{R}^D$?
+
+To compare polytopes and Minkowski sums quantitatively, pass from each compact convex body $K \subset \mathbb{R}^D$ to its **support function** $s_K \in C(\mathbb{S}^{D-1})$—a continuous function on the unit sphere equipped with the uniform norm $\|f\|_\infty$. Because $A \subseteq B + \varepsilon B_2^D$ holds if and only if $s_A(u) \le s_B(u) + \varepsilon$ for every $u \in \mathbb{S}^{D-1}$, the map $K \mapsto s_K$ embeds Minkowski addition linearly and isometrically into $C(\mathbb{S}^{D-1})$:
+
+$$
+\begin{gathered}
+s_{K + L}(u) = s_K(u) + s_L(u), \qquad s_{t K}(u) = t\,s_K(u) \quad (t \ge 0), \\[6pt]
+d_H(A, B) = \|s_A - s_B\|_\infty.
+\end{gathered}
+$$
+
+**The obstacle: convex bodies cannot subtract.** In the plane ($D = 2$), every convex polygon is a positive Minkowski sum of segments and triangles. In dimension $D \ge 3$, that picture breaks down: **Minkowski-indecomposable polytopes exist**. Take a regular tetrahedron $T_3 \subset \mathbb{R}^3$. Whenever $T_3 = A + B$, every edge of $A$ must be parallel to an edge of $T_3$, and around each triangular face the three edge vectors satisfy a unique linear relation (up to scaling), forcing $A$ to be a scaled translate of $T_3$ (or a single point). Suppose positive Minkowski sums of triangles $P_n$ converged in Hausdorff distance to $T_3$. Translating each summand triangle to contain $0$ and normalizing it to unit perimeter ($W(T) = 1/2$) places all normalized triangles in a compact metric space $\mathcal{K}_\triangle$ (including degenerate length-$1/2$ segments), allowing each $P_n$ to be written as a positive combination plus a shift:
+
+$$
+\begin{gathered}
+P_n = x_n + \sum_{i} c_{n, i} T_{n, i} \qquad (c_{n, i} > 0,\; T_{n, i} \in \mathcal{K}_\triangle), \\[6pt]
+\sum_{i} c_{n, i} = 2 W(P_n) \longrightarrow 2 W(T_3).
+\end{gathered}
+$$
+
+Because $0 \in T_{n, i}$, the shift satisfies $x_n \in P_n$ and hence stays bounded, while the discrete measure $\rho_n$ placing mass $c_{n, i}$ at $T_{n, i}$ has uniformly bounded total mass on compact $\mathcal{K}_\triangle$. Passing to a **subsequence** therefore yields a convergent shift $x_{n_k} \to x$ and a finite positive Borel **weak-$*$ limit** $\rho$ on $\mathcal{K}_\triangle$—meaning integrals of continuous test functions (in particular $T \mapsto s_T(u)$) converge. Absorbing the limit shift by replacing $T_3$ with $T_3 - x$, the linearity and isometry of support functions give
+
+$$
+s_{T_3}(u) = \int_{\mathcal{K}_\triangle} s_T(u)\,d\rho(T).
+$$
+
+Now pick any planar triangle $T_* \in \operatorname{supp}(\rho)$ and a small $\varepsilon$-neighborhood $U \subset \mathcal{K}_\triangle$ of $T_*$. Splitting the integral over $U$ and $\mathcal{K}_\triangle \setminus U$ yields two positive integrals of sublinear (*positively homogeneous and subadditive*) functions, which remain sublinear and therefore define support functions $s_A, s_B$ of compact convex bodies $A, B$:
+
+$$
+s_A(u) := \int_U s_T(u)\,d\rho(T), \qquad s_B(u) := \int_{\mathcal{K}_\triangle \setminus U} s_T(u)\,d\rho(T), \qquad d_H\!\bigl(\rho(U)^{-1} A,\, T_*\bigr) = \bigl\|s_{\rho(U)^{-1} A} - s_{T_*}\bigr\|_\infty \le \varepsilon.
+$$
+
+Thus $s_{T_3} = s_A + s_B$, so $T_3 = A + B$ with $W(A) = \rho(U)/2 > 0$. Because every $T \in U$ satisfies $\|s_T - s_{T_*}\|_\infty \le \varepsilon$, averaging over $U$ proves the Hausdorff bound above. For sufficiently small $\varepsilon > 0$, the normalized summand $\rho(U)^{-1} A$ (of fixed width $1/2$) lies within $\varepsilon$ of the planar triangle $T_*$ and cannot be a positive scaled translate of $3$-dimensional $T_3$—contradicting indecomposability. Hence indecomposability forbids even *approximating* $T_3$ by positive sums of planar triangles!
+
+**Reverse-engineering the support-function lift.** Convex polytopes under Minkowski addition form a commutative semigroup, not a group: we cannot subtract triangles from $K$. Inside $C(\mathbb{S}^{D-1})$, however, **signed** linear combinations are completely legal! Suppose we can approximate $s_K$ uniformly within $\varepsilon > 0$ by a finite signed linear combination of triangle support functions. Grouping the positive and negative coefficients expresses that combination as $s_{P_+} - s_{P_-}$, where $P_+$ and $P_-$ are each finite Minkowski sums of scaled triangles:
+
+$$
+\|s_K - (s_{P_+} - s_{P_-})\|_\infty \le \varepsilon
+\quad\Longleftrightarrow\quad
+\|s_{K + P_-} - s_{P_+}\|_\infty \le \varepsilon
+\quad\Longleftrightarrow\quad
+d_H(K + P_-,\, P_+) \le \varepsilon.
+$$
+
+Moving $s_{P_-}$ to the left turns a signed approximation into a **purely positive Hausdorff proximity** between two genuine polytopes $K + P_-$ and $P_+$. By exact triangle additivity, $\delta(K + P_-) - W(K + P_-) = \delta(K) - W(K)$ and $\delta(P_+) = W(P_+)$. Because $W$ is likewise inclusion-monotone, positively homogeneous, and Minkowski-additive with $W(C_D) = 2D$, both $\delta$ and $W$ are $2D$-Lipschitz in $d_H$, yielding
+
+$$
+\begin{aligned}
+\bigl|\delta(K) - W(K)\bigr|
+&= \bigl|\delta(K + P_-) - W(K + P_-)\bigr| \\[6pt]
+&\le \bigl|\delta(K + P_-) - \delta(P_+)\bigr|
++ \bigl|W(P_+) - W(K + P_-)\bigr|
+\le 4D\,\varepsilon.
+\end{aligned}
+$$
+
+Sending $\varepsilon \downarrow 0$ forces $\delta(K) = W(K)$ for *every* compact convex polytope $K \subset \mathbb{R}^D$! Everything now reduces to one clean functional-analysis claim: proving that triangle support functions span a uniformly dense subspace of $C(\mathbb{S}^{D-1})$—summarized in the figure below, whose right panel previews Step 5's hemisphere-oddness proof.
+
+<SupportFunctionLiftFigure lang="en" />
+
+### Step 5: Uniform Density of Triangle Support Functions
+
+Let $\mathcal{T} \subset C(\mathbb{S}^{D-1})$ be the linear span of support functions $s_T$ of all triangles $T \subset \mathbb{R}^D$, including degenerate triangles (segments and points). While this density also follows from Schneider's classical triangle theorem (originally proved in 1996; see [Schneider, 2014](#ref-schneider-2014)), [OpenAI (2026a)](#ref-openai-2026a) gives a remarkably short, self-contained proof using only Hahn–Banach, Riesz representation, a one-sided derivative, and a $1$-dimensional Gaussian average.
+
+By the Hahn–Banach and Riesz representation theorems, $\mathcal{T}$ is uniformly dense in $C(\mathbb{S}^{D-1})$ if and only if every finite signed Borel measure $\mu$ on $\mathbb{S}^{D-1}$ satisfying
+
+$$
+\int_{\mathbb{S}^{D-1}} s_T(u)\,d\mu(u) = 0 \qquad \text{for every triangle } T \subset \mathbb{R}^D
+$$
+
+vanishes identically ($\mu = 0$). Fix such a measure $\mu$; we force $\mu = 0$ in three steps.
+
+**Move 1: Differentiating a needle triangle restricts $\mu$ to any closed hemisphere.** Fix any unit vector $v \in \mathbb{S}^{D-1}$, any vector $w \in \mathbb{R}^D$, and a small scalar $h > 0$. Compare the skinny triangle $T_h := \operatorname{conv}\{0, v, h w\}$ with the segment $I_v := \operatorname{conv}\{0, v\}$. Because $\mu$ annihilates both $s_{T_h}$ and $s_{I_v}$, it annihilates their difference quotient:
+
+$$
+q_h(u) := \frac{\max\bigl(0,\, \langle v, u \rangle,\, h\langle w, u \rangle\bigr) - \max\bigl(0,\, \langle v, u \rangle\bigr)}{h}.
+$$
+
+Inspect the pointwise limit of $q_h(u)$ as $h \downarrow 0$ on $\mathbb{S}^{D-1}$:
+
+- When $\langle v, u \rangle > 0$, once $h > 0$ is small enough that $h\langle w, u \rangle < \langle v, u \rangle$, the maximum stays pinned at $\langle v, u \rangle$, so $q_h(u) = 0$.
+- When $\langle v, u \rangle \le 0$, the subtracted term is $0$ and the numerator reduces to $h\langle w, u \rangle_+$, so $q_h(u) = \langle w, u \rangle_+$.
+
+Moreover, $0 \le q_h(u) \le \|w\|_2$ holds uniformly across $\mathbb{S}^{D-1}$ and $h > 0$. Letting $h \downarrow 0$ via the Dominated Convergence Theorem therefore yields
+
+$$
+\int_{\mathbb{S}^{D-1}} \mathbf{1}_{\{\langle v, u \rangle \le 0\}}\,\langle w, u \rangle_+\,d\mu(u) = 0.
+$$
+
+Taking the one-sided derivative of a needle triangle has surgically cut $\mu$ down to the closed hemisphere $H_v^- := \{u \in \mathbb{S}^{D-1} : \langle v, u \rangle \le 0\}$! Write $\nu := \mu|_{H_v^-}$ for this restricted signed measure. Applying the identity to both $w$ and $-w$ and summing via $\langle w, u \rangle_+ + \langle -w, u \rangle_+ = |\langle w, u \rangle|$ gives
+
+$$
+\int_{\mathbb{S}^{D-1}} |\langle w, u \rangle|\,d\nu(u) = 0 \qquad \text{for every } w \in \mathbb{R}^D.
+$$
+
+**Move 2: Gaussian smoothing forces $\nu$ to be antipodally odd.** For every $w \in \mathbb{R}^D$, the measure $\nu$ annihilates $|\langle w, u \rangle|$—an *even* function of $u$ with a sharp kink at $0$. To smooth out that kink and recover *all* even polynomials, fix $z \in \mathbb{R}^D$ and $t \in \mathbb{R}$. Substitute $w = G + t z$ for a standard Gaussian $G \sim \mathcal{N}(0, I_D)$ and take expectations via Fubini's theorem. By rotational invariance, $\langle G, u \rangle$ has the standard $1$-dimensional normal law $G_1 \sim \mathcal{N}(0, 1)$ for every $u \in \mathbb{S}^{D-1}$, yielding
+
+$$
+\int_{\mathbb{S}^{D-1}} b\bigl(t\langle z, u \rangle\bigr)\,d\nu(u) = 0 \qquad \text{for all } t \in \mathbb{R},
+\qquad\text{where}\quad b(a) := \mathbb{E}\bigl[|G_1 + a|\bigr].
+$$
+
+Differentiating the smooth function $b(a)$ twice directly exposes the Gaussian kernel. Letting $\Phi$ and $\varphi$ denote the standard normal CDF and PDF, differentiating under the expectation gives
+
+$$
+\begin{gathered}
+b'(a) = \mathbb{P}(G_1 + a > 0) - \mathbb{P}(G_1 + a < 0) = 2\Phi(a) - 1, \\[6pt]
+b''(a) = 2\varphi(a) = \sqrt{\frac{2}{\pi}}\,e^{-a^2 / 2}, \qquad
+b(0) = \sqrt{\frac{2}{\pi}} > 0.
+\end{gathered}
+$$
+
+Because the Maclaurin expansion of $e^{-a^2 / 2}$ has nonzero coefficients at *every* even degree, every even derivative $b^{(2j)}(0)$ ($j \ge 0$) is strictly nonzero. Differentiating the integral identity above $2j$ times at $t = 0$ and dividing by $b^{(2j)}(0)$ forces
+
+$$
+\int_{\mathbb{S}^{D-1}} \langle z, u \rangle^{2j}\,d\nu(u) = 0 \qquad \text{for every } z \in \mathbb{R}^D \text{ and every } j \ge 0.
+$$
+
+By polarization (expressing any homogeneous monomial of degree $2j$ as a linear combination of $2j$-th powers $\langle z, u \rangle^{2j}$), $\nu$ annihilates every even polynomial on $\mathbb{S}^{D-1}$. Even polynomials form a unital subalgebra separating antipodal pairs $\{u, -u\}$, since $\langle u, u' \rangle^2 < 1$ for $u, u' \in \mathbb{S}^{D-1}$ with $u' \neq \pm u$. By Stone–Weierstrass, they are therefore uniformly dense in the continuous even functions on $\mathbb{S}^{D-1}$, so $\nu$ annihilates every continuous even function. Equivalently, **$\nu$ is an odd measure** under antipodal reflection: $\nu(-E) = -\nu(E)$ for every Borel set $E \subseteq \mathbb{S}^{D-1}$.
+
+**Move 3: Hemisphere oddness forces $\mu = 0$ globally.** Now spring the trap (shown in the right panel of the figure above). Take any Borel set $E$ inside the *open* hemisphere $U_v^- := \{u \in \mathbb{S}^{D-1} : \langle v, u \rangle < 0\}$. Its antipode $-E$ lies strictly in the opposite open hemisphere $\{u : \langle v, u \rangle > 0\}$, completely disjoint from the support $H_v^-$ of $\nu$, so $\nu(-E) = 0$. Oddness immediately forces
+
+$$
+\mu(E) = \nu(E) = -\nu(-E) = 0.
+$$
+
+Thus $\mu$ vanishes on the open hemisphere $U_v^-$ for *every* $v \in \mathbb{S}^{D-1}$. Since these open hemispheres cover the compact sphere $\mathbb{S}^{D-1}$, we conclude $\mu = 0$ identically—proving that triangle support functions span a uniformly dense subspace of $C(\mathbb{S}^{D-1})$.
+
+### Step 6: Closing the Two-Endpoint Sandwich
+
+Steps 3–5 prove $\delta_{\mathrm{hom}}(K) = W(K)$ for every compact convex polytope $K \subset \mathbb{R}^D$ on *every* positively homogeneous spectral flat. Now drop the homogeneity assumption and return to our original, un-homogenized spectral flat $(\mathbb{R}^D, \|\cdot\|_2, H)$. Recall from Step 2 that the secant slope $\delta(t K)/t$ is nondecreasing in $t > 0$, sandwiching $\delta(K)$ at $t = 1$ between the two homogeneous endpoint flats $H_0$ and $H_\infty$:
+
+$$
+W(K) = \lim_{t \downarrow 0} \frac{\delta(t K)}{t}
+\le \delta(K)
+\le \lim_{t \to \infty} \frac{\delta(t K)}{t} = W(K).
+$$
+
+Both outer endpoints equal $W(K)$, trapping $\delta(V) = \delta(\operatorname{conv}(V)) = W(V)$ for every nonempty finite set $V \subset \mathbb{R}^D$. By the diagonal scaling rule $H(\Delta_V(q)) = \delta(V)\log_2 q$, the $q$-dimensional diagonal tensor $\Delta_V(q)$ on $V$ costs exactly $(\log_2 q)\,W(V)$ (`Mean width of a shared label`, [OpenAI, 2026a](#ref-openai-2026a)).
+
+Plugging $\delta = W$ back into the Common-Label Copying Inequality of [Behrend Packing, Two-Layer Laurent Degeneration, and Submodularity in Strassen's Spectrum](/notes/behrend-packing-laurent-submodularity) yields an immediate geometric bound. Whenever *any* placed tensor $T$ on a spectral flat is diagonal on a finite nonempty set $I$ (with $q$-valued diagonal index $h$), copying that diagonal index $h$ to an arbitrary site $z \in \mathbb{R}^D$ produces a tensor $T'$ satisfying
+
+$$
+H(T') - H(T) \le \bigl(W(I \cup \{z\}) - W(I)\bigr)\log_2 q.
+$$
+
+In particular, when $z \in \operatorname{conv}(I)$ the right-hand side vanishes, forcing $H(T') = H(T)$ by restriction monotonicity—a special case already guaranteed by combining Step 1's convex-hull invariance with the Common-Label Copying Inequality.
+
+## 4. From the Forced Flat Law to Existence and Hilbert Space
+
+Let us step back and admire the complete six-step rigidity chain we just assembled over an arbitrary field $k$—even $\mathbb{F}_2$:
+
+1. **Convex-hull invariance**: joint convexity of a roaming leg plus free local duplication at vertices proves $\delta(V) = \delta(\operatorname{conv}(V))$.
+2. **Translation and two-endpoint homogenization**: local identity-contraction ("wire transport") bounds on single-site copies flatten convex translation trajectories into constants and trap $\delta(K)$ between homogeneous limits $H_0$ and $H_\infty$.
+3. **Minkowski subadditivity and Hausdorff continuity**: interpolating an $m n$-leg paired diagonal to its midpoints gives $\delta(K + L) \le \delta(K) + \delta(L)$ and Lipschitz continuity with respect to $d_H$.
+4. **Segment additivity and the triangle zonotope squeeze**: telescoping submodularity locks $\delta(K + [0, v]) = \delta(K) + \|v\|_2$, and symmetrizing $T + (-T)$ into a three-segment zonotope against Behrend's cap forces $\delta(K + T) = \delta(K) + W(T)$.
+5. **Support-function density**: needle-triangle derivatives, Gaussian smoothing, and hemisphere oddness prove that triangle support functions are uniformly dense in $C(\mathbb{S}^{D-1})$.
+6. **Positive rearrangement and endpoint collapse**: moving negative triangle sums across $s_K \approx s_{P_+} - s_{P_-}$ pins down every compact convex polytope on homogeneous flats, and the two-endpoint sandwich forces $\delta(V) = W(V)$ on the original flat.
+
+**Why Euclidean flats hit the $\omega = 2$ wall.** Recall from [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0) how a triangle $T$ of perimeter $P$ bounds $\omega$. Placing the three matrix-multiplication parties at the vertices of $T$ turns the $n \times n$ matrix-multiplication tensor $\langle n, n, n \rangle$ into three $n$-dimensional wires of total cost $P \log_2 n$. Meanwhile, any rank-$R$ decomposition $\langle n, n, n \rangle \le \Delta_T(R)$ costs at most $\delta(T)\log_2 R$, yielding $\omega \ge P/\delta(T)$. On *every* Euclidean spectral flat, our theorem locks $\delta(T) = W(T) = P/2$ and freezes the lower bound at $\omega \ge P/(P/2) = 2$—equally on our $3\text{–}4\text{–}5$ specimen ($12/6 = 2$) and on an equilateral triangle. Breaking past $\omega = 2$ therefore *requires* leaving flat geometry for negatively curved spaces where Minkowski symmetrization fails.
+
+**The remaining existence question.** Notice one crucial logical boundary: everything proved in this note is a **uniqueness** theorem. It tells us that *if* a Euclidean spectral flat $(\mathbb{R}^D, \|\cdot\|_2, H)$ exists over a field $k$, its diagonal price is rigidly forced to equal $W(V)$. But do Euclidean spectral flats actually **exist** over every field—including characteristic $2$—and can they be lifted from finite dimensions $\mathbb{R}^D$ all the way to an infinite-dimensional **Hilbert space**? That constructive half of the story is carried out in [Why Euclidean Spectral Flats Must Exist—and How Random Gaussian Frames Lift Them to Hilbert Space](/notes/spectral-flat-existence-hilbert-lift).
+
+<div class="sidenote">
+<strong>Epistemic Boundary and Further Reading.</strong>
+Behrend's $3$-AP-free construction ([1946](#ref-behrend-1946)), Strassen's asymptotic spectrum ([1988](#ref-strassen-1988)), and Schneider's convex valuation and triangle-approximation theory ([2014](#ref-schneider-2014)) are peer-reviewed classical foundations. The homogenization lemma, the forced Gaussian mean-width law on spectral flats, and the self-contained hemisphere-oddness proof of triangle support-function density originate in the unrefereed November 2026 preprint [OpenAI (2026a)](#ref-openai-2026a). Independent multi-kernel Lean 4 export audits ([Sutherland, 2026](#ref-sutherland-2026)) verify the finite-dimensional flat mean-width law (`SpectralFlatLaw.lean`) under Lean's standard axioms.
+</div>
+
+## References
+
+### Classical and Peer-Reviewed Foundations
+1. <span id="ref-behrend-1946" class="scroll-mt-20"></span>**Behrend (1946).** F. A. Behrend, "On Sets of Integers Which Contain No Three Terms in Arithmetical Progression," *Proc. Natl. Acad. Sci. USA* **32**(12), 331–332 (1946). [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1078964/)
+2. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+3. <span id="ref-schneider-2014" class="scroll-mt-20"></span>**Schneider (2014).** R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory* (2nd ed.), Encyclopedia of Mathematics and Its Applications **151**, Cambridge University Press (2014).
+
+### 2026 Preprints and Formal Verification Audits
+4. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** OpenAI (`openai/math`), *Euclidean Geometry in the Asymptotic Spectrum of Tensors*, unrefereed preprint and Lean 4 formalization (`SpectralFlatLaw.lean`), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+5. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math` Family 379*, MIT technical audit log, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)
+
+[^log-base]: Measuring wire and diagonal costs in base-$2$ logarithms matches our binary calibration $H(E_{ab}(2)) = \|a - b\|_2$ and $\delta(V) = H(\Delta_V(2))$. Changing logarithm base cancels out of ratios such as $\log q / \log 2 = \log_2 q$.
+[^zero-collapse]: When all legs of a nonzero tensor $T$ occupy the same site $p$, $T$ is a nonzero vector in a single local vector space, restriction-equivalent to the $1$-dimensional unit tensor; padding with an auxiliary site $b$ forces $H(T; p) = \delta(\{p, b\})\log_2 1 = 0$.
+[^mean-width-props]: The Gaussian formula makes it immediate that $W(K)$ is invariant under translations ($s_{K+v}(G) = s_K(G) + \langle G, v \rangle$ with $\mathbb{E}[\langle G, v \rangle] = 0$) and under isometric embedding $\mathbb{R}^D \hookrightarrow \mathbb{R}^{D'}$, vanishes on singletons, and satisfies $W(V) = W(\operatorname{conv}(V))$.

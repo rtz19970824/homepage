@@ -1,0 +1,210 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number, w: number, h: number) =>
+  `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%;`;
+
+const kT0 = k('T_0');
+const kNegT0 = k('-T_0');
+const kPlus = k('+');
+const kA = k('A');
+const kB = k('B');
+const kC = k('C');
+const kM = k('M');
+const k3 = k('3');
+const k4 = k('4');
+const k5 = k('5');
+const k0 = k('0');
+const kE1 = k('e_1\\;(4)');
+const kE2 = k('e_2\\;(5)');
+const kE3 = k('e_3\\;(3)');
+const kZonoSum = k('T_0 + (-T_0) = [0, e_1] + [0, e_2] + [0, e_3]');
+const kBehrendCap = k('\\delta(T_0) \\le 6, \\quad \\delta(-T_0) \\le 6');
+const kSegFloor = k('\\delta\\bigl(T_0 + (-T_0)\\bigr) = 3 + 4 + 5 = 12');
+const kSqueeze = k('12 = \\delta\\bigl(T_0 + (-T_0)\\bigr) \\le \\delta(T_0) + \\delta(-T_0) \\le 6 + 6 = 12 \\;\\Longrightarrow\\; \\delta(T_0) = 6');
+const kLeftBadge = k('\\delta(\\pm T_0) \\le P/2 = 6');
+const kRightBadge = k('3 + 4 + 5 = 12');
+const kCapT0 = k('T_0');
+const kCapM = k('M');
+const kCapEq = k('T_0 + (-T_0)');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 zono-squeeze-fig">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Left Card: T_0 with interior point M and reflection -T_0 -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+          {isZh ? <>原三角形与反射（Behrend 上界）</> : <>Triangle &amp; Reflection (Behrend Cap)</>}
+        </span>
+        <span class="shrink-0 whitespace-nowrap rounded px-2 py-0.5 text-[0.75rem] font-semibold badge-amber" set:html={kLeftBadge} />
+      </div>
+
+      <div class="zs-stage w-full max-w-[300px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 300 / 205;">
+        <svg viewBox="0 0 300 205" class="block w-full h-auto" role="img" aria-label={isZh ? '3-4-5 直角三角形 T0（含内点 M）及其中心反射 -T0 的示意图' : '3-4-5 right triangle T0 with interior point M and its reflection -T0'}>
+          <!-- T_0 filled interior -->
+          <polygon points="36,152 136,152 36,77" class="tri-fill" />
+          <!-- T_0 colored edges: e_1 teal, e_2 amber, e_3 crimson -->
+          <line x1="36" y1="152" x2="136" y2="152" class="edge-teal" />
+          <line x1="136" y1="152" x2="36" y2="77" class="edge-amber" />
+          <line x1="36" y1="77" x2="36" y2="152" class="edge-crimson" />
+          <!-- Vertices and interior point M -->
+          <circle cx="36" cy="152" r="3.8" class="node-ink" />
+          <circle cx="136" cy="152" r="3.8" class="node-ink" />
+          <circle cx="36" cy="77" r="3.8" class="node-ink" />
+          <circle cx="61" cy="127" r="3.8" class="node-muted" />
+
+          <!-- -T_0 filled interior -->
+          <polygon points="274,77 174,77 274,152" class="tri-fill-neg" />
+          <line x1="274" y1="77" x2="174" y2="77" class="edge-teal" />
+          <line x1="174" y1="77" x2="274" y2="152" class="edge-amber" />
+          <line x1="274" y1="152" x2="274" y2="77" class="edge-crimson" />
+          <circle cx="274" cy="77" r="3.5" class="node-ink" />
+          <circle cx="174" cy="77" r="3.5" class="node-ink" />
+          <circle cx="274" cy="152" r="3.5" class="node-ink" />
+        </svg>
+        <div class="zs-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="zs-math zs-pill zs-c text-[var(--ink)] font-semibold" style={pos(84, 34, 300, 205)} set:html={kT0} />
+          <span class="zs-math zs-pill zs-c text-[var(--ink)] font-semibold" style={pos(224, 34, 300, 205)} set:html={kNegT0} />
+          <span class="zs-math zs-lbl zs-c text-[var(--ink-muted)] font-semibold" style={pos(156, 114, 300, 205)} set:html={kPlus} />
+          <span class="zs-math zs-lbl zs-c text-[var(--ink)]" style={pos(23, 166, 300, 205)} set:html={kA} />
+          <span class="zs-math zs-lbl zs-c text-[var(--ink)]" style={pos(148, 166, 300, 205)} set:html={kB} />
+          <span class="zs-math zs-lbl zs-c text-[var(--ink)]" style={pos(23, 64, 300, 205)} set:html={kC} />
+          <span class="zs-math zs-sm zs-c text-[var(--ink-muted)]" style={pos(78, 134, 300, 205)} set:html={kM} />
+          <span class="zs-math zs-sm zs-c text-teal font-semibold" style={pos(86, 171, 300, 205)} set:html={k4} />
+          <span class="zs-math zs-sm zs-c text-crimson font-semibold" style={pos(19, 115, 300, 205)} set:html={k3} />
+          <span class="zs-math zs-sm zs-c text-amber font-semibold" style={pos(98, 102, 300, 205)} set:html={k5} />
+          <span class="zs-math zs-sm zs-c text-teal font-semibold" style={pos(224, 60, 300, 205)} set:html={k4} />
+          <span class="zs-math zs-sm zs-c text-crimson font-semibold" style={pos(289, 115, 300, 205)} set:html={k3} />
+          <span class="zs-math zs-sm zs-c text-amber font-semibold" style={pos(213, 129, 300, 205)} set:html={k5} />
+        </div>
+      </div>
+
+      <div class="mt-auto pt-2 border-t border-[var(--border)] text-center text-[0.8rem] text-[var(--ink)] overflow-x-auto" set:html={kBehrendCap} />
+    </div>
+
+    <!-- Right Card: Zonotope Hexagon T_0 + (-T_0) -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+          {isZh ? <>中心对称 zonotope 六边形</> : <>Centrally Symmetric Zonotope Hexagon</>}
+        </span>
+        <span class="shrink-0 whitespace-nowrap rounded px-2 py-0.5 text-[0.75rem] font-semibold badge-teal" set:html={kRightBadge} />
+      </div>
+
+      <div class="zs-stage w-full max-w-[300px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 300 / 205;">
+        <svg viewBox="0 0 300 205" class="block w-full h-auto" role="img" aria-label={isZh ? 'T0 与 -T0 的 Minkowski sum 构成的六边形 zonotope，分解为三个平行四边形' : 'Hexagonal zonotope T0 + (-T0) tiled into three parallelograms generated by e1, e2, e3'}>
+          <!-- Three parallelogram tiles meeting at origin (150, 106) -->
+          <polygon points="150,106 210,106 150,61 90,61" class="tile-1" />
+          <polygon points="150,106 90,61 90,106 150,151" class="tile-2" />
+          <polygon points="150,106 150,151 210,151 210,106" class="tile-3" />
+          <!-- Internal spokes from origin -->
+          <line x1="150" y1="106" x2="210" y2="106" class="spoke-teal" />
+          <line x1="150" y1="106" x2="90" y2="61" class="spoke-amber" />
+          <line x1="150" y1="106" x2="150" y2="151" class="spoke-crimson" />
+          <!-- Outer hexagon edges matched to edge colors -->
+          <line x1="90" y1="61" x2="150" y2="61" class="edge-teal" />
+          <line x1="150" y1="151" x2="210" y2="151" class="edge-teal" />
+          <line x1="150" y1="61" x2="210" y2="106" class="edge-amber" />
+          <line x1="90" y1="106" x2="150" y2="151" class="edge-amber" />
+          <line x1="90" y1="61" x2="90" y2="106" class="edge-crimson" />
+          <line x1="210" y1="106" x2="210" y2="151" class="edge-crimson" />
+          <!-- Hexagon vertices and origin -->
+          <circle cx="210" cy="106" r="3.4" class="node-ink" />
+          <circle cx="150" cy="61" r="3.4" class="node-ink" />
+          <circle cx="90" cy="61" r="3.4" class="node-ink" />
+          <circle cx="90" cy="106" r="3.4" class="node-ink" />
+          <circle cx="150" cy="151" r="3.4" class="node-ink" />
+          <circle cx="210" cy="151" r="3.4" class="node-ink" />
+          <circle cx="150" cy="106" r="3.8" class="node-hub" />
+        </svg>
+        <div class="zs-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="zs-math zs-sm zs-c text-teal font-semibold" style={pos(120, 42, 300, 205)} set:html={kE1} />
+          <span class="zs-math zs-sm zs-c text-amber font-semibold" style={pos(212, 66, 300, 205)} set:html={kE2} />
+          <span class="zs-math zs-sm zs-c text-crimson font-semibold" style={pos(58, 84, 300, 205)} set:html={kE3} />
+          <span class="zs-math zs-sm zs-c text-[var(--ink-muted)]" style={pos(134, 118, 300, 205)} set:html={k0} />
+          <span class="zs-math zs-xs zs-c zs-pill text-[var(--ink)]" style={pos(150, 183, 300, 205)} set:html={kZonoSum} />
+        </div>
+      </div>
+
+      <div class="mt-auto pt-2 border-t border-[var(--border)] text-center text-[0.8rem] text-[var(--ink)] overflow-x-auto" set:html={kSegFloor} />
+    </div>
+  </div>
+
+  <!-- Bottom Squeeze Banner -->
+  <div class="mt-3.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-center text-[0.83rem] text-[var(--ink)] overflow-x-auto">
+    <span class="text-teal font-medium" set:html={kSqueeze} />
+  </div>
+
+  <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>在 3–4–5 直角三角形标本 <span set:html={kCapT0} /> 上演示 zonotope 夹逼（内点 <span set:html={kCapM} /> 落在 convex hull 内，增配不耗额外比特）。左侧的 <span set:html={kCapT0} /> 与反射 <span set:html={kNegT0} /> 各自受 Behrend 半周长上界压制；右侧的 Minkowski sum <span set:html={kCapEq} /> 恰好拼出由三条有向边生成的中心对称六边形 zonotope，精确 segment additivity 将总代价钉死在周长 12，从而迫使双向夹逼毫无余量。</>
+      : <>The zonotope squeeze on the 3–4–5 right-triangle specimen <span set:html={kCapT0} /> (interior point <span set:html={kCapM} /> lies in the convex hull and adds zero cost). On the left, Behrend's bound caps both <span set:html={kCapT0} /> and its reflection <span set:html={kNegT0} /> at half the perimeter; on the right, their Minkowski sum <span set:html={kCapEq} /> tiles into the centrally symmetric hexagonal zonotope generated by the three oriented edges, whose exact segment-additive cost equals the full perimeter 12 and closes the squeeze with zero slack.</>}
+  </figcaption>
+</figure>
+
+<style>
+  .zono-squeeze-fig {
+    --g-teal: #0F766E;
+    --g-amber: #B45309;
+    --g-crimson: #B91C1C;
+  }
+  :global(html.dark) .zono-squeeze-fig,
+  :global(html[data-theme='dark']) .zono-squeeze-fig {
+    --g-teal: #5EEAD4;
+    --g-amber: #FCD34D;
+    --g-crimson: #FCA5A5;
+  }
+  .text-teal { color: var(--g-teal); }
+  .text-amber { color: var(--g-amber); }
+  .text-crimson { color: var(--g-crimson); }
+  .badge-teal { color: var(--g-teal); background: color-mix(in srgb, var(--g-teal) 12%, transparent); }
+  .badge-amber { color: var(--g-amber); background: color-mix(in srgb, var(--g-amber) 14%, transparent); }
+
+  .zs-stage { position: relative; container-type: inline-size; }
+  .zs-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .zs-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .zs-math :global(.katex) { font-size: 1em; line-height: 1; }
+  .zs-c { transform: translate(-50%, -50%); }
+  .zs-lbl { font-size: 4.1cqw; }
+  .zs-sm { font-size: 3.7cqw; }
+  .zs-xs { font-size: 3.15cqw; }
+  .zs-pill {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 3.7cqw;
+  }
+  .zs-pill.zs-xs { font-size: 3.15cqw; }
+
+  .tri-fill { fill: color-mix(in srgb, var(--g-teal) 9%, transparent); }
+  .tri-fill-neg { fill: color-mix(in srgb, var(--g-amber) 9%, transparent); }
+  .tile-1 { fill: color-mix(in srgb, var(--g-teal) 11%, transparent); }
+  .tile-2 { fill: color-mix(in srgb, var(--g-amber) 11%, transparent); }
+  .tile-3 { fill: color-mix(in srgb, var(--g-crimson) 10%, transparent); }
+  .edge-teal { stroke: var(--g-teal); stroke-width: 2.5; stroke-linecap: round; }
+  .edge-amber { stroke: var(--g-amber); stroke-width: 2.5; stroke-linecap: round; }
+  .edge-crimson { stroke: var(--g-crimson); stroke-width: 2.5; stroke-linecap: round; }
+  .spoke-teal { stroke: var(--g-teal); stroke-width: 1.4; stroke-dasharray: 3.5 3; opacity: 0.72; }
+  .spoke-amber { stroke: var(--g-amber); stroke-width: 1.4; stroke-dasharray: 3.5 3; opacity: 0.72; }
+  .spoke-crimson { stroke: var(--g-crimson); stroke-width: 1.4; stroke-dasharray: 3.5 3; opacity: 0.72; }
+  .node-ink { fill: var(--ink); }
+  .node-muted { fill: var(--bg); stroke: var(--ink-muted); stroke-width: 2; }
+  .node-hub { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+</style>

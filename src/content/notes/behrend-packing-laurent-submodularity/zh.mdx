@@ -1,0 +1,426 @@
+---
+title: 'Strassen 谱中的 Behrend Packing、两层 Laurent Degeneration 与 Submodularity'
+date: 2026-12-30
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 5
+summary: '两套适用于任意 ground field（含 $\mathbb{F}_2$）的纯代数引擎如何在一切 spectral space 中强制给出紧的多 site 不等式：Behrend 的 3-AP-free 球壳格点构造将任意三角形的 diagonal tensor 代价 $\delta(\triangle)$ 封顶在其周长 $P$ 的一半（$2\delta(\triangle) \le P$），而两层 Laurent degeneration 证明 Common-Label Copying Inequality 与 $\delta$ 的 intersecting submodularity。'
+---
+
+import BehrendPackingFigure from '../../../components/notes/BehrendPackingFigure.astro';
+import LaurentSubmodularityFigure from '../../../components/notes/LaurentSubmodularityFigure.astro';
+
+*本文与 Gemini Neon 协作撰写。*
+
+在[《Spectral Spaces、Gaussian Mean Width，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)中，spectral space $(X, d, H)$ 的公理**只校准成对 identity operator**（直观上如同连接两点 $a, b \in X$ 的恒等导线）：连接 $a, b \in X$ 的 $q$ 维 identity operator $E_{ab}(q)$ 的谱代价为 $H(E_{ab}(q)) = d(a, b)\log_2 q$。然而，一旦考察支撑在三个或更多 site 上的 $q$ 维 diagonal tensor $\Delta_S(q)$（单比特代价记作 $\delta(S) := H(\Delta_S(2))$），两条在**任意**谱几何与**任意** ground field $k$（含 $\mathbb{F}_2$）上普遍成立的代数不等式便随之浮现。其一是**三角形半周长上界** $\delta(\{a, b, c\}) \le P/2$，其中 $P := d(a, b) + d(b, c) + d(c, a)$ 为三边周长。其二是 **Common-Label Copying Inequality**：对任意在 $I$ 上 diagonal 的张量 $T$（带有同步 diagonal index $h$，原预印本称作 *common label*），向新 site $z$ 追加一份 $h$ 的副本，每复制 $1$ 比特该下标，谱代价增量至多为 $\delta(I \cup \{z\}) - \delta(I)$。特别地，这直接迫使 $\delta$ 在所有相交有限集 $A \cap B \neq \emptyset$ 上满足 submodularity：$\delta(A \cup B) + \delta(A \cap B) \le \delta(A) + \delta(B)$。究竟是 Strassen 谱中的哪两套纯代数引擎，在不触碰 Euclidean inner product 的前提下，强制锁定了这两条多 site 法则？
+
+这篇证明详解沿着 [OpenAI (2026a)](#ref-openai-2026a) 的脉络，结合 [Behrend (1946)](#ref-behrend-1946) 与 [Strassen (1988)](#ref-strassen-1988) 的经典奠基工作，从零搭起这两套引擎：
+
+- **第 1 节**：固定我们的 identity-operator 三角形标本，展示 naive diagonal projection 为何卡在紧界的两倍处，并证明贯穿全文的两项代数自由——border-degeneration closure 与 ground field 扩张。
+- **第 2 节**：从 local coordinate projection 约束逆向推导出 Behrend 的 3-AP-free packing，并在极小显式算例上验算。随后完整证明 Behrend 球壳格点下界，由此推出适用于任意 ground field 的无曲率三角形上界。
+- **第 3 节**：构造三阶段 catalytic 复制方案——Lagrange interpolation 配合两层接力的二次权重 Laurent degeneration——从而提取出 Common-Label Copying Inequality、intersecting submodularity 以及 spectral flat（isometric Euclidean subspace）上的 translation submodularity。
+- **第 4 节**：将两套引擎收束为一张速查对照表，并交棒给 Euclidean spectral flat 上锁定 Gaussian mean width 的六步夹逼证明。
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">快速回顾：核心原语（点击展开）</summary>
+
+以下四项原语来自[《为什么 3-Tensor 击穿了线性代数》](/notes/zh/why-3-tensors-break-linear-algebra)、[《Spectral Spaces、Gaussian Mean Width，以及为什么矩阵乘法需要负曲率》](/notes/zh/shadow-prices-mean-width-cat0)与[《从 Shifted Crossing 到 $\mathrm{CAT}(0)$ 曲率与 $L_2$ 刚性》](/notes/zh/cat0-curvature-crossing-rigidity)：
+
+- **placed tensor 与基本运算**（$\le, \oplus, \otimes$）：定义在有限 site 集 $J$ 上的 **placed tensor** 为每个 site $s \in J$ 分配一条张量 leg（及域 $k$ 上的有限维 vector space）。**local linear restriction** $T \le T'$ 在每个 site 上各自施加独立的 linear map；$\oplus$ 是 block-diagonal direct sum，$\otimes$ 是逐 site tensor product。
+- **diagonal tensor 与成对 identity operator**：对非空子集 $S \subseteq J$ 和整数 $q \ge 1$，**$q$ 维 diagonal tensor** $\Delta_S(q)$ 在 $S$ 上各 site 取同一求和下标的基向量作 tensor product 并求和（$S$ 之外以 $1$ 维空间补齐）；当 $S = \{a, b\}$ 且 $a \neq b$ 时，$E_{ab}(q) := \Delta_{\{a, b\}}(q)$ 即为连接 $a, b$ 的 **$q$ 维 identity operator**（直观上如同连接 $a, b$ 的恒等导线）：
+
+$$
+\Delta_S(q) := \sum_{s=0}^{q-1} \bigotimes_{j \in S} e_s^{(j)}, \qquad E_{ab}(q) := \Delta_{\{a, b\}}(q) = \sum_{s=0}^{q-1} e_s^{(a)} \otimes e_s^{(b)}.
+$$
+
+- **spectral space 与 diagonal tensor 代价**：**spectral space** $(X, d, H)$ 为每个 placed tensor 赋予对数代价 $H(T)$（强调 site 放置 $x : J \to X$ 时写作 $H(T; x)$），满足 $\le$-monotonicity、$\otimes$-可加性与 identity-operator 校准 $H(E_{ab}(q)) = d(a, b)\log_2 q$。在每个正直径有限子集 $S \subset X$ 上，记 $\delta(S) := H(\Delta_S(2))$ 即有 $H(\Delta_S(q)) = \delta(S)\log_2 q$，且 $\Phi_S(T) := 2^{H(T)/\delta(S)}$ 归一化为一个满足 $\Phi_S(U \oplus V) = \Phi_S(U) + \Phi_S(V)$ 的 Strassen spectral point。[^boundary-conventions]
+- **普通求和的 Log-Sum-Exp 上界**：在固定 site 集 $S$ 上，普通求和 $T_1 + \cdots + T_r$ 是 direct sum $T_1 \oplus \cdots \oplus T_r$ 的 local linear restriction。由 $\Phi_S$ 的 $\oplus$-可加性，立得 $H(T_1 + \cdots + T_r) \le M + \delta(S)\log_2 r$，其中 $M$ 为 $T_1, \dots, T_r$ 中的最大谱代价。
+
+</details>
+
+## 1. Border-Degeneration Closure、标量自由，以及 naive diagonal projection 为何停滞
+
+为了看清多 site 代价为何不能从成对 identity operator 直接读出，我们先将全部讨论锚定在一个贯穿全文的极小标本上：三个互异的 site $a, b, c \in X$ 构成一个 metric 三角形，周长为
+
+$$
+P := d(a, b) + d(b, c) + d(c, a).
+$$
+
+我们已经知道沿任意一条边放置一个 $n$ 维 identity operator 的精确代价，于是将三条边上的 $n$ 维 identity operator 作 tensor product，便得到 **identity-operator 三角形**
+
+$$
+W_\triangle(n) := E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n)
+  = \sum_{i, j, \ell = 1}^{n} \bigl(e_i \otimes e_\ell\bigr)^{(a)} \otimes \bigl(e_i \otimes e_j\bigr)^{(b)} \otimes \bigl(e_j \otimes e_\ell\bigr)^{(c)},
+$$
+
+其精确谱代价为 $H(W_\triangle(n)) = P\log_2 n$。这里边 $ab$ 携带求和下标 $i$，边 $bc$ 携带下标 $j$，边 $ca$ 携带下标 $\ell$，因此每个顶点都在一个 $n^2$ 维局部 vector space 中承载与自己相连的两条边下标。
+
+仅凭在 $a, b, c$ 三处各自施加独立的 local linear map，我们能从 $W_\triangle(n)$ 中提取出多大的三 site diagonal tensor $\Delta_{\{a, b, c\}}(M)$？从操作上看，这需要挑出一批三元组 $(i, j, \ell)$，使 $a$ 处的 $(i, \ell)$、$b$ 处的 $(i, j)$ 与 $c$ 处的 $(j, \ell)$ 各自至多出现一次。这样一来，每个顶点就能把存活坐标对重新编号为同一个 diagonal index $1, \dots, M$。
+
+最直接的基线做法是 **naive diagonal projection**：每个顶点只保留两条相连边下标相等的配对（$a$ 处取 $i = \ell$，$b$ 处取 $i = j$，$c$ 处取 $j = \ell$）。最终只有 $n$ 个三元组 $(i, i, i)$ 存活，给出 $\Delta_{\{a, b, c\}}(n) \le W_\triangle(n)$，进而得到 $\delta(\{a, b, c\}) \le P$。这个上界**宽松了整整一倍**——事实上，直接舍弃因子 $E_{ca}(n)$、沿两边的 spanning tree 做 contraction，就已经能得到 $\delta(\{a, b, c\}) \le d(a, b) + d(b, c) < P$。这种最直接的做法为何会停滞？强制 $i = j = \ell$ 一次性丢掉了 $(i, j, \ell)$ 中的整整两个自由度，只留下 $M = n$；然而每个顶点的局部维数都是 $n^2$，理论上本可区分多达 $M = n^2$ 个互不冲突的基向量对。
+
+第 2 节将把 $M$ 推高到 $n^{2 - o(1)}$，第 3 节则攻克增量复制。在此之前，我们先记下两项在**任意** ground field $k$ 与**任意** spectral space $(X, d, H)$ 中无条件成立的代数自由：
+
+- **ground field 扩张**（[Strassen, 1988](#ref-strassen-1988)；[Christandl, Vrana, and Zuiddam, 2023](#ref-cvz-2023)；[OpenAI, 2026a](#ref-openai-2026a)）：在任意有限 site 集 $S$ 上，域 $k$ 上的每个 spectral point 都可以延拓到其 algebraic closure $\bar{k}$ 上的 spectral point，且在所有 $k$-tensor 上的取值完全不变。因此即便 $k = \mathbb{F}_2$ 只有两个元素，证明中仍可自由地在 $\bar{k}$ 上做多项式 interpolation，再特化回原来的 $k$-tensor，而不会改变任何一个代价。
+- **border-degeneration closure**（[OpenAI, 2026a](#ref-openai-2026a)）：在满足 $\delta(S) > 0$ 的有限 site 集 $S$ 上固定一个总维数为 $D$ 的有限维 tensor space。若一族非零张量 $\mathcal{A}$ 中每个 $U \in \mathcal{A}$ 都满足 $H(U) \le B$，则其 **Zariski closure** $\overline{\mathcal{A}}$（即所有在 $\mathcal{A}$ 上为零的多项式的公共零点集）中的每个非零张量 $T$ 也满足同一上界 $H(T) \le B$。
+
+只需四行就能验证 border-degeneration closure。将 $\mathcal{A}$ 中的每个张量 $U$ 提升至其 $m$ 次 tensor power $U^{\otimes m}$。它的分量都是 $U$ 的 $D$ 个坐标的 $m$ 次 monomial，且在 $m$ 个张量因子之间对称，因此 $\{U^{\otimes m} : U \in \mathcal{A}\}$ 的 linear span 维数不超过 $m$ 次 monomial 的总数（关于 $m$ 为多项式阶）：
+
+$$
+M_m := \binom{m + D - 1}{D - 1}.
+$$
+
+任何在 $\{U^{\otimes m} : U \in \mathcal{A}\}$ 上为零的 linear functional，拉回后都是一个在 $\mathcal{A}$ 上为零的 $m$ 次 homogeneous polynomial，从而也在 $\overline{\mathcal{A}}$ 上为零，因而在 $T^{\otimes m}$ 上同样为零。于是 $T^{\otimes m}$ 在 ground field $k$ 上可写成 $r \le M_m$ 项的普通求和，每项都是 $\mathcal{A}$ 中某个 $m$ 次幂的非零标量倍（$c_i \in k^\times$，$U_i \in \mathcal{A}$）：
+
+$$
+T^{\otimes m} = \sum_{i=1}^{r} c_i U_i^{\otimes m}.
+$$
+
+由于非零标量缩放是可逆的 local linear restriction（对任意 $c \in k^\times$ 均有 $H(c U) = H(U)$），在固定 site 集 $S$ 上施加 Log-Sum-Exp 上界（其系数 $\delta(S)$ 不随 $m$ 增长），再两边同除以 $m$，便得
+
+$$
+H(T) = \frac{1}{m} H(T^{\otimes m}) \le B + \frac{\delta(S)}{m}\log_2 M_m \xrightarrow{\;m \to \infty\;} B.
+$$
+
+这一 linear span 论证在任意 ground field $k$ 上均成立。需要取几何极限时——例如即便在 $k = \mathbb{F}_2$ 上令标量参数 $\varepsilon \to 0$——只需先经 ground field 扩张转入 algebraic closure $\bar{k}$，便可保证任何多项式极限都绝不可能绕过谱代价上界。[^geodesic-backdrop]
+
+至此，两套引擎的分工已经一目了然。**引擎 1**（第 2 节）甚至用不到 border-degeneration closure，仅凭精确的 $0/1$ coordinate restriction 就能把 $n^{2 - o(1)}$ 个无冲突三元组塞进 $W_\triangle(n)$。**引擎 2**（第 3 节）随后同时启用 ground field 扩张与 border-degeneration closure，将复制 diagonal index 的代价封顶在边际 diagonal 代价之内。
+
+## 2. 引擎 1：Behrend 的 3-AP-Free Packing 与无曲率三角形上界
+
+第 1 节揭示了 naive diagonal projection 为何会在局部维数天花板 $n^2$ 下停滞在 $M = n$ 个三元组。现在我们要借助 3-AP-free（不含非常数三项等差数列）整数集，**逆向设计**一套作用于 $W_\triangle(n)$ 的 local coordinate projection，使其保留 $n^{2 - o(1)}$ 个三元组且三个顶点无一碰撞。这将在一切 spectral space（无论弯曲还是平坦）上强制给出紧上界 $2\delta(\{a, b, c\}) \le P$。
+
+先将这一目标翻译为明确的结构规格。每个 site 只能看见与自身相连的两个下标：site $b$ 看见 $(i, j)$，site $c$ 看见 $(j, \ell)$，site $a$ 看见 $(i, \ell)$。假设 site $b$ 只保留满足 $u := j - i \in B$ 的配对（其中 $B \subseteq \{1, \dots, \lfloor n/3 \rfloor\}$），site $c$ 同样只保留满足 $v := \ell - j \in B$ 的配对。如果 site $a$ 不加投影约束，那么任意选取 $i \in \{1, \dots, \lfloor n/3 \rfloor\}$ 与**任意**两步 $u, v \in B$，都会产生存活三元组 $(i, i + u, i + u + v)$。只要不同的步长对 $(u, v)$ 拥有相同的总步长 $u + v$ 或相同的第一步 $u$，就会引发大面积碰撞。
+
+site $a$ 只看得见总跨度 $\ell - i = (j - i) + (\ell - j) = u + v$，它怎样才能迫使未知的两步 $u$ 与 $v$ 相等？只需在 site $a$ 上把差值限定在倍增集合 $2B := \{2w : w \in B\}$ 中！于是，一个三元组同时通过三道 local coordinate projection，当且仅当 $u, v, w \in B$ 满足
+
+$$
+u + v = 2w.
+$$
+
+要让这个方程**自动**坍缩到 $u = v = w$，子集 $B$ 必须为 **3-AP-free**（不含非常数的三项等差数列）。一旦 $B$ 是 3-AP-free 集合，每个存活三元组便必然具有刚性形式 $(i, i + u, i + 2u)$（其中 $u \in B$），从而**任意单个局部坐标对都能唯一确定整个三元组**：
+
+$$
+\ell = 2j - i \;\;(\text{site } b), \qquad
+i = 2j - \ell \;\;(\text{site } c), \qquad
+j = \frac{i + \ell}{2} \;\;(\text{site } a).
+$$
+
+在证明庞大的 3-AP-free 集合确实存在之前，先在最小的非平凡标本上实测这套 coordinate projection：取 $n = 12$（于是 $\lfloor n/3 \rfloor = 4$）及 $B = \{1, 2, 4\} \subseteq \{1, 2, 3, 4\}$。它两两相异元素的和分别为 $1 + 2 = 3$、$1 + 4 = 5$ 与 $2 + 4 = 6$，无一落入 $2B = \{2, 4, 8\}$，因此 $B$ 是 3-AP-free 集合。逐一清点 $\{1, \dots, 12\}^3$ 中合法的三元组 $(i, i + u, i + 2u)$：$u = 1$ 有 $10$ 个，$u = 2$ 有 $8$ 个，$u = 4$ 有 $4$ 个——总计 **$22$ 个无碰撞三元组**，几乎达到直接投影计数 $M = 12$ 的两倍。哪怕只在 $n = 12$ 上，单单这一条 restriction $\Delta_{\{a, b, c\}}(22) \le W_\triangle(12)$ 就已经把 $\delta(\{a, b, c\}) \le P$ 收紧到了 $(\log_2 12 / \log_2 22)P \approx 0.804\,P$。
+
+<BehrendPackingFigure lang="zh" />
+
+注意到一个额外优势：这套构造对**任意不等边长** $d(a, b), d(b, c), d(c, a)$ 同时生效，而且三条边用的仍然是同一个算子维数 $n$——因为 $W_\triangle(n)$ 的谱代价已经自动以周长 $P = d(a, b) + d(b, c) + d(c, a)$ 去加权 $\log_2 n$。
+
+**定理 1**（无曲率三角形上界；[Strassen, 1987](#ref-strassen-1987)；[OpenAI, 2026a](#ref-openai-2026a)）。*在任意 ground field $k$ 上的任意 spectral space $(X, d, H)$ 中，任意三个 site $a, b, c \in X$ 都满足*
+
+$$
+2\,\delta(\{a, b, c\}) \le d(a, b) + d(b, c) + d(c, a).
+$$
+
+**证明。** 若 $a, b, c$ 中有任意两个重合，则由 identity-operator 校准立得等式平凡成立（$0 = 0$ 或 $2\,d(a, c) = 2\,d(a, c)$），故设三者互异。固定整数 $n \ge 48$，记 $N := \lfloor n/3 \rfloor \ge 16$。由下文定理 2（Behrend 定理），存在规模 $|B| = N^{1 - o(1)}$ 的 3-AP-free 子集 $B \subseteq \{1, \dots, N\}$（显式次指数因子见下文证明）。对 $W_\triangle(n) = E_{ab}(n) \otimes E_{bc}(n) \otimes E_{ca}(n)$ 施加如下三道 local coordinate projection：
+
+$$
+\Pi_b(e_i \otimes e_j) = \mathbf{1}_{j-i \in B}\,e_i \otimes e_j, \qquad \Pi_c(e_j \otimes e_\ell) = \mathbf{1}_{\ell-j \in B}\,e_j \otimes e_\ell, \qquad \Pi_a(e_i \otimes e_\ell) = \mathbf{1}_{\ell-i \in 2B}\,e_i \otimes e_\ell.
+$$
+
+由于 $B$ 是 3-AP-free 子集，每个存活三元组都满足 $j - i = \ell - j = u \in B$，且每个局部坐标对都能唯一识别它所属的三元组。此外，对每个 $i \in \{1, \dots, N\}$ 与每个 $u \in B$，都有 $j = i + u \le 2N \le n$ 且 $\ell = i + 2u \le 3N \le n$，全部落在边界之内。互异的配对 $(i, u)$ 对应互异的三元组，因此存活总数满足
+
+$$
+M \ge N|B| \ge N^2 \cdot 2^{-O(\sqrt{\log_2 N})} = n^{2 - o(1)}.
+$$
+
+在 $a, b, c$ 三处各自将这 $M$ 个存活局部基向量对重新编号，便得精确 restriction $\Delta_{\{a, b, c\}}(M) \le W_\triangle(n)$。取谱代价给出 $\delta(\{a, b, c\})\log_2 M \le P\log_2 n$。两边除以 $\log_2 n$ 并令 $n \to \infty$，因 $(\log_2 M) / (\log_2 n) \to 2$，即证 $2\,\delta(\{a, b, c\}) \le P$。$\blacksquare$
+
+<div class="sidenote">
+<strong>澄清两处常见误区：特征 $2$ 与负曲率。</strong>
+
+- *为何 $\ell - i \in 2B$ 在 $\mathbb{F}_2$ 上依然成立？* 尽管 ground field $\mathbb{F}_2$ 中 $2 = 0$，但 $i, j, \ell \in \{1, \dots, n\}$ 是普通的整数基下标，而非域标量。site $a$ 上的 local linear map 只是在整数 $\ell - i$ 属于 $2B \subset \mathbb{Z}$ 时将 $e_i \otimes e_\ell$ 映为自身，否则映为 $0$；矩阵每个元素非 $0$ 即 $1$，与 ground field $k$ 的特征完全无关。
+- *零 Euclidean 假设：* 定理 1 不依赖任何 inner product、geodesic 或平坦 convexity。它适用于 Euclidean 平面（Gaussian mean width 最终会在其上迫使等号 $2\delta(\triangle) = P$ 成立）。它也同样适用于负曲率 unit-arm tripod 的三个端点（三条长度为 $1$ 的臂在中心汇合，端点两两相距 $2$，周长 $P = 6$）——[OpenAI (2026b)](#ref-openai-2026b) 证明，该空间上存在满足严格不等式 $\delta = 8/3 < 3 = P/2$ 的极值 spectral point。
+
+</div>
+
+为了让引擎 1 完全自洽，我们现在补上提供子集 $B$ 的密度定理。为何 $\{1, \dots, N\}$ 中的 3-AP-free 子集能够做到接近线性的规模 $N^{1 - o(1)}$？因为在高维 Euclidean 定半径球面上，**strict convexity** 禁止三个互异的点共线——而将球面格点以略微放大的进制编码为整数，则能彻底消除进位。
+
+**定理 2**（Behrend 球壳格点下界；[Behrend, 1946](#ref-behrend-1946)）。*对每个整数 $N \ge 16$，都存在 3-AP-free 子集 $B \subseteq \{1, \dots, N\}$ 满足*
+
+$$
+|B| \ge \frac{4}{\sqrt{\log_2 N}} \, N \cdot 2^{-6\sqrt{\log_2 N}} = N \cdot 2^{-O(\sqrt{\log_2 N})}.
+$$
+
+**证明。** 固定稍后选定的整数参数 $d \ge 2$（维数）与 $m \ge 2$（方盒边长），考察 $d$ 维整数方盒
+
+$$
+Q_{d, m} := \{0, 1, \dots, m - 1\}^d, \qquad |Q_{d, m}| = m^d.
+$$
+
+对每个 $x = (x_1, \dots, x_d) \in Q_{d, m}$，其 Euclidean norm 的平方 $\|x\|_2^2 = x_1^2 + \cdots + x_d^2$ 落在 $\{0, 1, \dots, d(m - 1)^2\}$ 中，至多取 $d(m - 1)^2 + 1 \le d m^2$ 个整数值。由 pigeonhole principle，必存在某个平方半径 $R_0$，使其球面 slice $S_{R_0} := \{x \in Q_{d, m} : \|x\|_2^2 = R_0\}$ 的大小满足
+
+$$
+|S_{R_0}| \ge \frac{m^d}{d m^2}.
+$$
+
+$S_{R_0}$ 中任意三个互异向量都不构成 3-AP：若 $x, y, z \in S_{R_0}$ 满足 $x + y = 2z$，Euclidean parallelogram law 立得
+
+$$
+\|x - y\|_2^2 = 2\|x\|_2^2 + 2\|y\|_2^2 - \|x + y\|_2^2 = 2R_0 + 2R_0 - 4R_0 = 0,
+$$
+
+从而迫使 $x = y = z$。
+
+接下来，将每个向量 $x \in S_{R_0}$ 按 $2m$ 进制编码为正整数（整体平移 $+1$）：
+
+$$
+\varphi(x) := 1 + \sum_{t=1}^{d} x_t (2m)^{t - 1}.
+$$
+
+对任意 $x, y, z \in Q_{d, m}$，每一位的坐标和 $x_t + y_t$ 与倍增数字 $2z_t$ 都落在 $\{0, \dots, 2m - 2\}$ 中，严格小于基数 $2m$。无论相加还是倍增都绝不产生进位，因此 $2m$ 进制数字表示的唯一性保证了 $\varphi$ 为单射且保持 3-AP-free 性质：$\varphi(x) + \varphi(y) = 2\varphi(z)$ 在 $\mathbb{Z}$ 中成立，当且仅当 $x + y = 2z$ 在 $\mathbb{Z}^d$ 中成立，从而必有 $x = y = z$。于是 $B := \varphi(S_{R_0})$ 是 3-AP-free 集合且 $|B| = |S_{R_0}|$。
+
+为保证 $B \subseteq \{1, \dots, N\}$，验算 $\varphi(x)$ 的最大可能取值：
+
+$$
+\varphi(x) \le 1 + (m - 1)\frac{(2m)^d - 1}{2m - 1} < 1 + \frac{1}{2}(2m)^d \le (2m)^d.
+$$
+
+现在令 $d := \lfloor \sqrt{\log_2 N} \rfloor$ 与 $m := \lfloor N^{1/d}/2 \rfloor$。因 $N \ge 16$，有 $\sqrt{\log_2 N} \ge 2$，进而 $d \le (\log_2 N)/2$ 且 $N^{1/d}/2 \ge 2$。对 $s \ge 2$ 应用 $\lfloor s \rfloor \ge s/2$，立得
+
+$$
+\frac{\sqrt{\log_2 N}}{2} \le d \le \sqrt{\log_2 N} \le \frac{\log_2 N}{2}, \qquad \frac{N^{1/d}}{4} \le m \le \frac{N^{1/d}}{2}.
+$$
+
+上界 $(2m)^d \le N$ 保证了 $B \subseteq \{1, \dots, N\}$。将 $m^d \ge 4^{-d} N$ 与 $d m^2 \le d N^{2/d}/4$ 代入 $|B| \ge m^d/(d m^2)$，便得
+
+$$
+|B| \ge \frac{m^d}{d m^2}
+    \ge \frac{4^{-d} N}{d N^{2/d} / 4}
+    = \frac{4}{d}\, N \cdot 2^{-2d - (2\log_2 N)/d}.
+$$
+
+最后，由上面对 $d$ 的上下界即得 $2d + (2\log_2 N)/d \le 6\sqrt{\log_2 N}$ 与 $4/d \ge 4/\sqrt{\log_2 N}$，证毕。[^behrend-constant] $\blacksquare$
+
+引擎 1 至此落定：在**一切** spectral space 上，三个成对 identity operator 都将三角形的 diagonal tensor 代价压在周长的一半以下。然而，当一个张量 $T$ **已经**在集合 $I$ 上 diagonal，而我们只是想将其 diagonal index 延伸到一个新 site $z$ 时，从零构造新的 diagonal tensor 就白白浪费了 $I$ 上既有的 diagonal 结构。这就引出了引擎 2。
+
+## 3. 引擎 2：两层 Laurent degeneration 与 Common-Label Copying Inequality
+
+设有限 site 集 $S$ 上的 placed tensor $T$ **在非空子集 $I \subseteq S$ 上 diagonal**，带有 $q$ 值 diagonal index $h \in \{0, \dots, q - 1\}$（[OpenAI (2026a)](#ref-openai-2026a) 称其为 *common label*），记 $T'$ 为在 $z \notin I$ 处**追加一份下标 $h$ 对应的基向量**所得的张量：
+
+$$
+T = \sum_{h=0}^{q-1} \left(\bigotimes_{j \in I} e_h^{(j)}\right) \otimes T_h, \qquad T' = \sum_{h=0}^{q-1} \left(\bigotimes_{j \in I} e_h^{(j)}\right) \otimes e_h^{(z)} \otimes T_h,
+$$
+
+其中每个 slice $T_h$ 承载 $S \setminus I$ 上的全部其余 leg（以及 $I$ 上任何未标记的局部因子；若 $z \in S \setminus I$，则 site $z$ 处的新因子 $e_h$ 直接作 tensor product 乘到 $z$ 原有的局部空间上）。将 diagonal index $h$ 复制到 $z$ 究竟需要支付多少额外代价？我们的工具是 **Laurent degeneration**：每个 site $j$ 为其每个局部基向量 $e_u$ 指定一个整数权重 $w_j(u) \in \mathbb{Z}$（允许为负）并乘以相应的 $\varepsilon$ 整数次幂，使每个存活分量的总指数非负，随后令 $\varepsilon \to 0$ 精确筛出零指数轨迹：
+
+$$
+e_u^{(j)} \longmapsto \varepsilon^{w_j(u)} e_u^{(j)} \;\;(w_j(u) \in \mathbb{Z}), \qquad \sum_j w_j(u_j) \ge 0 \;\xrightarrow{\;\varepsilon \to 0\;}\; \sum_j w_j(u_j) = 0.
+$$
+
+先检验基线情形 $I = \{a\}$（$r := |I| = 1$），此时 $\delta(\{a\}) = 0$ 且 $\delta(\{a, z\}) = d(a, z)$。将 $q$ 维 identity operator $E_{az}(q)$ 与 $T$ 作 tensor product，并在 site $a$ 上施加 local diagonal projection $e_h \otimes e_s \mapsto \delta_{h,s}\, e_h$（对 site $z$ 与 $T_h$ 保持恒等），即可直接经 contraction 得到 $T'$：
+
+$$
+T \otimes E_{az}(q) = \sum_{h, s = 0}^{q-1} (e_h \otimes e_s)^{(a)} \otimes e_s^{(z)} \otimes T_h \;\xrightarrow{\;e_h^{(a)} \otimes e_s^{(a)} \mapsto \delta_{h,s}\, e_h^{(a)}\;}\; T'.
+$$
+
+由此立得 $T' \le T \otimes E_{az}(q)$，由 $\otimes$-可加性即有 $H(T') \le H(T) + d(a, z)\log_2 q$。
+
+现在看基线如何在 $r = |I| \ge 2$ 时断裂——就取我们的三角形标本 $I = \{a, b\}$ 与 $z = c$：
+
+- **仅从单个 site 复制会浪费既有 diagonal 结构**：单在 $a, c$ 之间附接 identity operator $E_{ac}(q)$ 需要代价 $d(a, c)\log_2 q$。在边长为 $1$ 的等边三角形上，这相当于每复制 $1$ 比特下标要付整整 $1$ 比特代价；可定理 1 已经把边际上界 $\delta(\{a, b, c\}) - \delta(\{a, b\})$ 压到了 $3/2 - 1 = 1/2$ 比特以内！
+- **直接供给 $\Delta_{I \cup \{z\}}(q)$ 会付全价而非边际价**：在 $T \otimes \Delta_{I \cup \{z\}}(q)$ 内将 $\Delta_{I \cup \{z\}}(q)$ 的下标与 $h$ 局部做 contraction，只能得到 $H(T') \le H(T) + \delta(I \cup \{z\})\log_2 q$——漏掉了关键的减项 $-\delta(I)\log_2 q$，因为我们白白舍弃了 $I$ 上多余的 diagonal 因子，而没有将其回收。
+
+要精准捕获边际代价 $\delta(I \cup \{z\}) - \delta(I)$，我们必须在产出 $T'$ 的同时，顺带产出一个 **catalytic diagonal tensor** $\Delta_I(q)$：
+
+$$
+T \otimes \Delta_{I \cup \{z\}}(L) \;\longrightarrow\; T' \otimes \Delta_I(q), \qquad L = 2r(q - 1) + 1.
+$$
+
+为何线性预算 $L = O_r(q)$ 会迫使我们做**两层接力的 Laurent degeneration**，而非一层搞定？平方级预算 $L = \Theta(q^2)$ 会把 $\log_2 q$ 的代价翻倍，而线性预算 $L = O_r(q)$ 则允许用 tensor power $T^{\otimes m}$ 消去常数开销 $\log_2(2r)$。具体而言，每个 site $j \in I \cup \{z\}$ 各自选定一个局部非负整数指数 $a_j \in \mathbb{Z}_{\ge 0}$，并利用 diagonal tensor $\Delta_{I \cup \{z\}}(L)$ 的同步求和下标 $s \in \{1, \dots, L\}$ 在各 site 局部乘以求值点 $\alpha_s$ 的 $a_j$ 次幂：
+
+$$
+\begin{gathered}
+\prod_{j \in I \cup \{z\}} \alpha_s^{a_j} = \alpha_s^{\sum_{j \in I \cup \{z\}} a_j}
+\qquad \Bigl(\prod_{j \in I \cup \{z\}} t^{a_j} = t^{\sum_{j \in I \cup \{z\}} a_j}\Bigr), \\[6pt]
+\sum_{j \in I \cup \{z\}} a_j = C.
+\end{gathered}
+$$
+
+对 $L = O_r(q)$ 个求值点做 Lagrange interpolation 加权求和，即可提取 $t^C$ 的系数，锁定这一条线性整数约束；反之，若以 $O(q)$ 进制将两条独立约束混入同一个指数，多项式次数便会被推高至 $L = \Theta(q^2)$。记 $I = \{1, \dots, r\}$；一旦我们在每个 $j \in I$ 处追加新局部下标 $v_j \in \{0, \dots, q - 1\}$（用于拼出 $\Delta_I(q)$），并在 $z$ 处追加 $g \in \{0, \dots, q - 1\}$（用于拼出 $T'$），这唯一的一条约束便将全部变量耦合为
+
+$$
+g = h + \sum_{j=2}^{r} v_j - (r - 1)v_1.
+$$
+
+第一层二次 Laurent degeneration 迫使 $g = h$，把方程坍缩为算术平均关系 $v_2 + \cdots + v_r = (r - 1)v_1$。当 $r = 2$ 时，这就已经意味着 $v_2 = v_1$，一步收工！但在 $r = 3$ 时，$v_2 + v_3 = 2v_1$ 仍放行诸如 $(v_1, v_2, v_3) = (1, 0, 2)$ 这样的非常数三元组，因此必须再接**第二层**二次 Laurent degeneration，才能与 $h$ 无关地锁定 $v_1 = v_2 = \cdots = v_r$。
+
+<LaurentSubmodularityFigure lang="zh" />
+
+**定理 3**（Common-Label Copying Inequality；[OpenAI, 2026a](#ref-openai-2026a)）。*设 $I$ 是 spectral space $(X, d, H)$ 中的有限非空 site 集，且 $T$ 在 $I$ 上 diagonal，带有 $q$ 值 diagonal index $h$。若 $T'$ 在 $z \notin I$ 处追加 $h$ 的一份副本，则*
+
+$$
+H(T') \le H(T) + \bigl(\delta(I \cup \{z\}) - \delta(I)\bigr)\log_2 q.
+$$
+
+**证明。** 若 $T = 0$（此时 $T' = 0$ 且 $H = -\infty$）或在 $T$ 所在 site 集 $S$ 上有 $\delta(S \cup \{z\}) = 0$（此时 $S \cup \{z\}$ 上一切谱代价均为零），不等式平凡成立，故设 $T \neq 0$ 且 $\delta(S \cup \{z\}) > 0$。单点情形 $r = |I| = 1$ 已由上文的 $E_{az}(q)$ 解决，故设 $I = \{1, \dots, r\}$ 且 $r \ge 2$。借助第 1 节的 ground field 扩张，我们将标量域从 $k$ 扩至其 algebraic closure $\bar{k}$，同时保持所有 $k$-tensor 的谱代价不变。取 $L := 2r(q - 1) + 1$，我们分三个代数阶段从 $T \otimes \Delta_{I \cup \{z\}}(L)$ 构造出 $T' \otimes \Delta_I(q)$，再借 tensor power 摊销常数因子。
+
+**阶段 A**（精确 interpolation restriction 到 $U_0$）。保留 $T$ 的全部下标（含每个 $j \in I$ 处的 $h \in \{0, \dots, q - 1\}$）。在每个 $j \in I$ 处追加新局部下标 $v_j \in \{0, \dots, q - 1\}$，并在 $z$ 处追加 $g \in \{0, \dots, q - 1\}$。引入不定元 $t$，赋予如下非负整数次幂的局部 monomial（对任意特征均有效）：
+
+$$
+\begin{aligned}
+a_1(h, v_1) &:= q - 1 - h + (r - 1)v_1 &&\in [0,\, r(q - 1)] \quad (\text{site } 1), \\[4pt]
+a_j(v_j) &:= q - 1 - v_j &&\in [0,\, q - 1] \quad (\text{site } j \in \{2, \dots, r\}), \\[4pt]
+a_z(g) &:= g &&\in [0,\, q - 1] \quad (\text{site } z).
+\end{aligned}
+$$
+
+它们的乘积 monomial 总次数为
+
+$$
+a_1 + \sum_{j=2}^{r} a_j + a_z = r(q - 1) + g - h + (r - 1)v_1 - \sum_{j=2}^{r} v_j \in [0,\, L - 1],
+$$
+
+该总次数恰好等于 $r(q - 1)$ 当且仅当 $g = h + (v_2 + \cdots + v_r) - (r - 1)v_1$。在 $\bar{k}^\times$ 中任取 $L$ 个互异非零元素 $\alpha_1, \dots, \alpha_L$（从而避开 $0^0$ 歧义）。由 Lagrange interpolation（求 $L \times L$ Vandermonde matrix 的逆），存在固定权重 $c_1, \dots, c_L \in \bar{k}$，能从每个次数不超过 $L - 1$ 的多项式 $p(t)$ 中提取出 $t^{r(q - 1)}$ 的系数：
+
+$$
+[t^{r(q - 1)}] p(t) = \sum_{s=1}^{L} c_s p(\alpha_s).
+$$
+
+利用 diagonal tensor $\Delta_{I \cup \{z\}}(L)$ 的同步求和下标 $s \in \{1, \dots, L\}$，在各 site $j \in I \cup \{z\}$ 局部乘以 $\alpha_s$ 的 $a_j$ 次幂，再通过如下显式 local linear map 消去 $s$ 并生成输出下标（对 $T$ 的其余因子保持恒等）：
+
+$$
+\begin{aligned}
+e_h \otimes e_s &\longmapsto \sum_{v_1=0}^{q-1} c_s \alpha_s^{a_1(h,v_1)} (e_h \otimes e_{v_1}) &&\quad (\text{site } 1), \\[4pt]
+e_h \otimes e_s &\longmapsto \sum_{v_j=0}^{q-1} \alpha_s^{a_j(v_j)} (e_h \otimes e_{v_j}) &&\quad (\text{site } j \in \{2, \dots, r\}), \\[4pt]
+e_s &\longmapsto \sum_{g=0}^{q-1} \alpha_s^{g}\, e_g &&\quad (\text{site } z).
+\end{aligned}
+$$
+
+对 $s = 1, \dots, L$ 求和即为每个元组提取 $t^{r(q - 1)}$ 系数，得到精确 local linear restriction $U_0 \le T \otimes \Delta_{I \cup \{z\}}(L)$，其 support 恰好为 hyperplane $g = h + (v_2 + \cdots + v_r) - (r - 1)v_1$。
+
+**阶段 B**（第一层 Laurent degeneration：强制 $g = h$）。在 $U_0$ 的 support 上，我们希望借非负整数指数 $(g - h)^2 = g^2 - 2hg + h^2$ 筛出 $g = h$。交叉项 $-2hg$ 横跨 site $z$ 与集合 $I$，无法直接按 site 拆分。不过，只要将 hyperplane 方程 $g = h + (v_2 + \cdots + v_r) - (r - 1)v_1$ 代入 $-2hg$，就能把 $(g - h)^2$ 彻底拆为纯局部整数权重——因为 $I$ 中的**每个** site 本身都带有局部下标 $h$：
+
+$$
+(g - h)^2 = \underbrace{g^2}_{\text{site } z} + \underbrace{\bigl(-h^2 + 2(r - 1)h v_1\bigr)}_{\text{site } 1} + \sum_{j=2}^{r} \underbrace{\bigl(-2h v_j\bigr)}_{\text{site } j}.
+$$
+
+对任意非零 $\varepsilon \in \bar{k}^\times$，施加如下 local diagonal scaling（对 $T_h$ 保持恒等）：
+
+$$
+\begin{aligned}
+e_g^{(z)} &\longmapsto \varepsilon^{g^2} e_g^{(z)}, \\[4pt]
+(e_h \otimes e_{v_1})^{(1)} &\longmapsto \varepsilon^{-h^2 + 2(r - 1)h v_1}(e_h \otimes e_{v_1})^{(1)}, \\[4pt]
+(e_h \otimes e_{v_j})^{(j)} &\longmapsto \varepsilon^{-2h v_j}(e_h \otimes e_{v_j})^{(j)} \qquad (j \in \{2, \dots, r\}),
+\end{aligned}
+$$
+
+由此得到等价 restriction $U_1(\varepsilon) \le U_0$。尽管单个 local linear map 带有 $\varepsilon$ 的负（Laurent）次幂，$U_1(\varepsilon)$ 的每个存活分量获得的总因子都是 $\varepsilon^{(g - h)^2}$，指数为非负整数，故 $U_1(\varepsilon)$ 可多项式延拓至 $\varepsilon = 0$。由于 $\bar{k}^\times$ 是无限集，凡在全体 $\varepsilon \in \bar{k}^\times$ 处的 $U_1(\varepsilon)$ 上为零的多项式，必在 $\varepsilon = 0$ 处同样为零，因此 $U_1 := U_1(0)$ 属于该族的 Zariski closure。令 $\varepsilon = 0$ 会消去所有 $(g - h)^2 > 0$ 的项，**恰好**只留下 $g = h$ 的轨迹，其上剩余关系化为 $v_2 + \cdots + v_r = (r - 1)v_1$。由第 1 节的 border-degeneration closure，$H(U_1) \le H(U_0)$。
+
+*（当 $r = 2$ 时，$g = h$ 已直接迫使 $v_2 = v_1$，从而立得 $U_1 = T' \otimes \Delta_{\{1, 2\}}(q)$，无需阶段 C。）*
+
+**阶段 C**（第二层 Laurent degeneration：同步 $v_1 = \cdots = v_r$）。对一般的 $r \ge 2$，$U_1$ 的存活 support 满足 $v_2 + \cdots + v_r = (r - 1)v_1$。将各 $v_j$ 相对 $v_1$ 的非负平方偏差之和展开并代入该关系，交叉项再次彻底消去：
+
+$$
+\sum_{j=2}^{r} (v_j - v_1)^2 = \underbrace{-(r - 1)v_1^2}_{\text{site } 1} + \sum_{j=2}^{r} \underbrace{v_j^2}_{\text{site } j}.
+$$
+
+对每个非零 $\eta \in \bar{k}^\times$，施加如下 local diagonal scaling（对 $e_h$、$e_g$ 与 $T_h$ 保持恒等）：
+
+$$
+\begin{gathered}
+e_{v_1}^{(1)} \longmapsto \eta^{-(r - 1)v_1^2}\, e_{v_1}^{(1)}, \qquad e_{v_j}^{(j)} \longmapsto \eta^{v_j^2}\, e_{v_j}^{(j)} \qquad (j \in \{2, \dots, r\}), \\[6pt]
+\eta^{-(r - 1)v_1^2}\prod_{j=2}^{r} \eta^{v_j^2} = \eta^{\sum_{j=2}^{r} (v_j - v_1)^2},
+\end{gathered}
+$$
+
+得到 $U_2(\eta) \le U_1$。由于每个存活分量都乘以 $\eta$ 的非负整数次幂，$U_2(\eta)$ 可多项式延拓至 $\eta = 0$。令 $U_2 := U_2(0)$，它恰好只保留 $v_1 = v_2 = \cdots = v_r \in \{0, \dots, q - 1\}$，且与 $h$ 完全解耦。于是 $U_2 = T' \otimes \Delta_I(q)$，再施用一次 border-degeneration closure 便得
+
+$$
+H(T') + \delta(I)\log_2 q = H\bigl(T' \otimes \Delta_I(q)\bigr) \le H(T) + \delta(I \cup \{z\})\log_2\bigl(2r(q - 1) + 1\bigr).
+$$
+
+**阶段 D**（tensor power 摊销）。将同一不等式施用于 $m$ 次 tensor power $T^{\otimes m}$——它在 $I$ 上 diagonal，带有 $q^m$ 值 diagonal index $(h_1, \dots, h_m)$，在 $z$ 处追加副本得到 $(T')^{\otimes m}$：
+
+$$
+m H(T') + m\,\delta(I)\log_2 q \le m H(T) + \delta(I \cup \{z\})\log_2\bigl(2r(q^m - 1) + 1\bigr).
+$$
+
+两边同除以 $m$ 并令 $m \to \infty$。由于 $r$ 固定，$(\log_2(2r(q^m - 1) + 1))/m \to \log_2 q$，即证 $H(T') \le H(T) + (\delta(I \cup \{z\}) - \delta(I))\log_2 q$。$\blacksquare$
+
+定理 3 立刻催生出三条连通纯代数与度量几何的结构推论：
+
+1. **intersecting submodularity**（[OpenAI, 2026a](#ref-openai-2026a)）：设 $A, B \subset X$ 为有限集且**交集非空** $I := A \cap B \neq \emptyset$。将 $B \setminus A$ 枚举为 $\{z_1, \dots, z_p\}$，并对 $0 \le t \le p$ 记 $A_t := A \cup \{z_1, \dots, z_t\}$ 与 $I_t := I \cup \{z_1, \dots, z_t\}$。在第 $t$ 步，$\Delta_{A_{t-1}}(2)$ 在 $I_{t-1} \subseteq A_{t-1}$ 上 diagonal（$q = 2$）；以 $I_{t-1}$ 为 diagonal 子集对其施用定理 3 向 site $z_t$ 复制该下标，得 $\delta(A_t) - \delta(A_{t-1}) \le \delta(I_t) - \delta(I_{t-1})$。对 $t = 1, \dots, p$ 裂项求和即证
+
+$$
+\begin{gathered}
+\delta(A \cup B) - \delta(A)
+  = \sum_{t=1}^{p} \bigl(\delta(A_t) - \delta(A_{t-1})\bigr)
+  \le \sum_{t=1}^{p} \bigl(\delta(I_t) - \delta(I_{t-1})\bigr)
+  = \delta(B) - \delta(A \cap B), \\[6pt]
+\delta(A \cup B) + \delta(A \cap B) \le \delta(A) + \delta(B) \qquad (A \cap B \neq \emptyset).
+\end{gathered}
+$$
+
+2. **半绕路三角形复制**：在 $I = \{a, b\}$ 处有 $\delta(\{a, b\}) = d(a, b)$。联立定理 3 与定理 1 可知，将 $a, b$ 上的 $q$ 值 diagonal index 复制到第三个 site $z$ 所需的代价，每比特至多为额外绕路距离的一半：
+
+$$
+H(T') - H(T) \le \bigl(\delta(\{a, b, z\}) - \delta(\{a, b\})\bigr)\log_2 q \le \frac{1}{2}\bigl(d(a, z) + d(z, b) - d(a, b)\bigr)\log_2 q.
+$$
+
+   特别地，只要 $z$ 落在 $a$ 与 $b$ 之间的某条 geodesic 线段上，右端恰好归零：将 $a, b$ 上的 diagonal index 复制到二者之间的 geodesic 上完全免费。
+
+3. **spectral flat 上的 translation submodularity**：假设 $X$ 包含一个等距嵌入的 Euclidean spectral flat $\mathbb{R}^D$，其上具有 translation-invariant 谱代价 $\delta(S + v) = \delta(S)$（[OpenAI, 2026a](#ref-openai-2026a)）。对任意有限非空顶点集 $S \subset \mathbb{R}^D$ 与平移向量 $v \in \mathbb{R}^D$，定义累积并集代价
+
+$$
+f(m) := \delta\!\left(\bigcup_{j=0}^{m} (S + jv)\right) \qquad (m \ge 0).
+$$
+
+   在第 $m \ge 1$ 步，把 $m$ 步并集拆成前缀 $A_{m-1}$ 与新接上的相邻对 $B_m$：
+
+$$
+\begin{gathered}
+A_{m-1} := \bigcup_{j=0}^{m-1} (S + jv), \qquad B_m := \bigl(S + (m - 1)v\bigr) \cup (S + mv), \\[6pt]
+S + (m - 1)v \subseteq A_{m-1} \cap B_m.
+\end{gathered}
+$$
+
+   将 $U$ 外 site 求和消去可得 inclusion monotonicity $\delta(U) \le \delta(V)$（$U \subseteq V$），再结合 translation invariance，立得 $\delta(A_{m-1} \cap B_m) \ge f(0)$ 与 $\delta(B_m) = f(1)$。intersecting submodularity 随即用首步增量封顶每步边际增量：
+
+$$
+f(m) - f(m - 1) \le \delta(B_m) - \delta(A_{m-1} \cap B_m) \le f(1) - f(0).
+$$
+
+<div class="sidenote">
+<strong>为何非空交集 $A \cap B \neq \emptyset$ 不可或缺。</strong>
+集合函数 $\delta$ 在不相交集合上<em>并不</em>满足 submodularity。取两个距离 $d(a, b) > 0$ 的互异单点集 $A = \{a\}$ 与 $B = \{b\}$。因为单 site 张量代价为零（$\delta(\{a\}) = \delta(\{b\}) = 0$）且 $\delta(\emptyset) = 0$，不相交版本的 submodularity 不等式会要求 $d(a, b) = \delta(\{a, b\}) \le 0 + 0$——显然荒谬！从操作上看，两个不相交集合之间没有任何共有的 diagonal index 可供复制，要将它们耦合起来，就必须附接一个连接 identity operator（直观上如同桥接导线）。
+</div>
+
+## 4. 交棒：就绪待发的两套代数引擎，通往六步 Gaussian Mean Width 夹逼
+
+现在我们可以正面回答篇首的问题。尽管 spectral space $(X, d, H)$ 的公理只校准成对 identity operator——并且可以栖身在 $\mathbb{F}_2$ 上的一棵负曲率 metric tree 里——Strassen 谱内部的两套纯代数引擎已经牢牢统辖了一切多 site 的 diagonal tensor：
+
+| 引擎 | 输入资源 | 代数机制 | 几何适用范围 | 谱不等式收益 |
+| :--- | :--- | :--- | :--- | :--- |
+| **引擎 1：Behrend 3-AP-Free Packing** | identity-operator 三角形 $W_\triangle(n)$ | 投射至 $B, B, 2B$ 的精确 $0/1$ local coordinate projection | 任意 spectral space（平坦或弯曲），任意 ground field $k$ | $2\,\delta(\{a, b, c\}) \le P$ |
+| **引擎 2：两层 Laurent Degeneration** | $T \otimes \Delta_{I \cup \{z\}}(L)$，$L = 2r(q-1)+1$ | Lagrange interpolation + 两层二次 Laurent 极限 + $T^{\otimes m}$ 摊销 | 任意 spectral space，任意 ground field $k$（经 $k \hookrightarrow \bar{k}$） | $H(T') \le H(T) + (\delta(I \cup \{z\}) - \delta(I))\log_2 q$ 与 intersecting submodularity |
+
+两套引擎已在完全一般性下证毕，接下来我们在[《Spectral Flat 上的强制 Gaussian Mean Width 律》](/notes/zh/forced-gaussian-mean-width-law)中踏入 Euclidean spectral flat $\mathbb{R}^D \hookrightarrow X$。在那里，我们先通过顶点集将 $\delta$ 延拓到任意 convex polytope $K \subset \mathbb{R}^D$。随后，**引擎 2 的 translation submodularity** 将线段 Minkowski sum 锁定为精确的长度可加性 $\delta(K + [0, v]) = \delta(K) + \|v\|_2$。接着，由于对称化三角形 $\triangle + (-\triangle)$ 等于三条线段之和（一个 zonotope），而**引擎 1 的半周长上限**恰好提供匹配上界，二者合力将 $\delta(K + \triangle) = \delta(K) + W(\triangle)$ 上下夹紧。这里 $W(\cdot)$ 表示 Gaussian mean width，按 $W([0, v]) = \|v\|_2$（从而 $W(\triangle) = P/2$）归一化。最后，用三角形 support function 的线性组合逼近任意 convex polytope，便在 spectral flat 的每个有限 site 构型上强制锁定 $\delta(K) = W(K)$。
+
+<div class="sidenote">
+<strong>认识论边界：经典奠基文献 vs. 2026 年预印本与形式化审计。</strong>
+Behrend 的 3-AP-free 球壳格点下界（[1946](#ref-behrend-1946)）、Strassen 的 tensor restriction 与 asymptotic spectrum 理论（[1987](#ref-strassen-1987)；[1988](#ref-strassen-1988)），以及 [Christandl, Vrana, and Zuiddam (2023)](#ref-cvz-2023) 的 ground field 不变性框架，均为经过同行评审的经典奠基结果。相对地，spectral space 中的 border-degeneration closure、两层 Laurent degeneration 证明的 Common-Label Copying Inequality（定理 3），以及它们在 Euclidean spectral flat 与 $\omega = 9/4$ 上的应用，源自 2026 年 11 月未经同行评审的预印本（[OpenAI, 2026a](#ref-openai-2026a)；[OpenAI, 2026b](#ref-openai-2026b)）。相关形式化证明另附有独立多内核 Lean 4 导出审计日志（[Sutherland, 2026](#ref-sutherland-2026)）。
+</div>
+
+## 参考文献
+
+### 经典与同行评审奠基文献
+1. <span id="ref-behrend-1946" class="scroll-mt-20"></span>**Behrend (1946).** F. A. Behrend, "On Sets of Integers Which Contain No Three Terms in Arithmetical Progression," *Proc. Natl. Acad. Sci. USA* **32**(12), 331–332 (1946). [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1078964/)
+2. <span id="ref-strassen-1987" class="scroll-mt-20"></span>**Strassen (1987).** V. Strassen, "Relative Bilinear Complexity and Matrix Multiplication," *J. Reine Angew. Math.* **375/376**, 406–443 (1987).
+3. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+4. <span id="ref-cvz-2023" class="scroll-mt-20"></span>**Christandl, Vrana, and Zuiddam (2023).** M. Christandl, P. Vrana, and J. Zuiddam, "Universal Points in the Asymptotic Spectrum of Tensors," *J. Amer. Math. Soc.* **36**, 31–79 (2023). [arXiv:1709.07851](https://arxiv.org/abs/1709.07851)
+
+### 2026 年预印本与形式化验证审计
+5. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** OpenAI (`openai/math`), *Euclidean Geometry in the Asymptotic Spectrum of Tensors*, unrefereed preprint and Lean 4 formalization, November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+6. <span id="ref-openai-2026b" class="scroll-mt-20"></span>**OpenAI (2026b).** OpenAI (`openai/math`), *The Matrix Multiplication Exponent is Nine Fourths*, unrefereed preprint and Lean 4 formalization, November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+7. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math` Family 379*, MIT technical audit log, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)
+
+[^boundary-conventions]: 标准边界约定：$H(0) = -\infty$ 且 $2^{-\infty} = 0$，单 site 非零张量代价为 $0$（故 $\delta(\{a\}) = 0$），且 $\delta(\emptyset) := 0$。若 $\delta(S) = 0$，则 $S$ 上每个非零 finite-rank tensor 的代价都自动为 $0$。
+[^geodesic-backdrop]: 除这两件代数工具外，[OpenAI (2026a)](#ref-openai-2026a) 还证明了每个 spectral space 都可保持代价不变地嵌入一个完备且 uniquely geodesic 的 spectral space，其上当 site 放置 $x$ 沿同步 geodesic 移动时，$H(T; x)$ 为 jointly convex。在 Euclidean spectral flat 上，这直接给出第 3 节第三条推论所用的 translation invariance。
+[^behrend-constant]: 若改用 $2m - 1$ 进制代替 $2m$ 进制并微调 $d \approx \sqrt{2\log_2 N}$，可将指数收紧至 $2^{-(2\sqrt{2} + o(1))\sqrt{\log_2 N}}$，从而追平 [Behrend (1946)](#ref-behrend-1946) 的经典常数；我们这里更简洁的 $2m$ 进制下界已足以为所有 $N \ge 16$ 干净地给出所需的 $N^{1 - o(1)}$ 标度。

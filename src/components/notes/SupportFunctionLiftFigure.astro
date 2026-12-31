@@ -1,0 +1,197 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number, w: number, h: number) =>
+  `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%;`;
+
+const kLeftBadge = k('d_H(K+P_-,\\,P_+) \\le \\varepsilon');
+const kRightBadge = k('\\nu(E) = -\\nu(-E) = 0');
+const kSKP = k('s_{K+P_-}(u)');
+const kSPp = k('s_{P_+}(u)');
+const kPmEps = k('\\pm\\varepsilon');
+const kEps = k('\\varepsilon');
+const kAxisU = k('u \\in \\mathbb{S}^{D-1}');
+const kLeftFoot = k('s_K \\approx s_{P_+} - s_{P_-} \\;\\Longleftrightarrow\\; s_{K+P_-} \\approx s_{P_+}');
+
+const kE = k('E');
+const kNegE = k('-E');
+const kHv = k('H_v^-');
+const kV = k('v');
+const kSphere = k('\\mathbb{S}^{D-1}');
+const kRightFoot = k('\\operatorname{supp}(\\nu) \\subseteq H_v^- \\;\\Longrightarrow\\; \\mu|_{U_v^-} = 0');
+
+const kCapSigned = k('s_K \\approx s_{P_+} - s_{P_-}');
+const kCapPos = k('d_H(K+P_-,\\,P_+) \\le \\varepsilon');
+const kCapHemi = k('H_v^- = \\{\\langle v,u\\rangle \\le 0\\}');
+const kCapOdd = k('\\nu(E) = -\\nu(-E) = 0');
+const kMu = k('\\mu');
+const kNu = k('\\nu');
+const kUv = k('U_v^-');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 support-lift-fig">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Left Card: Signed support approximation turned into positive Hausdorff tube -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+          {isZh ? <>Support Function 移项化正</> : <>Positive Rearrangement in Support Space</>}
+        </span>
+        <span class="shrink-0 whitespace-nowrap rounded px-2 py-0.5 text-[0.75rem] font-semibold badge-teal" set:html={kLeftBadge} />
+      </div>
+
+      <div class="sl-stage w-full max-w-[300px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 300 / 205;">
+        <svg viewBox="0 0 300 205" class="block w-full h-auto" role="img" aria-label={isZh ? 'support function s(K+P-) 与三角形和 s(P+) 落在半径 epsilon 的均匀管状邻域内' : 'Support functions s(K+P-) and triangle sum s(P+) inside an epsilon-wide uniform tube'}>
+          <!-- Coordinate axes -->
+          <line x1="36" y1="30" x2="36" y2="166" class="axis-line" />
+          <line x1="36" y1="166" x2="282" y2="166" class="axis-line" />
+          <!-- Shaded epsilon-tube around s_{K+P_-} -->
+          <path d="M 42,95 Q 98,41 156,91 Q 214,141 272,87 L 272,113 Q 214,167 156,117 Q 98,67 42,121 Z" class="tube-fill" />
+          <path d="M 42,95 Q 98,41 156,91 Q 214,141 272,87" class="tube-edge" />
+          <path d="M 42,121 Q 98,67 156,117 Q 214,167 272,113" class="tube-edge" />
+          <!-- Main curve s_{K+P_-} -->
+          <path d="M 42,108 Q 98,54 156,104 Q 214,154 272,100" class="curve-teal" />
+          <!-- Approximating curve s_{P_+} -->
+          <path d="M 42,113 Q 98,60 156,100 Q 214,148 272,105" class="curve-amber" />
+          <!-- Caliper showing +-epsilon at x = 156 -->
+          <line x1="156" y1="91" x2="156" y2="117" class="caliper-line" />
+          <line x1="151" y1="91" x2="161" y2="91" class="caliper-line" />
+          <line x1="151" y1="117" x2="161" y2="117" class="caliper-line" />
+          <!-- Thin leader line from s_{P_+} label to curve -->
+          <line x1="214" y1="84" x2="214" y2="122" class="leader-amber" />
+          <circle cx="214" cy="125" r="3" class="dot-amber" />
+        </svg>
+        <div class="sl-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="sl-math sl-sm sl-c sl-pill-teal text-teal font-semibold" style={pos(98, 42, 300, 205)} set:html={kSKP} />
+          <span class="sl-math sl-sm sl-c sl-pill-amber text-amber font-semibold" style={pos(214, 70, 300, 205)} set:html={kSPp} />
+          <span class="sl-math sl-xs sl-c text-teal font-semibold" style={pos(160, 70, 300, 205)} set:html={kPmEps} />
+          <span class="sl-math sl-sm sl-c text-[var(--ink-muted)]" style={pos(159, 187, 300, 205)} set:html={kAxisU} />
+        </div>
+      </div>
+
+      <div class="sl-foot mt-auto pt-2 border-t border-[var(--border)] text-center text-[0.79rem] text-[var(--ink)] overflow-x-auto" set:html={kLeftFoot} />
+    </div>
+
+    <!-- Right Card: Hemisphere annihilation on S^{D-1} -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+          {isZh ? <>半球 Odd Measure 消零</> : <>Hemisphere Oddness Annihilation</>}
+        </span>
+        <span class="shrink-0 whitespace-nowrap rounded px-2 py-0.5 text-[0.75rem] font-semibold badge-crimson" set:html={kRightBadge} />
+      </div>
+
+      <div class="sl-stage w-full max-w-[300px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 300 / 205;">
+        <svg viewBox="0 0 300 205" class="block w-full h-auto" role="img" aria-label={isZh ? '单位球面上闭半球 Hv- 内的 Borel 子集 E 与其 antipodal 像 -E 的 odd measure 消零示意图' : 'Closed hemisphere Hv- on the unit sphere showing Borel subset E and its antipode -E in the empty opposite half-sphere'}>
+          <!-- Shaded left closed hemisphere H_v^- -->
+          <path d="M 150,38 A 64,64 0 0,0 150,166 Z" class="hemi-fill" />
+          <!-- Left solid semicircle and right dashed semicircle -->
+          <path d="M 150,38 A 64,64 0 0,0 150,166" class="hemi-arc-teal" />
+          <path d="M 150,38 A 64,64 0 0,1 150,166" class="hemi-arc-muted" />
+          <!-- Dividing diameter <v, u> = 0 -->
+          <line x1="150" y1="32" x2="150" y2="172" class="hemi-cut" />
+          <!-- Antipodal chord connecting midpoints of E and -E -->
+          <line x1="101" y1="61" x2="199" y2="143" class="antipode-chord" />
+          <!-- Open subset E (upper-left arc) and antipode -E (lower-right arc) -->
+          <path d="M 113.3,49.6 A 64,64 0 0,0 92.0,74.9" class="arc-e" />
+          <path d="M 186.7,154.4 A 64,64 0 0,0 208.0,129.1" class="arc-nege" />
+          <!-- Direction vector v pointing right -->
+          <line x1="150" y1="102" x2="236" y2="102" class="vec-v" />
+          <polygon points="244,102 234,97.5 234,106.5" class="vec-head" />
+          <circle cx="150" cy="102" r="3.2" class="dot-ink" />
+        </svg>
+        <div class="sl-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="sl-math sl-lbl sl-c text-teal font-semibold" style={pos(82, 46, 300, 205)} set:html={kE} />
+          <span class="sl-math sl-lbl sl-c text-crimson font-semibold" style={pos(226, 156, 300, 205)} set:html={kNegE} />
+          <span class="sl-math sl-sm sl-c sl-pill-teal text-teal font-semibold" style={pos(122, 120, 300, 205)} set:html={kHv} />
+          <span class="sl-math sl-lbl sl-c text-[var(--ink)] font-semibold" style={pos(257, 102, 300, 205)} set:html={kV} />
+          <span class="sl-math sl-sm sl-c text-[var(--ink-muted)]" style={pos(216, 42, 300, 205)} set:html={kSphere} />
+        </div>
+      </div>
+
+      <div class="sl-foot mt-auto pt-2 border-t border-[var(--border)] text-center text-[0.79rem] text-[var(--ink)] overflow-x-auto" set:html={kRightFoot} />
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>从三角形升维至任意 convex polytope 的两步核心机制。左图：将带符号三角形 support function 逼近 <span set:html={kCapSigned} /> 移项化正，等价于在半径 <span set:html={kEps} /> 的均匀管状邻域内给出纯加法形式的 Hausdorff 逼近 <span set:html={kCapPos} />。右图：对细长三角形求导将任意零化 Borel measure <span set:html={kMu} /> 限制为支于闭半球 <span set:html={kCapHemi} /> 的测度 <span set:html={kNu} />；Gaussian smoothing 迫使 <span set:html={kNu} /> 成为 antipodal odd measure，从而开半球 <span set:html={kUv} /> 内任意 Borel 子集 <span set:html={kE} /> 的 antipodal 像 <span set:html={kNegE} /> 落在 support 外，迫使 <span set:html={kCapOdd} />。</>
+      : <>The two-part engine lifting triangle additivity to every polytope. Left: moving negative terms across a signed triangle approximation <span set:html={kCapSigned} /> turns it into a purely positive uniform tube <span set:html={kCapPos} />. Right: differentiating a skinny triangle restricts any annihilating measure <span set:html={kMu} /> to a measure <span set:html={kNu} /> supported on the closed hemisphere <span set:html={kCapHemi} />; Gaussian smoothing forces <span set:html={kNu} /> to be antipodally odd, so every Borel subset <span set:html={kE} /> of the open hemisphere <span set:html={kUv} /> has its antipode <span set:html={kNegE} /> outside the support, forcing <span set:html={kCapOdd} />.</>}
+  </figcaption>
+</figure>
+
+<style>
+  .support-lift-fig {
+    --g-teal: #0F766E;
+    --g-amber: #B45309;
+    --g-crimson: #B91C1C;
+  }
+  :global(html.dark) .support-lift-fig,
+  :global(html[data-theme='dark']) .support-lift-fig {
+    --g-teal: #5EEAD4;
+    --g-amber: #FCD34D;
+    --g-crimson: #FCA5A5;
+  }
+  .text-teal { color: var(--g-teal); }
+  .text-amber { color: var(--g-amber); }
+  .text-crimson { color: var(--g-crimson); }
+  .badge-teal { color: var(--g-teal); background: color-mix(in srgb, var(--g-teal) 12%, transparent); }
+  .badge-crimson { color: var(--g-crimson); background: color-mix(in srgb, var(--g-crimson) 12%, transparent); }
+
+  .sl-stage { position: relative; container-type: inline-size; }
+  .sl-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .sl-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .sl-math :global(.katex) { font-size: 1em; line-height: 1; }
+  .sl-foot :global(.katex) { font-size: 0.98em; }
+  .sl-c { transform: translate(-50%, -50%); }
+  .sl-lbl { font-size: 4.1cqw; }
+  .sl-sm { font-size: 3.55cqw; }
+  .sl-xs { font-size: 3.25cqw; }
+  .sl-pill-teal {
+    background: color-mix(in srgb, var(--g-teal) 10%, color-mix(in srgb, var(--surface) 88%, transparent));
+    border: 1px solid color-mix(in srgb, var(--g-teal) 28%, transparent);
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  .sl-pill-amber {
+    background: color-mix(in srgb, var(--g-amber) 10%, color-mix(in srgb, var(--surface) 88%, transparent));
+    border: 1px solid color-mix(in srgb, var(--g-amber) 28%, transparent);
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+
+  .axis-line { stroke: var(--ink-muted); stroke-width: 1.25; opacity: 0.65; }
+  .tube-fill { fill: color-mix(in srgb, var(--g-teal) 12%, transparent); stroke: none; }
+  .tube-edge { fill: none; stroke: var(--g-teal); stroke-width: 0.9; stroke-dasharray: 2.5 2.5; opacity: 0.5; }
+  .curve-teal { fill: none; stroke: var(--g-teal); stroke-width: 2.3; stroke-linecap: round; }
+  .curve-amber { fill: none; stroke: var(--g-amber); stroke-width: 2.1; stroke-dasharray: 5 3.5; stroke-linecap: round; }
+  .caliper-line { stroke: var(--g-teal); stroke-width: 1.3; opacity: 0.85; }
+  .leader-amber { stroke: var(--g-amber); stroke-width: 1.1; stroke-dasharray: 2.5 2; opacity: 0.78; }
+  .dot-amber { fill: var(--g-amber); }
+
+  .hemi-fill { fill: color-mix(in srgb, var(--g-teal) 12%, transparent); }
+  .hemi-arc-teal { fill: none; stroke: var(--g-teal); stroke-width: 2.1; }
+  .hemi-arc-muted { fill: none; stroke: var(--ink-muted); stroke-width: 1.4; stroke-dasharray: 4 3; opacity: 0.65; }
+  .hemi-cut { stroke: var(--g-teal); stroke-width: 1.3; stroke-dasharray: 3.5 3; opacity: 0.7; }
+  .antipode-chord { stroke: var(--ink-muted); stroke-width: 1.15; stroke-dasharray: 3 3; opacity: 0.65; }
+  .arc-e { fill: none; stroke: var(--g-teal); stroke-width: 4.2; stroke-linecap: round; }
+  .arc-nege { fill: none; stroke: var(--g-crimson); stroke-width: 4.2; stroke-dasharray: 5 3.5; stroke-linecap: round; }
+  .vec-v { stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
+  .vec-head { fill: var(--ink); }
+  .dot-ink { fill: var(--ink); }
+</style>

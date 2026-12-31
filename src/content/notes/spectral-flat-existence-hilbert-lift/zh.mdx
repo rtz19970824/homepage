@@ -1,0 +1,418 @@
+---
+title: '欧氏 Spectral Flat 为何必然存在——以及随机 Gaussian frame 如何将其提升至 Hilbert space'
+date: 2026-12-30
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 7
+summary: '已有必要性定理刻画了欧氏 spectral flat 必须满足的几何法则，却留下一个最核心的悬问：为何任意高维的欧氏 spectral flat 在每个域（甚至 $\mathbb{F}_2$）上都必然存在？本文剖析 OpenAI (2026a) 的双分支反证架构，并逐步证明随机 Gaussian frame、polar isometry 与 Tychonoff compactness 如何将有限维 spectral flat 提升为任意实 Hilbert space $\mathcal{H}$ 上统一的 isometry-invariant 谱代价体系。'
+---
+
+import SpectralFlatExistenceFigure from '../../../components/notes/SpectralFlatExistenceFigure.astro';
+import GaussianFrameLiftFigure from '../../../components/notes/GaussianFrameLiftFigure.astro';
+
+*本文与 Gemini Neon 协作撰写。*
+
+两篇姊妹证明精读 [从 Shifted Crossing 到 $\mathrm{CAT}(0)$ 曲率与 $L_2$ 刚性](/notes/zh/cat0-curvature-crossing-rigidity) 与 [Spectral Flat 上的强制 Gaussian mean width 律](/notes/zh/forced-gaussian-mean-width-law) 确立的都是**必要性**定理。它们证明任何完备 geodesic spectral space 必为 $\mathrm{CAT}(0)$ 空间，且在任意欧氏 spectral flat $\mathbb{R}^d$ 上，共享比特的代价必等于各 site 所张成 convex hull 的 Gaussian mean width。然而，这两条定理都没有正面回答那个绕不开的核心悬问：**为何任意高维的欧氏 spectral flat 在每个域 $F$ 上都必然存在**（即便是在毫无实 inner product 可言的二元域 $\mathbb{F}_2$ 上）？更进一步，即便对每个有限维数 $N$ 都存在 spectral flat $\mathbb{R}^N$，我们又如何将这些原始、未必各向同性的有限维 spectral flat，升级为任意（乃至 non-separable）实 Hilbert space $\mathcal{H}$ 上*单一*的 isometry-invariant 谱代价体系？
+
+本文分四个阶段补齐 [OpenAI (2026a)](#ref-openai-2026a) 的欧氏几何版图：
+
+- **第 1 节**：域转移引理将任意域上缺失的 spectral flat 维数归约到素数域 $\mathbb{F}_p$ 上的最大 spectral flat 维数 $k \ge 1$，进而一致地排除近似欧氏 $(k+1)$-立方体。
+- **第 2 节**：以清晰透明的定理级蓝图拆解**双分支反证法**，证明有限维 spectral flat 在任意域、任意维数下均存在——串联 Mendel–Naor 的 port graph、tagged-permutation gate、借用 catalyst 导线，以及外部网格迹的 diagonalization。
+- **第 3 节**：完整逐行推导如何经由随机 Gaussian frame、圆弧插值方差界、polar isometry、Tychonoff compactness 与 SVD contraction monotonicity，将有限维 spectral flat 提升至**任意实 Hilbert space $\mathcal{H}$**。
+- **第 4 节**：合拢存在性、$\mathrm{CAT}(0)$ 刚性与 Gaussian mean width 律以收官欧氏理论——揭示平坦几何为何把 matrix multiplication exponent $\omega$ 的欧氏谱下界死锁在 $\omega \ge 2$，并迫使瞄准 $\omega > 2$ 下界的构造转向负曲率度量树。
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">速览：本证明沿用的四项前置工具（点击展开）</summary>
+
+以下四项工具承接自 [为什么 3-张量击穿了线性代数：Border Rank、Asymptotic Spectrum 与有效秩](/notes/zh/why-3-tensors-break-linear-algebra)、[从 Shifted Crossing 到 $\mathrm{CAT}(0)$ 曲率与 $L_2$ 刚性](/notes/zh/cat0-curvature-crossing-rigidity) 与 [Spectral Flat 上的强制 Gaussian mean width 律](/notes/zh/forced-gaussian-mean-width-law)：
+
+- **Spectral space $(X, d, H)$ 与 spectral flat**：metric space $(X, d)$ 配上一个对 $\le$ 单调、对 $\otimes$ 可加的对数张量代价 $H$，它在 $q$ 维 identity operator $E_{ab}(q)$（直觉上即“导线”）上校准为 $H(E_{ab}(q)) = d(a, b)\log_2 q$，且在每个有限正 diameter 子集 $S \subset X$ 上归一化后都是合法的 Strassen spectral point（[Strassen, 1988](#ref-strassen-1988)）。**$d$ 维 spectral flat** 即是配有一套相容谱代价体系的欧氏空间 $\mathbb{R}^d$ 的 isometric copy。
+- **普通求和的 Log-Sum-Exp 上界**：若 $T$ 是支撑在有限 site 集 $S$ 上的 $r$ 个张量 $T_1, \dots, T_r$ 之和，记二元 diagonal tensor 代价 $\delta(S) := H(\Delta_S(2))$，则 $\oplus$-可加性保证：只要每个加项满足 $H(T_j) \le B$，就有 $H(T) \le B + \delta(S)\log_2 r$。
+- **精确 geodesic 延拓、joint convexity 与 isometric 立方体填充**：在任意完备 geodesic $\mathrm{CAT}(0)$ spectral space 中，任意两点之间都存在 geodesic 线段，且张量代价 $H(T; x)$ 沿同步 geodesic 运动满足 joint convexity。此外，一旦欧氏立方体 $[0, 1]^d$ 的 $2^d$ 个顶点经 isometry 实现，flat-rectangle theorem 即可将其内部按 isometry 填满为实心立方体。
+- **Gaussian mean width 律**：在任意欧氏 spectral flat $\mathbb{R}^d$ 上，有限集 $S$ 上的 $q$ 维 diagonal tensor $\Delta_S(q)$ 之代价必等于 $(\log_2 q)\,W(S)$，其中 $W(S)$ 是 convex hull $\operatorname{conv}(S)$ 的 Gaussian mean width，归一化使得单位线段宽度为 $1$（三角形宽度等于其半周长）。
+
+</details>
+
+## 1. 归约至有限域与一致 $(k+1)$-立方体排除
+
+在追寻整个无穷维 Hilbert space 之前，我们先隔离出有限维的存在性问题：**Spectral Flat 存在性定理**（[OpenAI, 2026a](#ref-openai-2026a)）断言，在*每个*域 $F$ 上，对每个正整数维数 $d \ge 1$ 都存在 $d$ 维 spectral flat。为何维数 $d = 1$ 唾手可得，而 $d \ge 2$ 却看似寸步难行？又为何在*任意*域上出现反例，都会立刻坍缩为某个素数域 $\mathbb{F}_p$ 上的单一几何障碍？
+
+先看最熟悉的一维基准。在任意域 $F$ 上，取相距为单位长度的两个 site $\{a, b\}$，并赋予其两方 flattening rank $\operatorname{rk}_{a \mid b}$——它将导线 $E_{ab}(q)$ 的代价定为 $\log_2 q$，天然就是一个合法的 Strassen spectral point。应用精确 geodesic 延拓（见 [从 Shifted Crossing 到 $\mathrm{CAT}(0)$ 曲率与 $L_2$ 刚性](/notes/zh/cat0-curvature-crossing-rigidity)），即可在 $a$ 与 $b$ 之间插入一条单位 geodesic 线段 $[0, 1]$。将该线段不断拉伸至长度趋于无穷，并以其中点为基点取 **pointed ultralimit**[^ultralimit]，便在*每个*域 $F$ 上得到一条无穷长的 spectral line $\mathbb{R}^1$。
+
+这条最直接的路线为何在维数 $d = 2$ 处戛然而止？要放大出一张欧氏平面 $\mathbb{R}^2$，我们首先得在某个 spectral space 里实现欧氏单位正方形 $[0, 1]^2$ 的四个顶点——即四个 site，四条边长为 $1$，两条对角线长为 $\sqrt{2}$。然而，普通的 cut-rank 只能生成 $\ell_1$ 度量（对角线代价为 $2$ 而非 $\sqrt{2}$），且没有任何初等代数公式能直接写出一个四点 Strassen spectral point，使其导线距离恰好吻合欧氏正方形！
+
+[OpenAI (2026a)](#ref-openai-2026a) 并不正面构造 spectral flat，而是采用**反证法**确立其存在性。第一步先剥离任意域（包括零特征域与不可数域），把矛盾收束到张量网络具有有限比特描述的素数域上：
+
+- **域转移引理**：*固定整数 $d \ge 1$。若每个素数域 $\mathbb{F}_p$ 上都存在 $d$ 维 spectral flat，则每个域 $F$ 上都存在 $d$ 维 spectral flat。*
+
+证明按域的特征干净地一分为二，核心依托如下事实：对任意有限 site 集 $S$ 与域扩张 $K \subseteq F$，将 $S$-张量上的 asymptotic spectral point 从 $F$ 约束到 $K$ 是**满射**——$K$ 上的每个 Strassen spectral point 皆可延拓为 $F$ 上的 spectral point，并完整保持在所有 $K$-张量上的取值（[OpenAI, 2026a](#ref-openai-2026a)）。**特征 $p > 0$ 的情形**：将这一子域扩张提升施加于 $\mathbb{F}_p \subseteq F$，即可把 $\mathbb{F}_p$ 上每个有限配置的 spectral point 延拓至 $F$ 而不改变其在两方二元导线上的取值，从而将任意有限欧氏距离矩阵直接转移到 $F$ 上。
+
+**特征 $0$ 的情形**：任取 $\mathbb{R}^d$ 中一个有限正 diameter 点集 $S$，并在每个素数域 $\mathbb{F}_p$ 上以二元 diagonal scale $\delta_p(S) := H_p(\Delta_S(2))$ 与 Strassen spectral point $\phi_{S,p}$ 实现其距离矩阵。对支撑在 $S$ 上、各 leg 维数为 $d_i$ 的任意有理张量 $T$，以及对所有不整除其分母的充分大素数 $p$，归一化尺度与模 $p$ 约化后的 spectral point 取值皆落在与 $p$ 无关的有界闭区间内：
+
+$$
+\operatorname{diam}(S) \;\le\; \delta_p(S) \;\le\; L_{\mathrm{MST}}(S),
+\qquad
+0 \;\le\; \phi_{S,p}(T \bmod p) \;\le\; \prod_i d_i,
+$$
+
+其中 $L_{\mathrm{MST}}(S)$ 是 $S$ 的 MST 总长（下界源于将 $\Delta_S(2)$ 经 restriction 退约到一对 diameter 端点，上界源于沿一棵 MST 缩并二元导线），右端乘积则是 $T$ 的平凡 tensor rank 上界。标准基下的有理张量仅有可数个，且每条有理 restriction、direct sum 与 tensor product 恒等式对充分大的 $p$ 均在模 $p$ 约化下保持不变。因此，沿 $\delta_p(S)$ 与全部 $\phi_{S,p}(T \bmod p)$ 同时收敛的对角子列取极限，便得到 $\mathbb{Q}$ 上的合法 spectral point，再由 $\mathbb{Q} \subseteq F$ 的同一子域扩张提升延拓至 $F$。无论何种特征，用含原点的有限点列穷竭 $\mathbb{Q}^d$，取 pointed ultralimit 并作完备化，即可在 $F$ 上还原出作为 spectral flat 的 $\mathbb{R}^d$。
+
+现在用反证法假设 Spectral Flat 存在性定理在某个域上失效。由域转移引理，必存在某个素数域 $F = \mathbb{F}_p$ 缺失某个 spectral flat 维数。因为将 spectral flat 约束到坐标子空间上保持其谱代价，可实现的 spectral flat 维数向下封闭——而我们已在任意域上建好了 spectral line（$d = 1$）。因此，$F$ 上必然存在一个**最大可实现 spectral flat 维数 $k \ge 1$**。
+
+这一条极大性假设立刻对 $F$ 上*每一个*完备 $\mathrm{CAT}(0)$ spectral space 施加了一项*一致*的几何禁令：
+
+<blockquote>
+
+**一致 $(k+1)$-立方体排除。**
+
+$$
+\inf_{(X, d, H),\; \lambda > 0,\; x \colon \{0,1\}^{k+1} \to X} \;\max_{u, v \in \{0,1\}^{k+1}} \Bigl|\lambda\, d\bigl(x(u), x(v)\bigr) - \|u - v\|_2\Bigr| \;>\; 0,
+$$
+
+其中下确界遍历 $F$ 上所有完备 $\mathrm{CAT}(0)$ spectral space $(X, d, H)$、正缩放因子 $\lambda > 0$ 与顶点映射 $x \colon \{0,1\}^{k+1} \to X$——因此欧氏单位立方体 $[0, 1]^{k+1}$ 的顶点距离矩阵 $M_{k+1}$ 与所有可实现距离矩阵之间保持一致正间隔。
+
+</blockquote>
+
+为何排除是*一致的*，而非仅仅排除精确副本？反设 $F$ 上的 spectral space 能实现经缩放后无限趋近 $M_{k+1}$ 的逼近点配置。我们手头已有的三件工具会立刻击碎 $k$ 的极大性：
+
+1. **精确顶点极限**：对这列逼近配置取 pointed ultralimit，得到 $F$ 上一个完备 $\mathrm{CAT}(0)$ spectral space，其中精确实现了 $[0, 1]^{k+1}$ 的欧氏顶点。
+2. **Isometric 立方体填充**：沿 $k+1$ 条坐标棱迭代应用 flat-rectangle theorem（见 [从 Shifted Crossing 到 $\mathrm{CAT}(0)$ 曲率与 $L_2$ 刚性](/notes/zh/cat0-curvature-crossing-rigidity)），将该实心单位立方体 $[0, 1]^{k+1}$ 按 isometry 填满于该 spectral space 内。
+3. **缩放放大**：以立方体中心为基点，将填满后的立方体按趋于无穷的倍数放大并再取一次 pointed ultralimit，即生出 $F$ 上完整的 $(k+1)$ 维 spectral flat——与 $k$ 的极大性矛盾。
+
+落在最小样本 $k = 1$ 上看个真切：如果 $F$ 上不存在 spectral plane，那么 $F$ 上*没有任何* spectral space 哪怕能在 $\varepsilon_0 > 0$ 误差内逼近 $4 \times 4$ 欧氏单位正方形距离矩阵（边长 $1$，对角线 $\sqrt{2}$）。交接棒就此递入第 2 节：**排除 $F$ 上 spectral space 里这样一个小小的欧氏 $(k+1)$-立方体，究竟怎样才能化为致命的算法矛盾？**
+
+## 2. 第一部分：证明有限维 Spectral Flat 存在的双分支反证法
+
+一条针对 $(k+1)$-立方体的几何禁令，怎可能在有限域代数里诱发矛盾？桥梁在于**张量网络压缩**：谱代价为张量网络跨越 cut 必须传输的比特数提供下界。一旦限制了 $F = \mathbb{F}_p$ 上*所有* spectral space 的几何形态，可用的下界工具就会坍塌，把立方体排除转化为*更快的精确与近似张量网络算法*！只要网络压缩突破多重对数阈值，一段精确的网格计算就能模拟自身压缩后的求值器并翻转输出，直接触发 diagonalization 矛盾。
+
+[OpenAI (2026a)](#ref-openai-2026a) 的第二、三部分耗费六十余页图论、路由与电路部件来运转这部引擎。我们不把整体架构埋进组合细节，而是给出双分支的**透明定理级蓝图**——明确标出哪些繁重的组合构造按定理级概括，同时精准指出立方体排除在何处切入，以及每条核心标度律从何而来。
+
+<SpectralFlatExistenceFigure lang="zh" />
+
+进入左右两支前，先固定两边共用的计算模型。域 $F$ 上的**比特网络**是一张图，其顶点携带局部张量，边（*导线*）携带取值于 $\{0, 1\}$ 的二元指标。在开放边界端口的任意赋值下，网络求值即将局部张量元之积对所有内部导线比特求和；**trivalent** 网络要求每个顶点至多关联三个端口，其**规模**按重数计入所有顶点与导线。任意固定元数门——包括比特复制与布尔校验——均可按常数开销编译为 trivalent 网络。
+
+### 2.1 左分支：Port Graph 与带 Tagged-Permutation Gate 的精确压缩
+
+为何无法一步到位地压缩任意 trivalent 比特网络？假设某条局部几何不等式允许我们将一簇导线替换为若干更廉价网络之和，从而在顶点群之间搬运更少比特。两条障碍立刻迎面撞来：替换导线簇会产生**无界顶点度数**，而跨备选连线求和则会打乱哪份数据载荷被路由到了哪个目标地址。左分支一举扫清这两条障碍——代价是暂时允许调用一种高元数 oracle 门。
+
+- **障碍 1（度数爆炸）$\to$ 有界度 Port Graph。** 一致 $(k+1)$-立方体排除阻止 $F$ 上的 spectral space 容纳任意高维欧氏子空间。将此几何障碍代入 Mendel 与 Naor（[2013](#ref-mn-2013), [2014](#ref-mn-2014)）的 **nonlinear spectral calculus**（此处作定理级概括），即可构造一族任意大的连通、无自环、有界度正则图 $G_n = (V_n, E_n)$——称为 **port graph**——它们在 $F$ 上*每一个* spectral space $(X, d, H)$ 中都满足一致的 **nonlinear Poincaré inequality**：
+
+$$
+\frac{1}{|V_n|^2}\sum_{u, v \in V_n} d\bigl(f(u), f(v)\bigr)^2 \;\le\; \frac{C}{|E_n|}\sum_{\{u, v\} \in E_n} d\bigl(f(u), f(v)\bigr)^2
+$$
+
+对任意顶点放置 $f \colon V_n \to X$ 成立，其中单一常数 $C$ 既不依赖图规模也不依赖 spectral space。从算法上看，port graph 让压缩器能够将高度数枢纽还原为有界度 expander，同时不丧失对两两距离平方的控制。
+
+- **障碍 2（重组路由求和）$\to$ 六方导线 motif 与 Tagged-Permutation Gate。** 将 port graph 与固定的**六方导线 motif** 配对，即得迭代导线压缩器：该 motif 的局部 $\mathrm{CAT}(0)$ 距离平方不等式可转化为携带严格更少比特的精确网络求和恒等式。为了把所得求和在一批副本上重新打包进*单个*精确网络，网络必须检验被路由的记录是否匹配预定地址。对整数 $h, w \ge 1$ 及 $n = 2^h$，设 $\tau = (\tau_0, \dots, \tau_{n-1}) \in (\{0,1\}^h)^n$（将 $\{0,1\}^h$ 认同为 $\{0, \dots, n-1\}$）且 $p_i, q_i \in \{0,1\}^w$，定义 **tagged-permutation tensor** $\operatorname{Tag}(h, w)$ 为
+
+$$
+\operatorname{Tag}(h, w)\!\left((p_i)_{i=0}^{n-1},\; (\tau_i, q_i)_{i=0}^{n-1}\right)
+\;=\; \mathbf{1}\bigl[\tau \in S_n \;\wedge\; \forall i,\; q_i = p_{\tau_i}\bigr].
+$$
+
+直观来看，$\operatorname{Tag}(h, w)$ 接收有序的 $w$-比特载荷列表 $p_i$ 与地址–载荷记录 $(\tau_i, q_i)$，当且仅当地址序列构成 $\{0, \dots, n-1\}$ 的置换且每条路由载荷均与对应源载荷一致时取值为 $1$。
+
+固定整数 $K \ge 2$，记 $\operatorname{size}_{\mathrm{triv}+\operatorname{Tag}(h,h)}(\cdot)$ 为仅使用 trivalent gate 与黑盒 $\operatorname{Tag}(h, h)$ 门（每条关联导线照常计费）所能实现的最小精确网络总规模。[OpenAI (2026a)](#ref-openai-2026a) 证明了**带 Tagged-Permutation Gate 的规模下降命题**。该命题断言，存在常数 $a \in (0, 1)$，使得对所有充分大的 $h$ 及任意规模至多为 $m$（$2^h \le m \le 2^{Kh}$）、含 $e$ 个开放比特的归一化[^normalized-net] trivalent 网络 $G$，均存在满足 $\log_2 b = O((\log h)^2)$ 的批大小 $b$，使 $b$ 个副本的 tensor product $G^{\otimes b}$ 满足
+
+$$
+\operatorname{size}_{\mathrm{triv}+\operatorname{Tag}(h,h)}(G^{\otimes b})
+\;=\; O\Bigl(b\bigl(m / h^a + e \operatorname{polylog} h\bigr)\Bigr).
+$$
+
+留意这笔精确权衡：左分支将主体代价 $m$ 按地址宽度 $h$ 的多项式因子 $h^a$ 削减——*前提*是右分支能以远低于常规排序的开销实现 $\operatorname{Tag}(h, h)$！
+
+### 2.2 右分支：借用导线（catalyst）与近似 Tagged-Permutation Gate
+
+为何不能直接用经典 sorting network 实现 $\operatorname{Tag}(h, h)$？对 $n = 2^h$ 条宽度为 $h$ 的记录，即便最优 sorting network（[Ajtai–Komlós–Szemerédi, 1983](#ref-aks-1983)）也需 $O(n h)$ 个比较器，每个比较器比对 $h$-比特 tag 并路由 $h$-比特载荷——耗费 $O(2^h h^2)$ 个 trivalent 比特门。由于 $\operatorname{Tag}(h, h)$ 仅暴露 $3 \cdot 2^h h$ 个开放端口比特，精确 sorting network 把规模膨胀了整整一个 $h$ 因子，彻底吞噬掉左分支的 $h^a$ 收益（$a < 1$）！
+
+为了击穿 $O(2^h h^2)$ 屏障，右分支把*精确*相等放宽为**以借用导线支付代价的代数近似**。固定一个极大 $k$ 维 spectral flat，并在原点周围取一组两两 orthogonal 的单位向量 $e_1, \dots, e_k$（构成有序 frame $\{\pm e_1, \dots, \pm e_k\}$，从而 $\|-e_j - (+e_j)\| = 2$）。让张量 $X$ 在原点携带数据端口，同时对每个 $j \in \{1, \dots, k\}$ 额外携带 $b_j$ 对从 $-e_j$ 连向 $+e_j$ 的二元 identity operator 端口。将借用的 **catalyst** 导线 tensor product $I_X$ 及其精确直通代价 $h_X$ 定义为
+
+$$
+I_X \;:=\; \bigotimes_{j=1}^k E_{-e_j, +e_j}(2)^{\otimes b_j},
+\qquad
+h_X \;:=\; H(I_X) \;=\; 2 \sum_{j=1}^k b_j.
+$$
+
+称 trivalent 网络 $X$ 以**代价间隙 $D$** 近似数据张量 $f$，是指在 $F$ 上任意 $k$ 维 spectral flat 中，对有序 frame $\{\pm e_1, \dots, \pm e_k\}$ 的每一次 isometric 放置，普通代数误差 $X - f \otimes I_X$ 皆满足
+
+$$
+H(X - f \otimes I_X) \;\le\; h_X - D.
+$$
+
+<div class="sidenote">
+<strong>为何代数代价间隙能杜绝静默作弊。</strong>
+读者或许会担心：仅控制 $H(X - f \otimes I_X)$ 会否允许两个不同的张量共用同一个近似 $X$？只要 $D$ 超过支撑集 $S$ 上两项误差相加的 Log-Sum-Exp 罚项 $\delta(S)$，这就绝无可能：若 $X$ 同时以间隙 $D$ 近似 $0 \cdot I_X$ 与 $1 \cdot I_X$，则由 $I_X = X - (X - I_X)$ 必有
+
+$$
+h_X \;=\; H(I_X) \;\le\; (h_X - D) + \delta(S),
+$$
+
+只要 $D > \delta(S)$，立刻导出矛盾。
+</div>
+
+$(k+1)$-立方体排除如何造出 $\operatorname{Tag}(h, h)$ 的廉价近似？这里立方体排除从全局转向**局部**发力。在分层路由网络的每个受检列（即待局部改写的一整列并行比特开关）上，于 $\pm M e_j$（$1 \le j \le k$）布设 $k$ 对互相垂直的远端 catalyst 端点。假设附近的路由 site 在全部 $k$ 条 orthogonal catalyst 方向上都保住了完整的直通代价 $2M$。任何真正朝第 $(k+1)$ 方向的横向偏移都会在极限中造出近似 $(k+1)$-立方体，而这已被禁止！因此，若谱代价的局部配置在有限精度局部检验中*失败*，便可直接换用更廉价的局部导线。若*通过*检验，则会暴露一条新的路由连线，它在后续步骤中贡献的代价足以抵付自身的容量费——即沿该连线传输比特所需的额外导线预算。
+
+将这条局部检验准则转化为有限表路由恒等式，便得到**极大 spectral flat 维数下的路由定理**（[OpenAI, 2026a](#ref-openai-2026a)，此处作定理级概括）。所得恒等式中克扣 catalyst 导线的项具有严格更低的谱代价，可安全剪入误差 $X - f \otimes I_X$。幸存项则受严格的载荷容量预算约束，支持跨较短地址长度的递归路由与基数排序宽度转移（把宽载荷拆成更窄的数位逐位路由）。由此得到**对数载荷宽度近似定理**：对任意固定 $r > 0$，存在常数 $C$，使得对所有充分大的 $h$，$\operatorname{Tag}(h, h)$ 存在满足如下规模与代价间隙的 trivalent 近似 $X$（暴露全部数据、tag 与 catalyst 端口）：
+
+$$
+\operatorname{size}(X) \;=\; O\bigl(2^h h^{1+r}\bigr),
+\qquad
+D \;\ge\; 2^h\, 2^{-C(\log_2(2h))^2}.
+$$
+
+由于每个 $\operatorname{Tag}(h, h)$ 门在左分支中计费 $3 \cdot 2^h h$ 条关联端口导线，替换为 $X$ 仅将每次调用放大 $O(h^r)$ 倍；取定 $r < a$，即可在单副本主体规模上赢得真正的净缩减：
+
+$$
+\frac{O\bigl(2^h h^{1+r}\bigr)}{3 \cdot 2^h h} \cdot O\Bigl(\frac{m}{h^a}\Bigr)
+\;=\; O\Bigl(\frac{m}{h^{a-r}}\Bigr).
+$$
+
+### 2.3 合流：网格导轨摊还坍缩与外部 diagonalization
+
+将近似的 $\operatorname{Tag}(h, h)$ 网络代入左分支的精确下降，确实缩小了单副本的主体规模。但在继续迭代前，这也引入了一个新隐患：每个替换进去的门都留下了开放的 catalyst 端口，暴露的边界比特会在下一轮下降中撑大 $e \operatorname{polylog} h$ 边界项。
+
+破解之道是沿**网格导轨**进行几何复用。我们将小型少引脚计算模块称为**时间步**（即被模拟机器的一步基本计算），并将其副本以步长 $3$ 排布在 $k$ 维网格 $\{3, 6, \dots, 3g\}^k$ 上，使相邻时间步彼此隔离。沿每条坐标轴在远端 $\pm R e_j$ 处各设一对外部**焦点**，其中 $R \ge 8g$ 远在网格外侧，以保证每条导轨近似沿坐标轴笔直贯通。将每一对外部 catalyst 穿成一条连续的导轨：从 $-R e_j$ 出发，笔直穿过方向 $j$ 上一整条网格线中的所有格子，最终出到 $+R e_j$。由于所有中间 catalyst 端口都在导轨内部被缩并掉，只剩下 $\pm R e_j$ 处的两个端点对外开放！
+
+结合由此得到的导轨复用代价估计反复迭代代入，即证得**摊还模拟定理**（[OpenAI, 2026a](#ref-openai-2026a)）。对*任意*固定整数 $A \ge 1$，存在 $A' > A$，使得每个规模至多为 $V = 2^w$、开放引脚至多为 $V / w^{A'}$ 的 trivalent 时间步，都存在由 $q$ 个副本组成的批处理 trivalent 近似 $X$，满足
+
+$$
+\operatorname{size}(X) \;\le\; \frac{qV}{(\log_2 V)^A},
+\qquad
+q \;\le\; V^{o(1)},
+\qquad
+D \;\ge\; V^{1 - o(1)},
+$$
+
+在保持近乎满额的逐点代价间隙的同时，将摊还单副本规模压至 $V / w^A$。
+
+现在触发 **diagonalization 陷阱**（呼应 [Williams, 2014](#ref-williams-2014) 由算法推下界的范式）：
+
+1. **精确网格 vs. 加速网格**：在 $k$ 维网格的每个格子里装入 $q$ 份规模为 $V$ 的通用加权 word-RAM 时间步副本。最后再选定控制器程序 $\sigma$，令其将 $E$ 对外部焦点导线接入这些时间步（记直通 identity operator $I$ 的精确代价为 $H(I) = 2RE$），生成精确张量 $Z(\sigma)$。把每组时间步替换为其压缩模拟器 $X$，即得近似张量 $\widehat{Z}(\sigma)$；由于每批近似的代价间隙 $D \ge V^{1 - o(1)}$ 压过了汇总所有网格单元替换误差的 Log-Sum-Exp 罚项，这一替换满足严格的全局误差界
+
+$$
+H\bigl(Z(\sigma) - \widehat{Z}(\sigma)\bigr) \;<\; H(I) \;=\; 2RE.
+$$
+
+2. **自求值压缩迹**：一旦通用时间步及其近似 $X$ 固定，整张网格上 $g^k q$ 个精确时间步的总时间预算，与在全部 $g^k$ 个网格单元上求值 $\widehat{Z}(\sigma)$ 的总耗时相比，其比值恰好令 $g^k$ 与 $q$ *同时*干净相消：
+
+   $$
+   \frac{g^k qV / w^{O(1)}}{g^k (qV/w^A) w^{O(1)}} \;=\; w^{A - O(1)}.
+   $$
+
+   只要选定足够大的 $A$ 以吸收 RAM 迹模拟与配对输入迹分发的 $w^{O(1)}$ 开销，*精确*时间步便有充裕的时间与引脚预算，得以协同在自身控制器 $\sigma$ 上求值 $\widehat{Z}(\sigma)$。
+3. **翻转输出**：选取控制器 $\sigma$ 运行两条求和分支——一条执行 $\widehat{Z}(\sigma)$ 的分布式求值器，另一条把直通 identity operator $I$ 原样沿外部导轨直传到底。在域 $F$ 上的每个分量处，这强迫 $Z(\sigma) = \widehat{Z}(\sigma) + I$，于是
+
+$$
+Z(\sigma) - \widehat{Z}(\sigma) \;=\; I,
+\qquad
+H\bigl(Z(\sigma) - \widehat{Z}(\sigma)\bigr) \;=\; 2RE,
+$$
+
+与 $H(Z(\sigma) - \widehat{Z}(\sigma)) < 2RE$ 直接矛盾！
+
+因此，不存在任何素数域 $F$ 拥有最大 spectral flat 维数 $k$。由向下封闭性与域转移引理，**Spectral Flat 存在性定理**在任意域 $F$、任意有限维数下全部成立。然而一道微妙的鸿沟仍待跨越：有限维 spectral flat $\mathbb{R}^N$ 在一般张量上未必旋转对称，也未必能自动拼合到无穷维（乃至 non-separable）的 Hilbert space $\mathcal{H}$ 上。第 3 节彻底弥合这道鸿沟。
+
+## 3. 第二部分：经由随机 Gaussian frame 提升至任意实 Hilbert space $\mathcal{H}$
+
+既然任意域 $F$ 上每个有限维数 $N \ge 1$ 的欧氏 spectral flat $\mathbb{R}^N$ 都已稳握在手，我们从定理级蓝图切换为 [OpenAI (2026a)](#ref-openai-2026a) 提升定理（**Isometry-Invariant 谱代价定理**）的**完整逐行证明**：
+
+> **Hilbert space 上的 Isometry-Invariant 谱代价定理**：设域 $F$ 在每个有限维数上都存在 spectral flat，且 $\mathcal{H}$ 为*任意*实 Hilbert space（separable 或 non-separable 皆可）。则 $\mathcal{H}$ 上存在一套在 $F$ 上相容的单一谱代价体系 $H$，其二元导线距离恰为 Hilbert 距离。此外，对每个非零有限张量 $T$，$H(T; x)$ 关于 leg 位置 $x = (x_1, \dots, x_r)$ 满足 joint convexity，是 degree-$1$ positively homogeneous（对 $t \ge 0$ 有 $H(T; tx) = t H(T; x)$），并且 **isometry-invariant**——仅通过按序对应的两两距离 $\|x_i - x_j\|$ 依赖于 $x$。
+
+为何这条结论不能直接从方才证得的有限维 spectral flat 免费得来？对于 *diagonal* tensor $\Delta_S(q)$，Gaussian mean width 律（见 [Spectral Flat 上的强制 Gaussian mean width 律](/notes/zh/forced-gaussian-mean-width-law)）早已仅凭两两欧氏距离唯一锁定了 $H(\Delta_S(q)) = (\log_2 q)\,W(S)$，因而 diagonal tensor 的代价天然 isometry-invariant。但对于**一般 non-diagonal tensor** $T$（如矩阵乘法张量或非对称 3-张量），在单个 spectral flat $\mathbb{R}^N$ 中，两组全等的放置 $x = (x_1, \dots, x_r)$ 与 $y = (Q x_1 + v, \dots, Q x_r + v)$ *先验上*完全可能得到不同代价 $H(T; x) \neq H(T; y)$。$\mathbb{R}^N$ 上任意给定的 Strassen spectral point 并没有义务把每个旋转 frame 一视同仁。更棘手的是，我们还必须在任意庞大（甚至 non-separable）的 Hilbert space $\mathcal{H}$ 的*所有*有限子集上拼出一套相容体系。
+
+### 普适输运估计与 homogenization
+
+先为每个 $N \ge 1$ 任取一个原始 spectral flat $\mathbb{R}^N$（配有谱代价 $H$）。在取随机投影之前，我们直接从 $\le$-monotonicity、$\otimes$-可加性与导线校准出发，推出一条对*任意*欧氏 spectral flat 普遍成立的**与维数无关的 Lipschitz 输运界**。设 $T \neq 0$ 有 $r$ 条 leg，局部 vector space 维数为 $d_1, \dots, d_r$，记 $b_i := \log_2 d_i$。将配置在 $y$ 上的张量 $(T; y)$ 与 identity operator $E_{y_i, x_i}(d_i)$（各自代价为 $b_i \|x_i - y_i\|$）作 tensor product，并在各 $y_i$ 处局域缩并（直觉上即“导线输运”），即可经由 restriction 得到 $(T; x)$。将此构造对称施加于两个方向，即得对每个 $N \ge 1$ 及任意一对放置 $x, y \in (\mathbb{R}^N)^r$ 皆有
+
+$$
+\bigl|H(T; x) - H(T; y)\bigr| \;\le\; \sum_{i=1}^r b_i \|x_i - y_i\|.
+$$
+
+立刻用一个最简单的例子检验：对单条二元导线 $T = E_{ab}(2)$（$r = 2$，$b_1 = b_2 = 1$），将端点 $b$ 按向量 $\delta$ 平移，至多将其欧氏长度——亦即其代价——改变 $\|\delta\|$，与输运界严丝合缝。
+
+手握输运界后，便可一劳永逸地清理掉平移与伸缩。记 $x + v := (x_1 + v, \dots, x_r + v)$ 为全部 leg 按向量 $v \in \mathbb{R}^N$ 的同步平移。任意非零张量均可经 restriction 退约到标量单位 $1$（故 $H \ge H(1) = 0$），而全部 leg 坍缩到单点时代价为 $0$。[^singleton-price] 将上述输运界分别施加于 $x + v$ 与 $(x_1 + v, \dots, x_1 + v)$，以及 $tx$ 与 $(0, \dots, 0)$，即得对所有 $v \in \mathbb{R}^N$ 与 $t > 0$：
+
+$$
+0 \;\le\; H(T; x + v) \;\le\; \sum_{i=1}^r b_i \|x_i - x_1\|,
+\qquad
+0 \;\le\; \frac{H(T; tx)}{t} \;\le\; \sum_{i=1}^r b_i \|x_i\|.
+$$
+
+由于 $\mathbb{R}^N$ 中直线即 geodesic，函数 $v \mapsto H(T; x + v)$ 在整个 $\mathbb{R}^N$ 上既凸又一致有界，故必为常数（**translation-invariant**）。同理，由 $H(T; 0) = 0$ 及 convexity 可知 $t \mapsto H(T; tx)/t$ 对 $t > 0$ 单调不减且一致有界，因此极限
+
+$$
+H_N(T; x) \;:=\; \lim_{t \to \infty} \frac{H(T; tx)}{t}
+$$
+
+必然存在。对每个有限 $t > 0$，重标度后的代价在任意有限子集 $S \subset \mathbb{R}^N$ 上皆对应合法的 Strassen spectral point（而 asymptotic spectrum 在 pointwise topology 下封闭）。因此，$H_N$ 在 $\mathbb{R}^N$ 上定义出一套 **translation-invariant、jointly convex 且 degree-$1$ positively homogeneous** 的谱代价体系；它保持全部欧氏导线长度，并原样继承同样的 Lipschitz 输运界。
+
+<GaussianFrameLiftFigure lang="zh" />
+
+### 步骤 3.1：随机 Gaussian frame 抹平期望
+
+如何强迫一个任意、未必各向同性的代价体系 $H_N$ 平等对待全等放置 $x$ 与 $y$？**对嵌入更高维 spectral flat $\mathbb{R}^N$ 的随机映射取平均——再让测度集中将平均替换为单个确定性嵌入！**
+
+任取 $\mathcal{H}$ 中一族有限的全等比较 $\mathcal{C}$，其中每条比较 $(T, x, y)$ 满足 $T \neq 0$ 且 $x, y \in \mathcal{H}^r$ 为有序全等放置（对所有 $i, j$ 有 $\|x_i - x_j\| = \|y_i - y_j\|$）。取包含 $\mathcal{C}$ 中全部 site 的有限维子空间 $E \subset \mathcal{H}$，记 $m := \dim E$，并固定精度容差 $\varepsilon > 0$（若 $E = \{0\}$ 则每条比较平凡成立）。选取 orthonormal 坐标将 $E$ 认同为 $\mathbb{R}^m$，抽取 $N \times m$ 矩阵 $G$，其各元独立服从标准 Gaussian 分布 $\mathcal{N}(0, 1)$，并定义**随机 Gaussian frame**
+
+$$
+A \;:=\; \frac{G}{\sqrt{N}} \;\colon\; E \longrightarrow \mathbb{R}^N.
+$$
+
+对每条比较 $(T, x, y) \in \mathcal{C}$，定义随机代价 $f_x(G) := H_N(T; Ax)$ 与 $f_y(G) := H_N(T; Ay)$（下标中略去 $T$）。两条立即可得的事实支配着 $f_x$ 与 $f_y$：
+
+1. **全等放置上的期望完全相等**：因为 $x$ 与 $y$ 的两两距离相同，中心化向量 $x_i - x_1$ 与 $y_i - y_1$ 共享同一 Gram matrix，故存在 orthogonal map $Q \in O(E)$ 与平移 $v \in E$ 使 $y_i = Q x_i + v$。$H_N$ 的 translation invariance 抹去公共平移 $Av$，只余 $H_N(T; Ay) = H_N(T; (G Q / \sqrt{N}) x)$。由于标准 Gaussian 矩阵 $G$ 具有右 orthogonal invariance（$G Q$ 与 $G$ 同分布），$f_x(G)$ 与 $f_y(G)$ **同分布**——特别是拥有完全相同的期望：
+
+$$
+\mathbb{E}\bigl[f_x(G)\bigr] \;=\; \mathbb{E}\bigl[f_y(G)\bigr].
+$$
+
+2. **$O(N^{-1/2})$ 的 Frobenius Lipschitz 常数**：在 Frobenius norm $\|M\|_F := (\operatorname{tr}(M^*M))^{1/2}$ 下考察 $N \times m$ 实矩阵 $G, \widetilde{G}$，由输运界与 Cauchy–Schwarz 不等式得
+
+$$
+\begin{aligned}
+\bigl|f_x(G) - f_x(\widetilde{G})\bigr|
+&\;\le\; \frac{1}{\sqrt{N}} \sum_{i=1}^r b_i \bigl\|(G - \widetilde{G}) x_i\bigr\| \\[6pt]
+&\;\le\; K_x \|G - \widetilde{G}\|_F,
+\qquad K_x \;:=\; \frac{1}{\sqrt{N}} \sum_{i=1}^r b_i \|x_i\|.
+\end{aligned}
+$$
+
+于是 $f_x$ 在 $\mathbb{R}^{Nm}$ 上是 $K_x$-Lipschitz 的，且随着 $N \to \infty$，有 $K_x = O(N^{-1/2}) \to 0$！
+
+### 步骤 3.2：圆弧插值给出与维数无关的 $O(N^{-1})$ 方差界
+
+要把相等的期望转化为确定性吻合，我们需要 $f_x(G)$ 围绕均值的集中性，且方差界绝不能随环境维数 $Nm$ 爆炸。取 $G$ 的独立 $N \times m$ Gaussian 副本 $G'$，沿四分之一圆弧 $Z_s := G \cos s + G' \sin s$（$s \in [0, \pi/2]$）从 $G$ 旋转至 $G'$。在每个角度 $s$ 上，速度 $\dot{Z}_s = -G \sin s + G' \cos s$ 仍是标准 Gaussian 矩阵；由于 $(Z_s, \dot{Z}_s)$ 是 jointly Gaussian 且满足 $\operatorname{Cov}(Z_s, \dot{Z}_s) = 0$，故 $\dot{Z}_s$ 独立于 $Z_s$。
+
+对 $\mathbb{R}^{Nm}$ 上任意光滑 $K$-Lipschitz 函数 $f$，对 $f(G') - f(G) = f(Z_{\pi/2}) - f(Z_0)$ 施用微积分基本定理，再结合关于 $s$ 的 Cauchy–Schwarz 与 $Z_s, \dot{Z}_s$ 的独立性，一行即得 Gaussian Poincaré inequality：
+
+$$
+2 \operatorname{Var} f(G)
+\;=\; \mathbb{E}\bigl[(f(G') - f(G))^2\bigr]
+\;\le\; \frac{\pi}{2} \int_0^{\pi/2} \mathbb{E}\bigl[\langle \nabla f(Z_s), \dot{Z}_s \rangle^2\bigr]\, ds
+\;=\; \frac{\pi}{2} \int_0^{\pi/2} \mathbb{E}\bigl[\|\nabla f(Z_s)\|_F^2\bigr]\, ds
+\;\le\; \frac{\pi^2}{4}\, K^2.
+$$
+
+标准光滑 mollification 将 $\operatorname{Var} f(G) \le (\pi^2 / 8) K^2$ 延拓至所有 $K$-Lipschitz 函数 $f$，且普适常数与 $N, m$ 完全无关。代入步骤 3.1 的 $K = K_x = O(N^{-1/2})$，便对有限族 $\mathcal{C}$ 中的每个放置 $x$ 得到 $\operatorname{Var} f_x(G) = O(N^{-1})$。由 Chebyshev 不等式与对 $\mathcal{C}$ 的 union bound，当 $N \to \infty$ 时，以趋于 $1$ 的概率，每个 $f_x(G)$ 与 $f_y(G)$ 都落在其期望的 $\varepsilon / 4$ 邻域内。因全等放置期望相同，对所有 $(T, x, y) \in \mathcal{C}$ 同时有 $|H_N(T; Ax) - H_N(T; Ay)| < \varepsilon / 2$ 的概率趋于 $1$。
+
+### 步骤 3.3：Polar decomposition 将 $A$ 化为精确线性 isometry
+
+随机 Gaussian frame $A = G / \sqrt{N}$ 只是*近似* isometry。因为 $m = \dim E$ 固定而 $N \to \infty$，由大数定律，$m \times m$ 的 Gram matrix $A^* A = G^* G / N$ 逐元——从而在 operator norm 下——依概率收敛到单位阵 $I_m$。因此，以趋于 $1$ 的概率，$A^* A$ 严格正定，其 polar decomposition 因子
+
+$$
+J \;:=\; A (A^* A)^{-1/2} \;\colon\; E \longrightarrow \mathbb{R}^N
+$$
+
+是**精确线性 isometry**（$J^* J = I_m$），且左乘 $J$ 保持 operator norm，故 $\|J - A\|_{\mathrm{op}} = \|I_m - (A^* A)^{1/2}\|_{\mathrm{op}} \to 0$ 依概率成立。
+
+再用普适输运界把每条 leg 从 $A x_i$ 移至 $J x_i$：
+
+$$
+\bigl|H_N(T; Jx) - H_N(T; Ax)\bigr|
+\;\le\; \|J - A\|_{\mathrm{op}} \sum_{i=1}^r b_i \|x_i\|.
+$$
+
+因为 $\mathcal{C}$ 有限，该偏差在 $\mathcal{C}$ 中所有放置上一致小于 $\varepsilon / 4$ 的概率趋于 $1$。将步骤 3.2 与步骤 3.3 的高概率事件取交集，即证得：对所有充分大的 $N$，必存在*确定性*线性 isometry $J \colon E \to \mathbb{R}^N$，使每条 $(T, x, y) \in \mathcal{C}$ 均满足 $|H_N(T; Jx) - H_N(T; Jy)| < \varepsilon$。
+
+### 步骤 3.4：Tychonoff compactness 与 contraction monotonicity
+
+现在，我们在*任意*实 Hilbert space $\mathcal{H}$（哪怕是 non-separable 空间）上拼出单一相容的谱代价体系，全程无需 separable 假设。构造由三元组 $\alpha = (E, \mathcal{C}, n)$ 组成的 directed set，其中 $E \subset \mathcal{H}$ 是有限维子空间，$\mathcal{C}$ 是支撑在 $E$ 中的有限族全等比较，$n \ge 1$ 为正整数；偏序按 $E, \mathcal{C}$ 的包含关系与 $n \le n'$ 定义。
+
+对每个 $\alpha$，步骤 3.2–3.3 给出维数 $N = N_\alpha$ 与线性 isometry $J_\alpha \colon E \to \mathbb{R}^N$，使 $\mathcal{C}$ 上每条比较的全等误差均小于 $1/n$。将其与 orthogonal projection $P_E \colon \mathcal{H} \to E$ 复合，即得全局线性 contraction $B_\alpha := J_\alpha \circ P_E \colon \mathcal{H} \to \mathbb{R}^N$。由于 $H_{N_\alpha}(T; 0) = 0$ 且 $\|B_\alpha x_i\| \le \|x_i\|$，普适输运估计将每个代价取值都锁进与 $\alpha$ 无关的固定有界闭区间：
+
+$$
+0 \;\le\; H_{N_\alpha}(T; B_\alpha x) \;\le\; \sum_{i=1}^r b_i \|x_i\|.
+$$
+
+将这些有界闭区间对 $\mathcal{H}$ 中所有非零 placed tensor $(T; x)$ 取直积。由 **Tychonoff 定理**（任意多个——哪怕不可数个——compact 空间的直积在 product topology 下保持 compact），该乘积空间亦为 compact 空间。取网 $(H_{N_\alpha}(T; B_\alpha x))_\alpha$ 的一个收敛 subnet（收敛子列在不可数 directed set 上的拓扑推广），便得到同时定义在整个 $\mathcal{H}$ 上的单一极限函数 $H(T; x)$。
+
+所有目标性质都平滑传递给极限：
+
+- **精确 isometry invariance、convexity 与 positive homogeneity**：任意固定的全等比较 $(T, x, y)$ 终将进入 $\mathcal{C}$ 且容差 $1/n \to 0$，从而迫使 $H(T; x) = H(T; y)$。Joint convexity 与 degree-$1$ positive homogeneity 直接在逐点极限下保持。
+- **任意有限子集上的 Strassen 谱相容性**：对任意有限正 diameter 子集 $S \subset \mathcal{H}$，终有 $S \subset E$。在此尾部上，$B_\alpha$ 在 $S$ 上充当精确 isometry，故每条二元导线距离都等于 Hilbert 距离，且 $W(B_\alpha S) = W(S)$。因为 $S$ 上的 Strassen asymptotic spectrum 在 pointwise topology 下封闭，重标度极限 $\phi_S(T) := 2^{H(T; x) / W(S)}$（其中 $x$ 将 $S$-张量 $T$ 的每条 leg 置于其在 $S$ 中对应的 site，并令 $\phi_S(0) := 0$）必为 $S$ 上真正的 Strassen spectral point。
+
+至此，**Hilbert space 上的 Isometry-Invariant 谱代价定理**证毕。作为立竿见影的三行附赠推论，isometry invariance 与 joint convexity 对*任意*有界线性算子 $L \colon \mathcal{H} \to \mathcal{H}$ 强迫出 **contraction monotonicity**：
+
+$$
+H(T; Lx) \;\le\; \|L\|_{\mathrm{op}}\, H(T; x).
+$$
+
+借 positive homogeneity 可归一化至 $\|L\|_{\mathrm{op}} \le 1$。先令 $E_1 := \operatorname{span}\{x_1, \dots, x_r\}$ 与 $E_0 := E_1 + L(E_1)$，再定义有限维 contraction $\widetilde{L} := L \circ P_{E_1} \colon E_0 \to E_0$，它满足 $\|\widetilde{L}\|_{\mathrm{op}} \le 1$ 且 $\widetilde{L}x = Lx$。取 SVD $\widetilde{L} = U \Sigma V^*$（其 singular value $\sigma_j \in [0, 1]$）。将每个 $\sigma_j$ 按 $\pm 1$ 展开，即可由符号向量 $\varepsilon$ 将 $\widetilde{L}$ 表为 orthogonal map $Q_\varepsilon := U D_\varepsilon V^* \in O(E_0)$ 的凸组合：
+
+$$
+\begin{gathered}
+D_\varepsilon \;:=\; \operatorname{diag}(\varepsilon),
+\qquad
+w_\varepsilon \;:=\; \prod_{j=1}^{\dim E_0} \frac{1 + \varepsilon_j \sigma_j}{2}
+\qquad \bigl(\varepsilon \in \{\pm 1\}^{\dim E_0}\bigr), \\[6pt]
+\sigma_j \;=\; \frac{1 + \sigma_j}{2}(+1) + \frac{1 - \sigma_j}{2}(-1)
+\quad\implies\quad \Sigma \;=\; \sum_{\varepsilon} w_\varepsilon D_\varepsilon, \\[6pt]
+\widetilde{L} \;=\; U \Sigma V^* \;=\; \sum_{\varepsilon} w_\varepsilon Q_\varepsilon, \\[6pt]
+H(T; Lx) \;=\; H(T; \widetilde{L}x) \;\le\; \sum_{\varepsilon} w_\varepsilon H(T; Q_\varepsilon x) \;=\; H(T; x),
+\end{gathered}
+$$
+
+其中不等号用到了 joint convexity，最后的等号用到了 orthogonal invariance，重新缩放即恢复因子 $\|L\|_{\mathrm{op}}$。
+
+## 4. 收官欧氏理论——以及通往 $\omega > 2$ 的壁垒
+
+随着有限维 spectral flat 在任意域上获证存在，并整体提升为任意实 Hilbert space $\mathcal{H}$ 上统一的 isometry-invariant 谱代价体系，欧氏谱理论的三根支柱严密合拢：
+
+1. **曲率必要性**（[从 Shifted Crossing 到 $\mathrm{CAT}(0)$ 曲率与 $L_2$ 刚性](/notes/zh/cat0-curvature-crossing-rigidity)）：每个完备 geodesic spectral space 必为全局 $\mathrm{CAT}(0)$ 空间，且每个 normed spectral plane 必为欧氏平面。
+2. **Gaussian mean width 刚性**（[Spectral Flat 上的强制 Gaussian mean width 律](/notes/zh/forced-gaussian-mean-width-law)）：在任意欧氏 spectral flat $\mathbb{R}^d$ 上，$q$ 维 diagonal tensor $\Delta_S(q)$ 的代价唯一锁定为 $(\log_2 q)\,W(S)$。
+3. **普适存在性与 Hilbert 提升**（本文第 1–3 节）：欧氏 spectral flat 在任意域（包括 $\mathbb{F}_2$）、任意有限维数下必然存在，且可提升为任意实 Hilbert space $\mathcal{H}$ 上单一的 isometry-invariant、满足 contraction monotonicity 的谱代价体系。
+
+存在性定理立刻补齐了 $\mathrm{CAT}(0)$ 曲率留下的闭环，在*每个*域 $F$ 上确立了**精确公共交叉指数**。在欧氏 spectral plane $\mathbb{R}^2$ 中，将四个交叉端点置于边长为 $\sqrt{2}$ 的正方形的**对角顶点** $X_\pm = \pm e_1$ 与 $Y_\pm = \pm e_2$，固定指数 $t, u > 0$，考虑交叉乘积
+
+$$
+C_n \;:=\; E_{X_+ X_-}\bigl(2^{\lfloor tn \rfloor}\bigr) \otimes E_{Y_+ Y_-}\bigl(2^{\lfloor un \rfloor}\bigr).
+$$
+
+对每个整数 $R \ge 1$，在 $C_n$ 所在的四方张量空间中（$X_\pm$ 处的局部维数为 $2^{\lfloor tn \rfloor}$，$Y_\pm$ 处的局部维数为 $2^{\lfloor un \rfloor}$），定义两项分解集合
+
+$$
+\mathcal{S}_R \;:=\; \bigl\{T_1 + T_2 \;:\; \operatorname{rk}_{X_+Y_+ \mid X_-Y_-}(T_1) \le R,\; \operatorname{rk}_{X_+Y_- \mid X_-Y_+}(T_2) \le R\bigr\},
+$$
+
+并记 $R_n$ 为满足精确隶属关系 $C_n \in \mathcal{S}_R$ 的最小整数 $R$。在欧氏 spectral plane 中，将 $T_1$ 与 $T_2$ 的秩 $\le R$ 二分分解分别跨接于无穷小中心对 $\pm\varepsilon(t e_1 \pm u e_2)/\sqrt{t^2 + u^2}$ 之间的 $R$ 维 identity operator 上（并将各端点 leg 缩并至较近中心），令 $\varepsilon \to 0^+$ 即可推出下界 $\sqrt{t^2 + u^2}$，与 Shifted Crossing 上界分毫不差地吻合：
+
+$$
+\lim_{n \to \infty} \frac{\log_2 R_n}{n} \;=\; \sqrt{t^2 + u^2}.
+$$
+
+对于 algebraic closure $\overline{F}$ 上的 **Zariski closure** 阈值 $C_n \in \overline{\mathcal{S}_R}$（即 algebraic variety 的多项式极限闭包），同样的渐近极限依然成立。
+
+然而，这一胜利同时也暴露了矩阵乘法面前一道铁打的几何天花板。在*任何*欧氏 spectral flat 内部——乃至在我们刚刚建成的整个 Hilbert space $\mathcal{H}$ 代价体系中——矩阵乘法的三个 site 构成一个周长为 $P$ 的三角形 $\triangle$，其 Gaussian mean width **恰好等于半周长** $W(\triangle) = P/2$。由于 $N \times N$ 矩阵乘法张量 $\langle N, N, N \rangle$ 的三条两两导线总代价为 $H(\langle N, N, N \rangle) = P \log_2 N$，按 $W(\triangle)$ 归一化即得
+
+$$
+\phi_\triangle\bigl(\langle N, N, N \rangle\bigr)
+\;=\; 2^{H(\langle N, N, N \rangle) / W(\triangle)}
+\;=\; 2^{(P \log_2 N) / (P / 2)}
+\;=\; N^2,
+$$
+
+把 matrix multiplication exponent $\omega$ 的一切欧氏 spectral flat 下界死死锁在 $\omega \ge 2$！
+
+要击穿 spectral flat 的 $\omega \ge 2$ 壁垒、迈向 $\omega > 2$，谱几何必须彻底告别零曲率，跨入**严格负曲率**空间——在那里三角形向内收束，三个 site 的共享代价可以严格低于半周长。这正是 [从 $p$-adic norm 到曲率 $-\infty$ 的树](/notes/zh/padic-norms-bruhat-tits-trees) 中 $p$-adic valuation 与曲率 $-\infty$ 度量树接棒登场的舞台。
+
+<div class="sidenote">
+<strong>认识论边界与形式化验证现状。</strong>
+本文引用的经典基石均属经过同行评审的既有基础，包括 Strassen asymptotic spectrum（[1988](#ref-strassen-1988)）、AKS sorting network（[1983](#ref-aks-1983)）、Mendel–Naor nonlinear spectral calculus（[2013](#ref-mn-2013), [2014](#ref-mn-2014)）以及 Williams 由算法推下界的 diagonalization（[2014](#ref-williams-2014)）。所有 spectral flat 存在性与 Hilbert 提升结果均出自 2026 年 11 月的未评审预印本 [OpenAI (2026a)](#ref-openai-2026a)。在独立多内核 Lean 4 审计（[Sutherland, 2026](#ref-sutherland-2026)）中，基于标准公理的 Lean 4 形式化<strong>同时</strong>验证了任意域上有限维欧氏谱代价的存在性（第 2 节，其中二元导线的代价等于其欧氏距离）与有限维 Gaussian mean width 律（`SpectralFlatLaw.lean`）。<strong>唯独</strong>向无穷维实 Hilbert space 的延拓（第 3 节）尚未在 Lean 中形式化。
+</div>
+
+## 参考文献
+
+### 经典与同行评审基础
+1. <span id="ref-aks-1983" class="scroll-mt-20"></span>**Ajtai, Komlós, and Szemerédi (1983).** M. Ajtai, J. Komlós, and E. Szemerédi, "An $O(n \log n)$ Sorting Network," *Proceedings of the 15th Annual ACM Symposium on Theory of Computing (STOC)*, 1–9 (1983).
+2. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+3. <span id="ref-mn-2013" class="scroll-mt-20"></span>**Mendel and Naor (2013).** M. Mendel and A. Naor, "Spectral Calculus and Lipschitz Extension for Barycentric Metric Spaces," *Analysis and Geometry in Metric Spaces* **1**, 163–199 (2013). [arXiv](https://arxiv.org/abs/1301.3963v2)
+4. <span id="ref-mn-2014" class="scroll-mt-20"></span>**Mendel and Naor (2014).** M. Mendel and A. Naor, "Nonlinear Spectral Calculus and Super-Expanders," *Publications Mathématiques de l'IHÉS* **119**, 1–95 (2014). [Numdam](https://www.numdam.org/item/PMIHES_2014__119__1_0/)
+5. <span id="ref-williams-2014" class="scroll-mt-20"></span>**Williams (2014).** R. Williams, "Nonuniform ACC Circuit Lower Bounds," *Journal of the ACM* **61**(1), Article 2, 1–32 (2014).
+
+### 2026 年预印本与形式化验证审计
+6. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** OpenAI (`openai/math`), *Euclidean Geometry in the Asymptotic Spectrum of Tensors*, unrefereed preprint and Lean 4 formalization, November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+7. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math` Family 379*, MIT technical audit log, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)
+
+[^ultralimit]: 沿 non-principal ultrafilter $\mathcal{U}$ 对带基点 metric space 列 $(X_n, d_n, o_n)$ 取 **pointed ultralimit**，即取距 $o_n$ 一致有界的点列 $(x_n)$，赋予每对点列沿 $\mathcal{U}$ 的极限距离并商去零距离等价关系；该运算保持 $\mathrm{CAT}(0)$ 曲率，并在每个有限 site 配置上通过逐点 ultralimit 传递谱代价。
+[^normalized-net]: 若 trivalent 比特网络不含自环，且每个开放比特均由连向内部顶点的独立相等（复制）叶节点承载，则称其为**归一化**的；细分自环并附接此类叶节点仅需常数倍规模开销。
+[^singleton-price]: 当非零张量 $T$ 的全部 $r$ 条 leg 坍缩到单一 site $0$ 时，该 placed tensor 落在一个 1-方 vector space 内；任何非零 1-方张量都与标量单位 $1$ 相互经 restriction 退约，从而迫使 $H(T; 0) = 0$。

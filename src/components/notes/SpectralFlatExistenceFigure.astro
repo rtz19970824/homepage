@@ -1,0 +1,219 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+
+const kHyp = k('k \\ge 1,\\; F = \\mathbb{F}_p');
+const kImplies = k('\\Rightarrow');
+const kCube = k('(k+1)\\text{-cube}');
+const kCubeZh = k('(k+1)');
+const kPoincare = k('\\frac{1}{|V_n|^2}\\sum_{u,v} d^2 \\le \\frac{C}{|E_n|}\\sum_{\\{u,v\\}\\in E_n} d^2');
+const kTagHH = k('\\operatorname{Tag}(h, h)');
+const kExactSize = k('O\\bigl(b(m/h^a + e\\operatorname{polylog} h)\\bigr)');
+const kCatalystAxes = k('\\pm M e_1, \\ldots, \\pm M e_k');
+const kCheapSize = k('O(2^h h^{1+r})');
+const kGapBound = k('H(X - f \\otimes I_X) \\le h_X - D');
+const kGrid = k('\\{3, 6, \\ldots, 3g\\}^k');
+const kAmortized = k('V / (\\log_2 V)^A');
+const kDiagEq = k('Z(\\sigma) - \\widehat{Z}(\\sigma) = I');
+const kDiagContra = k('H(Z(\\sigma) - \\widehat{Z}(\\sigma)) < H(I) = 2RE');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 sfe-fig">
+  <div class="flex flex-col items-center gap-0">
+    <!-- Top Hypothesis Box -->
+    <div class="w-full max-w-[540px] rounded-md border px-3.5 py-2.5 text-center sfe-box-top">
+      <div class="text-[0.75rem] font-semibold uppercase tracking-wide sfe-tag-amber mb-1">
+        {isZh ? '反证起点（第 1 节）' : 'Contradiction Hypothesis (Section 1)'}
+      </div>
+      <div class="text-[0.86rem] font-semibold text-[var(--ink)] leading-snug">
+        {isZh
+          ? <>存在有限的最大 spectral flat 维数（<span set:html={kHyp} />）<span set:html={kImplies} /> 一致排除欧氏 <span set:html={kCubeZh} />-立方体</>
+          : <>Finite maximal flat dimension (<span set:html={kHyp} />) <span set:html={kImplies} /> uniform Euclidean <span set:html={kCube} /> exclusion</>}
+      </div>
+    </div>
+
+    <!-- Fork Connector (Desktop) -->
+    <div class="hidden md:block w-full max-w-[600px]">
+      <svg viewBox="0 0 600 34" class="block w-full h-auto" aria-hidden="true">
+        <line x1="300" y1="0" x2="300" y2="12" class="sfe-stroke-neutral" />
+        <line x1="146.5" y1="12" x2="453.5" y2="12" class="sfe-stroke-neutral" />
+        <line x1="146.5" y1="12" x2="146.5" y2="29" class="sfe-stroke-teal" />
+        <polygon points="146.5,34 141.5,25 151.5,25" class="sfe-fill-teal" />
+        <line x1="453.5" y1="12" x2="453.5" y2="29" class="sfe-stroke-indigo" />
+        <polygon points="453.5,34 448.5,25 458.5,25" class="sfe-fill-indigo" />
+      </svg>
+    </div>
+    <div class="md:hidden h-3"></div>
+
+    <!-- Twin Branches (row-aligned equal-height pairs on desktop, sequential on mobile) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 md:grid-rows-[auto_auto_auto] md:grid-flow-col gap-x-3.5 gap-y-0 w-full max-w-[600px] items-stretch">
+      <!-- Left Branch A -->
+      <div class="w-full h-full flex flex-col justify-between rounded-md border px-3 py-2.5 sfe-box-left">
+        <div>
+          <div class="text-[0.72rem] font-semibold uppercase tracking-wide sfe-tag-teal mb-1">
+            {isZh ? '左支 A · 有界度 Port Graph' : 'Left Branch A · Bounded-Degree Port Graphs'}
+          </div>
+          <p class="text-[0.79rem] text-[var(--ink)] leading-snug mb-1.5">
+            {isZh
+              ? '立方体排除驱动 Mendel–Naor nonlinear spectral calculus，以边均方距控制全对均方距：'
+              : 'Cube exclusion feeds Mendel–Naor nonlinear spectral calculus to control all-pairs squared distance:'}
+          </p>
+        </div>
+        <div class="text-center text-[0.78rem] overflow-x-auto py-0.5" set:html={kPoincare} />
+      </div>
+
+      <!-- Left Arrow -->
+      <div class="flex justify-center">
+        <svg viewBox="0 0 24 22" class="w-6 h-5 shrink-0" aria-hidden="true">
+          <line x1="12" y1="0" x2="12" y2="16" class="sfe-stroke-teal" />
+          <polygon points="12,22 7,13 17,13" class="sfe-fill-teal" />
+        </svg>
+      </div>
+
+      <!-- Left Branch B -->
+      <div class="w-full h-full flex flex-col justify-between rounded-md border px-3 py-2.5 sfe-box-left">
+        <div>
+          <div class="text-[0.72rem] font-semibold uppercase tracking-wide sfe-tag-teal mb-1">
+            {isZh ? '左支 B · 精确网络压缩' : 'Left Branch B · Exact Network Descent'}
+          </div>
+          <p class="text-[0.79rem] text-[var(--ink)] leading-snug mb-1.5">
+            {isZh
+              ? <>六方导线 motif 配合 <span set:html={kTagHH} /> oracle，批量压缩精确网络规模至：</>
+              : <>Six-party wire motifs plus <span set:html={kTagHH} /> oracles compress batched exact networks to:</>}
+          </p>
+        </div>
+        <div class="text-center text-[0.79rem] overflow-x-auto py-0.5" set:html={kExactSize} />
+      </div>
+
+      <!-- Right Branch A -->
+      <div class="mt-3.5 md:mt-0 w-full h-full flex flex-col justify-between rounded-md border px-3 py-2.5 sfe-box-right">
+        <div>
+          <div class="text-[0.72rem] font-semibold uppercase tracking-wide sfe-tag-indigo mb-1">
+            {isZh ? '右支 A · Catalyst 轴上的局部检验' : 'Right Branch A · Local Probing on Catalyst Axes'}
+          </div>
+          <p class="text-[0.79rem] text-[var(--ink)] leading-snug">
+            {isZh
+              ? <>布置远端 orthogonal catalyst 导线 <span set:html={kCatalystAxes} />，用立方体排除封锁横向方向并引导路由。</>
+              : <>Distant orthogonal catalyst pairs <span set:html={kCatalystAxes} /> block transverse directions and guide routing.</>}
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Arrow -->
+      <div class="flex justify-center">
+        <svg viewBox="0 0 24 22" class="w-6 h-5 shrink-0" aria-hidden="true">
+          <line x1="12" y1="0" x2="12" y2="16" class="sfe-stroke-indigo" />
+          <polygon points="12,22 7,13 17,13" class="sfe-fill-indigo" />
+        </svg>
+      </div>
+
+      <!-- Right Branch B -->
+      <div class="w-full h-full flex flex-col justify-between rounded-md border px-3 py-2.5 sfe-box-right">
+        <div>
+          <div class="text-[0.72rem] font-semibold uppercase tracking-wide sfe-tag-indigo mb-1">
+            {isZh ? '右支 B · 借用导线近似 Tagged Gate' : 'Right Branch B · Approximate Tagged Gates'}
+          </div>
+          <p class="text-[0.79rem] text-[var(--ink)] leading-snug mb-1.5">
+            {isZh
+              ? <>丢弃低 catalyst 代价项并递归，以规模 <span set:html={kCheapSize} /> 近似 <span set:html={kTagHH} />：</>
+              : <>Prune low-catalyst terms and recurse to approximate <span set:html={kTagHH} /> in size <span set:html={kCheapSize} />:</>}
+          </p>
+        </div>
+        <div class="text-center text-[0.79rem] overflow-x-auto py-0.5" set:html={kGapBound} />
+      </div>
+    </div>
+
+    <!-- Merge Connector (Desktop) -->
+    <div class="hidden md:block w-full max-w-[600px]">
+      <svg viewBox="0 0 600 34" class="block w-full h-auto" aria-hidden="true">
+        <line x1="146.5" y1="0" x2="146.5" y2="14" class="sfe-stroke-teal" />
+        <line x1="453.5" y1="0" x2="453.5" y2="14" class="sfe-stroke-indigo" />
+        <line x1="146.5" y1="14" x2="453.5" y2="14" class="sfe-stroke-neutral" />
+        <line x1="300" y1="14" x2="300" y2="29" class="sfe-stroke-neutral" />
+        <polygon points="300,34 295,25 305,25" class="sfe-fill-neutral" />
+      </svg>
+    </div>
+    <div class="md:hidden h-3"></div>
+
+    <!-- Convergence Box -->
+    <div class="w-full max-w-[540px] rounded-md border px-3.5 py-2.5 text-center sfe-box-mid">
+      <div class="text-[0.72rem] font-semibold uppercase tracking-wide sfe-tag-slate mb-1">
+        {isZh ? '合流 · 网格导轨摊还坍缩' : 'Convergence · Grid-Rail Amortized Collapse'}
+      </div>
+      <div class="text-[0.83rem] text-[var(--ink)] leading-snug">
+        {isZh
+          ? <>沿 <span set:html={kGrid} /> 导轨复用 catalyst 导线，将规模 <span set:html={k('V')} /> 的计算摊还压缩至 <span set:html={kAmortized} />（任意固定 <span set:html={k('A')} />）</>
+          : <>Thread catalyst rails along <span set:html={kGrid} /> to simulate size-<span set:html={k('V')} /> ticks at amortized size <span set:html={kAmortized} /> for any fixed <span set:html={k('A')} /></>}
+      </div>
+    </div>
+
+    <svg viewBox="0 0 24 22" class="w-6 h-5 shrink-0" aria-hidden="true">
+      <line x1="12" y1="0" x2="12" y2="16" class="sfe-stroke-rose" />
+      <polygon points="12,22 7,13 17,13" class="sfe-fill-rose" />
+    </svg>
+
+    <!-- Contradiction Box -->
+    <div class="w-full max-w-[540px] rounded-md border px-3.5 py-2.5 text-center sfe-box-contra">
+      <div class="text-[0.72rem] font-semibold uppercase tracking-wide sfe-tag-rose mb-1">
+        {isZh ? '终点 · 外部网格迹 diagonalization 矛盾' : 'Finale · External Grid-Trace Diagonalization Contradiction'}
+      </div>
+      <div class="text-[0.83rem] text-[var(--ink)] leading-snug">
+        {isZh
+          ? <>精确网格自求值加速迹并叠加直通 identity operator <span set:html={k('I')} />，迫使 <span set:html={kDiagEq} />，与严格误差界 <span set:html={kDiagContra} /> 矛盾。</>
+          : <>Exact grid evaluates the accelerated trace and adds <span set:html={k('I')} />, forcing <span set:html={kDiagEq} />—contradicting <span set:html={kDiagContra} />.</>}
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3.5 text-[0.82rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? '双分支反证总览（对应 OpenAI 2026a 图 2）。假设素数域上存在最大的有限 spectral flat 维数，从而一致排除高一维欧氏立方体。左支借助 port graph 与 tagged-permutation gate 精确压缩网络，右支利用借用的 catalyst 导线以可控代价间隙近似这些门；两支合流产生多重对数级摊还压缩，最终被外部网格迹的 diagonalization 击穿。'
+      : 'Architecture of the twin-branch contradiction (following OpenAI 2026a, Fig. 2). A finite maximal flat dimension over a prime field uniformly excludes a higher-dimensional Euclidean cube. The left branch compresses exact networks given tagged-permutation oracles; the right branch approximates those oracles using borrowed catalyst wires; their merge collapses amortized network size and triggers a diagonalization contradiction on the external wire grid.'}
+  </figcaption>
+</figure>
+
+<style>
+  .sfe-box-top { background: rgba(217, 119, 6, 0.06); border-color: rgba(217, 119, 6, 0.45); }
+  .sfe-box-left { background: rgba(15, 118, 110, 0.05); border-color: rgba(15, 118, 110, 0.4); }
+  .sfe-box-right { background: rgba(79, 70, 229, 0.05); border-color: rgba(79, 70, 229, 0.4); }
+  .sfe-box-mid { background: var(--bg); border-color: var(--border); }
+  .sfe-box-contra { background: rgba(190, 18, 60, 0.06); border-color: rgba(190, 18, 60, 0.48); }
+  .sfe-tag-amber { color: #b45309; }
+  .sfe-tag-teal { color: #0f766e; }
+  .sfe-tag-indigo { color: #4338ca; }
+  .sfe-tag-slate { color: var(--ink-muted); }
+  .sfe-tag-rose { color: #be123c; }
+  .sfe-stroke-neutral { stroke: #64748b; stroke-width: 1.75; }
+  .sfe-fill-neutral { fill: #64748b; }
+  .sfe-stroke-teal { stroke: #0f766e; stroke-width: 1.75; }
+  .sfe-fill-teal { fill: #0f766e; }
+  .sfe-stroke-indigo { stroke: #4338ca; stroke-width: 1.75; }
+  .sfe-fill-indigo { fill: #4338ca; }
+  .sfe-stroke-rose { stroke: #be123c; stroke-width: 1.75; }
+  .sfe-fill-rose { fill: #be123c; }
+
+  :global(html.dark) .sfe-box-top, :global(html[data-theme="dark"]) .sfe-box-top { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.42); }
+  :global(html.dark) .sfe-box-left, :global(html[data-theme="dark"]) .sfe-box-left { background: rgba(45, 212, 191, 0.08); border-color: rgba(45, 212, 191, 0.38); }
+  :global(html.dark) .sfe-box-right, :global(html[data-theme="dark"]) .sfe-box-right { background: rgba(129, 140, 248, 0.1); border-color: rgba(129, 140, 248, 0.42); }
+  :global(html.dark) .sfe-box-contra, :global(html[data-theme="dark"]) .sfe-box-contra { background: rgba(251, 113, 133, 0.1); border-color: rgba(251, 113, 133, 0.45); }
+  :global(html.dark) .sfe-tag-amber, :global(html[data-theme="dark"]) .sfe-tag-amber { color: #fbbf24; }
+  :global(html.dark) .sfe-tag-teal, :global(html[data-theme="dark"]) .sfe-tag-teal { color: #5eead4; }
+  :global(html.dark) .sfe-tag-indigo, :global(html[data-theme="dark"]) .sfe-tag-indigo { color: #a5b4fc; }
+  :global(html.dark) .sfe-tag-rose, :global(html[data-theme="dark"]) .sfe-tag-rose { color: #fda4af; }
+  :global(html.dark) .sfe-stroke-neutral, :global(html[data-theme="dark"]) .sfe-stroke-neutral { stroke: #94a3b8; }
+  :global(html.dark) .sfe-fill-neutral, :global(html[data-theme="dark"]) .sfe-fill-neutral { fill: #94a3b8; }
+  :global(html.dark) .sfe-stroke-teal, :global(html[data-theme="dark"]) .sfe-stroke-teal { stroke: #5eead4; }
+  :global(html.dark) .sfe-fill-teal, :global(html[data-theme="dark"]) .sfe-fill-teal { fill: #5eead4; }
+  :global(html.dark) .sfe-stroke-indigo, :global(html[data-theme="dark"]) .sfe-stroke-indigo { stroke: #a5b4fc; }
+  :global(html.dark) .sfe-fill-indigo, :global(html[data-theme="dark"]) .sfe-fill-indigo { fill: #a5b4fc; }
+  :global(html.dark) .sfe-stroke-rose, :global(html[data-theme="dark"]) .sfe-stroke-rose { stroke: #fda4af; }
+  :global(html.dark) .sfe-fill-rose, :global(html[data-theme="dark"]) .sfe-fill-rose { fill: #fda4af; }
+</style>

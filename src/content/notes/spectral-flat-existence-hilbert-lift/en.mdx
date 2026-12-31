@@ -1,0 +1,418 @@
+---
+title: 'Why Euclidean Spectral Flats Must Exist—and How Random Gaussian Frames Lift Them to Hilbert Space'
+date: 2026-12-30
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 7
+summary: 'Companion proofs establish what every Euclidean spectral flat must obey, leaving the elephant in the room untouched: why must high-dimensional flats exist over every field, including $\mathbb{F}_2$? We unpack the twin-branch contradiction of OpenAI (2026a) and then prove step-by-step how random Gaussian frames, polar isometries, and Tychonoff compactness assemble one isometry-invariant price system on any real Hilbert space $\mathcal{H}$.'
+---
+
+import SpectralFlatExistenceFigure from '../../../components/notes/SpectralFlatExistenceFigure.astro';
+import GaussianFrameLiftFigure from '../../../components/notes/GaussianFrameLiftFigure.astro';
+
+*Written in collaboration with Gemini Neon.*
+
+The two companion proof deep-dives—[From Shifted Crossing to $\mathrm{CAT}(0)$ Curvature and $L_2$ Rigidity](/notes/cat0-curvature-crossing-rigidity) and [The Forced Gaussian Mean-Width Law on Spectral Flats](/notes/forced-gaussian-mean-width-law)—proved **necessity** theorems. They showed that any complete geodesic spectral space must be $\mathrm{CAT}(0)$, and that on any Euclidean spectral flat $\mathbb{R}^d$, the price of a shared bit must equal the Gaussian mean width of the sites' convex hull. Yet both theorems leave the elephant in the room untouched: **why must arbitrarily high-dimensional Euclidean spectral flats exist over every field $F$** (including the two-element field $\mathbb{F}_2$, which has no real inner product at all)? And even if finite-dimensional flats $\mathbb{R}^N$ exist for every $N$, how do we upgrade raw, potentially anisotropic finite-dimensional flats into a *single* isometry-invariant spectral price system on an arbitrary—even non-separable—real Hilbert space $\mathcal{H}$?
+
+This deep-dive completes the Euclidean half of [OpenAI (2026a)](#ref-openai-2026a) across four stages:
+
+- **Section 1**: Field transfer reduces any missing flat dimension to a finite prime field $\mathbb{F}_p$ with a maximal flat dimension $k \ge 1$, which uniformly excludes approximate Euclidean $(k+1)$-cubes.
+- **Section 2**: A transparent, theorem-level blueprint of the **twin-branch contradiction** proves finite-dimensional spectral flats exist in every dimension over every field—linking Mendel–Naor port graphs, tagged-permutation gates, borrowed catalyst wires, and external grid-trace diagonalization.
+- **Section 3**: A complete, step-by-step derivation lifts finite-dimensional flats to **any real Hilbert space $\mathcal{H}$** via random Gaussian frames, a circular-interpolation variance bound, polar isometries, Tychonoff compactness, and SVD contraction monotonicity.
+- **Section 4**: Synthesizing existence, $\mathrm{CAT}(0)$ rigidity, and the mean-width law closes the Euclidean theory—exposing why flat geometry caps Euclidean spectral lower bounds on the matrix-multiplication exponent $\omega$ at $\omega \ge 2$ and pushes lower-bound constructions aiming for $\omega > 2$ into negatively curved metric trees.
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">Quick Recap: Primitives Used in This Proof (click to expand)</summary>
+
+Here are the four tools carried forward from [Why 3-Tensors Break Linear Algebra](/notes/why-3-tensors-break-linear-algebra), [From Shifted Crossing to $\mathrm{CAT}(0)$ Curvature and $L_2$ Rigidity](/notes/cat0-curvature-crossing-rigidity), and [The Forced Gaussian Mean-Width Law on Spectral Flats](/notes/forced-gaussian-mean-width-law):
+
+- **Spectral space $(X, d, H)$ and spectral flat**: A metric space $(X, d)$ paired with a $\le$-monotone, $\otimes$-additive logarithmic tensor cost $H$ calibrated on $q$-dimensional identity wires $E_{ab}(q)$ by $H(E_{ab}(q)) = d(a, b)\log_2 q$, whose normalization on every finite positive-diameter subset $S \subset X$ is a valid Strassen spectral point ([Strassen, 1988](#ref-strassen-1988)). A **spectral $d$-flat** is an isometric copy of Euclidean $\mathbb{R}^d$ equipped with such a compatible price system.
+- **Log-Sum-Exp bound on ordinary sums**: If $T$ is an ordinary sum of $r$ tensors $T_1, \dots, T_r$ supported on a finite site set $S$ with binary diagonal price $\delta(S) := H(\Delta_S(2))$, then $\oplus$-additivity enforces $H(T) \le B + \delta(S)\log_2 r$ whenever every summand satisfies $H(T_j) \le B$.
+- **Exact geodesic extension, joint convexity, and isometric cube filling**: In any complete geodesic $\mathrm{CAT}(0)$ spectral space, straight geodesic segments join any two sites, and tensor prices $H(T; x)$ are jointly convex along simultaneous geodesic motion. Moreover, the flat-rectangle theorem fills in a solid Euclidean cube $[0, 1]^{d}$ once its $2^d$ corners are realized isometrically.
+- **Gaussian mean-width law**: On any Euclidean spectral flat $\mathbb{R}^d$, the price of the $q$-dimensional diagonal tensor $\Delta_S(q)$ on a finite set $S$ equals $(\log_2 q)\,W(S)$, where $W(S)$ is the Gaussian mean width of $\operatorname{conv}(S)$ normalized so a unit segment has width $1$ (and a triangle has half its perimeter).
+
+</details>
+
+## 1. Reduction to Finite Fields and Uniform $(k+1)$-Cube Exclusion
+
+Before hunting for an entire infinite-dimensional Hilbert space, we first isolate the finite-dimensional existence problem: **Theorem (Existence of Spectral Flats)** ([OpenAI, 2026a](#ref-openai-2026a)) asserts that over *every* field $F$, there exists a spectral flat of every positive finite dimension $d \ge 1$. Why is dimension $d = 1$ effortless, whereas $d \ge 2$ looks formidable—and why does a failure over *any* field collapse immediately to a single geometric obstruction over a finite prime field $\mathbb{F}_p$?
+
+Start with the familiar $1$-dimensional baseline. Over any field $F$, take two sites $\{a, b\}$ separated by unit distance and equip them with the two-party flattening rank $\operatorname{rk}_{a \mid b}$, which assigns price $\log_2 q$ to $E_{ab}(q)$ and is automatically a valid Strassen spectral point. Applying exact geodesic extension (from [From Shifted Crossing to $\mathrm{CAT}(0)$ Curvature and $L_2$ Rigidity](/notes/cat0-curvature-crossing-rigidity)) inserts a unit geodesic segment $[0, 1]$ between $a$ and $b$. Rescaling that segment to lengths tending to infinity and taking a **pointed ultralimit**[^ultralimit] based at its midpoint produces an infinite spectral line $\mathbb{R}^1$ over *every* field $F$.
+
+Where does this naive recipe fracture at dimension $d = 2$? To blow up a plane $\mathbb{R}^2$, we would first need a single spectral space realizing the four corners of a Euclidean unit square $[0, 1]^2$—four sites at pairwise distances $1$ along the four sides and $\sqrt{2}$ along the two diagonals. Yet ordinary cut-ranks only produce $\ell_1$ metrics (where diagonals cost $2$, not $\sqrt{2}$), and no elementary algebraic formula writes down a Strassen spectral point on four sites whose wire distances match the Euclidean square!
+
+Rather than constructing spectral flats directly, [OpenAI (2026a)](#ref-openai-2026a) proves their existence **by contradiction**. The first step strips away arbitrary fields (including characteristic zero and uncountable fields) so the contradiction can run over a finite prime field where tensor networks have finite bit descriptions:
+
+- **Field Transfer Lemma.** *Fix an integer $d \ge 1$. If spectral $d$-flats exist over every finite prime field $\mathbb{F}_p$, then they exist over every field $F$.*
+
+The proof splits cleanly by characteristic, resting on the fact that for any finite site set $S$ and field extension $K \subseteq F$, restricting asymptotic spectral points on $S$-tensors from $F$ to $K$ is **surjective**—every Strassen spectral point over $K$ extends to one over $F$ preserving all evaluations on $K$-tensors ([OpenAI, 2026a](#ref-openai-2026a)). **Characteristic $p > 0$:** Applying this subfield-extension lift to $\mathbb{F}_p \subseteq F$ extends every spectral point on a finite configuration over $\mathbb{F}_p$ to $F$ without changing its evaluations on pairwise binary wires, transferring every finite Euclidean distance array directly to $F$.
+
+**Characteristic $0$:** Fix any finite positive-diameter configuration $S \subset \mathbb{R}^d$, and for each prime $p$ realize its distance array over $\mathbb{F}_p$ via a binary diagonal normalization scale $\delta_p(S) := H_p(\Delta_S(2))$ and Strassen spectral point $\phi_{S,p}$. For any rational tensor $T$ supported on $S$ with local leg dimensions $d_i$, and all sufficiently large primes $p$ not dividing the denominators of $T$, both the scale and the reduced evaluation lie in $p$-independent compact intervals:
+
+$$
+\operatorname{diam}(S) \;\le\; \delta_p(S) \;\le\; L_{\mathrm{MST}}(S),
+\qquad
+0 \;\le\; \phi_{S,p}(T \bmod p) \;\le\; \prod_i d_i,
+$$
+
+where $L_{\mathrm{MST}}(S)$ is the minimum spanning tree length of $S$ (the lower bound restricts $\Delta_S(2)$ to a diameter pair, while the upper bound contracts binary wires along an MST) and the right-hand product bounds the trivial tensor rank of $T$. There are only countably many rational tensors in standard bases, and every rational restriction, direct-sum, and tensor-product identity survives reduction modulo $p$ for large $p$. Passing to a diagonal subsequence along which $\delta_p(S)$ and all $\phi_{S,p}(T \bmod p)$ converge therefore produces a valid spectral point over $\mathbb{Q}$, which the same subfield-extension lift for $\mathbb{Q} \subseteq F$ extends to $F$. In either characteristic, exhausting $\mathbb{Q}^d$ by finite lists containing the origin, taking a pointed ultralimit, and completing recovers an isometric spectral copy of $\mathbb{R}^d$ over $F$.
+
+Now assume for contradiction that Theorem (Existence of Spectral Flats) fails over some field. By Field Transfer, some finite prime field $F = \mathbb{F}_p$ misses a flat dimension. Because restricting a spectral flat to a coordinate subspace preserves its prices, realized flat dimensions are downward closed—and we already built a spectral line ($d = 1$) over every field. Therefore there exists a **largest realized flat dimension $k \ge 1$** over $F$.
+
+This single maximality assumption immediately forces a *uniform* geometric prohibition on *every* complete $\mathrm{CAT}(0)$ spectral space over $F$:
+
+<blockquote>
+
+**Uniform $(k+1)$-Cube Exclusion.**
+
+$$
+\inf_{(X, d, H),\; \lambda > 0,\; x \colon \{0,1\}^{k+1} \to X} \;\max_{u, v \in \{0,1\}^{k+1}} \Bigl|\lambda\, d\bigl(x(u), x(v)\bigr) - \|u - v\|_2\Bigr| \;>\; 0,
+$$
+
+where the infimum runs over all complete $\mathrm{CAT}(0)$ spectral spaces $(X, d, H)$ over $F$, positive rescalings $\lambda > 0$, and corner maps $x \colon \{0,1\}^{k+1} \to X$—so the Euclidean corner distance matrix $M_{k+1}$ of $[0, 1]^{k+1}$ stays uniformly bounded away from realizability.
+
+</blockquote>
+
+Why is the exclusion *uniform*, not merely exact? Suppose to the contrary that spectral spaces over $F$ realized rescaled configurations whose pairwise distances approached $M_{k+1}$ arbitrarily closely. Three tools we already own immediately shatter the maximality of $k$:
+
+1. **Exact corner limit**: Passing to a pointed ultralimit of the approximating configurations produces a complete $\mathrm{CAT}(0)$ spectral space over $F$ realizing the exact Euclidean corners of $[0, 1]^{k+1}$.
+2. **Isometric cube filling**: Iteratively applying the flat-rectangle theorem along the $k+1$ coordinate edges (established in [From Shifted Crossing to $\mathrm{CAT}(0)$ Curvature and $L_2$ Rigidity](/notes/cat0-curvature-crossing-rigidity)) fills the solid unit cube $[0, 1]^{k+1}$ isometrically inside that spectral space.
+3. **Rescaled blow-up**: Dilating the filled cube about its center by factors tending to infinity and taking a second pointed ultralimit produces a full spectral $(k+1)$-flat over $F$—contradicting the maximality of $k$.
+
+Land this on our minimal specimen $k = 1$: if no spectral plane existed over $F$, then *no* spectral space over $F$ could even come within $\varepsilon_0 > 0$ of the $4 \times 4$ Euclidean unit-square distance matrix (sides $1$, diagonals $\sqrt{2}$). Our baton into Section 2 is now sharp: **how can excluding a single tiny Euclidean $(k+1)$-cube inside spectral spaces over $F$ be weaponized into an algorithmic contradiction?**
+
+## 2. Part I: The Twin-Branch Contradiction Proving Finite-Dimensional Flats Exist
+
+How could a geometric prohibition on $(k+1)$-cubes possibly force a contradiction inside finite-field algebra? The key bridge is **tensor-network compression**: spectral prices lower-bound how many bits a tensor network must move across cuts, so restricting the geometry of *all* spectral spaces over $F = \mathbb{F}_p$ collapses the available lower bounds—turning cube exclusion into *faster exact and approximate tensor-network algorithms*! Once networks compress past a polylogarithmic threshold, an exact grid computation can simulate its own compressed evaluator and flip its output, triggering a direct diagonalization contradiction.
+
+Parts II and III of [OpenAI (2026a)](#ref-openai-2026a) carry out this engine across more than sixty pages of graph, routing, and circuit gadgets. Rather than burying the architecture in combinatorial bookkeeping, this section gives a **transparent, theorem-level blueprint** of both branches—explicitly marking which heavy combinatorial constructions are summarized at theorem level while pinpointing exactly where cube exclusion enters and where each headline scaling law comes from.
+
+<SpectralFlatExistenceFigure lang="en" />
+
+Before entering either branch, fix the computational model used throughout both sides. A **bit network** over $F$ is a graph whose vertices carry local tensors and whose edges (*wires*) carry binary indices in $\{0, 1\}$. Evaluating the network at an assignment of its open boundary ports sums, over all internal wire bits, the product of local tensor entries; a **trivalent** network allows at most three incident ports per vertex, and its **size** counts all vertices and wires with multiplicity. Any constant-arity gate—including bit copying and Boolean verification—compiles into a trivalent network at constant overhead.
+
+### 2.1 Left Branch: Port Graphs and Exact Compression with Tagged-Permutation Gates
+
+Why can't we compress an arbitrary trivalent bit network in one stroke? Suppose a local geometric inequality lets us replace a cluster of wires by a sum of cheaper networks carrying fewer bits between groups of vertices. Two obstructions immediately strike: replacing wire clusters creates **unbounded vertex degrees**, and summing across alternative wirings scrambles which data payload was routed to which destination. The left branch clears both obstructions—at the temporary cost of allowing one high-arity oracle gate.
+
+- **Obstruction 1 (Degree blow-up) $\to$ Bounded-Degree Port Graphs.** Uniform $(k+1)$-cube exclusion prevents spectral spaces over $F$ from hosting arbitrarily high-dimensional Euclidean subspaces. Plugging this geometric obstruction into the **nonlinear spectral calculus** of [Mendel and Naor (2013](#ref-mn-2013), [2014)](#ref-mn-2014) (summarized here at theorem level) constructs a family of arbitrarily large connected, loop-free, bounded-degree regular graphs $G_n = (V_n, E_n)$—called **port graphs**—obeying a uniform **nonlinear Poincaré inequality** in *every* spectral space $(X, d, H)$ over $F$:
+
+$$
+\frac{1}{|V_n|^2}\sum_{u, v \in V_n} d\bigl(f(u), f(v)\bigr)^2 \;\le\; \frac{C}{|E_n|}\sum_{\{u, v\} \in E_n} d\bigl(f(u), f(v)\bigr)^2
+$$
+
+for every vertex placement $f \colon V_n \to X$, with a single constant $C$ independent of the graph size and the spectral space. Operationally, port graphs let the compressor refresh high-degree hubs back into bounded-degree expanders without losing control of pairwise squared distances.
+
+- **Obstruction 2 (Reassembling routed sums) $\to$ Six-Party Motifs and Tagged-Permutation Gates.** Pairing port graphs with a fixed **six-party wire motif** yields an iterative wire compressor: the motif's local $\mathrm{CAT}(0)$ squared-distance inequality converts into an exact sum-of-networks identity carrying strictly fewer bits. Packing that sum back into *one* exact network across a batch of copies requires verifying that routed records match their prescribed addresses. For integers $h, w \ge 1$ and $n = 2^h$, with $\tau = (\tau_0, \dots, \tau_{n-1}) \in (\{0,1\}^h)^n$ (identifying $\{0,1\}^h$ with $\{0, \dots, n-1\}$) and $p_i, q_i \in \{0,1\}^w$, define the **tagged-permutation tensor** $\operatorname{Tag}(h, w)$ by
+
+$$
+\operatorname{Tag}(h, w)\!\left((p_i)_{i=0}^{n-1},\; (\tau_i, q_i)_{i=0}^{n-1}\right)
+\;=\; \mathbf{1}\bigl[\tau \in S_n \;\wedge\; \forall i,\; q_i = p_{\tau_i}\bigr].
+$$
+
+Operationally, $\operatorname{Tag}(h, w)$ accepts an ordered table of $w$-bit payloads $p_i$ together with address-payload records $(\tau_i, q_i)$, evaluating to $1$ iff the addresses permute $\{0, \dots, n-1\}$ and every routed payload matches its addressed source.
+
+Fix an integer $K \ge 2$ and let $\operatorname{size}_{\mathrm{triv}+\operatorname{Tag}(h,h)}(\cdot)$ denote the minimum total size of an exact network built from trivalent gates and black-box $\operatorname{Tag}(h, h)$ gates (charging every incident wire). Then [OpenAI (2026a)](#ref-openai-2026a) proves **Proposition (Descent with Tagged-Permutation Gates)**. There exists a constant $a \in (0, 1)$ such that for every sufficiently large $h$ and every normalized[^normalized-net] trivalent network $G$ of size at most $m$ ($2^h \le m \le 2^{Kh}$) with $e$ open bits, there exists a batch size $b$ with $\log_2 b = O((\log h)^2)$ satisfying
+
+$$
+\operatorname{size}_{\mathrm{triv}+\operatorname{Tag}(h,h)}(G^{\otimes b})
+\;=\; O\Bigl(b\bigl(m / h^a + e \operatorname{polylog} h\bigr)\Bigr).
+$$
+
+Notice the exact trade-off: the left branch slashes the bulk cost $m$ by a polynomial factor $h^a$ in the address width $h$—*provided* the right branch can implement $\operatorname{Tag}(h, h)$ much more cheaply than naive sorting!
+
+### 2.2 Right Branch: Borrowed Wires (Catalysts) and Approximate Tagged Gates
+
+Why can't we simply implement $\operatorname{Tag}(h, h)$ with a classical sorting network? On $n = 2^h$ records of width $h$, even an optimal sorting network ([Ajtai–Komlós–Szemerédi, 1983](#ref-aks-1983)) uses $O(n h)$ comparators, each comparing $h$-bit tags and routing $h$-bit payloads—costing $O(2^h h^2)$ trivalent bit gates. Because $\operatorname{Tag}(h, h)$ exposes only $3 \cdot 2^h h$ open port bits, an exact sorting network blows up the size by a full factor of $h$, completely wiping out the left branch's $h^a$ saving ($a < 1$)!
+
+To beat the $O(2^h h^2)$ barrier, the right branch relaxes *exact* equality to an **algebraic approximation paid for by borrowed wires**. Fix a maximal $k$-flat and choose unit orthogonal vectors $e_1, \dots, e_k$ around the origin (forming the ordered frame $\{\pm e_1, \dots, \pm e_k\}$, so $\|-e_j - (+e_j)\| = 2$). Let a tensor $X$ carry its data ports at the origin alongside $b_j$ pairs of extra binary identity-wire ports running from $-e_j$ to $+e_j$ for each $j \in \{1, \dots, k\}$. Define the borrowed **catalyst** wire product $I_X$ and its exact through price $h_X$ by
+
+$$
+I_X \;:=\; \bigotimes_{j=1}^k E_{-e_j, +e_j}(2)^{\otimes b_j},
+\qquad
+h_X \;:=\; H(I_X) \;=\; 2 \sum_{j=1}^k b_j.
+$$
+
+We say that a trivalent network $X$ **approximates** a data tensor $f$ with **price gap $D$** if, for every isometric placement of the ordered frame $\{\pm e_1, \dots, \pm e_k\}$ induced by any spectral $k$-flat over $F$, the ordinary algebraic error $X - f \otimes I_X$ obeys
+
+$$
+H(X - f \otimes I_X) \;\le\; h_X - D.
+$$
+
+<div class="sidenote">
+<strong>Why an Algebraic Price Gap Prevents Silent Cheating.</strong>
+A reader might worry that bounding only $H(X - f \otimes I_X)$ could let two distinct tensors share one approximant $X$. Not once $D$ exceeds the Log-Sum-Exp penalty $\delta(S)$ of summing two errors on the support $S$: if $X$ approximated both $0 \cdot I_X$ and $1 \cdot I_X$ with gap $D$, then $I_X = X - (X - I_X)$ would force
+
+$$
+h_X \;=\; H(I_X) \;\le\; (h_X - D) + \delta(S),
+$$
+
+an immediate contradiction whenever $D > \delta(S)$.
+</div>
+
+How does $(k+1)$-cube exclusion build cheap approximations to $\operatorname{Tag}(h, h)$? Here cube exclusion acts **locally** instead of globally. At each tested column of a layered routing network (a single vertical slice of parallel bit switches being locally rewritten), place $k$ perpendicular pairs of distant catalyst endpoints at $\pm M e_j$ ($1 \le j \le k$). Suppose nearby routing sites preserve the full through price $2M$ on all $k$ orthogonal catalyst directions. Any genuine transverse motion into a $(k+1)$-th direction would create an approximate $(k+1)$-cube in the limit—which is forbidden! Consequently, if a local configuration of spectral prices *fails* a finite-precision local test, that failure immediately justifies a cheaper local wire replacement. If it *passes*, the configuration instead reveals a new routing link whose downstream price contribution pays for its capacity fee—the extra wire-cost budget for carrying bits across that link.
+
+Turning this local test criterion into a finite-table routing identity yields **Theorem (Routing under a Maximal Flat Dimension)** ([OpenAI, 2026a](#ref-openai-2026a), summarized at theorem level). Terms in the resulting identity that skimp on the catalyst wires have strictly lower spectral price and can be safely pruned into the error $X - f \otimes I_X$. The surviving terms carry tightly budgeted payload capacity, enabling recursive routing across shorter address lengths and radix-sorting width transfers (splitting wide payloads into narrower digits and routing digit by digit). This produces **Theorem (Approximation at Logarithmic Payload Width)**: for every fixed $r > 0$, there exists a constant $C$ such that for all sufficiently large $h$, $\operatorname{Tag}(h, h)$ admits a trivalent approximation $X$ (with all data, tag, and catalyst ports exposed) satisfying
+
+$$
+\operatorname{size}(X) \;=\; O\bigl(2^h h^{1+r}\bigr),
+\qquad
+D \;\ge\; 2^h\, 2^{-C(\log_2(2h))^2}.
+$$
+
+Since each $\operatorname{Tag}(h, h)$ gate charges $3 \cdot 2^h h$ incident port wires in the left branch, substituting $X$ inflates each call by an $O(h^r)$ factor; choosing $r < a$ yields a genuine net per-copy bulk reduction:
+
+$$
+\frac{O\bigl(2^h h^{1+r}\bigr)}{3 \cdot 2^h h} \cdot O\Bigl(\frac{m}{h^a}\Bigr)
+\;=\; O\Bigl(\frac{m}{h^{a-r}}\Bigr).
+$$
+
+### 2.3 Convergence: Grid-Rail Amortized Collapse and External Diagonalization
+
+Substituting the approximate $\operatorname{Tag}(h, h)$ networks into the left branch's exact descent shrinks the bulk size per copy, but creates one fresh hazard before we can iterate: every substituted gate leaves its catalyst ports open, and exposed boundary bits inflate the $e \operatorname{polylog} h$ boundary term at the next descent step.
+
+The fix is geometric reuse along **grid rails**. Place copies of a small bounded-pin computational block—called a **tick** (one elementary computation step of a simulated machine)—at cells spaced by step $3$ on the $k$-dimensional grid $\{3, 6, \dots, 3g\}^k$, keeping neighboring ticks well separated. Along each coordinate axis, position two distant outer **foci** at $\pm R e_j$ with $R \ge 8g$, far enough outside the grid that every rail runs nearly straight along its axis. Thread each external catalyst pair as a single continuous rail from $-R e_j$, straight through every cell on a grid line in direction $j$, out to $+R e_j$. Because every intermediate catalyst port is contracted internally along the rail, only the two endpoints at $\pm R e_j$ remain open!
+
+Iterating substitution with the resulting rail-reuse price estimate proves **Theorem (Amortized Simulation)** ([OpenAI, 2026a](#ref-openai-2026a)). For *any* fixed integer $A \ge 1$, there exists $A' > A$ such that every trivalent tick of size at most $V = 2^w$ with at most $V / w^{A'}$ open pins admits a batched trivalent approximation $X$ of $q$ copies satisfying
+
+$$
+\operatorname{size}(X) \;\le\; \frac{qV}{(\log_2 V)^A},
+\qquad
+q \;\le\; V^{o(1)},
+\qquad
+D \;\ge\; V^{1 - o(1)},
+$$
+
+achieving amortized per-copy size $V / w^A$ with almost-full pointwise price gap.
+
+Now we spring the **diagonalization trap** (echoing the algorithms-to-lower-bounds paradigm of [Williams, 2014](#ref-williams-2014)):
+
+1. **Exact vs. accelerated grid**: Load every cell of the $k$-dimensional grid with $q$ copies of a universal weighted word-RAM tick of size $V$. A controller program $\sigma$—chosen *last*—wires $E$ external focus wire pairs (whose through identity $I$ has exact price $H(I) = 2RE$) into the ticks, producing an exact tensor $Z(\sigma)$. Replacing each group of ticks by its compressed simulator $X$ yields an approximate tensor $\widehat{Z}(\sigma)$; because the per-batch price gap $D \ge V^{1 - o(1)}$ outweighs the Log-Sum-Exp penalty of summing all cell-replacement errors, this substitution obeys the strict global error bound
+
+$$
+H\bigl(Z(\sigma) - \widehat{Z}(\sigma)\bigr) \;<\; H(I) \;=\; 2RE.
+$$
+
+2. **Self-evaluating the compressed trace**: Once the universal tick and its approximant $X$ are fixed, the $g^k q$ exact ticks across the grid command a collective time budget that outpaces evaluating $\widehat{Z}(\sigma)$ across all $g^k$ cells by a ratio where *both* $g^k$ and $q$ cancel cleanly:
+
+   $$
+   \frac{g^k qV / w^{O(1)}}{g^k (qV/w^A) w^{O(1)}} \;=\; w^{A - O(1)}.
+   $$
+
+   Choosing $A$ large enough to absorb the $w^{O(1)}$ overhead of RAM trace simulation and paired-input trace distribution gives the *exact* ticks ample time and pin budget to evaluate $\widehat{Z}(\sigma)$ cooperatively on their own controller $\sigma$.
+3. **Flipping the output**: Choose the controller $\sigma$ to run two summed branches—one executing the distributed evaluator for $\widehat{Z}(\sigma)$, and one transmitting the through identity $I$ straight across the external rails. At every entry over $F$, this forces $Z(\sigma) = \widehat{Z}(\sigma) + I$, hence
+
+$$
+Z(\sigma) - \widehat{Z}(\sigma) \;=\; I,
+\qquad
+H\bigl(Z(\sigma) - \widehat{Z}(\sigma)\bigr) \;=\; 2RE,
+$$
+
+directly contradicting $H(Z(\sigma) - \widehat{Z}(\sigma)) < 2RE$!
+
+Therefore no finite prime field $F$ can have a maximal spectral flat dimension $k$. By downward closure and Field Transfer, **Theorem (Existence of Spectral Flats)** holds in every finite dimension over every field $F$. Yet a subtle gap remains: finite-dimensional flats $\mathbb{R}^N$ need not be rotationally symmetric on arbitrary tensors, nor do they automatically patch together onto an infinite-dimensional—even non-separable—Hilbert space $\mathcal{H}$. Section 3 closes that gap completely.
+
+## 3. Part II: Lifting to Any Real Hilbert Space $\mathcal{H}$ via Random Gaussian Frames
+
+With finite-dimensional spectral flats $\mathbb{R}^N$ guaranteed for every $N \ge 1$ over every field $F$, we switch from theorem-level blueprint to a **complete, line-by-line proof** of [OpenAI (2026a)](#ref-openai-2026a)'s lifting theorem (**Theorem: Isometry-Invariant Spectral Prices**):
+
+> **Theorem (Isometry-Invariant Spectral Prices on Hilbert Space).** Let $F$ be a field admitting a spectral flat of every finite dimension, and let $\mathcal{H}$ be *any* real Hilbert space (separable or non-separable). There exists a single compatible spectral price system $H$ on $\mathcal{H}$ over $F$ whose binary wire distance is the Hilbert distance. Moreover, for every nonzero finite tensor $T$, $H(T; x)$ is jointly convex in the leg positions $x = (x_1, \dots, x_r)$, positively homogeneous ($H(T; tx) = t H(T; x)$ for $t \ge 0$), and **isometry-invariant**—depending on $x$ *only* through the labeled pairwise distances $\|x_i - x_j\|$.
+
+Why isn't this immediate from the finite-dimensional flats we just proved exist? For *diagonal* tensors $\Delta_S(q)$, the Gaussian mean-width law ([The Forced Gaussian Mean-Width Law on Spectral Flats](/notes/forced-gaussian-mean-width-law)) already fixes $H(\Delta_S(q)) = (\log_2 q)\,W(S)$ purely from pairwise Euclidean distances—so diagonal prices are automatically isometry-invariant! For a **general non-diagonal tensor** $T$ (such as matrix multiplication or an asymmetric $3$-tensor), however, two congruent placements $x = (x_1, \dots, x_r)$ and $y = (Q x_1 + v, \dots, Q x_r + v)$ inside a single spectral flat $\mathbb{R}^N$ can *a priori* receive different prices $H(T; x) \neq H(T; y)$. An arbitrary Strassen spectral point on $\mathbb{R}^N$ has no obligation to treat rotated frames identically. Worse still, we must assemble one compatible system across *all* finite subsets of an arbitrarily large—even non-separable—Hilbert space $\mathcal{H}$.
+
+### The Universal Transport Estimate and Homogenization
+
+Start with one raw spectral flat $\mathbb{R}^N$ (equipped with spectral price $H$) for each $N \ge 1$. Before taking random projections, we derive one **dimension-free Lipschitz transport bound** that holds on *every* Euclidean spectral flat directly from $\le$-monotonicity, $\otimes$-additivity, and wire calibration. Suppose $T \neq 0$ has $r$ legs with local vector-space dimensions $d_1, \dots, d_r$, and put $b_i := \log_2 d_i$. Tensoring $(T; y)$ with the identity operators $E_{y_i, x_i}(d_i)$ (each of price $b_i \|x_i - y_i\|$) and locally contracting at each $y_i$ ("wire transport") realizes $(T; x)$ by restriction. Applying this construction symmetrically in both directions gives, for every $N \ge 1$ and every pair of placements $x, y \in (\mathbb{R}^N)^r$,
+
+$$
+\bigl|H(T; x) - H(T; y)\bigr| \;\le\; \sum_{i=1}^r b_i \|x_i - y_i\|.
+$$
+
+Land this immediately on the tiniest check: for a single binary wire $T = E_{ab}(2)$ ($r = 2$, $b_1 = b_2 = 1$), shifting endpoint $b$ by a displacement vector $\delta$ changes its Euclidean length—and therefore its price—by at most $\|\delta\|$, matching the transport bound exactly.
+
+With the transport bound in hand, we clean up translations and dilations once and for all. Write $x + v := (x_1 + v, \dots, x_r + v)$ for a simultaneous shift by $v \in \mathbb{R}^N$. Every nonzero tensor restricts to the scalar unit $1$ (so $H \ge H(1) = 0$), while collapsing all legs to a single site costs $0$.[^singleton-price] Applying the transport bound to $x + v$ versus $(x_1 + v, \dots, x_1 + v)$, and to $tx$ versus $(0, \dots, 0)$, yields for all $v \in \mathbb{R}^N$ and $t > 0$:
+
+$$
+0 \;\le\; H(T; x + v) \;\le\; \sum_{i=1}^r b_i \|x_i - x_1\|,
+\qquad
+0 \;\le\; \frac{H(T; tx)}{t} \;\le\; \sum_{i=1}^r b_i \|x_i\|.
+$$
+
+Because straight lines are geodesics in $\mathbb{R}^N$, $v \mapsto H(T; x + v)$ is convex and uniformly bounded on all of $\mathbb{R}^N$, hence constant (**translation-invariant**). Likewise, since $H(T; 0) = 0$, convexity makes $t \mapsto H(T; tx)/t$ nondecreasing and uniformly bounded for $t > 0$, so its limit
+
+$$
+H_N(T; x) \;:=\; \lim_{t \to \infty} \frac{H(T; tx)}{t}
+$$
+
+exists. Because each finite-$t$ rescaling defines a valid Strassen spectral point on every finite subset $S \subset \mathbb{R}^N$ (whose asymptotic spectrum is pointwise closed), $H_N$ is a **translation-invariant, jointly convex, degree-$1$ positively homogeneous** spectral price system on $\mathbb{R}^N$ that preserves all Euclidean wire lengths and inherits the exact same Lipschitz transport bound.
+
+<GaussianFrameLiftFigure lang="en" />
+
+### Step 3.1: Random Gaussian Frames Equalize Expectations
+
+How do we force an arbitrary, potentially anisotropic price system $H_N$ to treat congruent placements $x$ and $y$ equally? **Average over random embeddings into a much higher-dimensional flat $\mathbb{R}^N$—and let concentration of measure replace the average by a single deterministic embedding!**
+
+Fix any finite family $\mathcal{C}$ of congruence comparisons $(T, x, y)$ in $\mathcal{H}$, where $T \neq 0$ and $x, y \in \mathcal{H}^r$ are labeled congruent placements ($\|x_i - x_j\| = \|y_i - y_j\|$ for all $i, j$). Let $E \subset \mathcal{H}$ be a finite-dimensional subspace containing all sites appearing in $\mathcal{C}$, put $m := \dim E$, and fix an accuracy tolerance $\varepsilon > 0$. (If $E = \{0\}$, every comparison is trivially an equality.) Choose orthonormal coordinates identifying $E \cong \mathbb{R}^m$, draw an $N \times m$ matrix $G$ of independent standard normal entries $\mathcal{N}(0, 1)$, and define the **random Gaussian frame**
+
+$$
+A \;:=\; \frac{G}{\sqrt{N}} \;\colon\; E \longrightarrow \mathbb{R}^N.
+$$
+
+For each comparison $(T, x, y) \in \mathcal{C}$, define the random prices $f_x(G) := H_N(T; Ax)$ and $f_y(G) := H_N(T; Ay)$ (suppressing $T$ in the subscript). Two immediate facts govern $f_x$ and $f_y$:
+
+1. **Identical expectations on congruent placements**: Because $x$ and $y$ have identical pairwise distances, the centered vectors $x_i - x_1$ and $y_i - y_1$ share the same Gram matrix, so $y_i = Q x_i + v$ for some orthogonal transformation $Q \in O(E)$ and shift $v \in E$. Translation invariance of $H_N$ erases the common shift $Av$, leaving $H_N(T; Ay) = H_N(T; (G Q / \sqrt{N}) x)$. Because a standard Gaussian matrix $G$ is right-orthogonally invariant ($G Q$ has the exact same distribution as $G$), $f_x(G)$ and $f_y(G)$ have the **same distribution**—and in particular identical expectations:
+
+$$
+\mathbb{E}\bigl[f_x(G)\bigr] \;=\; \mathbb{E}\bigl[f_y(G)\bigr].
+$$
+
+2. **$O(N^{-1/2})$ Frobenius Lipschitz constant**: Viewing $N \times m$ real matrices $G, \widetilde{G}$ under the Frobenius norm $\|M\|_F := (\operatorname{tr}(M^*M))^{1/2}$, the transport bound and Cauchy–Schwarz give
+
+$$
+\begin{aligned}
+\bigl|f_x(G) - f_x(\widetilde{G})\bigr|
+&\;\le\; \frac{1}{\sqrt{N}} \sum_{i=1}^r b_i \bigl\|(G - \widetilde{G}) x_i\bigr\| \\[6pt]
+&\;\le\; K_x \|G - \widetilde{G}\|_F,
+\qquad K_x \;:=\; \frac{1}{\sqrt{N}} \sum_{i=1}^r b_i \|x_i\|.
+\end{aligned}
+$$
+
+Thus $f_x$ is $K_x$-Lipschitz on $\mathbb{R}^{Nm}$, with $K_x = O(N^{-1/2}) \to 0$ as $N \to \infty$!
+
+### Step 3.2: Dimension-Independent $O(N^{-1})$ Variance via Circular Interpolation
+
+To turn identical expectations into a deterministic match, we need concentration of $f_x(G)$ around its mean with a variance bound that does *not* blow up with the ambient dimension $Nm$. Let $G'$ be an independent $N \times m$ Gaussian copy of $G$, and rotate from $G$ to $G'$ along the quarter-circle $Z_s := G \cos s + G' \sin s$ for $s \in [0, \pi/2]$. At every angle $s$, the velocity $\dot{Z}_s = -G \sin s + G' \cos s$ is again a standard Gaussian matrix; since $(Z_s, \dot{Z}_s)$ is jointly Gaussian with $\operatorname{Cov}(Z_s, \dot{Z}_s) = 0$, $\dot{Z}_s$ is independent of $Z_s$.
+
+For any smooth $K$-Lipschitz function $f$ on $\mathbb{R}^{Nm}$, applying the Fundamental Theorem of Calculus to $f(G') - f(G) = f(Z_{\pi/2}) - f(Z_0)$, followed by Cauchy–Schwarz in $s$ and the independence of $Z_s$ and $\dot{Z}_s$, delivers the Gaussian Poincaré inequality in one line:
+
+$$
+2 \operatorname{Var} f(G)
+\;=\; \mathbb{E}\bigl[(f(G') - f(G))^2\bigr]
+\;\le\; \frac{\pi}{2} \int_0^{\pi/2} \mathbb{E}\bigl[\langle \nabla f(Z_s), \dot{Z}_s \rangle^2\bigr]\, ds
+\;=\; \frac{\pi}{2} \int_0^{\pi/2} \mathbb{E}\bigl[\|\nabla f(Z_s)\|_F^2\bigr]\, ds
+\;\le\; \frac{\pi^2}{4}\, K^2.
+$$
+
+Standard smooth mollification extends $\operatorname{Var} f(G) \le (\pi^2 / 8) K^2$ to every $K$-Lipschitz function $f$, with a universal constant independent of $N$ and $m$. Plugging in $K = K_x = O(N^{-1/2})$ from Step 3.1 gives $\operatorname{Var} f_x(G) = O(N^{-1})$ for every placement $x$ appearing in the finite family $\mathcal{C}$. By Chebyshev's inequality and a union bound over $\mathcal{C}$, with probability tending to $1$ as $N \to \infty$, every $f_x(G)$ and $f_y(G)$ lands within $\varepsilon / 4$ of its expectation. Because congruent placements share identical expectations, $|H_N(T; Ax) - H_N(T; Ay)| < \varepsilon / 2$ holds simultaneously for all $(T, x, y) \in \mathcal{C}$ with probability approaching $1$.
+
+### Step 3.3: Polar Decomposition Turns $A$ into an Exact Linear Isometry
+
+The random Gaussian frame $A = G / \sqrt{N}$ is only *approximately* isometric. Because $m = \dim E$ is fixed while $N \to \infty$, the $m \times m$ Gram matrix $A^* A = G^* G / N$ converges entrywise—and hence in operator norm—to the identity $I_m$ in probability by the law of large numbers. Consequently, with probability tending to $1$, $A^* A$ is strictly positive definite, its polar factor
+
+$$
+J \;:=\; A (A^* A)^{-1/2} \;\colon\; E \longrightarrow \mathbb{R}^N
+$$
+
+is an **exact linear isometry** ($J^* J = I_m$), and because left multiplication by $J$ preserves operator norm, $\|J - A\|_{\mathrm{op}} = \|I_m - (A^* A)^{1/2}\|_{\mathrm{op}} \to 0$ in probability.
+
+Now move every leg from $A x_i$ to $J x_i$ using the universal transport bound:
+
+$$
+\bigl|H_N(T; Jx) - H_N(T; Ax)\bigr|
+\;\le\; \|J - A\|_{\mathrm{op}} \sum_{i=1}^r b_i \|x_i\|.
+$$
+
+Because $\mathcal{C}$ is finite, this discrepancy drops below $\varepsilon / 4$ uniformly across all placements in $\mathcal{C}$ with probability tending to $1$. Intersecting the high-probability events from Steps 3.2 and 3.3 guarantees that for all sufficiently large $N$, there exists a *deterministic* linear isometry $J \colon E \to \mathbb{R}^N$ satisfying $|H_N(T; Jx) - H_N(T; Jy)| < \varepsilon$ for every $(T, x, y) \in \mathcal{C}$.
+
+### Step 3.4: Tychonoff Compactness and Contraction Monotonicity
+
+We now assemble one compatible price system on *any* real Hilbert space $\mathcal{H}$—even a non-separable one—without assuming separability. Form the directed index set of triples $\alpha = (E, \mathcal{C}, n)$, where $E \subset \mathcal{H}$ is a finite-dimensional subspace, $\mathcal{C}$ is a finite family of congruence comparisons supported in $E$, and $n \ge 1$ is an integer, ordered by inclusion in $E$ and $\mathcal{C}$ and by $n \le n'$.
+
+For each $\alpha$, Steps 3.2–3.3 supply a dimension $N = N_\alpha$ and a linear isometry $J_\alpha \colon E \to \mathbb{R}^N$ achieving congruence discrepancy below $1/n$ on $\mathcal{C}$. Composing with the orthogonal projection $P_E \colon \mathcal{H} \to E$ yields a global linear contraction $B_\alpha := J_\alpha \circ P_E \colon \mathcal{H} \to \mathbb{R}^N$. Because $H_{N_\alpha}(T; 0) = 0$ and $\|B_\alpha x_i\| \le \|x_i\|$, the universal transport estimate traps every value inside a fixed compact interval independent of $\alpha$:
+
+$$
+0 \;\le\; H_{N_\alpha}(T; B_\alpha x) \;\le\; \sum_{i=1}^r b_i \|x_i\|.
+$$
+
+By **Tychonoff's theorem** (which guarantees compactness for arbitrary products of compact spaces, even uncountable ones), the product of these compact intervals over all nonzero placed tensors $(T; x)$ in $\mathcal{H}$ is compact in the product topology. Passing to a convergent subnet—the general-topology analogue of a convergent subsequence for uncountable directed index sets—of $(H_{N_\alpha}(T; B_\alpha x))_\alpha$ produces a single limiting function $H(T; x)$ defined simultaneously on all of $\mathcal{H}$.
+
+Every required property passes cleanly to the limit:
+
+- **Exact isometry invariance, convexity, and homogeneity**: Any fixed congruence comparison $(T, x, y)$ eventually enters $\mathcal{C}$ with tolerance $1/n \to 0$, forcing $H(T; x) = H(T; y)$. Joint convexity and degree-$1$ positive homogeneity survive pointwise limits immediately.
+- **Strassen spectrum compatibility on every finite subset**: For any finite positive-diameter set $S \subset \mathcal{H}$, eventually $S \subset E$. On that tail, $B_\alpha$ acts as an exact isometry on $S$, so every binary wire distance matches the Hilbert distance and $W(B_\alpha S) = W(S)$. Because the Strassen asymptotic spectrum on $S$ is pointwise closed, the rescaled limit $\phi_S(T) := 2^{H(T; x) / W(S)}$ (where $x$ places each leg of the $S$-tensor $T$ at its assigned site in $S$, and $\phi_S(0) := 0$) is a genuine Strassen spectral point on $S$.
+
+This completes the proof of **Theorem (Isometry-Invariant Spectral Prices on Hilbert Space)**. As an immediate three-line bonus, isometry invariance and joint convexity force **contraction monotonicity** for *every* bounded linear operator $L \colon \mathcal{H} \to \mathcal{H}$:
+
+$$
+H(T; Lx) \;\le\; \|L\|_{\mathrm{op}}\, H(T; x).
+$$
+
+By homogeneity we may normalize to $\|L\|_{\mathrm{op}} \le 1$. Set $E_1 := \operatorname{span}\{x_1, \dots, x_r\}$ and $E_0 := E_1 + L(E_1)$, and define the finite-dimensional contraction $\widetilde{L} := L \circ P_{E_1} \colon E_0 \to E_0$, which satisfies $\|\widetilde{L}\|_{\mathrm{op}} \le 1$ and $\widetilde{L}x = Lx$. Take an SVD $\widetilde{L} = U \Sigma V^*$ with singular values $\sigma_j \in [0, 1]$. Expanding each $\sigma_j$ over $\pm 1$ expresses $\widetilde{L}$ as a convex combination of orthogonal maps $Q_\varepsilon := U D_\varepsilon V^* \in O(E_0)$ indexed by sign vectors $\varepsilon$:
+
+$$
+\begin{gathered}
+D_\varepsilon \;:=\; \operatorname{diag}(\varepsilon),
+\qquad
+w_\varepsilon \;:=\; \prod_{j=1}^{\dim E_0} \frac{1 + \varepsilon_j \sigma_j}{2}
+\qquad \bigl(\varepsilon \in \{\pm 1\}^{\dim E_0}\bigr), \\[6pt]
+\sigma_j \;=\; \frac{1 + \sigma_j}{2}(+1) + \frac{1 - \sigma_j}{2}(-1)
+\quad\implies\quad \Sigma \;=\; \sum_{\varepsilon} w_\varepsilon D_\varepsilon, \\[6pt]
+\widetilde{L} \;=\; U \Sigma V^* \;=\; \sum_{\varepsilon} w_\varepsilon Q_\varepsilon, \\[6pt]
+H(T; Lx) \;=\; H(T; \widetilde{L}x) \;\le\; \sum_{\varepsilon} w_\varepsilon H(T; Q_\varepsilon x) \;=\; H(T; x),
+\end{gathered}
+$$
+
+where the inequality uses joint convexity, the last equality uses orthogonal invariance, and rescaling restores $\|L\|_{\mathrm{op}}$.
+
+## 4. Closing the Euclidean Theory—and the Barrier to $\omega > 2$
+
+With finite-dimensional spectral flats proved over every field and lifted to one isometry-invariant price system on any real Hilbert space $\mathcal{H}$, the three pillars of the Euclidean spectral theory lock together:
+
+1. **Curvature necessity** ([From Shifted Crossing to $\mathrm{CAT}(0)$ Curvature and $L_2$ Rigidity](/notes/cat0-curvature-crossing-rigidity)): every complete geodesic spectral space is globally $\mathrm{CAT}(0)$, and every normed spectral plane must be Euclidean.
+2. **Mean-width rigidity** ([The Forced Gaussian Mean-Width Law on Spectral Flats](/notes/forced-gaussian-mean-width-law)): on any Euclidean spectral flat $\mathbb{R}^d$, the price of the $q$-dimensional diagonal tensor $\Delta_S(q)$ is uniquely forced to equal $(\log_2 q)\,W(S)$.
+3. **Universal existence and Hilbert lift** (Sections 1–3 above): Euclidean spectral flats exist in every finite dimension over every field—including $\mathbb{F}_2$—and lift to a single isometry-invariant, contraction-monotone price system on any real Hilbert space $\mathcal{H}$.
+
+This existence theorem immediately closes an open loop left by $\mathrm{CAT}(0)$ curvature, establishing the **Sharp Common Crossing Exponent** over *every* field $F$. Inside a Euclidean spectral plane $\mathbb{R}^2$, place the four crossing terminals at **opposite diagonal corners** $X_\pm = \pm e_1$ and $Y_\pm = \pm e_2$ of a square of side $\sqrt{2}$, fix exponents $t, u > 0$, and consider the crossing product
+
+$$
+C_n \;:=\; E_{X_+ X_-}\bigl(2^{\lfloor tn \rfloor}\bigr) \otimes E_{Y_+ Y_-}\bigl(2^{\lfloor un \rfloor}\bigr).
+$$
+
+For each integer $R \ge 1$, inside $C_n$'s four-party tensor space (with local dimensions $2^{\lfloor tn \rfloor}$ at $X_\pm$ and $2^{\lfloor un \rfloor}$ at $Y_\pm$), define the two-cut decomposition set
+
+$$
+\mathcal{S}_R \;:=\; \bigl\{T_1 + T_2 \;:\; \operatorname{rk}_{X_+Y_+ \mid X_-Y_-}(T_1) \le R,\; \operatorname{rk}_{X_+Y_- \mid X_-Y_+}(T_2) \le R\bigr\},
+$$
+
+and let $R_n$ be the least integer $R$ such that $C_n \in \mathcal{S}_R$. Inside a Euclidean spectral plane, factoring the rank-$\le R$ bipartitions of $T_1$ and $T_2$ across $R$-dimensional identity operators between the infinitesimal center pairs $\pm\varepsilon(t e_1 \pm u e_2)/\sqrt{t^2 + u^2}$ (and contracting each terminal leg to its nearer center) yields the lower bound $\sqrt{t^2 + u^2}$ as $\varepsilon \to 0^+$, matching the Shifted Crossing upper bound:
+
+$$
+\lim_{n \to \infty} \frac{\log_2 R_n}{n} \;=\; \sqrt{t^2 + u^2}.
+$$
+
+The exact same asymptotic limit also holds for the **Zariski-closure** threshold $C_n \in \overline{\mathcal{S}_R}$ over the algebraic closure $\overline{F}$ (its polynomial-limit closure as an algebraic variety).
+
+Yet this triumph also exposes an iron geometric ceiling for matrix multiplication. Inside *any* Euclidean spectral flat—and indeed inside our full Hilbert price system on $\mathcal{H}$—the three matrix-multiplication sites form a triangle $\triangle$ of perimeter $P$ whose Gaussian mean width is **exactly half** its perimeter, $W(\triangle) = P/2$. Since the three pairwise wires of the $N \times N$ matrix-multiplication tensor $\langle N, N, N \rangle$ have total cost $H(\langle N, N, N \rangle) = P \log_2 N$, normalizing by $W(\triangle)$ gives
+
+$$
+\phi_\triangle\bigl(\langle N, N, N \rangle\bigr)
+\;=\; 2^{H(\langle N, N, N \rangle) / W(\triangle)}
+\;=\; 2^{(P \log_2 N) / (P / 2)}
+\;=\; N^2,
+$$
+
+trapping every flat Euclidean spectral lower bound on the matrix-multiplication exponent $\omega$ at $\omega \ge 2$!
+
+To beat the flat $\omega \ge 2$ barrier and push toward $\omega > 2$, spectral geometry must abandon zero curvature altogether and enter **strictly negatively curved** spaces—where triangles pinch inward and three sites can cost strictly less than half their perimeter. That is where $p$-adic valuations and curvature $-\infty$ trees take over in [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees).
+
+<div class="sidenote">
+<strong>Epistemic Boundary and Formal-Verification Status.</strong>
+Classical ingredients—Strassen's asymptotic spectrum ([1988](#ref-strassen-1988)), the AKS sorting network ([1983](#ref-aks-1983)), Mendel–Naor nonlinear spectral calculus ([2013](#ref-mn-2013), [2014](#ref-mn-2014)), and Williams's algorithms-to-lower-bounds diagonalization ([2014](#ref-williams-2014))—are peer-reviewed foundations. All spectral-flat existence and Hilbert-lift results originate in the unrefereed November 2026 preprint [OpenAI (2026a)](#ref-openai-2026a). In independent multi-kernel Lean 4 audits ([Sutherland, 2026](#ref-sutherland-2026)), the Lean 4 formalization under standard axioms covers <strong>both</strong> the existence of finite-dimensional Euclidean spectral prices over every field (Section 2, with binary wires costing their Euclidean distance) and the finite-dimensional mean-width law (`SpectralFlatLaw.lean`). <strong>Only</strong> the extension to infinite-dimensional real Hilbert spaces (Section 3) remains unformalized in Lean.
+</div>
+
+## References
+
+### Classical and Peer-Reviewed Foundations
+1. <span id="ref-aks-1983" class="scroll-mt-20"></span>**Ajtai, Komlós, and Szemerédi (1983).** M. Ajtai, J. Komlós, and E. Szemerédi, "An $O(n \log n)$ Sorting Network," *Proceedings of the 15th Annual ACM Symposium on Theory of Computing (STOC)*, 1–9 (1983).
+2. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+3. <span id="ref-mn-2013" class="scroll-mt-20"></span>**Mendel and Naor (2013).** M. Mendel and A. Naor, "Spectral Calculus and Lipschitz Extension for Barycentric Metric Spaces," *Analysis and Geometry in Metric Spaces* **1**, 163–199 (2013). [arXiv](https://arxiv.org/abs/1301.3963v2)
+4. <span id="ref-mn-2014" class="scroll-mt-20"></span>**Mendel and Naor (2014).** M. Mendel and A. Naor, "Nonlinear Spectral Calculus and Super-Expanders," *Publications Mathématiques de l'IHÉS* **119**, 1–95 (2014). [Numdam](https://www.numdam.org/item/PMIHES_2014__119__1_0/)
+5. <span id="ref-williams-2014" class="scroll-mt-20"></span>**Williams (2014).** R. Williams, "Nonuniform ACC Circuit Lower Bounds," *Journal of the ACM* **61**(1), Article 2, 1–32 (2014).
+
+### 2026 Preprints and Formal Verification Audits
+6. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** OpenAI (`openai/math`), *Euclidean Geometry in the Asymptotic Spectrum of Tensors*, unrefereed preprint and Lean 4 formalization, November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+7. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math` Family 379*, MIT technical audit log, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)
+
+[^ultralimit]: A **pointed ultralimit** of pointed metric spaces $(X_n, d_n, o_n)$ along a non-principal ultrafilter $\mathcal{U}$ takes sequences $(x_n)$ at bounded distance from $o_n$, assigns each pair its ultralimit distance along $\mathcal{U}$, and quotients by zero-distance equivalence; it preserves $\mathrm{CAT}(0)$ curvature and transfers spectral prices via pointwise ultralimits on every finite site configuration.
+[^normalized-net]: A trivalent bit network is **normalized** if it has no self-loops and every open bit is carried by a separate equality (copy) leaf adjacent to an interior vertex; subdividing self-loops and attaching equality leaves achieves this at constant size overhead.
+[^singleton-price]: When all $r$ legs of a nonzero tensor $T$ collapse onto a single site $0$, the placed tensor sits in a $1$-party vector space; any nonzero $1$-party tensor restricts to and from the scalar unit $1$, forcing $H(T; 0) = 0$.

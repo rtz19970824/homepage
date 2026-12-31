@@ -1,0 +1,210 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number, w: number, h: number) =>
+  `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%;`;
+
+const kTitleWire = k('W_\\triangle(n) = E_{ab}(n) \\otimes E_{bc}(n) \\otimes E_{ca}(n)');
+const kNaiveBadge = k('\\delta(\\triangle) \\le P');
+const kBehrendBadge = k('2\\,\\delta(\\triangle) \\le P');
+
+const kI = k('i');
+const kJ = k('j');
+const kL = k('\\ell');
+
+const kNaiveA = k('a:\\; \\ell = i');
+const kNaiveB = k('b:\\; j = i');
+const kNaiveC = k('c:\\; \\ell = j');
+const kNaiveCore = k('i = j = \\ell');
+
+const kBehA = k('a:\\; 2w = \\ell - i \\in 2B');
+const kBehB = k('b:\\; u = j - i \\in B');
+const kBehC = k('c:\\; v = \\ell - j \\in B');
+const kBehCore = k('u = v = w');
+
+const kNaiveEq = k('(i, i, i),\\quad i \\in \\{1,\\dots,n\\}');
+const kBehEq = k('u + v = 2w \\;\\Longrightarrow\\; u = v = w');
+const kB = k('B');
+
+const kNaiveCount = k('M = n');
+const kBehCount = k('M \\ge \\lfloor n/3 \\rfloor |B| = n^{2 - o(1)}');
+const kNaiveEx = k('12 \\;\\text{triples}');
+const kNaiveExZh = k('12');
+const kBehEx = k('22 \\;\\text{triples}');
+const kBehExZh = k('22');
+const kExLeft = k('n = 12');
+const kExParam = k('n = 12,\\; B = \\{1, 2, 4\\}');
+const kNaiveBound = k('\\delta(\\{a,b,c\\}) \\le P');
+const kBehBound = k('2\\,\\delta(\\{a,b,c\\}) \\le P');
+const kPDef = k('P = d(a,b) + d(b,c) + d(c,a)');
+const kDeltaM = k('\\Delta_{\\{a,b,c\\}}(M)');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 behrend-packing-fig">
+  <div class="mb-3 rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-center text-[0.79rem] text-[var(--ink-muted)] overflow-x-auto">
+    {isZh
+      ? <>输入 identity-operator 三角形：<span class="text-[var(--ink)]" set:html={kTitleWire} />（周长 <span class="text-[var(--ink)]" set:html={kPDef} />）</>
+      : <>Input identity-operator triangle: <span class="text-[var(--ink)]" set:html={kTitleWire} /> (perimeter <span class="text-[var(--ink)]" set:html={kPDef} />)</>}
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Left Card: Naive Diagonal Packing -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.9rem] font-semibold text-[var(--ink)]">
+          {isZh ? 'Naive Diagonal Projection' : 'Naive Diagonal Projection'}
+        </span>
+        <span class="rounded px-2 py-0.5 text-[0.76rem] font-semibold badge-crimson" set:html={kNaiveBadge} />
+      </div>
+
+      <div class="bp-stage w-full max-w-[320px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 320 / 210;">
+        <svg viewBox="0 0 320 210" class="block w-full h-auto" role="img" aria-label={isZh ? 'Naive diagonal coordinate projection 在 identity-operator 三角形上仅提取 n 组三元组' : 'Naive diagonal coordinate projections on the identity-operator triangle extract only n triples'}>
+          <polygon points="160,56 78,162 242,162" class="tri-fill-crimson" />
+          <line x1="160" y1="56" x2="78" y2="162" class="edge-crimson" />
+          <line x1="78" y1="162" x2="242" y2="162" class="edge-crimson" />
+          <line x1="242" y1="162" x2="160" y2="56" class="edge-crimson" />
+          <circle cx="160" cy="56" r="5.5" class="node-crimson" />
+          <circle cx="78" cy="162" r="5.5" class="node-crimson" />
+          <circle cx="242" cy="162" r="5.5" class="node-crimson" />
+        </svg>
+        <div class="bp-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="bp-math bp-pill-crimson bp-lbl bp-c text-crimson font-medium" style={pos(160, 22, 320, 210)} set:html={kNaiveA} />
+          <span class="bp-math bp-pill-crimson bp-lbl bp-c text-crimson font-medium" style={pos(74, 192, 320, 210)} set:html={kNaiveB} />
+          <span class="bp-math bp-pill-crimson bp-lbl bp-c text-crimson font-medium" style={pos(246, 192, 320, 210)} set:html={kNaiveC} />
+          <span class="bp-math bp-edge bp-c text-[var(--ink)] font-semibold" style={pos(96, 98, 320, 210)} set:html={kI} />
+          <span class="bp-math bp-edge bp-c text-[var(--ink)] font-semibold" style={pos(160, 178, 320, 210)} set:html={kJ} />
+          <span class="bp-math bp-edge bp-c text-[var(--ink)] font-semibold" style={pos(224, 98, 320, 210)} set:html={kL} />
+          <span class="bp-math bp-core bp-c text-crimson font-semibold" style={pos(160, 122, 320, 210)} set:html={kNaiveCore} />
+        </div>
+      </div>
+
+      <div class="rounded bg-[var(--surface)] px-2.5 py-2 text-center text-[0.78rem] text-[var(--ink-muted)] overflow-x-auto" set:html={kNaiveEq} />
+
+      <div class="space-y-1.5 text-[0.8rem] text-[var(--ink-muted)] leading-snug">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span>{isZh ? '存活三元组数量' : 'Surviving triples'}</span>
+          <span class="text-[var(--ink)]" set:html={kNaiveCount} />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span>{isZh ? <>算例（<span set:html={kExLeft} />）</> : <>Check (<span set:html={kExLeft} />)</>}</span>
+          <span class="text-[var(--ink)]">{isZh ? <><span set:html={kNaiveExZh} /> 组</> : <span set:html={kNaiveEx} />}</span>
+        </div>
+        <div class="pt-1.5 border-t border-[var(--border)] text-center text-crimson font-medium overflow-x-auto" set:html={kNaiveBound} />
+      </div>
+    </div>
+
+    <!-- Right Card: Behrend 3-AP-Free Packing -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.9rem] font-semibold text-[var(--ink)]">
+          {isZh ? 'Behrend 3-AP-Free 筛选' : 'Behrend 3-AP-Free Filter'}
+        </span>
+        <span class="rounded px-2 py-0.5 text-[0.76rem] font-semibold badge-teal" set:html={kBehrendBadge} />
+      </div>
+
+      <div class="bp-stage w-full max-w-[320px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 320 / 210;">
+        <svg viewBox="0 0 320 210" class="block w-full h-auto" role="img" aria-label={isZh ? 'Behrend 3-AP-free local coordinate projection 在 identity-operator 三角形上提取 n^(2-o(1)) 组三元组' : 'Behrend 3-AP-free local projections on the identity-operator triangle extract n^(2-o(1)) triples'}>
+          <polygon points="160,56 78,162 242,162" class="tri-fill-teal" />
+          <line x1="160" y1="56" x2="78" y2="162" class="edge-teal" />
+          <line x1="78" y1="162" x2="242" y2="162" class="edge-teal" />
+          <line x1="242" y1="162" x2="160" y2="56" class="edge-teal" />
+          <circle cx="160" cy="56" r="5.5" class="node-teal" />
+          <circle cx="78" cy="162" r="5.5" class="node-teal" />
+          <circle cx="242" cy="162" r="5.5" class="node-teal" />
+        </svg>
+        <div class="bp-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="bp-math bp-pill-teal bp-lbl bp-c text-teal font-medium" style={pos(160, 22, 320, 210)} set:html={kBehA} />
+          <span class="bp-math bp-pill-teal bp-lbl bp-c text-teal font-medium" style={pos(74, 192, 320, 210)} set:html={kBehB} />
+          <span class="bp-math bp-pill-teal bp-lbl bp-c text-teal font-medium" style={pos(246, 192, 320, 210)} set:html={kBehC} />
+          <span class="bp-math bp-edge bp-c text-[var(--ink)] font-semibold" style={pos(96, 98, 320, 210)} set:html={kI} />
+          <span class="bp-math bp-edge bp-c text-[var(--ink)] font-semibold" style={pos(160, 178, 320, 210)} set:html={kJ} />
+          <span class="bp-math bp-edge bp-c text-[var(--ink)] font-semibold" style={pos(224, 98, 320, 210)} set:html={kL} />
+          <span class="bp-math bp-core bp-c text-teal font-semibold" style={pos(160, 122, 320, 210)} set:html={kBehCore} />
+        </div>
+      </div>
+
+      <div class="rounded bg-[var(--surface)] px-2.5 py-2 text-center text-[0.78rem] text-[var(--ink-muted)] overflow-x-auto">
+        <span set:html={kBehEq} />
+        <span class="ml-1.5">{isZh ? <>（3-AP-free 子集 <span set:html={kB} />）</> : <>(3-AP-free <span set:html={kB} />)</>}</span>
+      </div>
+
+      <div class="space-y-1.5 text-[0.8rem] text-[var(--ink-muted)] leading-snug">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span>{isZh ? '存活三元组数量' : 'Surviving triples'}</span>
+          <span class="text-[var(--ink)]" set:html={kBehCount} />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span>{isZh ? <>算例（<span set:html={kExParam} />）</> : <>Check (<span set:html={kExParam} />)</>}</span>
+          <span class="text-[var(--ink)]">{isZh ? <><span set:html={kBehExZh} /> 组</> : <span set:html={kBehEx} />}</span>
+        </div>
+        <div class="pt-1.5 border-t border-[var(--border)] text-center text-teal font-medium overflow-x-auto" set:html={kBehBound} />
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>从 identity-operator 三角形 <span set:html={kTitleWire} /> 中提取 diagonal tensor <span set:html={kDeltaM} /> 的两种 local coordinate projection。左图强制三条边下标完全相等，只保留 <span set:html={kNaiveCount} /> 组三元组，给出的上界宽松了一倍；右图放宽为 3-AP-free 差值筛选（<span set:html={kBehB} />、<span set:html={kBehC} /> 与 <span set:html={kBehA} />），在避免一切 local basis 碰撞的前提下提取近二次规模的三元组，将上界干净地折半至半周长。</>
+      : <>Two local coordinate projections extracting a diagonal tensor <span set:html={kDeltaM} /> from the identity-operator triangle <span set:html={kTitleWire} />. Enforcing full equality on the left preserves only <span set:html={kNaiveCount} /> triples (twice too loose); filtering by a 3-AP-free set on the right (<span set:html={kBehB} />, <span set:html={kBehC} />, <span set:html={kBehA} />) avoids all local basis collisions while packing nearly quadratic capacity, cutting the upper bound cleanly in half.</>}
+  </figcaption>
+</figure>
+
+<style>
+  .behrend-packing-fig {
+    --bp-teal: #0F766E;
+    --bp-crimson: #B91C1C;
+  }
+  :global(html.dark) .behrend-packing-fig,
+  :global(html[data-theme='dark']) .behrend-packing-fig {
+    --bp-teal: #5EEAD4;
+    --bp-crimson: #FCA5A5;
+  }
+  .text-teal { color: var(--bp-teal); }
+  .text-crimson { color: var(--bp-crimson); }
+  .badge-teal { color: var(--bp-teal); background: color-mix(in srgb, var(--bp-teal) 12%, transparent); }
+  .badge-crimson { color: var(--bp-crimson); background: color-mix(in srgb, var(--bp-crimson) 12%, transparent); }
+
+  .bp-stage { position: relative; container-type: inline-size; }
+  .bp-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .bp-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .bp-math :global(.katex) { font-size: 1em; line-height: 1; }
+  .bp-c { transform: translate(-50%, -50%); }
+  .bp-lbl { font-size: 3.35cqw; }
+  .bp-edge { font-size: 4.1cqw; }
+  .bp-core { font-size: 4.0cqw; }
+
+  .bp-pill-teal {
+    background: color-mix(in srgb, var(--bp-teal) 10%, color-mix(in srgb, var(--surface) 88%, transparent));
+    border: 1px solid color-mix(in srgb, var(--bp-teal) 28%, transparent);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .bp-pill-crimson {
+    background: color-mix(in srgb, var(--bp-crimson) 10%, color-mix(in srgb, var(--surface) 88%, transparent));
+    border: 1px solid color-mix(in srgb, var(--bp-crimson) 28%, transparent);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  .tri-fill-teal { fill: color-mix(in srgb, var(--bp-teal) 8%, transparent); }
+  .tri-fill-crimson { fill: color-mix(in srgb, var(--bp-crimson) 7%, transparent); }
+  .edge-teal { stroke: var(--bp-teal); stroke-width: 2.3; stroke-linecap: round; }
+  .edge-crimson { stroke: var(--bp-crimson); stroke-width: 2.3; stroke-linecap: round; }
+  .node-teal { fill: var(--bg); stroke: var(--bp-teal); stroke-width: 2.3; }
+  .node-crimson { fill: var(--bg); stroke: var(--bp-crimson); stroke-width: 2.3; }
+</style>

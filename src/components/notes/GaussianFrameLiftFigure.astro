@@ -1,0 +1,187 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number, w = 740, h = 200) =>
+  `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%;`;
+
+const kSubE = k('E \\subset \\mathcal{H},\\; \\dim E = m');
+const kRN = k('\\mathbb{R}^N,\\; N \\gg m');
+const kH = k('\\mathcal{H}');
+const kX = k('x');
+const kY = k('y = Qx+v');
+const kA = k('A = G/\\sqrt{N}');
+const kPolar = k('J = A(A^*A)^{-1/2}');
+const kPullTop = k('H_{N_\\alpha}(\\cdot\\,; B_\\alpha x)');
+const kPullBot = k('\\longrightarrow H');
+const kEq = k('H(T;x) = H(T;y)');
+const kConc1 = k('\\mathbb{E}[f_x] = \\mathbb{E}[f_y]');
+const kConc2 = k('\\operatorname{Var} f_x = O(N^{-1})');
+const kSnap1 = k('J^*J = I_m');
+const kSnap2 = k('\\|J - A\\|_{\\mathrm{op}} \\to 0');
+const kCompact1 = k('B_\\alpha = J_\\alpha P_E');
+const kCompact2 = k('H(T; Lx) \\le \\|L\\|_{\\mathrm{op}}\\, H(T; x)');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 gfl-fig">
+  <div class="gfl-stage w-full max-w-[740px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 740 / 200;">
+    <svg viewBox="0 0 740 200" class="block w-full h-auto" role="img" aria-label={isZh ? '通过随机 Gaussian frame、polar isometry 与 Tychonoff compactness 提升至任意 Hilbert space 示意图' : 'Lifting finite spectral flats to an isometry-invariant Hilbert-space price system via random Gaussian frames, polar isometries, and Tychonoff compactness'}>
+      <!-- Panel 1: Finite subspace E [10, 180] -->
+      <rect x="10" y="14" width="170" height="172" rx="8" class="gfl-panel" />
+      <polygon points="26,134 58,72 78,126" class="gfl-tri-teal" />
+      <polygon points="95.9,111 155.9,75.3 144.2,131.7" class="gfl-tri-amber-dash" />
+      <circle cx="26" cy="134" r="2.7" class="gfl-dot-teal" />
+      <circle cx="58" cy="72" r="2.7" class="gfl-dot-teal" />
+      <circle cx="78" cy="126" r="2.7" class="gfl-dot-teal" />
+      <circle cx="95.9" cy="111" r="2.7" class="gfl-dot-amber" />
+      <circle cx="155.9" cy="75.3" r="2.7" class="gfl-dot-amber" />
+      <circle cx="144.2" cy="131.7" r="2.7" class="gfl-dot-amber" />
+
+      <!-- Arrow 1: A = G / sqrt(N) across [180, 285] -->
+      <line x1="188" y1="100" x2="271" y2="100" class="gfl-arrow-line" />
+      <polygon points="278,100 269,95 269,105" class="gfl-arrow-head" />
+
+      <!-- Panel 2: High-dim flat R^N [285, 455] (sheared A -> polar J) -->
+      <rect x="285" y="14" width="170" height="172" rx="8" class="gfl-panel-mid" />
+      <polygon points="295.9,123.3 337.5,69.1 352.4,120.6" class="gfl-tri-ghost" />
+      <polygon points="301,134 333,72 353,126" class="gfl-tri-teal" />
+      <polygon points="368.2,101.7 436.6,74.2 417.3,125.1" class="gfl-tri-ghost-amber" />
+      <polygon points="370.9,111 430.9,75.3 419.2,131.7" class="gfl-tri-amber" />
+      <line x1="295.9" y1="123.3" x2="301" y2="134" class="gfl-snap-line" />
+      <line x1="337.5" y1="69.1" x2="333" y2="72" class="gfl-snap-line" />
+      <line x1="352.4" y1="120.6" x2="353" y2="126" class="gfl-snap-line" />
+      <line x1="368.2" y1="101.7" x2="370.9" y2="111" class="gfl-snap-line" />
+      <line x1="436.6" y1="74.2" x2="430.9" y2="75.3" class="gfl-snap-line" />
+      <line x1="417.3" y1="125.1" x2="419.2" y2="131.7" class="gfl-snap-line" />
+
+      <!-- Arrow 2: Pullback + Tychonoff subnet limit across [455, 560] -->
+      <line x1="463" y1="100" x2="546" y2="100" class="gfl-arrow-line" />
+      <polygon points="553,100 544,95 544,105" class="gfl-arrow-head" />
+
+      <!-- Panel 3: Global Hilbert space H [560, 730] -->
+      <rect x="560" y="14" width="170" height="172" rx="8" class="gfl-panel-end" />
+      <polygon points="576,134 608,72 628,126" class="gfl-tri-teal" />
+      <polygon points="645.9,111 705.9,75.3 694.2,131.7" class="gfl-tri-amber" />
+      <circle cx="576" cy="134" r="2.7" class="gfl-dot-teal" />
+      <circle cx="608" cy="72" r="2.7" class="gfl-dot-teal" />
+      <circle cx="628" cy="126" r="2.7" class="gfl-dot-teal" />
+      <circle cx="645.9" cy="111" r="2.7" class="gfl-dot-amber" />
+      <circle cx="705.9" cy="75.3" r="2.7" class="gfl-dot-amber" />
+      <circle cx="694.2" cy="131.7" r="2.7" class="gfl-dot-amber" />
+    </svg>
+
+    <!-- Build-time KaTeX HTML overlay (cqw-scaled, Safari-safe) -->
+    <div class="pointer-events-none absolute inset-0">
+      <span class="gfl-lbl gfl-lbl-ink" style={pos(95, 32)} set:html={kSubE} />
+      <span class="gfl-lbl gfl-lbl-teal" style={pos(54, 163)} set:html={kX} />
+      <span class="gfl-lbl gfl-lbl-amber" style={pos(130, 163)} set:html={kY} />
+
+      <span class="gfl-lbl gfl-lbl-sm gfl-lbl-ink" style={pos(232.5, 78)} set:html={kA} />
+
+      <span class="gfl-lbl gfl-lbl-ink" style={pos(370, 32)} set:html={kRN} />
+      <span class="gfl-lbl gfl-lbl-sm gfl-lbl-indigo" style={pos(370, 163)} set:html={kPolar} />
+
+      <span class="gfl-lbl gfl-lbl-xs gfl-lbl-ink" style={pos(507.5, 78)} set:html={kPullTop} />
+      <span class="gfl-lbl gfl-lbl-sm gfl-lbl-teal" style={pos(507.5, 122)} set:html={kPullBot} />
+
+      <span class="gfl-lbl gfl-lbl-ink" style={pos(645, 32)} set:html={kH} />
+      <span class="gfl-lbl gfl-lbl-sm gfl-lbl-teal" style={pos(645, 163)} set:html={kEq} />
+    </div>
+  </div>
+
+  <!-- 3-Step Quantitative Control Strip -->
+  <div class="mt-3.5 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[0.78rem]">
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
+      <div class="font-semibold gfl-tag-teal mb-1">
+        {isZh ? '1. Gaussian 对称与集中' : '1. Gaussian Symmetry & Concentration'}
+      </div>
+      <div class="flex flex-col gap-0.5 text-[var(--ink)]">
+        <div set:html={kConc1} />
+        <div set:html={kConc2} />
+      </div>
+    </div>
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
+      <div class="font-semibold gfl-tag-indigo mb-1">
+        {isZh ? '2. Polar isometry 精确修正' : '2. Polar Snap to Exact Isometry'}
+      </div>
+      <div class="flex flex-col gap-0.5 text-[var(--ink)]">
+        <div set:html={kSnap1} />
+        <div set:html={kSnap2} />
+      </div>
+    </div>
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
+      <div class="font-semibold gfl-tag-amber mb-1">
+        {isZh ? '3. Tychonoff 极限与 contraction 界' : '3. Tychonoff Limit & Contraction Bound'}
+      </div>
+      <div class="flex flex-col gap-0.5 text-[var(--ink)]">
+        <div set:html={kCompact1} />
+        <div set:html={kCompact2} />
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-[0.82rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>从有限维 spectral flat 提升至任意实 Hilbert space 的三步机制。随机 Gaussian frame 将全等配置送入高维 spectral flat 以抹平期望差，同时以 <span set:html={k('O(N^{-1})')} /> 方差高度集中；polar decomposition 将近 isometry 修正为精确 isometry；最后经由 pullback <span set:html={k('B_\\alpha = J_\\alpha P_E')} /> 在 directed set 上的有界闭区间直积中取 Tychonoff subnet 极限，在任意（乃至 non-separable）Hilbert space 上得到统一的 isometry-invariant 代价体系。</>
+      : <>Three-stage lifting pipeline from finite-dimensional spectral flats to an arbitrary real Hilbert space. A random Gaussian frame equalizes expectations on congruent placements while concentrating variance at <span set:html={k('O(N^{-1})')} />, polar decomposition snaps the near-isometry to an exact isometry, and a Tychonoff subnet over directed finite-subspace indices pulls back prices via <span set:html={k('B_\\alpha = J_\\alpha P_E')} /> to produce one global isometry-invariant price system.</>}
+  </figcaption>
+</figure>
+
+<style>
+  .gfl-lbl {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    line-height: 1;
+    font-size: 1.82cqw;
+  }
+  .gfl-lbl-sm { font-size: 1.54cqw; }
+  .gfl-lbl-xs { font-size: 1.30cqw; }
+  .gfl-lbl-ink { color: var(--ink); }
+  .gfl-lbl-teal { color: #0f766e; }
+  .gfl-lbl-amber { color: #b45309; }
+  .gfl-lbl-indigo { color: #4338ca; }
+  .gfl-tag-teal { color: #0f766e; }
+  .gfl-tag-indigo { color: #4338ca; }
+  .gfl-tag-amber { color: #b45309; }
+
+  .gfl-panel { fill: var(--bg); stroke: var(--border); stroke-width: 1.25; }
+  .gfl-panel-mid { fill: rgba(79, 70, 229, 0.04); stroke: rgba(79, 70, 229, 0.35); stroke-width: 1.25; }
+  .gfl-panel-end { fill: rgba(15, 118, 110, 0.04); stroke: rgba(15, 118, 110, 0.4); stroke-width: 1.25; }
+  .gfl-tri-teal { fill: rgba(15, 118, 110, 0.14); stroke: #0f766e; stroke-width: 1.75; }
+  .gfl-tri-amber { fill: rgba(217, 119, 6, 0.14); stroke: #b45309; stroke-width: 1.75; }
+  .gfl-tri-amber-dash { fill: rgba(217, 119, 6, 0.1); stroke: #b45309; stroke-width: 1.75; stroke-dasharray: 4 3; }
+  .gfl-tri-ghost { fill: none; stroke: rgba(15, 118, 110, 0.42); stroke-width: 1.3; stroke-dasharray: 3 3; }
+  .gfl-tri-ghost-amber { fill: none; stroke: rgba(217, 119, 6, 0.42); stroke-width: 1.3; stroke-dasharray: 3 3; }
+  .gfl-dot-teal { fill: #0f766e; }
+  .gfl-dot-amber { fill: #b45309; }
+  .gfl-snap-line { stroke: #4338ca; stroke-width: 1.5; stroke-linecap: round; }
+  .gfl-arrow-line { stroke: #64748b; stroke-width: 1.75; }
+  .gfl-arrow-head { fill: #64748b; }
+
+  :global(html.dark) .gfl-lbl-teal, :global(html[data-theme="dark"]) .gfl-lbl-teal,
+  :global(html.dark) .gfl-tag-teal, :global(html[data-theme="dark"]) .gfl-tag-teal { color: #5eead4; }
+  :global(html.dark) .gfl-lbl-amber, :global(html[data-theme="dark"]) .gfl-lbl-amber,
+  :global(html.dark) .gfl-tag-amber, :global(html[data-theme="dark"]) .gfl-tag-amber { color: #fbbf24; }
+  :global(html.dark) .gfl-lbl-indigo, :global(html[data-theme="dark"]) .gfl-lbl-indigo,
+  :global(html.dark) .gfl-tag-indigo, :global(html[data-theme="dark"]) .gfl-tag-indigo { color: #a5b4fc; }
+  :global(html.dark) .gfl-panel-mid, :global(html[data-theme="dark"]) .gfl-panel-mid { fill: rgba(129, 140, 248, 0.08); stroke: rgba(129, 140, 248, 0.4); }
+  :global(html.dark) .gfl-panel-end, :global(html[data-theme="dark"]) .gfl-panel-end { fill: rgba(45, 212, 191, 0.08); stroke: rgba(45, 212, 191, 0.4); }
+  :global(html.dark) .gfl-tri-teal, :global(html[data-theme="dark"]) .gfl-tri-teal { fill: rgba(45, 212, 191, 0.16); stroke: #5eead4; }
+  :global(html.dark) .gfl-tri-amber, :global(html[data-theme="dark"]) .gfl-tri-amber { fill: rgba(251, 191, 36, 0.16); stroke: #fbbf24; }
+  :global(html.dark) .gfl-tri-amber-dash, :global(html[data-theme="dark"]) .gfl-tri-amber-dash { fill: rgba(251, 191, 36, 0.12); stroke: #fbbf24; }
+  :global(html.dark) .gfl-tri-ghost, :global(html[data-theme="dark"]) .gfl-tri-ghost { stroke: rgba(94, 234, 212, 0.45); }
+  :global(html.dark) .gfl-tri-ghost-amber, :global(html[data-theme="dark"]) .gfl-tri-ghost-amber { stroke: rgba(251, 191, 36, 0.45); }
+  :global(html.dark) .gfl-dot-teal, :global(html[data-theme="dark"]) .gfl-dot-teal { fill: #5eead4; }
+  :global(html.dark) .gfl-dot-amber, :global(html[data-theme="dark"]) .gfl-dot-amber { fill: #fbbf24; }
+  :global(html.dark) .gfl-snap-line, :global(html[data-theme="dark"]) .gfl-snap-line { stroke: #a5b4fc; }
+  :global(html.dark) .gfl-arrow-line, :global(html[data-theme="dark"]) .gfl-arrow-line { stroke: #94a3b8; }
+  :global(html.dark) .gfl-arrow-head, :global(html[data-theme="dark"]) .gfl-arrow-head { fill: #94a3b8; }
+</style>

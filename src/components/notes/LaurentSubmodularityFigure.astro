@@ -1,0 +1,209 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number, w: number, h: number) =>
+  `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%;`;
+
+const kPipeline = k('T \\otimes \\Delta_{I \\cup \\{z\\}}(L) \\;\\longrightarrow\\; U_0 \\;\\xrightarrow{\\;\\varepsilon \\to 0\\;}\\; U_1 \\;\\xrightarrow{\\;\\eta \\to 0\\;}\\; T\' \\otimes \\Delta_I(q)');
+const kLVal = k('L = 2r(q-1) + 1');
+
+const kStageABadge = k('U_0 \\le T \\otimes \\Delta_{I \\cup \\{z\\}}(L)');
+const kStageBBadge = k('U_1 = U_1(0)');
+const kStageCBadge = k('U_2 = T\' \\otimes \\Delta_I(q)');
+
+const kAlphaS = k('\\alpha_s');
+const kSiteZ = k('z');
+const kSite1 = k('1');
+const kSiteJ = k('j \\ge 2');
+
+const kEpsExp = k('\\varepsilon^{(g - h)^2}');
+const kEtaExp = k('\\eta^{\\sum_{j=2}^r (v_j - v_1)^2}');
+const kGeqH = k('g = h');
+const kH = k('h');
+const kVeq = k('v_1 = \\cdots = v_r');
+
+const kLinEq = k('g = h + \\sum_{j=2}^r v_j - (r-1)v_1');
+const kCoeff = k('[t^{r(q-1)}]');
+
+const kW1z = k('z:\\; g^2');
+const kW11 = k('1:\\; -h^2 + 2(r-1)hv_1');
+const kW1j = k('j \\ge 2:\\; -2hv_j');
+const kRem1 = k('g = h,\\;\\; \\sum_{j=2}^r v_j = (r-1)v_1');
+
+const kW21 = k('1:\\; -(r-1)v_1^2');
+const kW2j = k('j \\ge 2:\\; +v_j^2');
+const kW2z = k('z:\\; 0');
+const kRem2 = k('g = h,\\;\\; v_1 = \\cdots = v_r');
+
+const kEps = k('\\varepsilon \\to 0');
+const kEta = k('\\eta \\to 0');
+const kOutProd = k('T\' \\otimes \\Delta_I(q)');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 laurent-submod-fig">
+  <div class="mb-3 rounded border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-center text-[0.78rem] text-[var(--ink-muted)] overflow-x-auto">
+    <span class="text-[var(--ink)]" set:html={kPipeline} />
+    <span class="mx-2 opacity-40">|</span>
+    <span set:html={kLVal} />
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+    <!-- Stage A: Exact Interpolation Restriction -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 flex flex-col gap-2">
+      <div class="flex flex-col gap-1 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.84rem] font-semibold text-[var(--ink)]">
+          {isZh ? '阶段 A：精确 Lagrange interpolation' : 'Stage A: Exact Interpolation'}
+        </span>
+        <span class="self-start rounded px-1.5 py-0.5 text-[0.72rem] font-semibold badge-slate overflow-x-auto max-w-full" set:html={kStageABadge} />
+      </div>
+
+      <div class="ls-stage w-full max-w-[220px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 220 / 128;">
+        <svg viewBox="0 0 220 128" class="block w-full h-auto" role="img" aria-label={isZh ? '以 diagonal tensor 同步赋值提取系数' : 'Synchronized evaluation via the diagonal tensor for coefficient extraction'}>
+          <line x1="110" y1="43" x2="110" y2="25" class="spoke-slate" />
+          <line x1="96" y1="63.5" x2="48.7" y2="82.2" class="spoke-slate" />
+          <line x1="124" y1="63.5" x2="171.3" y2="82.2" class="spoke-slate" />
+          <circle cx="110" cy="58" r="15" class="hub-slate" />
+          <circle cx="110" cy="20" r="5" class="node-slate" />
+          <circle cx="44" cy="84" r="5" class="node-slate" />
+          <circle cx="176" cy="84" r="5" class="node-slate" />
+        </svg>
+        <div class="ls-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="ls-math ls-hub ls-c text-slate font-semibold" style={pos(110, 58, 220, 128)} set:html={kAlphaS} />
+          <span class="ls-math ls-lbl ls-c text-[var(--ink)]" style={pos(132, 20, 220, 128)} set:html={kSiteZ} />
+          <span class="ls-math ls-lbl ls-c text-[var(--ink)]" style={pos(44, 107, 220, 128)} set:html={kSite1} />
+          <span class="ls-math ls-lbl ls-c text-[var(--ink)]" style={pos(176, 107, 220, 128)} set:html={kSiteJ} />
+        </div>
+      </div>
+
+      <div class="rounded bg-[var(--surface)] px-2 py-1.5 text-center text-[0.74rem] text-[var(--ink)] overflow-x-auto" set:html={kLinEq} />
+      <p class="m-0 text-[0.77rem] leading-snug text-[var(--ink-muted)]">
+        {isZh
+          ? <>在 <span set:html={kLVal} /> 个点上做 Lagrange interpolation，提取系数 <span set:html={kCoeff} />，仅施加一条线性约束。</>
+          : <>Lagrange interpolation at <span set:html={kLVal} /> points extracts <span set:html={kCoeff} />, enforcing one linear constraint.</>}
+      </p>
+    </div>
+
+    <!-- Stage B: Layer 1 Laurent Degeneration -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 flex flex-col gap-2">
+      <div class="flex flex-col gap-1 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.84rem] font-semibold text-[var(--ink)]">
+          {isZh ? '阶段 B：第一层 Laurent degeneration' : 'Stage B: Layer-1 Laurent Limit'}
+        </span>
+        <span class="self-start rounded px-1.5 py-0.5 text-[0.72rem] font-semibold badge-amber overflow-x-auto max-w-full" set:html={kStageBBadge} />
+      </div>
+
+      <div class="ls-stage w-full max-w-[220px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 220 / 128;">
+        <svg viewBox="0 0 220 128" class="block w-full h-auto" role="img" aria-label={isZh ? '第一层二次权重 Laurent degeneration 仅保留 g 等于 h 的零谷点' : 'First quadratic-weight Laurent degeneration collapses onto the zero valley g equals h'}>
+          <line x1="22" y1="84" x2="198" y2="84" class="axis-line" />
+          <path d="M 40 24 Q 110 144 180 24" class="bowl-amber" />
+          <circle cx="57" cy="49.6" r="3.5" class="dot-killed" />
+          <circle cx="75" cy="69" r="3.5" class="dot-killed" />
+          <circle cx="145" cy="69" r="3.5" class="dot-killed" />
+          <circle cx="163" cy="49.6" r="3.5" class="dot-killed" />
+          <circle cx="110" cy="84" r="5.5" class="dot-amber" />
+        </svg>
+        <div class="ls-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="ls-math ls-exp ls-c text-amber font-semibold" style={pos(110, 26, 220, 128)} set:html={kEpsExp} />
+          <span class="ls-math ls-lbl ls-c text-amber font-semibold" style={pos(110, 107, 220, 128)} set:html={kGeqH} />
+        </div>
+      </div>
+
+      <div class="rounded bg-[var(--surface)] px-2 py-1.5 text-[0.72rem] text-[var(--ink-muted)] space-y-0.5 overflow-x-auto">
+        <div class="flex flex-wrap justify-center gap-x-2"><span set:html={kW1z} /> <span set:html={kW11} /> <span set:html={kW1j} /></div>
+      </div>
+      <div class="pt-1 border-t border-[var(--border)] text-center text-[0.74rem] text-amber font-medium overflow-x-auto" set:html={kRem1} />
+    </div>
+
+    <!-- Stage C: Layer 2 Laurent Degeneration -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 flex flex-col gap-2">
+      <div class="flex flex-col gap-1 border-b border-[var(--border)] pb-2">
+        <span class="text-[0.84rem] font-semibold text-[var(--ink)]">
+          {isZh ? '阶段 C：第二层 Laurent degeneration' : 'Stage C: Layer-2 Laurent Limit'}
+        </span>
+        <span class="self-start rounded px-1.5 py-0.5 text-[0.72rem] font-semibold badge-teal overflow-x-auto max-w-full" set:html={kStageCBadge} />
+      </div>
+
+      <div class="ls-stage w-full max-w-[220px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 220 / 128;">
+        <svg viewBox="0 0 220 128" class="block w-full h-auto" role="img" aria-label={isZh ? '第二层方差权重 Laurent degeneration 强制所有辅助 diagonal index 相等，析出 catalytic diagonal tensor' : 'Second variance-weight Laurent degeneration synchronizes all auxiliary diagonal indices into a catalytic diagonal tensor'}>
+          <line x1="22" y1="84" x2="198" y2="84" class="axis-line" />
+          <path d="M 40 24 Q 110 144 180 24" class="bowl-teal" />
+          <circle cx="57" cy="49.6" r="3.5" class="dot-killed" />
+          <circle cx="75" cy="69" r="3.5" class="dot-killed" />
+          <circle cx="145" cy="69" r="3.5" class="dot-killed" />
+          <circle cx="163" cy="49.6" r="3.5" class="dot-killed" />
+          <circle cx="110" cy="84" r="5.5" class="dot-teal" />
+        </svg>
+        <div class="ls-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="ls-math ls-exp-sm ls-c text-teal font-semibold" style={pos(110, 26, 220, 128)} set:html={kEtaExp} />
+          <span class="ls-math ls-lbl ls-c text-teal font-semibold" style={pos(110, 107, 220, 128)} set:html={kVeq} />
+        </div>
+      </div>
+
+      <div class="rounded bg-[var(--surface)] px-2 py-1.5 text-[0.72rem] text-[var(--ink-muted)] space-y-0.5 overflow-x-auto">
+        <div class="flex flex-wrap justify-center gap-x-2"><span set:html={kW21} /> <span set:html={kW2j} /> <span set:html={kW2z} /></div>
+      </div>
+      <div class="pt-1 border-t border-[var(--border)] text-center text-[0.74rem] text-teal font-medium overflow-x-auto" set:html={kRem2} />
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>Common-Label Copying Inequality 的三阶段 catalytic 提取流程。阶段 A 借助 diagonal tensor 的同步求和下标做 Lagrange interpolation，用单条线性方程耦合全部局部下标；阶段 B 在该约束的 support 上把二次非负指数拆为局部 Laurent 权重，令 <span set:html={kEps} /> 迫使 <span set:html={kGeqH} />；阶段 C 在残余均值约束上再施加第二层方差型 Laurent degeneration（<span set:html={kEta} />），将辅助 diagonal index 独立同步为 catalyst 因子，精确产出 <span set:html={kOutProd} />。</>
+      : <>The three-stage catalytic extraction behind the Common-Label Copying Inequality. Stage A uses the diagonal tensor's synchronized index to couple all local indices through one linear equation; Stage B splits a nonnegative quadratic exponent into local Laurent weights on that support so <span set:html={kEps} /> forces <span set:html={kGeqH} />; Stage C applies a second variance-shaped Laurent limit (<span set:html={kEta} />) on the surviving mean constraint to synchronize the auxiliary diagonal indices independently, outputting <span set:html={kOutProd} />.</>}
+  </figcaption>
+</figure>
+
+<style>
+  .laurent-submod-fig {
+    --ls-slate: #475569;
+    --ls-amber: #B45309;
+    --ls-teal: #0F766E;
+  }
+  :global(html.dark) .laurent-submod-fig,
+  :global(html[data-theme='dark']) .laurent-submod-fig {
+    --ls-slate: #CBD5E1;
+    --ls-amber: #FCD34D;
+    --ls-teal: #5EEAD4;
+  }
+  .text-slate { color: var(--ls-slate); }
+  .text-amber { color: var(--ls-amber); }
+  .text-teal { color: var(--ls-teal); }
+  .badge-slate { color: var(--ls-slate); background: color-mix(in srgb, var(--ls-slate) 12%, transparent); }
+  .badge-amber { color: var(--ls-amber); background: color-mix(in srgb, var(--ls-amber) 12%, transparent); }
+  .badge-teal { color: var(--ls-teal); background: color-mix(in srgb, var(--ls-teal) 12%, transparent); }
+
+  .ls-stage { position: relative; container-type: inline-size; }
+  .ls-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .ls-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .ls-math :global(.katex) { font-size: 1em; line-height: 1; }
+  .ls-c { transform: translate(-50%, -50%); }
+  .ls-hub { font-size: 6.2cqw; }
+  .ls-lbl { font-size: 5.5cqw; }
+  .ls-exp { font-size: 5.8cqw; }
+  .ls-exp-sm { font-size: 4.7cqw; }
+
+  .spoke-slate { stroke: var(--ls-slate); stroke-width: 1.9; stroke-linecap: round; opacity: 0.78; }
+  .hub-slate { fill: color-mix(in srgb, var(--ls-slate) 10%, var(--bg)); stroke: var(--ls-slate); stroke-width: 1.9; }
+  .node-slate { fill: var(--bg); stroke: var(--ls-slate); stroke-width: 1.9; }
+  .axis-line { stroke: var(--border); stroke-width: 1.4; stroke-dasharray: 4 3; }
+  .bowl-amber { fill: none; stroke: var(--ls-amber); stroke-width: 2.2; stroke-linecap: round; }
+  .bowl-teal { fill: none; stroke: var(--ls-teal); stroke-width: 2.2; stroke-linecap: round; }
+  .dot-killed { fill: var(--ink-muted); opacity: 0.38; }
+  .dot-amber { fill: var(--ls-amber); stroke: var(--bg); stroke-width: 1.8; }
+  .dot-teal { fill: var(--ls-teal); stroke: var(--bg); stroke-width: 1.8; }
+</style>
