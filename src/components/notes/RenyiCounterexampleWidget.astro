@@ -95,7 +95,7 @@ const xVarY = 215; // >= 11.7 vb units below x-tick boxes
   <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[var(--border)]">
     <div class="text-sm font-semibold text-[var(--ink)]">
       {isZh ? (
-        <>交互实验：Rényi-<span set:html={kq} /> 有效秩在直和 <span set:html={kST} /> 上的加性检验</>
+        <>交互实验：Rényi-<span set:html={kq} /> effective rank 在 direct sum <span set:html={kST} /> 上的 additivity 检验</>
       ) : (
         <>Interactive Check: Direct-Sum Additivity Across Rényi-<span set:html={kq} /> Effective Ranks</>
       )}
@@ -115,7 +115,7 @@ const xVarY = 215; // >= 11.7 vb units below x-tick boxes
       <span set:html={kQ2} /> {isZh ? '（collision rank）' : '(Collision)'}
     </button>
     <button type="button" class="renyi-btn" data-preset="inf">
-      <span set:html={kQInf} /> {isZh ? '（稳定秩）' : '(Stable rank)'}
+      <span set:html={kQInf} /> {isZh ? '（stable rank）' : '(Stable rank)'}
     </button>
   </div>
 
@@ -158,7 +158,7 @@ const xVarY = 215; // >= 11.7 vb units below x-tick boxes
     </div>
 
     <div class="rw-stage w-full" style="aspect-ratio: 560 / 232;">
-      <svg viewBox="0 0 560 232" class="w-full h-auto block" role="img" aria-label={isZh ? 'Φ_q(S ⊕ T) 与直和加性目标 2^(5/3) 的交互曲线图' : 'Interactive curve of Phi_q(S direct-sum T) versus additive target 2^(5/3)'}>
+      <svg viewBox="0 0 560 232" class="w-full h-auto block" role="img" aria-label={isZh ? 'Φ_q(S ⊕ T) 与 direct-sum additivity 目标 2^(5/3) 的交互曲线图' : 'Interactive curve of Phi_q(S direct-sum T) versus additive target 2^(5/3)'}>
         <!-- Subtle horizontal gridlines & Y ticks -->
         {yTickItems.map((t) => (
           <g>
@@ -218,8 +218,8 @@ const xVarY = 215; // >= 11.7 vb units below x-tick boxes
         <span class="rw-math rw-tick-muted rw-c" style={pos(478, xTickY)} set:html={kCdots} />
         <span class="rw-math rw-tick rw-c" style={pos(INF_X, xTickY)} set:html={kInfty} />
         <span class="rw-math rw-ax-var rw-c" style={pos(PAD_L + PLOT_W / 2, xVarY)} set:html={kq} />
-        <span class="rw-lbl rw-c region-lbl-super" style={pos(95, 26)}>{isZh ? '超加区' : 'Superadditive'}</span>
-        <span class="rw-lbl rw-c region-lbl-sub" style={pos(368, 72.5)}>{isZh ? '次加区' : 'Subadditive'}</span>
+        <span class="rw-lbl rw-c region-lbl-super" style={pos(95, 26)}>Superadditive</span>
+        <span class="rw-lbl rw-c region-lbl-sub" style={pos(368, 72.5)}>Subadditive</span>
       </div>
     </div>
   </div>
@@ -243,21 +243,21 @@ const xVarY = 215; // >= 11.7 vb units below x-tick boxes
   <div class="mt-3 text-xs leading-relaxed text-[var(--ink-muted)]">
     <p class="m-0" data-verdict="ok">
       {isZh ? (
-        <>✓ 精确满足直和加性：唯独 <span set:html={kQ1} />（Shannon / von Neumann 熵）在直和分块下零偏差，并精准刻画张量幂的典型子空间维数。</>
+        <>✓ 精确满足 direct-sum additivity：唯独 <span set:html={kQ1} />（Shannon / von Neumann entropy）在 direct sum 分块下零偏差，并精准刻画 tensor power 的 typical subspace 维数。</>
       ) : (
         <>✓ Exact direct-sum additivity: <span set:html={kQ1} /> (Shannon / von Neumann entropy) is the unique Rényi order with zero gap, matching typical-subspace dimension under tensor powers.</>
       )}
     </p>
     <p class="m-0 hidden" data-verdict="super">
       {isZh ? (
-        <>✗ 严格超加（<span set:html={kQLt1} />）：<span set:html={kSuper} />。即使取高次张量幂渐近极限仍恒超加，无法满足 Strassen 谱点公理。</>
+        <>✗ 严格 superadditive（<span set:html={kQLt1} />）：<span set:html={kSuper} />。即使取高次 tensor power 的渐近极限仍保持 superadditivity，无法满足 Strassen spectral point 公理。</>
       ) : (
         <>✗ Strictly superadditive (<span set:html={kQLt1} />): <span set:html={kSuper} />. Superadditivity persists even under high tensor powers, disqualifying all <span set:html={kQLt1} /> from the spectrum.</>
       )}
     </p>
     <p class="m-0 hidden" data-verdict="sub">
       {isZh ? (
-        <>✗ 单拷贝严格次加（<span set:html={kQGt1} />）：<span set:html={kSub} />。过度偏重最大特征值而低估不对称直和块；在轨道闭包 <span set:html={kOrbit} /> 上投影到平坦典型块时，正则化极限仍会坍缩回 <span set:html={kQEq1} />。</>
+        <>✗ 单拷贝严格 subadditive（<span set:html={kQGt1} />）：<span set:html={kSub} />。过度偏重最大 eigenvalue 而低估不对称 direct sum 块；在 orbit closure <span set:html={kOrbit} /> 上投影到平坦典型块时，正则化极限仍会坍缩回 <span set:html={kQEq1} />。</>
       ) : (
         <>✗ Strictly subadditive on one copy (<span set:html={kQGt1} />): <span set:html={kSub} />. Over-weighting the largest eigenvalue undercounts asymmetric blocks, while orbit-closure projection in <span set:html={kOrbit} /> onto a flat typical block collapses the regularized limit back to <span set:html={kQEq1} />.</>
       )}
@@ -266,7 +266,7 @@ const xVarY = 215; // >= 11.7 vb units below x-tick boxes
 
   <figcaption class="mt-3 pt-2.5 border-t border-[var(--border)] text-xs leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
-      <>拖动滑块调节 <span set:html={kq} />：曲线 <span set:html={kLhsLbl} /> 仅在 <span set:html={kQEq1} />（Shannon / von Neumann 熵）处精确穿过虚线标示的加性目标 <span set:html={kSumLbl} />。</>
+      <>拖动滑块调节 <span set:html={kq} />：曲线 <span set:html={kLhsLbl} /> 仅在 <span set:html={kQEq1} />（Shannon / von Neumann entropy）处精确穿过虚线标示的 additivity 目标 <span set:html={kSumLbl} />。</>
     ) : (
       <>Drag the slider to vary <span set:html={kq} />: the curve <span set:html={kLhsLbl} /> crosses the dashed additive target <span set:html={kSumLbl} /> exclusively at <span set:html={kQEq1} /> (Shannon / von Neumann entropy).</>
     )}

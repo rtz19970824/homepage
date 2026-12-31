@@ -59,7 +59,7 @@ const kRm = k('r_-');
       </div>
 
       <div class="cr-stage w-full max-w-[300px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 300 / 188;">
-        <svg viewBox="0 0 300 188" class="block w-full h-auto" role="img" aria-label={isZh ? 'T+ 跨 cut X+Y+ | X-Y- 的中继分解网络示意图' : 'Relay factorization network of T+ across cut X+Y+ | X-Y-'}>
+        <svg viewBox="0 0 300 188" class="block w-full h-auto" role="img" aria-label={isZh ? 'T+ 跨 cut X+Y+ | X-Y- 的双辅助 site contraction 网络示意图' : 'Relay factorization network of T+ across cut X+Y+ | X-Y-'}>
           <!-- Vertical cut indicator (split cleanly around central wire & label) -->
           <line x1="150" y1="14" x2="150" y2="48" class="cut-teal" />
           <line x1="150" y1="110" x2="150" y2="174" class="cut-teal" />
@@ -99,7 +99,7 @@ const kRm = k('r_-');
           <span class="text-[var(--ink)]" set:html={kPairPlus} />
         </div>
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <span>{isZh ? '内部导线秩' : 'Internal wire rank'}</span>
+          <span>{isZh ? '内部 cut-rank' : 'Internal wire rank'}</span>
           <span class="text-[var(--ink)]" set:html={kRankPlus} />
         </div>
         <div class="pt-1.5 border-t border-[var(--border)] text-center text-teal font-medium overflow-x-auto" set:html={kSavePlus} />
@@ -116,7 +116,7 @@ const kRm = k('r_-');
       </div>
 
       <div class="cr-stage w-full max-w-[300px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 300 / 188;">
-        <svg viewBox="0 0 300 188" class="block w-full h-auto" role="img" aria-label={isZh ? 'T- 跨 cut X+Y- | X-Y+ 的中继分解网络示意图' : 'Relay factorization network of T- across cut X+Y- | X-Y+'}>
+        <svg viewBox="0 0 300 188" class="block w-full h-auto" role="img" aria-label={isZh ? 'T- 跨 cut X+Y- | X-Y+ 的双辅助 site contraction 网络示意图' : 'Relay factorization network of T- across cut X+Y- | X-Y+'}>
           <!-- Horizontal cut indicator (split cleanly around central wire & label) -->
           <line x1="18" y1="94" x2="132" y2="94" class="cut-crimson" />
           <line x1="204" y1="94" x2="282" y2="94" class="cut-crimson" />
@@ -156,7 +156,7 @@ const kRm = k('r_-');
           <span class="text-[var(--ink)]" set:html={kPairMinus} />
         </div>
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <span>{isZh ? '内部导线秩' : 'Internal wire rank'}</span>
+          <span>{isZh ? '内部 cut-rank' : 'Internal wire rank'}</span>
           <span class="text-[var(--ink)]" set:html={kRankMinus} />
         </div>
         <div class="pt-1.5 border-t border-[var(--border)] text-center text-crimson font-medium overflow-x-auto" set:html={kSaveMinus} />
@@ -166,7 +166,7 @@ const kRm = k('r_-');
 
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh
-      ? <>Shifted Crossing 和分解 <span set:html={kSumEq} /> 的双中继实现：四端点置于单位球面上的 <span set:html={kFourTerms} />，两个交叉 cut 各自通过间距为 <span set:html={kTwoEps} /> 的中继中心 <span set:html={kPmZPlus} /> 与 <span set:html={kPmZMinus} /> 汇接。平移参数 <span set:html={kDelta} /> 在两条内部导线间转移容量，只要对偶平行四边形不等式失效，就能让两项同时获得严格正的一阶净节省。</>
+      ? <>Shifted Crossing 和分解 <span set:html={kSumEq} /> 的双辅助 site 实现：四端点置于 unit sphere 上的 <span set:html={kFourTerms} />，两个交叉 cut 各自通过间距为 <span set:html={kTwoEps} /> 的中继中心 <span set:html={kPmZPlus} /> 与 <span set:html={kPmZMinus} /> 做 local linear contraction。平移参数 <span set:html={kDelta} /> 在两条内部导线间转移容量，只要 dual parallelogram inequality 失效，就能让两项同时获得严格正的一阶净节省。</>
       : <>Dual-relay realization of the Shifted Crossing sum <span set:html={kSumEq} />: the four terminals sit at <span set:html={kFourTerms} />, and each cut routes its two complementary pairs through relay centers <span set:html={kPmZPlus} /> and <span set:html={kPmZMinus} /> separated by distance <span set:html={kTwoEps} />. Tuning <span set:html={kDelta} /> trades internal wire capacity across the two cuts so both summands achieve a strictly positive first-order saving whenever the dual parallelogram inequality fails.</>}
   </figcaption>
 </figure>

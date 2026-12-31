@@ -57,14 +57,14 @@ const gFadeId = `adl-g-fade-${lang}`;
     <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
         <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
-          {isZh ? '1. 双误差比特带保护' : '1. Two-Error Bit-Band Protection'}
+          {isZh ? '1. Two-Error 比特带保护' : '1. Two-Error Bit-Band Protection'}
         </span>
         <span class="rounded px-2 py-0.5 text-[0.78rem] font-semibold badge-accent" set:html={kDecomp} />
       </div>
 
       <div class="w-full overflow-x-auto">
         <div class="adl-stage w-full min-w-[500px]" style="aspect-ratio: 640 / 128;">
-          <svg viewBox="0 0 640 128" class="w-full h-auto block" role="img" aria-label={isZh ? '带 2^q 同余壁与归一化凸权重预算的双误差比特带' : 'Two-error bit strip with 2^q congruence wall and normalized convex weight budget'}>
+          <svg viewBox="0 0 640 128" class="w-full h-auto block" role="img" aria-label={isZh ? '带 2^q 同余壁与归一化凸权重预算的 Two-Error 比特带' : 'Two-error bit strip with 2^q congruence wall and normalized convex weight budget'}>
             <defs>
               <linearGradient id={gFadeId} x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="var(--g-teal)" stop-opacity="0.02" />
@@ -160,14 +160,14 @@ const gFadeId = `adl-g-fade-${lang}`;
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
         <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
           {isZh
-            ? <>2. 同时 adelic 比较：单一 <span set:html={kL2} /> 高度约束全部素数</>
+            ? <>2. Simultaneous Adelic Comparison：单一 <span set:html={kL2} /> height 约束全部素数</>
             : <>2. Simultaneous Adelic Comparison: One <span set:html={kL2} /> Height Bounds All Primes</>}
         </span>
       </div>
 
       <div class="w-full overflow-x-auto">
         <div class="adl-stage w-full min-w-[480px]" style="aspect-ratio: 636 / 94;">
-          <svg viewBox="0 0 636 94" class="w-full h-auto block" role="img" aria-label={isZh ? '有限素数局域谱损失堆叠条与阿基米德高度上界对比图' : 'Horizontal stacked bar comparing finite-prime spectral losses against the Archimedean height upper bound'}>
+          <svg viewBox="0 0 636 94" class="w-full h-auto block" role="img" aria-label={isZh ? '有限素数局域 spectral loss 堆叠条与 Archimedean height 上界对比图' : 'Horizontal stacked bar comparing finite-prime spectral losses against the Archimedean height upper bound'}>
             <rect x="12" y="14" width="136" height="30" rx="4" class="prime-1" />
             <rect x="150" y="14" width="86" height="30" rx="4" class="prime-2" />
             <rect x="238" y="14" width="58" height="30" rx="4" class="prime-3" />
@@ -189,7 +189,7 @@ const gFadeId = `adl-g-fade-${lang}`;
             </span>
             <span class="adl-lbl adl-c adl-band text-crimson font-semibold" style={pos(234, 69, 636, 94)}>
               {isZh
-                ? <><span>阿基米德</span><span class="mx-[0.22em]" set:html={kL2} /><span>高度上界：</span><span set:html={kRhs} /></>
+                ? <><span>Archimedean</span><span class="mx-[0.22em]" set:html={kL2} /><span>height 上界：</span><span set:html={kRhs} /></>
                 : <><span>Archimedean</span><span class="mx-[0.22em]" set:html={kL2} /><span>Upper Bound:</span><span class="ml-[0.28em]" set:html={kRhs} /></>}
             </span>
             <span class="adl-lbl adl-l adl-prime text-crimson font-semibold" style={pos(466, 69, 636, 94)}>
@@ -208,7 +208,7 @@ const gFadeId = `adl-g-fade-${lang}`;
           </span>
           <span class="text-[var(--border-strong)]">|</span>
           <span class="text-crimson">
-            {isZh ? <>阿基米德光滑 <span set:html={kL2} />：</> : <>Archimedean smooth <span set:html={kL2} />: </>}<span set:html={kCat0} />
+            {isZh ? <>Archimedean 光滑 <span set:html={kL2} />：</> : <>Archimedean smooth <span set:html={kL2} />: </>}<span set:html={kCat0} />
           </span>
         </div>
       </div>
@@ -222,7 +222,7 @@ const gFadeId = `adl-g-fade-${lang}`;
 
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
-      <>上图：带有 <span set:html={kHighG} /> 同余壁与归一化凸权重预算（<span set:html={kCoreTheta} />）的双误差结构，在高位同余噪声 <span set:html={kG} /> 与低位实 <span set:html={kL2} /> 噪声 <span set:html={kL} /> 之间保留受保护核心。下图：同时 adelic 比较不等式，单一 <span set:html={kL2} /> 高度上界 <span set:html={kRhs} /> 同时约束所有有限素数上的局域谱损失。</>
+      <>上图：带有 <span set:html={kHighG} /> 同余壁与归一化凸权重预算（<span set:html={kCoreTheta} />）的 two-error 结构，在高位同余噪声 <span set:html={kG} /> 与低位实 <span set:html={kL2} /> 噪声 <span set:html={kL} /> 之间保留受保护核心。下图：Simultaneous Adelic Comparison 不等式，单一 <span set:html={kL2} /> height 上界 <span set:html={kRhs} /> 同时约束所有有限素数上的局域 spectral loss。</>
     ) : (
       <>Top: two-error split with the <span set:html={kHighG} /> congruence wall and normalized convex weight budget (<span set:html={kCoreTheta} />), preserving a protected core between high-bit congruence noise <span set:html={kG} /> and low-bit real <span set:html={kL2} /> noise <span set:html={kL} />. Bottom: Simultaneous Adelic Comparison bounding all finite-prime spectral losses under one Archimedean <span set:html={kL2} /> height upper bound <span set:html={kRhs} />.</>
     )}

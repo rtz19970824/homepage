@@ -90,7 +90,7 @@ const katexMap = {
         {isZh ? <>1. 1D <span set:html={kTwo} />-adic 嵌套球（无闭环）</> : <>1. 1D <span set:html={kTwo} />-adic Balls (No Loops)</>}
       </button>
       <button type="button" data-btn="m2" aria-pressed="true" class="bt-tab is-active px-2.5 py-1 rounded border border-[var(--border-strong)] font-medium">
-        {isZh ? '2. 2D 格点与 Bruhat–Tits 树' : '2. 2D Lattice & Bruhat–Tits Tree'}
+        {isZh ? '2. 2D Lattice 与 Bruhat–Tits tree' : '2. 2D Lattice & Bruhat–Tits Tree'}
       </button>
     </div>
     <button type="button" data-btn="tripod" aria-pressed="false" class="bt-toggle px-2.5 py-1 rounded border border-[var(--border-strong)] font-medium">
@@ -102,7 +102,7 @@ const katexMap = {
   <div data-geodesic-bar class="flex flex-wrap items-center gap-3 py-2.5 border-b border-[var(--border)] text-xs">
     <label class="font-medium text-[var(--ink)] flex flex-wrap items-center gap-2 shrink-0">
       <span>
-        {isZh ? '连续测地线 ' : 'Continuous geodesic '}<span set:html={kTin} />{isZh ? '（' : ' ('}<span set:html={kEdgeZ2E} />{isZh ? '）：' : '):'}
+        {isZh ? '连续 geodesic ' : 'Continuous geodesic '}<span set:html={kTin} />{isZh ? '（' : ' ('}<span set:html={kEdgeZ2E} />{isZh ? '）：' : '):'}
       </span>
       <input data-slider="t" type="range" min="0" max="1" step="0.05" value="1.00" class="w-28 sm:w-36 accent-[var(--accent)] cursor-pointer" />
     </label>
@@ -125,11 +125,11 @@ const katexMap = {
         <span>{isZh ? '2. 同步二叉树（点击两个数字）' : '2. Synced Binary Tree (Click Two)'}</span>
       </div>
       <div data-hdr="m2" class="grid grid-cols-2 gap-3 pb-1.5 px-1 text-[0.82rem] font-semibold text-[var(--ink)]">
-        <span>{isZh ? '左侧：当前范数的单位球（2D 网格）' : 'Left: Unit Ball of Current Norm (2D Grid)'}</span>
-        <span>{isZh ? '右侧：Bruhat–Tits 树（点击节点）' : 'Right: Bruhat–Tits Tree (Click)'}</span>
+        <span>{isZh ? '左侧：当前 norm 的单位球（2D 网格）' : 'Left: Unit Ball of Current Norm (2D Grid)'}</span>
+        <span>{isZh ? '右侧：Bruhat–Tits tree（点击顶点）' : 'Right: Bruhat–Tits Tree (Click)'}</span>
       </div>
       <div class="bt-stage w-full" style="aspect-ratio: 660 / 288;">
-        <svg data-stage viewBox="0 0 660 288" class="w-full h-auto select-none block" role="img" aria-label={isZh ? '2-adic 超度量球与 Bruhat–Tits 3-正则树交互图' : 'Interactive 2-adic ultrametric balls and Bruhat–Tits 3-regular tree'}></svg>
+        <svg data-stage viewBox="0 0 660 288" class="w-full h-auto select-none block" role="img" aria-label={isZh ? '2-adic ultrametric 球与 3-正则 Bruhat–Tits tree 交互图' : 'Interactive 2-adic ultrametric balls and Bruhat–Tits 3-regular tree'}></svg>
         <div data-overlay class="bt-overlay" aria-hidden="true"></div>
       </div>
     </div>
@@ -146,24 +146,24 @@ const katexMap = {
     <div data-panel="m2-tripod" class="hidden">
       <strong class="text-[var(--g-crimson)]">{isZh ? 'Y-tripod 已标出：' : 'Y-Tripod active: '}</strong>
       {isZh
-        ? <>任意三点 <span set:html={kA} />、<span set:html={kB} />、<span set:html={kC} /> 之间的三条测地线必在枢纽 <span set:html={kO} />（<span set:html={kZ2} />）汇合——三角形内部面积恒为 <span set:html={kZero} />，故曲率 <span set:html={kKap} />。</>
+        ? <>任意三点 <span set:html={kA} />、<span set:html={kB} />、<span set:html={kC} /> 之间的三条 geodesic 必在枢纽 <span set:html={kO} />（<span set:html={kZ2} />）汇合——三角形内部面积恒为 <span set:html={kZero} />，故曲率 <span set:html={kKap} />。</>
         : <>All three geodesics between <span set:html={kA} />, <span set:html={kB} />, and <span set:html={kC} /> collapse through hub <span set:html={kO} /> (<span set:html={kZ2} />) — zero interior area, so curvature <span set:html={kKap} />.</>}
     </div>
     <div data-panel="m2-geo" class="hidden">
-      <strong class="text-[var(--g-teal)]">{isZh ? '边内连续范数 ' : 'Interior norm '}<span set:html={kNormT} /></strong>
+      <strong class="text-[var(--g-teal)]">{isZh ? '边内连续 norm ' : 'Interior norm '}<span set:html={kNormT} /></strong>
       {isZh
-        ? <>（<span set:html={kT} /> <span set:html={kEq} /> <span data-val="geo-t" set:html={tVal[6]} />）：在 <span set:html={kQ22} /> 上仍是合法超度量范数，到 <span set:html={kZ2} /> 的条件数距离 <span set:html={kD} /> <span set:html={kEq} /> <strong class="text-[var(--g-teal)]" data-val="geo-d" set:html={tVal[6]} />。</>
+        ? <>（<span set:html={kT} /> <span set:html={kEq} /> <span data-val="geo-t" set:html={tVal[6]} />）：在 <span set:html={kQ22} /> 上仍是合法的 ultrametric norm，到 <span set:html={kZ2} /> 的 condition-number distance <span set:html={kD} /> <span set:html={kEq} /> <strong class="text-[var(--g-teal)]" data-val="geo-d" set:html={tVal[6]} />。</>
         : <> (<span set:html={kT} /> <span set:html={kEq} /> <span data-val="geo-t" set:html={tVal[6]} />): genuine ultrametric norm on <span set:html={kQ22} /> at condition-number distance <span set:html={kD} /> <span set:html={kEq} /> <strong class="text-[var(--g-teal)]" data-val="geo-d" set:html={tVal[6]} /> from <span set:html={kZ2} />.</>}
     </div>
     <div data-panel="m2-node">
       <strong class="text-[var(--ink)]">{isZh ? '当前节点「' : 'Node "'}<span data-val="node-lbl" set:html={btLabels.E} />{isZh ? '」：' : '": '}</strong>
-      <span data-val="node-rule">{isZh ? <>指数-2 子格 1：<span set:html={btRules.E} /></> : <>Index-2 sublattice 1: <span set:html={btRules.E} /></>}</span>{isZh ? <>。每个顶点的度数恒为 <span set:html={kDeg3} />：1 条边回退，2 条新枝向外永不闭合。</> : <>. Every vertex has degree <span set:html={kDeg3} />: one edge returns to the parent, two new branches split outward with zero cycles.</>}
+      <span data-val="node-rule">{isZh ? <>Index-2 sublattice 1：<span set:html={btRules.E} /></> : <>Index-2 sublattice 1: <span set:html={btRules.E} /></>}</span>{isZh ? <>。每个顶点的度数恒为 <span set:html={kDeg3} />：1 条边回退，2 条新枝向外永不闭合。</> : <>. Every vertex has degree <span set:html={kDeg3} />: one edge returns to the parent, two new branches split outward with zero cycles.</>}
     </div>
   </div>
 
   <figcaption class="mt-2.5 text-xs text-[var(--ink-subtle)] leading-relaxed">
     {isZh ? (
-      <>交互提示：模式 1 点击任意两个整数观察 <span set:html={kTwo} />-adic 距离与最近公共祖先；模式 2 点击树节点切换格点单位球、拖动 <span set:html={kT} /> 滑块沿树边连续移动超度量范数，或切换 Y-tripod 查看曲率 <span set:html={kNegInf} />。</>
+      <>交互提示：模式 1 点击任意两个整数观察 <span set:html={kTwo} />-adic 距离与最近公共祖先；模式 2 点击树顶点切换 index-2 sublattice 单位球、拖动 <span set:html={kT} /> 滑块沿树边连续移动实值 ultrametric norm，或切换 Y-tripod 查看曲率 <span set:html={kNegInf} />。</>
     ) : (
       <>Interactive guide: in Mode 1, click any two integers to inspect their <span set:html={kTwo} />-adic distance and lowest common ancestor; in Mode 2, click tree vertices to inspect index-2 sublattices, drag <span set:html={kT} /> to slide a real-valued norm continuously along the edge, or toggle the Y-tripod for curvature <span set:html={kNegInf} />.</>
     )}
@@ -283,13 +283,13 @@ const katexMap = {
   };
 
   function ruleHtml(id: string, isZh: boolean, K: KatexMap): string {
-    if (id === 'L0') return isZh ? `标准整数网格 ${K.rule.L0}（全部格点）` : `Standard lattice ${K.rule.L0} (all integer grid points)`;
-    if (id === 'E') return (isZh ? '指数-2 子格 1：' : 'Index-2 sublattice 1: ') + K.rule.E;
-    if (id === 'Y') return (isZh ? '指数-2 子格 2：' : 'Index-2 sublattice 2: ') + K.rule.Y;
-    if (id === 'S') return (isZh ? '指数-2 子格 3：' : 'Index-2 sublattice 3: ') + K.rule.S;
-    if (id === 'E2') return isZh ? `指数-2 细化：${K.bt.E} 且 ${K.rule.E2}` : `Index-2 refinement: ${K.bt.E} and ${K.rule.E2}`;
-    if (id === 'Y2') return isZh ? `指数-2 细化：${K.bt.Y} 且 ${K.rule.Y2}` : `Index-2 refinement: ${K.bt.Y} and ${K.rule.Y2}`;
-    return (isZh ? '指数-2 细化：' : 'Index-2 refinement: ') + K.rule[id];
+    if (id === 'L0') return isZh ? `标准 lattice ${K.rule.L0}（全部整数格点）` : `Standard lattice ${K.rule.L0} (all integer grid points)`;
+    if (id === 'E') return (isZh ? 'Index-2 sublattice 1：' : 'Index-2 sublattice 1: ') + K.rule.E;
+    if (id === 'Y') return (isZh ? 'Index-2 sublattice 2：' : 'Index-2 sublattice 2: ') + K.rule.Y;
+    if (id === 'S') return (isZh ? 'Index-2 sublattice 3：' : 'Index-2 sublattice 3: ') + K.rule.S;
+    if (id === 'E2') return isZh ? `Index-2 细化：${K.bt.E} 且 ${K.rule.E2}` : `Index-2 refinement: ${K.bt.E} and ${K.rule.E2}`;
+    if (id === 'Y2') return isZh ? `Index-2 细化：${K.bt.Y} 且 ${K.rule.Y2}` : `Index-2 refinement: ${K.bt.Y} and ${K.rule.Y2}`;
+    return (isZh ? 'Index-2 细化：' : 'Index-2 refinement: ') + K.rule[id];
   }
 
   function initWidget(root: HTMLElement) {
@@ -537,7 +537,7 @@ const katexMap = {
       }
       const gridNoteHtml = inGeo
         ? (isZh
-          ? `偶 ${K.ax_x} ${K.in_sym} 单位球（${K.keptFrac['32']}）；奇 ${K.ax_x} 范数 ${pow2tOp} ${K.pow2t2[tIdx]}`
+          ? `偶 ${K.ax_x} ${K.in_sym} 单位球（${K.keptFrac['32']}）；奇 ${K.ax_x} norm ${pow2tOp} ${K.pow2t2[tIdx]}`
           : `Even ${K.ax_x} in ball (${K.keptFrac['32']}); odd ${K.ax_x} norm ${pow2tOp} ${K.pow2t2[tIdx]}`)
         : (isZh
           ? `单位球格点：${K.keptFrac[String(kept)]}（占 ${K.bt.L0} 的 ${K.keptPct[String(kept)]}）`

@@ -57,7 +57,7 @@ const kDac = k('d(a,c)');
           {isZh ? <>代数运算 <span set:html={kOps} /></> : <>Algebraic operations <span set:html={kOps} /></>}
         </li>
         <li>
-          {isZh ? <>无需在 <span set:html={kVi} /> 上赋度量</> : <>No metric on <span set:html={kVi} /> needed</>}
+          {isZh ? <>无需在 <span set:html={kVi} /> 上定义 metric</> : <>No metric on <span set:html={kVi} /> needed</>}
         </li>
       </ul>
     </div>
@@ -75,15 +75,15 @@ const kDac = k('d(a,c)');
       <div class="rounded bg-[var(--surface)] px-2.5 py-1.5 text-center text-[0.86rem]" set:html={kCoords} />
       <ul class="space-y-1 text-[0.79rem] text-[var(--ink-muted)] leading-snug list-none m-0 p-0">
         <li>
-          {isZh ? <>承载坐标的度量空间 <span set:html={kXd} /></> : <>Metric space <span set:html={kXd} /> holding coordinates</>}
+          {isZh ? <>承载坐标的 metric space <span set:html={kXd} /></> : <>Metric space <span set:html={kXd} /> holding coordinates</>}
         </li>
         <li>
-          {isZh ? <>导线度量 <span set:html={kWire} /></> : <>Wire metric <span set:html={kWire} /></>}
+          {isZh ? <>wire metric <span set:html={kWire} /></> : <>Wire metric <span set:html={kWire} /></>}
         </li>
       </ul>
       <div class="mt-auto pt-0.5">
         <span class="inline-flex items-center rounded px-2 py-0.5 text-[0.73rem] font-medium guard-pill">
-          {isZh ? <>不是 <span set:html={kVi} /> 中的向量</> : <>Not elements of <span set:html={kVi} /></>}
+          {isZh ? <>不是 <span set:html={kVi} /> 中的元素</> : <>Not elements of <span set:html={kVi} /></>}
         </span>
       </div>
     </div>
@@ -115,14 +115,14 @@ const kDac = k('d(a,c)');
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
       <div class="flex flex-wrap items-center gap-2">
         <span class="rounded px-2 py-0.5 font-mono-meta text-[0.72rem] font-semibold badge-functional">
-          {isZh ? '第二层 · 谱泛函' : 'LAYER 2 · FUNCTIONAL'}
+          {isZh ? '第二层 · Functional' : 'LAYER 2 · FUNCTIONAL'}
         </span>
         <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
-          {isZh ? '缩放不变的谱泛函' : 'Scale-Invariant Spectral Functional'}
+          {isZh ? '缩放不变的 spectral functional' : 'Scale-Invariant Spectral Functional'}
         </span>
       </div>
       <span class="text-[0.78rem] text-[var(--ink-muted)]">
-        {isZh ? <>Strassen 谱点 <span set:html={kPhi} /></> : <>Strassen point <span set:html={kPhi} /></>}
+        {isZh ? <>Strassen spectral point <span set:html={kPhi} /></> : <>Strassen point <span set:html={kPhi} /></>}
       </span>
     </div>
     <div class="rounded bg-[var(--surface)] px-3 py-2 text-center text-[0.94rem]" set:html={kFunctional} />
@@ -131,7 +131,7 @@ const kDac = k('d(a,c)');
         {isZh ? <>缩放不变：<span class="text-[var(--ink)]" set:html={kScale} /></> : <>Scale-invariant: <span class="text-[var(--ink)]" set:html={kScale} /></>}
       </span>
       <span class="inline-flex items-center rounded px-2 py-0.5 text-[0.73rem] font-medium guard-pill">
-        {isZh ? '复杂度泛函，绝非向量范数' : 'Complexity functional, not a vector norm'}
+        {isZh ? '复杂度泛函，绝非 vector norm' : 'Complexity functional, not a vector norm'}
       </span>
     </div>
   </div>
@@ -139,7 +139,7 @@ const kDac = k('d(a,c)');
   <!-- Bottom Wire-Relay Box: Contraction -> Triangle Inequality -->
   <div class="mt-3.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 py-3 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
     <div class="tl-stage w-[240px] sm:w-[250px] shrink-0" style="aspect-ratio: 260 / 103;">
-      <svg viewBox="0 -5 260 103" class="block w-full h-auto" role="img" aria-label={isZh ? '导线中继示意图：经由 site b 缩并连接 a 与 c' : 'Wire relay diagram contracting wires at site b between a and c'}>
+      <svg viewBox="0 -5 260 103" class="block w-full h-auto" role="img" aria-label={isZh ? '经由 site b 进行 contraction 连接 a 与 c 的示意图' : 'Wire relay diagram contracting wires at site b between a and c'}>
         <line x1="36" y1="72" x2="130" y2="30" class="relay-wire" />
         <line x1="130" y1="30" x2="224" y2="72" class="relay-wire" />
         <line x1="36" y1="72" x2="224" y2="72" class="relay-shortcut" />
@@ -155,23 +155,23 @@ const kDac = k('d(a,c)');
         <span class="tl-math tl-edge tl-c tl-pill text-teal" style={pos(65, 35)} set:html={kDab} />
         <span class="tl-math tl-edge tl-c tl-pill text-teal" style={pos(196, 35)} set:html={kDbc} />
         <span class="tl-math tl-edge tl-c tl-pill text-[var(--accent)]" style={pos(130, 86.5)} set:html={kDac} />
-        <span class="tl-cue" style={pos(146, 16.5)}>{isZh ? '缩并' : 'contract'}</span>
+        <span class="tl-cue" style={pos(146, 16.5)}>{isZh ? 'contract' : 'contract'}</span>
       </div>
     </div>
     <div class="text-center sm:text-left overflow-x-auto max-w-full">
       <div class="text-[0.74rem] uppercase tracking-wider font-mono-meta text-[var(--ink-subtle)] mb-1">
-        {isZh ? '导线中继 = 三角不等式' : 'Wire relay = triangle inequality'}
+        {isZh ? '导线中继 = triangle inequality' : 'Wire relay = triangle inequality'}
       </div>
       <div class="text-[0.9rem] text-[var(--ink)]" set:html={kRelay} />
       <div class="text-[0.75rem] text-[var(--ink-muted)] mt-1">
-        {isZh ? <>经由中间 site <span set:html={kB} /> 缩并两段导线，给出直连上界</> : <>Contracting two wires at site <span set:html={kB} /> bounds the direct path</>}
+        {isZh ? <>在中间 site <span set:html={kB} /> 处对两段导线作 contraction，给出直连上界</> : <>Contracting two wires at site <span set:html={kB} /> bounds the direct path</>}
       </div>
     </div>
   </div>
 
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh
-      ? <>代数张量（第一层）与外部 site 坐标（第三层）如何汇入缩放不变的谱泛函（第二层）；下方示意中间 site <span set:html={kB} /> 的导线缩并如何导出三角不等式。</>
+      ? <>代数张量（第一层）与外部 site 坐标（第三层）如何汇入缩放不变的 spectral functional（第二层）；下方示意中间 site <span set:html={kB} /> 处的 contraction 如何导出 triangle inequality。</>
       : <>How algebraic tensors (Layer 1) and external site coordinates (Layer 3) converge into a scale-invariant spectral functional (Layer 2); bottom: contracting two wires at site <span set:html={kB} /> turns relay into the triangle inequality.</>}
   </figcaption>
 </figure>

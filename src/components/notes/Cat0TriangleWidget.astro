@@ -105,7 +105,7 @@ const kBarV = k('\\bar{V}');
         </div>
         <div class="text-[0.72rem] text-[var(--ink-muted)]">{isZh ? '向外鼓起：胖三角形' : 'Bulges outward: fat'}</div>
         <div class="cat0-stage w-full max-w-[190px]" style="aspect-ratio: 1 / 1;">
-          <svg data-role="svg-sph" viewBox="0 -8 184 184" class="block w-full h-auto select-none" role="img" aria-label={isZh ? '正曲率球面 (4,4,4) 测地三角形' : 'Positively curved spherical (4,4,4) triangle'}></svg>
+          <svg data-role="svg-sph" viewBox="0 -8 184 184" class="block w-full h-auto select-none" role="img" aria-label={isZh ? '正曲率球面 (4,4,4) geodesic 三角形' : 'Positively curved spherical (4,4,4) triangle'}></svg>
           <div class="cat0-overlay" aria-hidden="true">
             <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(92, 5)} set:html={kSymA} />
             <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(11, 155)} set:html={kSymB} />
@@ -151,7 +151,7 @@ const kBarV = k('\\bar{V}');
         </div>
         <div class="text-[0.72rem] text-[var(--ink-muted)]">{isZh ? '压成 Y 字：零面积' : 'Collapsed to Y: zero area'}</div>
         <div class="cat0-stage w-full max-w-[190px]" style="aspect-ratio: 1 / 1;">
-          <svg data-role="svg-tree" viewBox="0 -8 184 184" class="block w-full h-auto select-none" role="img" aria-label={isZh ? '负无穷曲率树 / tripod (4,4,4) 测地三角形' : 'Negatively curved tree tripod (4,4,4) triangle'}></svg>
+          <svg data-role="svg-tree" viewBox="0 -8 184 184" class="block w-full h-auto select-none" role="img" aria-label={isZh ? '负无穷曲率树 / tripod (4,4,4) geodesic 三角形' : 'Negatively curved tree tripod (4,4,4) triangle'}></svg>
           <div class="cat0-overlay" aria-hidden="true">
             <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(92, 5)} set:html={kSymA} />
             <span class="cat0-math cat0-c text-[var(--ink)]" style={pos(11, 155)} set:html={kSymB} />
@@ -202,7 +202,7 @@ const kBarV = k('\\bar{V}');
 
   <figcaption class="mt-2.5 text-xs text-[var(--ink-subtle)] leading-relaxed">
     {isZh ? (
-      <>交互对比：三条边长严格同为 (4, 4, 4) 的测地三角形。拖动滑块移动两点，观察 <span set:html={kCat0} /> 条件 <span set:html={kCat0Ineq} /> 如何在欧氏平面取等、在树 / tripod 上压瘦，而在正曲率球面上被打破。</>
+      <>交互对比：三条边长严格同为 (4, 4, 4) 的 geodesic 三角形。拖动滑块移动两点，观察 <span set:html={kCat0} /> 条件 <span set:html={kCat0Ineq} /> 如何在欧氏平面取等、在树 / tripod 上压瘦，而在正曲率球面上被打破。</>
     ) : (
       <>Interactive comparison: three geodesic triangles with identical side lengths (4, 4, 4). Drag the sliders to move both points, observing how the <span set:html={kCat0} /> inequality <span set:html={kCat0Ineq} /> holds with equality in flat space, becomes thinner on the tripod tree, and fails on the positively curved sphere.</>
     )}

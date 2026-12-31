@@ -116,7 +116,7 @@ const wVoxLabels = VOXELS.filter(([i, j, kk]) => isW(i, j, kk)).map(([i, j, kk])
       </div>
 
       <div class="gw-stage w-full max-w-[260px] mx-auto" style="aspect-ratio: 236 / 168;">
-        <svg viewBox="0 0 236 168" class="block w-full h-auto" role="img" aria-label={isZh ? 'GHZ tensor 的 2×2×2 三维支集立方体' : '3D 2x2x2 cube of GHZ tensor'}>
+        <svg viewBox="0 0 236 168" class="block w-full h-auto" role="img" aria-label={isZh ? 'GHZ tensor 的 2×2×2 三维 support 立方体' : '3D 2x2x2 cube of GHZ tensor'}>
           <!-- Coordinate axes with arrowheads and 0/1 ticks -->
           <line x1="30" y1="42" x2="30" y2="117" class="ax-line" />
           <polygon points="27.5,115 32.5,115 30,121" class="ax-head" />
@@ -159,7 +159,7 @@ const wVoxLabels = VOXELS.filter(([i, j, kk]) => isW(i, j, kk)).map(([i, j, kk])
       <div class="space-y-1 text-[0.8rem] text-[var(--ink-muted)] leading-snug">
         <div class="flex flex-wrap items-center justify-between gap-1">
           <span set:html={detGhz} />
-          <span class="text-teal font-medium">{isZh ? '2 条秩 1 直线' : '2 rank-1 lines'}</span>
+          <span class="text-teal font-medium">{isZh ? '2 条 rank-1 直线' : '2 rank-1 lines'}</span>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-1">
           <span>{isZh ? 'flattening rank' : 'Flattenings'}</span>
@@ -185,7 +185,7 @@ const wVoxLabels = VOXELS.filter(([i, j, kk]) => isW(i, j, kk)).map(([i, j, kk])
       </div>
 
       <div class="gw-stage w-full max-w-[260px] mx-auto" style="aspect-ratio: 236 / 168;">
-        <svg viewBox="0 0 236 168" class="block w-full h-auto" role="img" aria-label={isZh ? 'W-tensor 的 2×2×2 三维支集立方体' : '3D 2x2x2 cube of W-tensor'}>
+        <svg viewBox="0 0 236 168" class="block w-full h-auto" role="img" aria-label={isZh ? 'W-tensor 的 2×2×2 三维 support 立方体' : '3D 2x2x2 cube of W-tensor'}>
           <line x1="30" y1="42" x2="30" y2="117" class="ax-line" />
           <polygon points="27.5,115 32.5,115 30,121" class="ax-head" />
           <line x1="30" y1="59" x2="33.5" y2="59" class="ax-tick" />
@@ -228,7 +228,7 @@ const wVoxLabels = VOXELS.filter(([i, j, kk]) => isW(i, j, kk)).map(([i, j, kk])
       <div class="space-y-1 text-[0.8rem] text-[var(--ink-muted)] leading-snug">
         <div class="flex flex-wrap items-center justify-between gap-1">
           <span set:html={detW} />
-          <span class="text-crimson font-medium">{isZh ? '仅 1 条秩 1 直线' : 'Only 1 rank-1 line'}</span>
+          <span class="text-crimson font-medium">{isZh ? '仅 1 条 rank-1 直线' : 'Only 1 rank-1 line'}</span>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-1">
           <span>{isZh ? 'flattening rank' : 'Flattenings'}</span>
@@ -241,7 +241,7 @@ const wVoxLabels = VOXELS.filter(([i, j, kk]) => isW(i, j, kk)).map(([i, j, kk])
 
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
-      <><span set:html={kTwo} />（GHZ）与 <span set:html={kW} />-tensor 的 <span set:html={kDim} /> 支集与第三模态切片对比：两者 flattening rank 相同，但 <span set:html={kTwo} /> 解耦为两个独立对角块（<span set:html={rGhz} />），而 <span set:html={kW} /> 的退化切片束仅容许一条秩 <span set:html={kOne} /> 方向，造成 <span set:html={rW} /> 与 <span set:html={rGhz} /> 的严格秩差。</>
+      <><span set:html={kTwo} />（GHZ）与 <span set:html={kW} />-tensor 的 <span set:html={kDim} /> support 与 mode-<span set:html={kMode3} /> slice 对比：两者 flattening rank 相同，但 <span set:html={kTwo} /> 解耦为两个独立对角块（<span set:html={rGhz} />），而 <span set:html={kW} /> 的 degenerate slice pencil 仅容许一条 rank-<span set:html={kOne} /> 方向，造成 <span set:html={rW} /> 与 <span set:html={rGhz} /> 的严格秩差。</>
     ) : (
       <>Algebraic contrast between <span set:html={kTwo} /> (GHZ) and <span set:html={kW} /> in <span set:html={kDim} /> with mode-<span set:html={kMode3} /> slices: despite identical flattenings, <span set:html={kTwo} /> decouples into independent diagonal slices (<span set:html={rGhz} />), whereas <span set:html={kW} />’s degenerate slice pencil admits only one rank-<span set:html={kOne} /> direction and forces a strict rank gap (<span set:html={rW} /> versus <span set:html={rGhz} />).</>
     )}

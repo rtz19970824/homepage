@@ -56,7 +56,7 @@ const hatchId = `uvr-hatch-${lang}`;
     <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col gap-2.5">
       <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
         <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
-          {isZh ? '阿基米德实数轴' : 'Archimedean Real Line'}
+          {isZh ? 'Archimedean 实数轴' : 'Archimedean Real Line'}
         </span>
         <span class="rounded px-2 py-0.5 text-[0.78rem] font-semibold badge-crimson" set:html={kRealNorm} />
       </div>
@@ -121,14 +121,14 @@ const hatchId = `uvr-hatch-${lang}`;
       <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
         <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
           {isZh
-            ? <><span set:html={kTwo} />-adic 超度量嵌套球</>
+            ? <><span set:html={kTwo} />-adic ultrametric 嵌套球</>
             : <><span set:html={kTwo} />-adic Ultrametric Balls</>}
         </span>
         <span class="rounded px-2 py-0.5 text-[0.78rem] font-semibold badge-teal" set:html={kPadicNorm} />
       </div>
 
       <div class="uvr-stage w-full max-w-[360px] mx-auto" style="aspect-ratio: 360 / 262;">
-        <svg viewBox="0 0 360 262" class="w-full h-auto block" role="img" aria-label={isZh ? '2-adic 逐层嵌套与完全分离的圆形超度量球' : 'Circular nested and disjoint 2-adic ultrametric disks'}>
+        <svg viewBox="0 0 360 262" class="w-full h-auto block" role="img" aria-label={isZh ? '2-adic 逐层嵌套与完全分离的圆形 ultrametric 球' : 'Circular nested and disjoint 2-adic ultrametric disks'}>
           <!-- Outer disk Z_2 (<= 1) -->
           <circle cx="180" cy="131" r="128" class="disk-outer" />
           <!-- Level 1: Even 2Z_2 (<= 1/2) & disjoint Odd 1+2Z_2 (= 1) -->
@@ -177,13 +177,13 @@ const hatchId = `uvr-hatch-${lang}`;
   <!-- Bottom Full-Width Callout: Visual 4.585-Bit Stacked Bar -->
   <div class="mt-4 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3.5 py-3 space-y-2">
     <div class="flex flex-wrap items-center justify-between gap-2 text-[0.8rem] font-semibold text-[var(--ink)]">
-      <span>{isZh ? '乘积公式与二进制比特守恒' : 'Product Formula & Binary Bit Conservation'}</span>
+      <span>{isZh ? 'Product Formula 与二进制比特守恒' : 'Product Formula & Binary Bit Conservation'}</span>
       <span class="text-[var(--ink-muted)] font-normal" set:html={kFactor24} />
     </div>
 
     <div class="w-full overflow-x-auto">
       <div class="uvr-stage w-full min-w-[440px]" style="aspect-ratio: 580 / 76;">
-        <svg viewBox="0 0 580 76" class="w-full h-auto block" role="img" aria-label={isZh ? '4.585 比特阿基米德长度与素数 2 和 3 的比特分解条形图' : 'Aligned stacked bar comparing 4.585 Archimedean bits with prime 2 and prime 3 bit contributions'}>
+        <svg viewBox="0 0 580 76" class="w-full h-auto block" role="img" aria-label={isZh ? '4.585 比特 Archimedean 长度与素数 2 和 3 的比特分解条形图' : 'Aligned stacked bar comparing 4.585 Archimedean bits with prime 2 and prime 3 bit contributions'}>
           <line x1="12" y1="32" x2="12" y2="44" class="bar-align" />
           <line x1="568" y1="32" x2="568" y2="44" class="bar-align" />
           <rect x="12" y="6" width="556" height="26" rx="5" class="bar-crimson" />
@@ -193,7 +193,7 @@ const hatchId = `uvr-hatch-${lang}`;
         <div class="uvr-overlay" aria-hidden="true">
           <span class="uvr-lbl uvr-c uvr-bar text-crimson font-semibold" style={pos(290, 19, 580, 76)}>
             {isZh
-              ? <><span>阿基米德比特长度：</span><span set:html={kBits4585} /><span class="ml-[0.2em]">比特</span></>
+              ? <><span>Archimedean 比特长度：</span><span set:html={kBits4585} /><span class="ml-[0.2em]">比特</span></>
               : <><span>Archimedean bit-length: </span><span class="mx-[0.2em]" set:html={kBits4585} /><span>bits</span></>}
           </span>
           <span class="uvr-lbl uvr-c uvr-bar text-teal font-semibold" style={pos(193, 57, 580, 76)}>
@@ -215,7 +215,7 @@ const hatchId = `uvr-hatch-${lang}`;
 
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
-      <>上：阿基米德实数轴上彼此部分重叠的闭球与 <span set:html={kTwo} />-adic 超度量逐层嵌套、完全分离的圆形球对比。下：<span set:html={kFactor24} /> 上乘积公式的比特守恒分解。</>
+      <>上：Archimedean 实数轴上彼此部分重叠的闭球与 <span set:html={kTwo} />-adic ultrametric 逐层嵌套、完全分离的圆形球对比。下：<span set:html={kFactor24} /> 上 Product Formula 的比特守恒分解。</>
     ) : (
       <>Top: overlapping Archimedean balls on <span set:html={kR} /> versus circular nested, disjoint <span set:html={kTwo} />-adic balls on <span set:html={kQ2} />. Bottom: the bit-conservation identity of the Product Formula on <span set:html={kFactor24} />.</>
     )}

@@ -63,7 +63,7 @@ const diamond = (cx: number, cy: number, r: number) =>
   <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 sm:p-4 flex flex-col gap-3">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
       <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
-        {isZh ? 'Strassen 极小极大对偶夹逼' : 'Strassen Minimax Duality Sandwich'}
+        {isZh ? 'Strassen Minimax Duality 夹逼' : 'Strassen Minimax Duality Sandwich'}
       </span>
       <span class="rounded px-2 py-0.5 text-[0.78rem] font-medium badge-accent" set:html={kDelta} />
     </div>
@@ -78,7 +78,7 @@ const diamond = (cx: number, cy: number, r: number) =>
         </div>
 
         <!-- Row 2: Pure vector schematic (stems connect flush to top & bottom HTML label rows) -->
-        <svg viewBox="0 0 640 76" class="w-full h-auto block" role="img" aria-label={isZh ? 'Strassen 极小极大对偶夹逼数轴示意图' : 'Number-line schematic of Strassen minimax sandwich'}>
+        <svg viewBox="0 0 640 76" class="w-full h-auto block" role="img" aria-label={isZh ? 'Strassen minimax duality 夹逼数轴示意图' : 'Number-line schematic of Strassen minimax sandwich'}>
           <line x1="24" y1="36" x2="616" y2="36" class="ax-main" />
           <rect x="152" y="22" width="284" height="28" rx="6" class="band-dashed" />
 
@@ -109,7 +109,7 @@ const diamond = (cx: number, cy: number, r: number) =>
         <div class="relative h-7 w-full mt-0.5">
           <span class="k-pill k-pill-bot text-teal" style="left: 9.06%;" set:html={lblQ} />
           <span class="k-pill k-pill-bot text-[var(--ink-muted)] text-[0.74rem]" style="left: 45.94%;">
-            {isZh ? '渐近谱区间' : 'Asymptotic spectrum range'}
+            {isZh ? 'asymptotic spectrum 区间' : 'Asymptotic spectrum range'}
           </span>
           <span class="k-pill k-pill-bot text-[var(--ink)]" style="left: 81.88%;" set:html={lblRb} />
           <span class="k-pill k-pill-bot text-crimson" style="left: 92.81%;" set:html={lblR} />
@@ -181,7 +181,7 @@ const diamond = (cx: number, cy: number, r: number) =>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           <span class="flex items-center gap-1.5"><span class="swatch-teal shrink-0"></span><span set:html={kWQt} /></span>
-          <span class="text-[0.72rem]">{isZh ? '渐近谱极小值' : 'spectrum min'} <span set:html={kWSpecMin} /></span>
+          <span class="text-[0.72rem]">{isZh ? 'spectrum 极小值' : 'spectrum min'} <span set:html={kWSpecMin} /></span>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           <span class="flex items-center gap-1.5"><span class="swatch-crimson shrink-0"></span><span set:html={kWRt} /></span>
@@ -189,7 +189,7 @@ const diamond = (cx: number, cy: number, r: number) =>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           <span class="flex items-center gap-1.5"><span class="swatch-ring-crimson shrink-0"></span><span set:html={kWR} /></span>
-          <span class="text-[0.72rem]">{isZh ? '精确秩' : 'exact rank'}</span>
+          <span class="text-[0.72rem]">{isZh ? 'exact rank' : 'exact rank'}</span>
         </div>
       </div>
     </div>
@@ -216,7 +216,7 @@ const diamond = (cx: number, cy: number, r: number) =>
         </div>
 
         <div class="ss-stage w-full" style="aspect-ratio: 300 / 58;">
-          <svg viewBox="0 0 300 58" class="w-full h-auto block" role="img" aria-label={isZh ? '2×2 矩阵乘法张量各不变量的精确数轴标定' : 'Calibrated invariant axis for 2x2 matrix multiplication'}>
+          <svg viewBox="0 0 300 58" class="w-full h-auto block" role="img" aria-label={isZh ? '2×2 matrix multiplication tensor 各不变量的精确数轴标定' : 'Calibrated invariant axis for 2x2 matrix multiplication'}>
             <line x1="18" y1="22" x2="282" y2="22" class="ax-main" />
 
             <!-- Half-open shaded band [4, 5.1743): no vertical right stroke -->
@@ -288,7 +288,7 @@ const diamond = (cx: number, cy: number, r: number) =>
   <figcaption class="mt-3 text-[0.84rem] leading-relaxed text-[var(--ink-muted)]">
     {isZh ? (
       <>
-        上：Strassen 极小极大对偶夹逼，紧致谱空间 <span set:html={kDelta} /> 上下夹紧 asymptotic subrank 与 asymptotic rank。下：<span set:html={kW} />-tensor 与 <span set:html={k2x2} /> 矩阵乘法 <span set:html={kMTitle} />（复数域 <span set:html={kC} />）的精确标定——在 <span set:html={kMTitle} /> 上，asymptotic subrank 与全部 flattening rank 均停留在 <span set:html={kFour} />，而 asymptotic rank <span set:html={k2w} /> 仍落在半开区间 <span set:html={kInterval} /> 内。
+        上：Strassen minimax duality 夹逼，compact spectral space <span set:html={kDelta} /> 上下夹紧 asymptotic subrank 与 asymptotic rank。下：<span set:html={kW} />-tensor 与 <span set:html={k2x2} /> 矩阵乘法 <span set:html={kMTitle} />（复数域 <span set:html={kC} />）的精确标定——在 <span set:html={kMTitle} /> 上，asymptotic subrank 与全部 flattening rank 均停留在 <span set:html={kFour} />，而 asymptotic rank <span set:html={k2w} /> 仍落在半开区间 <span set:html={kInterval} /> 内。
       </>
     ) : (
       <>
