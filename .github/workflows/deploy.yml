@@ -59,6 +59,7 @@ jobs:
           BASE_PATH: ${{ steps.site_env.outputs.base_path }}
           SITE_URL: ${{ steps.site_env.outputs.site_url }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          NODE_OPTIONS: --max-old-space-size=8192
         run: npm run build
 
       - name: Upload Pages artifact

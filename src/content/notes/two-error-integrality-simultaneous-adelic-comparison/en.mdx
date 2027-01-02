@@ -1,0 +1,525 @@
+---
+title: 'From Two-Error Integrality to Simultaneous Adelic Comparison: How One $L_2$ Height Controls Every Prime'
+date: 2027-01-01
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 8
+summary: 'How does one real $L_2$ height bound $p$-adic spectral degeneration across every prime $p$ and every valuation scale $\lambda > 0$ simultaneously? We trace the full proof chain from the $2 \times 2$ matrix minor squeeze and order-of-operations two-stage trimming to Dirichlet unit alignment, planar square-grid amplification, randomized field-trace lifts, Chinese Remainder Theorem gluing, and Prokhorov compactness over $\overline{\mathbb{Q}}$.'
+---
+
+import TwoStageTrimmingFigure from '../../../components/notes/TwoStageTrimmingFigure.astro';
+import AdelicUnificationFigure from '../../../components/notes/AdelicUnificationFigure.astro';
+
+*Written in collaboration with Gemini Neon.*
+
+Take an integral placed tensor $T$ over a number field—for example $T_{24} = e_0 \otimes e_0 \otimes e_0 + 24\,(e_1 \otimes e_1 \otimes e_1)$ on the vertices of a unit equilateral triangle, where $\{e_0, e_1\}$ is the standard basis of $\mathbb{R}^2$. Reducing $T_{24}$ modulo $2^3$ or modulo $3$ kills its second summand and drops its local rank, yet its real entries remain bounded in Euclidean ($L_2$) norm. That contrast poses the central question of arithmetic tensor geometry: **for each valuation scale $\lambda > 0$, how can $\lambda h_\infty(T)$—determined by a single real $L_2$ height $h_\infty(T)$—simultaneously cap the sum of $p$-adic spectral losses across every prime $p$, even when an adversary hides mismatches inside arbitrarily large prime-power multiples and tiny real rounding noise at once?**
+
+This proof deep-dive opens the engine room behind [OpenAI (2026b)](#ref-openai-2026b)–[(2026d)](#ref-openai-2026d) in four linked stages:
+
+- **Section 1**: Test two-error protection on matrices via a three-step minor squeeze, then see why $3$-tensors defeat both matrix minors and naive trinomial expansions.
+- **Section 2**: Prove the full two-error theorem on modular spectral flats by performing norm trimming strictly before modular expansion inside a Forney normal-graph box.
+- **Section 3**: Climb from one modulus to every prime in a finite set at once via Dirichlet unit alignment, grid area-versus-perimeter amplification, randomized field-trace lifts, and Chinese Remainder Theorem gluing.
+- **Section 4**: Differentiate the regularized decomposition envelope, lift the resulting local functionals across a number-field tower via Prokhorov compactness, and check the exact loss curves on our running specimen.
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">Quick Recap: Spectral Geometry Primitives (click to expand)</summary>
+
+We build on [Why 3-Tensors Break Linear Algebra: Border Rank, Asymptotic Spectra, and Effective Rank](/notes/why-3-tensors-break-linear-algebra), [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0), [From $p$-adic Norms to Curvature $-\infty$ Trees: How Number Theory Plugs into Tensor Geometry](/notes/padic-norms-bruhat-tits-trees), and the flat-geometry foundations in [From Shifted Crossing to $\mathrm{CAT}(0)$ Curvature and $L_2$ Rigidity](/notes/cat0-curvature-crossing-rigidity), [Behrend Packing, Two-Layer Laurent Degeneration, and Submodularity in Strassen's Spectrum](/notes/behrend-packing-laurent-submodularity), [The Forced Gaussian Mean-Width Law on Spectral Flats](/notes/forced-gaussian-mean-width-law), and [Why Euclidean Spectral Flats Must Exist—and How Random Gaussian Frames Lift Them to Hilbert Space](/notes/spectral-flat-existence-hilbert-lift):
+
+- **Placed tensors, binary wires, and diagonal cost**: A placed tensor assigns each leg to a site in $\mathbb{R}^k$. On a finite site set $I \subset \mathbb{R}^k$, the $d$-dimensional diagonal tensor $D_I(d)$ (taking value $1$ on constant tuples $(j, \dots, j)$ for $0 \le j < d$ and $0$ elsewhere) carries Gaussian mean width cost $\Delta(I)\log_2 d$ in bits, where $\Delta(I) = W(I)$ is half the perimeter of $\operatorname{conv}(I)$ in $\mathbb{R}^2$. In particular, a binary wire between two sites $x, y \in \mathbb{R}^k$ is the $2$-tensor $D_{\{x, y\}}(2) = e_0 \otimes e_0 + e_1 \otimes e_1$, whose flat cost equals the Euclidean distance $\|x - y\|_2$.
+- **Ordinary vs. modular spectral $k$-flats**: An ordinary spectral $k$-flat assigns a $\otimes$-additive, restriction-monotone log-price $H$ to placed tensors over $F \in \{\mathbb{R}, \mathbb{C}\}$ with binary wires priced by Euclidean length; $\mathcal{P}_k(T)$ denotes the supremum of $H(T)$ over all ordinary $k$-flats. A *modular* spectral $k$-flat ([OpenAI, 2026b](#ref-openai-2026b)) extends this valuation to integral tensors modulo prime powers and supplies our Section 2 target geometry.
+- **Adelic absolute values and Product Formula**: Every nonzero rational $x \in \mathbb{Q}^\times$ balances its real size $|x|_\infty$ against all ultrametric $p$-adic absolute values $|x|_p$ (determined by the $p$-adic valuation $v_p(x)$) via the Product Formula. Over a number field $K/\mathbb{Q}$, the normalized local degree $n_v := [K_v : \mathbb{Q}_{v_0}]/[K : \mathbb{Q}]$ (for each place $v$ lying over a rational place $v_0$) weights the local log-sizes identically:
+
+  $$
+  \begin{aligned}
+  \prod_{v_0} |x|_{v_0} &\;=\; 1 \qquad (x \in \mathbb{Q}^\times), \\[4pt]
+  \sum_v n_v \ln |x|_v &\;=\; 0 \qquad (x \in K^\times).
+  \end{aligned}
+  $$
+
+</details>
+
+## 1. The Matrix Minor Squeeze—and Where $3$-Tensors Break It
+
+Before confronting multi-party tensors, test our stability question on a familiar baseline: ordinary matrices. Suppose an adversary tries to fake the $2 \times 2$ identity matrix $I_2$ with a low-rank half-integer matrix $Z$ ($b = 1$, entries in $2^{-1}\mathbb{Z}$). To mask the mismatch, the adversary splits it across two blind spots at once: an arbitrarily huge multiple of $2^9 = 512$ ($G$ with entries in $512\mathbb{Z}$, say $\|G\|_F = 10^{100}$) plus tiny real rounding noise $E$ of relative Frobenius norm $\epsilon = 10^{-3}$. Can a rank-$1$ matrix $Z$ pull off this spoof?
+
+No—and the exact obstruction comes from pitting **dyadic divisibility** against **singular values** on a single minor (`thm:robust-cut-rank`, [OpenAI, 2026b](#ref-openai-2026b)).
+
+**Theorem 1 (Matrix Minor Squeeze).** *Let $Y$ be a tensor product of standard $\{0, 1\}$-diagonal tensors $D_{P_\nu}(q_\nu)$ ("shared indices"), decomposed entrywise as*
+
+$$
+Y = Z + G + E, \qquad \|E\|_F \le \epsilon \|Y\|_F,
+$$
+
+*where every entry of $Z$ lies in $2^{-b}\mathbb{Z}$ ($b \ge 0$), every entry of $G$ lies in $2^q\mathbb{Z}$ ($q \ge 1$), and $0 \le \epsilon < 1$. Fix any bipartition (cut) of the legs, and let $r$ and $R$ denote the matrix-flattening ranks of $Y$ and $Z$ across that cut. Then*
+
+$$
+R \;\ge\; (1 - \epsilon^2)\,r \cdot \frac{q - \log_2\!\bigl(1 + \epsilon/\sqrt{1 - \epsilon^2}\bigr)}{q + b}
+$$
+
+*(which holds trivially whenever the numerator is nonpositive since $R \ge 0$).*
+
+**Specimen check ($I_2$).** On $Y = I_2$ ($r = 2$) with $b = 1$, $q = 9$, and $\epsilon = 10^{-3}$, the right-hand side evaluates to
+
+$$
+\begin{aligned}
+R &\;\ge\; (1 - 10^{-6}) \cdot 2 \cdot \frac{9 - \log_2(1 + 10^{-3}/\sqrt{1 - 10^{-6}})}{10} \\[4pt]
+  &\;\approx\; 1.7997 \;>\; 1,
+\end{aligned}
+$$
+
+forcing $R = 2$ regardless of whether $\|G\|_F$ is $512$ or $10^{100}$.
+
+**Three-step proof.** Because $Y$ is a product of standard $\{0, 1\}$-diagonal tensors, flattening it across any cut yields (up to row and column permutation) the Kronecker block grid $J_{N_A \times N_B} \otimes I_r$ built from the $N_A \times N_B$ all-ones matrix $J_{N_A \times N_B}$, padded by zero rows and columns. This flattening consists of $N_{\mathrm{blk}} = N_A N_B$ disjoint $r \times r$ identity blocks $I_r$, with rank $r$ and squared Frobenius norm $\|Y\|_F^2 = r N_{\mathrm{blk}}$:
+
+- **Block averaging**: Since the squared Frobenius norms of $E$ restricted to these $N_{\mathrm{blk}}$ disjoint $I_r$ blocks sum to at most $\epsilon^2 r N_{\mathrm{blk}}$, at least one block satisfies $\|E_0\|_F^2 \le \epsilon^2 r$. On that block, $B := Z_0 + G_0 = I_r - E_0$ has rank $s := \operatorname{rank} B$; because $E_0$ acts as the identity on $\ker B$, completing an orthonormal basis of $\ker B$ forces $r - s \le \|E_0\|_F^2 \le \epsilon^2 r$, hence $s \ge (1 - \epsilon^2)r > 0$.
+- **Divisibility lower bound**: Pick any nonzero $s \times s$ minor $\mu_s := \det B_s$ of $B$, where $B_s = Z_s + G_s$. If $R \ge s$ the bound is already stronger than needed; otherwise expand $\det(Z_s + G_s)$ by multilinearity in the $s$ rows, taking $j$ rows from $Z_s$ and $s - j$ rows from $G_s$. Every term with $j > R$ vanishes because $\operatorname{rank} Z_s \le R$. Factoring $2^{-b}$ from each $Z_s$-row and $2^q$ from each $G_s$-row shows every surviving term is an integer multiple of $2^{q(s - R) - bR}$, and since $\mu_s \neq 0$, we obtain
+
+  $$
+  |\mu_s| \;\ge\; 2^{q(s - R) - bR}.
+  $$
+
+- **AM–GM singular-value upper bound**: Writing $B_s = (I_r)_s - E_s$, the Frobenius norm of $(I_r)_s$ is at most $\sqrt{s}$ and $\|E_s\|_F \le \epsilon\sqrt{r}$. By the triangle inequality, $\|B_s\|_F \le \sqrt{s} + \epsilon\sqrt{r}$. Applying the AM–GM inequality to the squared singular values $\sigma_1^2, \dots, \sigma_s^2$ of $B_s$ gives
+
+  $$
+  \begin{aligned}
+  |\mu_s| \;=\; \prod_{i=1}^s \sigma_i
+  &\;\le\; \left(\frac{\|B_s\|_F^2}{s}\right)^{s/2} \\[4pt]
+  &\;\le\; \left(1 + \epsilon\sqrt{\frac{r}{s}}\right)^s.
+  \end{aligned}
+  $$
+
+Combining the two bounds on $|\mu_s|$, taking $\log_2$, and substituting $s \ge (1 - \epsilon^2)r$ yields Theorem 1 immediately.
+
+### Why $3$-Tensors Break Both Minors and Naive Tensor Powers
+
+Now lift our minimal specimen from $I_2$ to the unit equilateral triangle $S = \{x_1, x_2, x_3\} \subset \mathbb{R}^2$ (half-perimeter $\Delta(S) = 3/2$). The binary $3$-tensor $Y = D_S(2) = e_0 \otimes e_0 \otimes e_0 + e_1 \otimes e_1 \otimes e_1$ carries diagonal cost $w(Y) = 3/2$ bits and Frobenius norm $\|Y\|_F = \sqrt{2}$. Two walls immediately block Theorem 1's strategy:
+
+- **No minors or Smith normal form detect genuine $3$-way geometry**: Compare the $d$-dimensional diagonal tensor $D_S(d)$ ($d \ge 2$) against the little Coppersmith–Winograd tensor $T_{\mathrm{CW}}(d)$ ([Coppersmith and Winograd, 1990](#ref-cw-1990)) on $S$:
+
+  $$
+  \begin{aligned}
+  T_{\mathrm{CW}}(d) &\;:=\; \sum_{j=1}^{d-1}\bigl(e_j \otimes e_j \otimes e_0 + e_j \otimes e_0 \otimes e_j \\
+  &\qquad\qquad {} + e_0 \otimes e_j \otimes e_j\bigr).
+  \end{aligned}
+  $$
+
+  Across every $1$-vs-$2$ bipartition, both tensors have identical matrix cut-rank $d$, so neither minors nor Smith normal form (the invariant-factor diagonalization of an integer matrix over $\mathbb{Z}$) can separate them. Yet on any planar spectral flat, $\mathcal{P}_2(D_S(d)) = (3/2)\log_2 d$. By contrast, $T_{\mathrm{CW}}(d)$ is a sum $A_1 + A_2 + A_3$ of three unit-edge diagonals of dimension $d - 1$, each with $H(A_i) = \log_2(d - 1)$. The general $M$-term selector bound—realizing $A_1 + \dots + A_M$ via an $M$-valued diagonal selector $D_S(M)$ on $S$ of cost $\Delta(S)\log_2 M$—gives
+
+  $$
+  H(A_1 + \dots + A_M) \;\le\; \max_i H(A_i) + \Delta(S)\log_2 M.
+  $$
+
+  Setting $M = 3$ bounds $\mathcal{P}_2(T_{\mathrm{CW}}(d))$ by $\log_2(d - 1) + (3/2)\log_2 3$, opening an unbounded spectral gap of $(1/2)\log_2 d - O(1)$.
+- **Naive tensor-power expansion explodes on $G$**: Renaming the real error from $E$ to $L$ to match [OpenAI (2026b)](#ref-openai-2026b), suppose $Y = D_S(2)$ decomposes as $Y = Z + G + L$ with $G$ having entries in $512\mathbb{Z}$ and $\|G\|_F = 10^{100}$. If we naively expand $Y^{\otimes N} = (Z + G + L)^{\otimes N}$ into trinomial terms before trimming, cross-terms mixing $G$ and $L$ inherit the astronomical norm $\|G\|_F = 10^{100}$, obliterating any $L_2$ tail estimate.
+
+To protect genuine multi-party spectral complexity $\mathcal{P}_k(Z)$, we must replace determinants with **spectral-flat geometry** and reverse the order of operations so $L_2$ trimming never sees $\|G\|_F$.
+
+## 2. Opening the Two-Error Black Box
+
+How do we control a multi-party decomposition $Y = Z + L + G$ without determinants and without ever letting $\|G\|_F$ contaminate the $L_2$ norm? The proof in [OpenAI (2026b)](#ref-openai-2026b) rests on one major geometric prerequisite established in Part III of that paper: the existence of a **modular spectral $k$-flat** (`modular:thm:flat`), which equips $\mathbb{R}^k$ with an asymptotic spectral functional detecting integral tensors modulo powers of an even base $D$. On top of that foundation, two bridge lemmas connect ordinary flats to boundary flux:
+
+- **Wire Probes (`modular:lem:transfer-probes`)**: Suppose $Z \neq 0$ on $S \subset \mathbb{R}^k$ satisfies $\mathcal{P}_k(Z) \le b$ across all ordinary $k$-flats. For any slack $b' > b$ and origin $o \in \mathbb{R}^k$, there exist a finite superset $U \supseteq S \cup \{o\}$ and a product $W'$ of binary wires on $U$ (with total Euclidean wire length $w(W')$) obeying the following uniform bound. At *every* nonexpansive (distance-nonincreasing) map from $U$ into an ordinary spectral space over $F$ (a general $\mathrm{CAT}(0)$-embeddable metric space of spectral points, where a nonexpansive map can shorten distances),
+
+  $$
+  H(Z) + H(W') \;\le\; b' + w(W').
+  $$
+
+  *Why this works*: Placing $j$ copies of a binary wire on every pair of a growing dense net in $\mathbb{R}^k$ penalizes any distance loss $\delta$ by $j\delta$. If the bound failed for arbitrarily large $j$, taking a pointed ultralimit (a basepoint-centered metric limit) at the images of $o$ would reconstruct an isometric copy of all of $\mathbb{R}^k$ on which $H(Z) \ge b' > b$, contradicting $\mathcal{P}_k(Z) \le b$.
+- **Boundary Flux Lemma (`modular:lem:flux`)**: Fix a nonempty finite terminal set $S_0 \subset \mathbb{R}^k$ and finitely many hyperplanes through the origin. At scale $N \to \infty$, place legs of dimensions $d_j$ (bit counts $r_j := \log_2 d_j$ totaling $O(N)$) at sites $x_j \in S_0$. Let $\mathcal{B}$ be a $\{0, \pm 1\}$-tensor whose support (its set of nonzero index tuples) projects bijectively onto the full set of input words on the incoming leg set $I_g$ for every generic direction $g \in \mathbb{S}^{k-1}$ outside those hyperplanes (with $I_g$ constant on each open chamber cut out by the hyperplanes). Replicating $\mathcal{B}$ to remote decoding poles, midpoint-interpolating with a pole diagonal, copying incoming legs, and decoding a large diagonal yields a sharp flux lower bound. Specifically, suppose an approximant $\mathcal{B}'$ satisfies a uniform bound $H(\mathcal{B}') \le C$ at every nonexpansive image of $S_0$, and $\mathcal{B} - \mathcal{B}'$ splits into a $D^{-\omega(N)}$ max-norm tail $E$ (with clearing exponent $h$ such that $D^h E$ is integral and $\log_2(2 + h) = o(N)$) plus a $D^{\omega(N)}$-divisible tail. Then $C \ge F_{\mathcal{B}} - o(N)$, where
+
+  $$
+  \begin{aligned}
+  F_{\mathcal{B}} &\;=\; \int \sum_{j \in I_g} r_j\,(x_j \cdot g)\,d\sigma(g), \\[4pt]
+  \Delta(P) &\;=\; \int \max_{x \in P}(x \cdot g)\,d\sigma(g),
+  \end{aligned}
+  $$
+
+  and $d\sigma(g)$ is the rotation-invariant measure on $\mathbb{S}^{k-1}$ normalized by the second identity for every finite nonempty $P \subset \mathbb{R}^k$. When the divisible tail vanishes, the same lower bound applies to a pure $2^{-\omega(N)}$ max-norm error over $F$ with no clearing exponent. Operationally, the **boundary flux** $F_{\mathcal{B}}$ averages the bit-weighted position of incoming legs over directions, reducing to $\Delta(P)\log_2 q$ for a single shared label $D_P(q)$.
+
+With those two bridges in hand, we can state the full two-error theorem (`modular:thm:modular-hyper`, [OpenAI, 2026b](#ref-openai-2026b)).
+
+**Theorem 2 (Two-Error Integrality on Spectral $k$-Flats).** *Assume a modular spectral $k$-flat exists, and let $Y$ be a tensor product of standard $\{0, 1\}$-diagonal tensors on a finite set $S \subset \mathbb{R}^k$ with geometric cost $w(Y)$:*
+
+$$
+Y := \bigotimes_\nu D_{P_\nu}(q_\nu), \qquad w(Y) := \sum_\nu \Delta(P_\nu)\log_2 q_\nu.
+$$
+
+*Fix an even integer $D \ge 2$, integers $B \ge 0$ and $Q \ge 1$, and an entrywise decomposition $Y = Z + L + G$ where $Z$ takes entries in $D^{-B}\mathbb{Z}$ and $G$ takes entries in $D^Q\mathbb{Z}$. Set*
+
+$$
+\begin{aligned}
+\epsilon &\;:=\; \frac{\|L\|_F}{\|Y\|_F}, &
+\alpha &\;:=\; \log_2(1 + 3\epsilon), \\[4pt]
+\beta &\;:=\; \frac{B}{B + Q}, &
+\theta &\;:=\; 1 - \alpha - \beta.
+\end{aligned}
+$$
+
+*If $\theta > 0$, then for $F \in \{\mathbb{R}, \mathbb{C}\}$ and nonnegative excess $K_A := (\mathcal{P}_k(A) - w(Y))_+$,*
+
+$$
+\begin{aligned}
+\theta\bigl(w(Y) - \mathcal{P}_k(Z)\bigr)
+  &\;\le\; \alpha K_L + \beta K_G + \Delta(S)\,\mathsf{h}(\theta, \alpha, \beta), \\[4pt]
+\mathsf{h}(\theta, \alpha, \beta)
+  &\;:=\; -\theta\log_2\theta - \alpha\log_2\alpha - \beta\log_2\beta
+\end{aligned}
+$$
+
+*is ternary Shannon entropy.[^entropy-zero] In particular, when $G = 0$ the same bound holds for arbitrary $Z, L$ over $F$ with $\beta = 0$ and $\theta = 1 - \alpha > 0$.*
+
+<TwoStageTrimmingFigure lang="en" />
+
+### The Five Deductive Hinges of the Proof
+
+Assume for contradiction that Theorem 2 fails with deficit $d := w(Y) - \mathcal{P}_k(Z) > 0$. Fix tiny slack $\delta > 0$ and thresholds $l > \alpha$, $u > \beta$ still satisfying $1 - l - u > 0$.
+
+1. **Wire-probe enlargement**: Apply the Wire Probes lemma simultaneously to $Z, L, G$ (giving common probe wires $P$) and separately to the binary diagonal selector $D_S(2)$ (giving probe wires $P_0$, controlling selector costs even when a nonexpansive map distorts $S$). Enlarge the tile tensor $Y$ by $P \otimes P_0 \otimes P_0$ to total flat cost $w_* := w(Y) + w(P) + 2w(P_0)$, keeping the expansion $Y = Z + L + G$ on $Y$ while leaving the probes intact. Attaching *two* copies of $P_0$ per tile is calibrated to ternary entropy. Since every ternary probability vector $p$ satisfies $\mathsf{h}(p) \le \log_2 3 < 2$, two copies of $P_0$ per tile suffice to back every local selector over any batch of parallel tiles in Step 5.
+2. **Lattice box and Forney normal-graph parity checks**: To make boundary flux $N w_*$ dominate per-tile errors while keeping the number of global tile-count vectors negligible, assemble tiles into a parity-checked box with $t = R^3$ parallel tiles per center. Then the total tile count $n := t R^r = R N$ outpaces the boundary scale $N := t R^{r-1}$, while the global count-vector multiplicity $(t + 1)^{3R^r} = 2^{o(N)}$ remains subexponential in $N$. Formally, let $r$ be the number of distinct sites in the enlarged tile, and introduce the abstract integer lattice $\mathbb{Z}^r$ with one basis generator $e_x$ per site $x$ together with the linear projection $\pi: \mathbb{Z}^r \to \mathbb{R}^k$ sending $e_x \mapsto x$. At each center $o \in [R]^r$, stack $t = R^3$ parallel tiles and place each tile's leg (port) $(\nu, x)$ at lattice point $o + e_x$ (physical site $\pi(o + e_x)$). At every lattice site $y$ touched by ports of label $\nu$, place a zero-cost colocated parity-check tensor enforcing
+
+   $$
+   \sum_{x \in P_\nu} s_{y, x} \equiv 0 \pmod{q_\nu},
+   $$
+
+   where $s_{y, x}$ is the port symbol supplied by tile $y - e_x$, leaving unmatched check ports as external boundary legs—a **Forney normal graph** ([Forney, 2001](#ref-forney-2001)). Rescale positions by $1/R$. For any generic direction $g$, orienting each label's $g$-maximizing port $x_\nu$ into its tile yields a directed acyclic sweep in **decreasing order of $g \cdot \pi$**. Indeed, for every sibling $x \in P_\nu \setminus \{x_\nu\}$, we have $g \cdot \pi(y - e_x) > g \cdot \pi(y - e_{x_\nu})$, so tile $y - e_x$ is processed strictly before tile $y - e_{x_\nu}$. Every incoming boundary assignment on $I_g$ therefore extends uniquely, giving an ideal tensor with entries in $\{0, 1\}$ (and in $\{0, \pm 1\}$ after Step 3's signed permutations). Its incoming bit capacity $A = O(N)$ ($\log_2$ of incoming words) is independent of $g$, and subtracting interior ports from all check ports yields exact unrounded boundary flux $N w_*$.
+3. **Stage 1—Norm trimming before expanding $Z + G$**: Write each tile as $Y = (Z + G) + L$ and **do not open $Z + G$ yet**. Because $Z + G = Y - L$, the triangle inequality gives $\|Z + G\|_F \le (1 + \epsilon)\|Y\|_F$ regardless of $\|G\|_F$. Without randomization, errors across successive sweep layers could align coherently and multiply norms exponentially; to make cross-terms cancel in the second moment, multiply every internal and boundary leg of every tile and check by independent uniformly random **signed permutations**. For any matrix $V$ with $d_{\mathrm{in}}$ input coordinates, multiplying its input and output legs by independent signed permutations produces $\widetilde{V}$ obeying the exact Gram identity
+
+   $$
+   \mathbb{E}\bigl[\widetilde{V}^*\widetilde{V}\bigr] \;=\; \frac{\|V\|_F^2}{d_{\mathrm{in}}}\,I.
+   $$
+
+   Since each ideal tile $Y$ admits a unique $\{0, 1\}$ output completion for each of its $d_{\mathrm{in}}$ inputs (and likewise for each parity check), $\|Y\|_F^2 = d_{\mathrm{in}}$. Starting from the identity on the $2^A$ incoming words (Frobenius norm $2^{A/2}$) and iterating along the acyclic sweep bounds the RMS Frobenius norm of any term with $j$ copies of $L$ by $2^{A/2}(1 + \epsilon)^{n - j}\epsilon^j$. Dropping all terms with $j > ln$, multiplying each summand by $2^{j - ln} > 1$, and applying the binomial theorem bounds the discarded tail $E$ by
+
+   $$
+   \begin{aligned}
+   \|E\|_{\mathrm{RMS}}
+   &\;\le\; 2^{A/2} \sum_{j > ln} \binom{n}{j} (1 + \epsilon)^{n - j} \epsilon^j \\[4pt]
+   &\;\le\; 2^{A/2}\bigl[(1 + 3\epsilon)2^{-l}\bigr]^n.
+   \end{aligned}
+   $$
+
+   Here the exact constant $3$ emerges transparently as $(1 + \epsilon) + 2\epsilon = 1 + 3\epsilon$! Because $l > \alpha = \log_2(1 + 3\epsilon)$ while $A = O(N)$ and $n = RN$, fixing one realization meeting this RMS bound forces $\|E\|_\infty \le \|E\|_F \le \|E\|_{\mathrm{RMS}} = 2^{-\omega(N)}$.
+4. **Stage 2—$D$-adic trimming after the norm tail is gone**: Because $Y$ and $G$ are integral while $Z$ takes entries in $D^{-B}\mathbb{Z}$, both $L = Y - Z - G$ and $Z + G$ have denominator dividing $D^B$, so $D^{Bn} E$ is integral. Its clearing exponent satisfies $\log_2(2 + Bn) = O(\log N) = o(N)$ since $n = RN$ and $t = R^3$. Now expand the remaining $(Z + G)$ factors: each $G$ contributes a factor $D^Q$ while each $Z$ or $L$ introduces denominator at most $D^B$, so every term carrying more than $un$ copies of $G$ is divisible by
+
+   $$
+   D^{\lceil (uQ - (1 - u)B)n \rceil} \;=\; D^{\Omega(n)}
+   $$
+
+   since $u > \beta = B/(B + Q)$. Because $n = RN$ with $R \to \infty$, this $D^{\Omega(n)}$ factor grows as $D^{\omega(N)}$. The ideal boundary tensor thus differs from the retained sum by $E$ plus a $D^{\omega(N)}$-divisible tensor—matching both hypotheses of the Boundary Flux Lemma.
+5. **Local selector grouping and boundary-flux contradiction**: At each lattice center $o \in [R]^r$, fix the local multiplicities $p(o) = (p_Z(o), p_L(o), p_G(o))$ among its $t$ parallel tiles ($M \le 2^{t\mathsf{h}(p(o))}$ orderings) and sum those permutations locally using the shared selector $D_S(M)$ backed by the $2t$ attached copies of $P_0$. Define the box-wide average composition $p = (p_Z, p_L, p_G)$, which obeys $p_L \le l$ and $p_G \le u$, by averaging over all $R^r$ centers. Invoking concavity of $\mathsf{h}$ caps the per-tile spectral value by
+
+   $$
+   \begin{aligned}
+   p &\;:=\; R^{-r}\sum_{o \in [R]^r} p(o), \\[4pt]
+   w_* - p_Z d + p_L K_L &+ p_G K_G + \Delta(S)\,\mathsf{h}(p) + 3\delta,
+   \end{aligned}
+   $$
+
+   with slack $3\delta$ coming from $P$ ($\delta$) plus the two copies of $P_0$ ($2\delta$). On the surviving rectangle in the simplex above, the **ratio** $[p_L K_L + p_G K_G + \Delta(S)\,\mathsf{h}(p)] / p_Z$ is nondecreasing in both $p_G$ and $p_L$, so it is maximized at $(p_G, p_L) = (u, l)$ (approaching $(\beta, \alpha)$ as $u \downarrow \beta$ and $l \downarrow \alpha$). Because our contradiction assumption makes that ratio strictly less than $d$ at $(u, l)$, choosing $\delta > 0$ small enough caps the unrescaled per-tile bound by $w_* - \eta$ for a fixed margin $\eta > 0$ across the entire surviving rectangle. Since this per-tile bound is evaluated before Step 2's $1/R$ coordinate rescaling, multiplying across all $n = RN$ tiles and rescaling positions by $1/R$ produces the box-wide bound $N(w_* - \eta)$. Next, relocate the external legs onto a fine fixed terminal mesh $S_0$ via short binary wires (shifting the uniform bound and flux by at most a small fraction of the margin). To transfer these per-tile uniform upper bounds across interior contractions, extend any nonexpansive map on $S_0$ nonexpansively to all interior lattice sites via the $\mathrm{CAT}(0)$ **Kirszbraun extension theorem** ([Lang and Schroeder, 1997](#ref-ls-1997); [Alexander, Kapovitch, and Petrunin, 2011](#ref-akp-2011)). Finally, summing over the at most $(t + 1)^{3R^r}$ count vectors adds only $O(R^r\log(t + 1)) = o(N)$ (since $t = R^3$), producing a uniform upper bound that undercuts $N w_*$ by $\Omega(N)$ and contradicts `modular:lem:flux`. $\square$
+
+### Payoffs: Correlation Stability and One Averaged Law
+
+Theorem 2 with $G = 0$ immediately yields **correlation stability** (`modular:thm:hyperedge`, [OpenAI, 2026b](#ref-openai-2026b)): for any nonzero tensor $X$ correlating with $Y$ at inner-product level $\gamma := |\langle X, Y \rangle| / (\|X\|_F \|Y\|_F) > 0$,
+
+$$
+\mathcal{P}_k(X) + \Delta(S)\log_2(\gamma^{-2}) \;\ge\; w(Y).
+$$
+
+Why does this hold even when $\gamma$ is tiny and a single projection has relative residual $\sqrt{1 - \gamma^2}$ far above $1/3$? Lift to tensor powers $X^{\otimes m}$ (correlating with $Y^{\otimes m}$ at level $\gamma^m$) and fix any $0 < \epsilon < 1/3$, so $\theta = 1 - \log_2(1 + 3\epsilon) > 0$. Averaging random diagonal-sign and permutation conjugates projects $X^{\otimes m}$ orthogonally onto $\operatorname{span}(Y^{\otimes m})$. Rescaling $X^{\otimes m}$ by $\|Y\|_F^{2m} / \langle X^{\otimes m}, Y^{\otimes m}\rangle$ therefore gives each random conjugate expectation **$Y^{\otimes m}$ itself** and squared Frobenius norm $\gamma^{-2m}\|Y\|_F^{2m}$. Forming $Z$ as the average of $N_{\mathrm{avg}} = \lceil \epsilon^{-2}\gamma^{-2m}\rceil$ independent draws then shrinks the relative Frobenius residual $\|Y^{\otimes m} - Z\|_F / \|Y^{\otimes m}\|_F$ below $\epsilon$, while summing $N_{\mathrm{avg}}$ copies gives $H(Z) \le m H(X) + \Delta(S)\log_2 N_{\mathrm{avg}}$ in every ordinary $k$-flat $H$. Setting $L := Y^{\otimes m} - Z$, we control $K_L$ uniformly in $m$ by a quick case split: if $\mathcal{P}_k(Z) \ge m w(Y)$ the claim follows immediately; otherwise the $2$-term sum bound gives $\mathcal{P}_k(L) \le m w(Y) + \Delta(S)$ and hence $K_L \le \Delta(S)$. Applying Theorem 2 ($G = 0$) to $Y^{\otimes m} = Z + L$, dividing by $m$, and sending $m \to \infty$ cancels the $O(1)$ overhead and recovers the exact $\Delta(S)\log_2(1/\gamma^2)$ penalty.
+
+Even more importantly, $\mathcal{P}_k(X)$ is a *supremum* over ordinary spectral $k$-flats, a priori allowing a different flat for each witness $X$. **Hahn–Banach separation** upgrades correlation stability (`modular:thm:hyperedge`)—rather than Theorem 2 directly—into a **single Radon probability measure** $\mu$ over ordinary $k$-flats (`modular:cor:averaged`, [OpenAI, 2026b](#ref-openai-2026b)). Given any finite list of tests $(X_i, Y_i)$ on site sets $S_i$ with cosines $\gamma_i$ ($i = 1, \dots, m$), form the compact convex hull of per-test defect vectors with $i$-th coordinate $H(X_i) - w(Y_i) + 2\Delta(S_i)\log_2(1/\gamma_i)$ across ordinary flats $H$. To rule out any hyperplane separating this hull from the nonnegative orthant $\mathbb{R}_{\ge 0}^m$ (given by a nonzero nonnegative separating vector), we first test **nonnegative integer** multiplicities $(p_1, \dots, p_m)$ (not all zero). On each $b$-fold tensor power $X_i^b$, run the constant-error ($1/2$) averaging step separately to construct $Z_i$. This charges only the individual width $\Delta(S_i)$ instead of the union width $\Delta(S_1 \cup \dots \cup S_m)$ and attains cosine at least $\sqrt{3}/2$ with $Y_i^b$. Applying correlation stability to the mixed tensor pair
+
+$$
+\begin{aligned}
+Z_{\mathbf{p}} &\;:=\; \bigotimes_{i=1}^m Z_i^{\otimes p_i}, \\[4pt]
+Y_{\mathbf{p}} &\;:=\; \bigotimes_{i=1}^m Y_i^{\otimes b p_i},
+\end{aligned}
+$$
+
+dividing by $b$, and sending $b \to \infty$ rules out all nonnegative integer vectors $(p_1, \dots, p_m)$. Homogeneity and continuity then extend the non-separation property to all nonnegative real separating vectors before applying Hahn–Banach separation; taking a weak-$*$ limit over finite test lists yields one averaged spectral law dominating every witness at once.
+
+## 3. Locking All Primes Together Without Multiplying Errors
+
+Theorem 2 defends a single modulus $D^Q$ against one real $L_2$ norm. Yet an arithmetic tensor can bleed complexity across *dozens* of primes simultaneously—dropping slightly modulo $2$, modulo $3$, modulo $5$, and so on—so that no single prime violates a one-prime bound while the *sum* of losses over all primes threatens to outrun the real height. If we tried to combine per-prime splits $T = E_v + Z_v$ by taking products over places $v \in \Sigma$, errors at distinct primes would multiply into an intractable cross-prime explosion. How do [OpenAI (2026c)](#ref-openai-2026c) lock all places $v \in \Sigma$ together inside a single global comparison?
+
+**Unit switch from bits to nats.** Matching height conventions in Arakelov geometry and [OpenAI (2026c)](#ref-openai-2026c)–[(2026d)](#ref-openai-2026d), we now switch from base-$2$ logarithms ($\log_2$, bits) to natural logarithms ($\ln$, nats). For weight $w > 0$, define the smooth direct-sum combiner $\operatorname{soft}_w$ and, for a nonzero placed tensor $T$ over a number field $K/\mathbb{Q}$, its Archimedean $L_2$ height $h_\infty(T)$:
+
+$$
+\begin{aligned}
+\operatorname{soft}_w(a_1, \dots, a_m) &\;:=\; w\ln\sum_{j=1}^m e^{a_j/w}, \\[4pt]
+h_\infty(T) &\;:=\; \frac{1}{[K : \mathbb{Q}]}\sum_{\sigma : K \hookrightarrow \mathbb{C}} \ln \|\sigma T\|_F,
+\end{aligned}
+$$
+
+where $\sigma T$ applies the complex embedding $\sigma: K \hookrightarrow \mathbb{C}$ entrywise to $T$. For each place $v$ of $K$ lying over the rational place $v_0$ of $\mathbb{Q}$, write $F_v(T)$ for the local norm of $T$ (the Frobenius norm at Archimedean places, and the entrywise maximum $|\cdot|_v$-norm at finite places), and $n_v := [K_v : \mathbb{Q}_{v_0}]/[K : \mathbb{Q}]$ for the normalized local degree.
+
+Fix a **modular** planar geometric spectral functional $H$ (extending Section 2's modular spectral $2$-flat, now measured in nats): $H(c) = 0$ for nonzero scalars $c$, $H$ is $\otimes$-additive, $H$ combines direct sums via $\operatorname{soft}_{W(S)}$, and $H$ is degree-$1$ homogeneous in site positions. Because $H$ is modular, its restriction $H|_B$ belongs to the modular boundary spectrum and respects the blocked modular preorder $\preceq$ below.
+
+**Running arithmetic specimen ($T_{24}$).** Carry our direct $3$-tensor lift of $24 = 2^3 \cdot 3$ on the unit equilateral triangle $S$ ($W(S) = 3/2$):
+
+$$
+\begin{aligned}
+T_{24} &\;:=\; e_0^{\otimes 3} \oplus \bigl(24\,e_1^{\otimes 3}\bigr), \qquad
+H(T_{24}) = \frac{3}{2}\ln 2 \approx 1.039721, \\[4pt]
+h_\infty(T_{24}) &\;=\; \frac{1}{2}\ln(1^2 + 24^2) = \frac{1}{2}\ln 577 \approx 3.178921.
+\end{aligned}
+$$
+
+Modulo $2^3$ or modulo $3$, the second term vanishes and $T_{24}$ loses complexity at both $p = 2$ and $p = 3$ simultaneously.
+
+Writing $T_0^m$ for the $m$-fold tensor power of $T_0$, the foundational multi-prime obstruction is the **Height Estimate Lemma** (`lem:Aheight`, [OpenAI, 2026c](#ref-openai-2026c)), which rules out simultaneous per-place approximations that beat $H(T_0)$ everywhere on $\Sigma$ while beating the Product Formula in local norms:
+
+**Lemma 3 (Multi-Place Height Estimate).** *Let $K$ be a totally imaginary number field (a number field with no real embeddings, such as $\mathbb{Q}(i)$), $T_0 \neq 0$ a placed tensor over $K$, and $\Sigma$ a finite set of places containing all Archimedean places, all places above $2$, and all places where $T_0$ is non-integral. Suppose $\delta > 0$ and real numbers $(a_v)_{v \in \Sigma}$ satisfy*
+
+$$
+\sum_{v \in \Sigma} n_v a_v \;<\; 0.
+$$
+
+*Then for all sufficiently large $m$, it is impossible to find independent per-place decompositions $T_0^m = E_v + Z_v$ over $K$ ($v \in \Sigma$) obeying*
+
+$$
+H(Z_v) \;\le\; m\bigl(H(T_0) - \delta\bigr), \qquad \ln F_v(E_v) \;\le\; m a_v \qquad (\forall\, v \in \Sigma).
+$$
+
+### Four Deductive Hinges of the Multi-Place Lock-In
+
+Assume for contradiction that such decompositions exist for arbitrarily large $m$. After perturbing sites to rational coordinates and dilating to integral positions, four mechanisms fuse the independent per-place splits into a single contradiction:
+
+1. **Dirichlet $\Sigma$-unit alignment**: Define the strictly positive margin
+
+   $$
+   2\eta := -\frac{\sum_{v \in \Sigma} n_v a_v}{\sum_{v \in \Sigma} n_v} \;>\; 0.
+   $$
+
+   Recall that a **$\Sigma$-unit** is an element of $K^\times$ that is a unit at every finite place outside $\Sigma$. By **Dirichlet's Unit Theorem** and finiteness of the ideal class group (fractional ideals modulo principal ideals), the log absolute values of $\Sigma$-units form a full lattice in the Product-Formula hyperplane. Multiplying *every* decomposition $T_0^m = E_v + Z_v$ by a single $\Sigma$-unit $u$ with log-sizes $-m(a_v + 2\eta) + O(1)$ aligns all $v \in \Sigma$ at once to $\ln F_v(u E_v) \le -\eta m$ while keeping $\ln F_v(u Z_v) \le O(m)$ and preserving integrality outside $\Sigma$. Below we reuse $E_v, Z_v$ for these rescaled summands $u E_v, u Z_v$, and form the large tile $T := u T_0^m$. Choosing a small rational $\alpha > 0$ first so that $(1 - \alpha)(-\eta m) + \alpha O(m) \le -(\eta/2)m$, and then taking $m$ sufficiently large, locks down both regimes at once. Every product with $Z_v$-fraction $t \le \alpha$ has per-tile average log-norm $\le -100$, while every product with $t \ge \alpha$ drops in $H$ by at least $\alpha\delta m$ per tile—overwhelming the tile's fixed geometric and entropy scale to open Hinge 2's $(N - 10)J$ gap.
+2. **$J \times J$ grid amplification (area vs. perimeter)**: Resetting notation from Sections 1–2 for this planar construction, rescale each tile by $1/J$ (placing $x + S/J$ at each grid cell $x$) across a $J \times J$ planar square grid $G_J$ ($O(J^2)$ shrunk tiles). Couple these tiles to roughly $2J$ unit-length horizontal and vertical grid-line scaffolds touching a fixed $O(1)$-size dyadic mesh $B$ covering the closed unit square (including interior anchors). Each scaffold line carries alphabet log-size $A$, so total boundary log-dimension on $B$ is $O(J)$. By degree-$1$ homogeneity of $H$, the $J^2$ rescaled tiles contribute $J^2 \cdot (H(T)/J) = H(T)J$ alongside $2AJ$ from the $2J$ scaffold lines, matching $NJ = (2A + H(T))J$ for $N := 2A + H(T)$.
+
+   Our master goal across Hinges 2–4 is to construct fixed boundary tensors $D, Y$ on $B$ with $H(Y) < H(D)$ and prove $D \preceq Y$ through an intermediate composite grid tensor $R$ (a power product of $G_J$ and an auxiliary boundary tensor $C$, defined below), forcing the contradiction $H(D) \le H(Y)$. To make this preorder precise, write $X_1 \preceq X_2$ for **blocked modular comparison** (`def:Ablocked`): for every target precision $c \ge 1$, rate $\epsilon > 0$, seed-partition bound $b \ge 1$, and partition of $[n]$ into seeds of size $\le b$, all sufficiently large powers $n$ admit a decomposition $X_1^n = P + E_{\mathrm{high}} + E_{\mathrm{low}}$. Here every entry of $E_{\mathrm{high}}$ lies in $2^{cn}\mathcal{O}_K$ ($\mathcal{O}_K$ is the ring of algebraic integers of $K$), while $\|E_{\mathrm{low}}\|_\infty \le 2^{-cn}$ at every Archimedean place. The main term $P$ is a **blocked restriction** from $X_2^n$—a sum of at most $e^{\epsilon n}$ terms whose integral linear maps factor across bounded-size blocks coarsening those seeds and each carry a dyadic scalar in $\mathcal{O}_K[1/2]$ of denominator dividing $2^{O(n)}$ and Archimedean size $\le e^{O(n)}$. Every **modular** boundary spectral functional $\varphi$ on $B$ respects this preorder (since ordinary functionals cannot control $E_{\mathrm{high}}$), and in particular $X_1 \preceq X_2 \implies H(X_1) \le H(X_2)$. Local $\mathrm{CAT}(0)$ geodesic smoothing (`lem:Asquare`) isolates a small spectral neighborhood $\mathcal{U}$ of $H|_B$ with a two-sided extension gap. On $\mathcal{U}$, every **modular full extension** $\tilde{\varphi}$ of $\varphi$ to the hidden grid points satisfies $\tilde{\varphi}(G_J) \ge (N - 1)J$. Conversely, for each $\varphi \in \mathcal{U}$ **there exists** an **ordinary full extension** capping the scaffold plus tiles on high-$Z_v$-fraction grid terms at $(N - 10)J$, and outside $\mathcal{U}$ **there exists** an ordinary full extension capping them at $MJ$ for a fixed constant $M > N$.
+
+   Using continuous spectral cutoffs (`lem:Aboundary`), we construct nonzero integral boundary tensors $C, D, Y$ on $B$ and an integer $m_0 \ge 1$ **independently of $J$**, forming the composite tensor and its length-$l$ power
+
+   $$
+   R := G_J^{m_0} C^J, \qquad R^l = G_J^{m_0 l} C^{Jl}.
+   $$
+
+   Distinguish a **chunk**—a length-$l$ type-sum of high-$Z_v$-fraction terms inside $R^l$—from its **closure**, a $K$-linear tensor restriction contracting away all hidden grid legs to leave only boundary legs on $B$. By the ordinary-extension upper bound above, every nonnegative-weight product of closures of total length $L_{\mathrm{tot}}$ satisfies $\varphi(\cdot) \le J L_{\mathrm{tot}}\bigl(\varphi(C) + m_0(N - 10)\bigr)$ on $\mathcal{U}$ and $\varphi(\cdot) \le J L_{\mathrm{tot}}\bigl(\varphi(C) + m_0 M\bigr)$ outside $\mathcal{U}$. Notice how this matches the quantifier asymmetry in the extension gap: establishing $D^J \preceq R$ below must clear *every* modular full extension, whereas a *single* ordinary full extension $\tilde{\varphi}$ already upper-bounds $\varphi(\text{closure}) = \tilde{\varphi}(\text{closure})$ by restriction monotonicity. Matching these lower and upper scales, the cutoff tensors $C, D, Y$ guarantee three properties for every modular boundary spectral functional $\varphi$ on $B$:
+   - at $H|_B$, $H(Y) < H(D)$;
+   - $(\varphi(D) - \varphi(C))/m_0 < N - 1$ everywhere on the boundary spectrum and $< 0$ outside $\mathcal{U}$ (so $J\varphi(D) < J\varphi(C) + m_0\tilde{\varphi}(G_J)$ on every modular full extension of $\varphi \in \mathcal{U}$ while $C^J$ alone dominates $D^J$ outside $\mathcal{U}$, forcing $D^J \preceq R$ via `lem:Asquare` for all large $J$);
+   - $(\varphi(Y) - \varphi(C))/m_0 > N - 10$ everywhere and $> M$ outside $\mathcal{U}$, so $J L_{\mathrm{tot}}\varphi(Y)$ strictly beats the closure bound above (in particular, at $L_{\mathrm{tot}} = n$ the tensor $Y^{Jn}$ strictly dominates every nonnegative-weight product of closures from the high-$Z_v$-fraction core and enables exact simulation in Hinge 4).
+
+   To prove $D \preceq Y$ at any prescribed target precision $c \ge 1$ and rate $\epsilon > 0$, set $h := (c + 4)J$ and $\tau := \epsilon/100$. Because $(C, D, Y, m_0)$ are independent of $J$, we may choose $J$ *after* fixing $c$ so that $J^2 \gg h$, and instantiate $D^J \preceq R$ at precision $2h$ and rate $\tau$:
+
+   $$
+   \begin{aligned}
+   R &\;=\; G_J^{m_0} C^J, \qquad (D^J)^n \;=\; P + E_{\mathrm{high}} + E_{\mathrm{low}}, \\[4pt]
+   R^n &\;=\; \mathcal{F}_v + \mathcal{C}_v, \qquad F_v(\mathcal{F}_v) \;\le\; e^{-10 J^2 n}.
+   \end{aligned}
+   $$
+
+   Here the tile-weight split—assigning weight $1 - \alpha$ to $Z_v$ and $-\alpha$ to $E_v$—separates the small-norm tail $\mathcal{F}_v$ (negative total weight, i.e., $Z_v$-fraction $< \alpha$) from the nonnegative-weight core $\mathcal{C}_v$ ($Z_v$-fraction $\ge \alpha$). Because the integral linear maps in $P$ factor across bounded-size blocks, Hinge 3 can lift their entries chunk-by-chunk. The decisive scale separation is geometric: because local log-norms are placement-independent, the discarded tail $\mathcal{F}_v$ still accumulates full **area** decay ($e^{-10 J^2 n}$), whereas the $1/J$ rescaling keeps the boundary log-dimension, total $H$-cost $NJ$, and required precision $h n$ growing only with the **perimeter** ($J n$).
+3. **Randomized algebraic-integer lift and field trace**: The integral block maps and cleared scalars inside $P$ can have large Archimedean entries that would overwhelm $\mathcal{F}_v$. To tame them, we lift each chunk map entry (on blocks of fixed bounded length $l$) and each cleared dyadic scalar (length $n$) to a random algebraic integer in a finite extension $L/K$. Fix a target precision exponent $B_{\mathrm{lift}} > 0$ and a conjugate-size tolerance $\delta_{\mathrm{lift}} > 0$, and choose $L/K$ large enough that $([L : K] - 1)\delta_{\mathrm{lift}} > B_{\mathrm{lift}}$. This makes the weighted mean of prescribed log-tolerances strictly positive, so Dirichlet's Unit Theorem on $L$ plus unbiased randomized lattice rounding produces algebraic-integer lifts with two simultaneous properties:
+   - at one distinguished Archimedean lift above each embedding of $K$, each chunk entry (resp. cleared scalar) matches the original to within $\exp(-B_{\mathrm{lift}} l)$ (resp. $\exp(-B_{\mathrm{lift}} n)$);
+   - at all remaining $[L : K] - 1$ conjugate lifts, the entry has **mean zero** and absolute value at most $\exp(\delta_{\mathrm{lift}} l)$ (resp. $\exp(\delta_{\mathrm{lift}} n)$), so cross-terms cancel in the second moment and variance scales with the squared input norm.
+
+   Simply replacing every chunk map by its lift would leave a fixed per-chunk error $\exp(-B_{\mathrm{lift}} l)$ rather than global $2^{-2hn}$ accuracy. Instead, write each chunk's original map as its lifted map plus a small difference, and expand across chunks while retaining only terms whose difference chunks have total length $L_{\mathrm{diff}} \le \theta_{\mathrm{ch}} n$ ($\theta_{\mathrm{ch}} \in (0, 1)$). Expanding each retained difference back into original minus lifted integral chunk maps yields a signed sum over $L$, which we denote by **$P'$**. Taking the unnormalized field trace $U := \operatorname{Tr}_{L/K} P'$ collapses $P'$ back into $K$ via a sharp two-part asymmetry at each Archimedean place $v \mid \infty$:
+   - at the **distinguished** embedding above $v$, we **never** replace $R^n$ by $\mathcal{C}_v$; every discarded tail term has $L_{\mathrm{diff}} > \theta_{\mathrm{ch}} n$, so $P'$ reproduces $P$ on full $R^n$ to within $\exp(-B_{\mathrm{lift}}\theta_{\mathrm{ch}} n) \ll 2^{-2hn}$;
+   - at the remaining $[L : K] - 1$ **conjugate** embeddings, each retained term of $P'$ uses huge original chunk maps on at most a $\theta_{\mathrm{ch}}$-fraction of length and tiny ($\le \exp(\delta_{\mathrm{lift}} l)$) lifted chunks on the rest; choosing $\theta_{\mathrm{ch}}$ and $\delta_{\mathrm{lift}}$ small lets $\mathcal{F}_v$'s $e^{-10 J^2 n}$ area decay absorb conjugate $\mathcal{F}_v$ error into $e^{-3J^2 n} \ll 2^{-2hn}$, leaving only the conjugate restrictions on $\mathcal{C}_v$.
+
+   Those conjugate restrictions on $\mathcal{C}_v$ sum to a tensor $A_v$ simulated by $Y^{Jn}$ with controlled size, giving $U = P + A_v + O(2^{-hn})$.
+4. **Chinese Remainder Theorem gluing**: Under the tile weights $1 - \alpha$ (for $Z_v$) and $-\alpha$ (for $E_v$), nonnegative-weight chunk multiplicities form a finitely generated monoid. At every finite place $v \in \Sigma_{\mathrm{fin}}$ (the finite places in $\Sigma$), replacing $R^n$ by $\mathcal{C}_v$ inside $U = \operatorname{Tr}_{L/K} P'$ therefore yields a tensor simulated exactly by a small sum $V_v$ of bounded-block restrictions of $Y^{Jn}$. Applying the **Chinese Remainder Theorem** across the distinct prime ideals $v \in \Sigma_{\mathrm{fin}}$ glues all $V_v$ into a **single** blocked tensor $V$ over $K$ that matches $V_v$ to precision $2^{-2hn}$ at every $v \in \Sigma_{\mathrm{fin}}$ (including all $v \mid 2$) and satisfies congruence conditions at any remaining denominator primes so it stays integral outside $\Sigma$. Combining this $2^{-2hn}$ congruence with $F_v(\mathcal{F}_v) \le e^{-10 J^2 n} \ll 2^{-hn}$ places every entry of $U - V$ in $2^{hn}\mathcal{O}_K$. Substituting $P = (U - V) + (V - A_v) + O(2^{-hn})$ into $(D^J)^n = P + E_{\mathrm{high}} + E_{\mathrm{low}}$ absorbs $U - V$ into the $2^{hn}\mathcal{O}_K$ high error. To fuse $V$ with the place-dependent Archimedean simulations $A_v$ from Hinge 3 into one global $K$-tensor, extend each $A_v$ by zero at all other infinite places. We then round the combined scalar tuples simultaneously into a fine dyadic lattice $2^{-an}\mathcal{O}_K \subset K \otimes_{\mathbb{Q}} \mathbb{R}$ for a fixed large integer $a$, keeping the rounding error inside $O(2^{-hn})$. Since $h = (c + 4)J$, this delivers the precision-$(c + 1)J$ blocked modular test for $(D^J)^n$ from $Y^{Jn}$, which by batching (`lem:Acomparison`) verifies $D \preceq Y$ for every target $(c, \epsilon)$ and forces $H(D) \le H(Y)$—directly contradicting $H(Y) < H(D)$ and proving Lemma 3. $\square$
+
+## 4. From Envelope to Simultaneous Adelic Comparison over $\overline{\mathbb{Q}}$ and Every $\lambda > 0$
+
+Lemma 3 rules out simultaneous multi-place decompositions that beat the Product Formula, yet it speaks only about *existence of decompositions* $T_0^m = E_v + Z_v$ on a single fixed number field $K$. To turn that obstruction into universal local spectral functionals $P_\lambda$ defined simultaneously over $\overline{\mathbb{Q}}$ and for *every* scale $\lambda > 0$, [OpenAI (2026c)](#ref-openai-2026c)–[(2026d)](#ref-openai-2026d) execute four clean analytical steps.
+
+### Step 1: Regularized Envelope and Derivative Extraction of $\operatorname{soft}_w$
+
+Fix a place $v$ of $K$ and a scale $\lambda > 0$. For a placed tensor $T$ on site set $S$, set its penalized cost $c(T) := H(T) + \lambda\ln F_v(T)$ and weight $w := W(S) + \lambda$ (`lem:Aenvelope`, [OpenAI, 2026c](#ref-openai-2026c))—calibrated because summing $M$ equal-cost terms raises $H$ by at most $W(S)\ln M$ and $\lambda\ln F_v$ by at most $\lambda\ln M$ via the triangle inequality. Define the single-copy envelope $r_v(T)$ over finite decompositions of $T$ into summands $T_i$, and regularize it asymptotically over tensor powers:
+
+$$
+\begin{aligned}
+r_v(T) &\;:=\; \inf_{T = \sum_i T_i} \operatorname{soft}_w\bigl(c(T_i)\bigr), \\[4pt]
+p_v(T) &\;:=\; \lim_{n \to \infty} \frac{r_v(T^{\otimes n})}{n}.
+\end{aligned}
+$$
+
+At first, $p_v$ is only subadditive on tensor products—not additive. Restricting to mixed tensor products of nonzero base tensors $A_1, \dots, A_m$, subadditivity together with positive homogeneity and Lipschitz continuity extends $p_v$ to a convex Lipschitz function on the nonnegative exponent orthant $x \in \mathbb{R}_{\ge 0}^m$ (hence differentiable almost everywhere). Writing $[A]$ for the unit coordinate vector of a base tensor $A$, take nonzero tensors $A, B, A + B \in \{A_1, \dots, A_m\}$ sharing site set $S$ and perturb $x$ by $u[A + B]$ for $u \ge 0$. Expanding $(A + B)^{\otimes N}$ into $t N$ copies of $A$ and $(1 - t)N$ copies of $B$ adds binomial entropy $w\,h(t)$ (where $h(t) := -t\ln t - (1 - t)\ln(1 - t)$ is binary entropy), giving
+
+$$
+\begin{aligned}
+p_v\bigl(x + u[A + B]\bigr)
+&\;\le\; \max_{0 \le t \le 1}\Bigl\{p_v\bigl(x + u t[A] + u(1 - t)[B]\bigr) \\[4pt]
+&\qquad\qquad\quad {} + w u\,h(t)\Bigr\}.
+\end{aligned}
+$$
+
+At any differentiability point $x$ of $p_v$, let $P_v$ be the tangent functional given by the gradient $\nabla p_v(x)$, with $a := \nabla p_v(x)\cdot[A]$ and $b := \nabla p_v(x)\cdot[B]$. Taking the right-derivative as $u \downarrow 0$ turns the convex conjugate of binary entropy into the smooth **Log-Sum-Exp** upper bound:
+
+$$
+\begin{aligned}
+P_v(A + B)
+&\;\le\; \max_{0 \le t \le 1}\bigl\{t a + (1 - t)b + w\,h(t)\bigr\} \\[4pt]
+&\;=\; w\ln\bigl(e^{a/w} + e^{b/w}\bigr) \;=\; \operatorname{soft}_{W(S) + \lambda}\bigl(P_v(A), P_v(B)\bigr).
+\end{aligned}
+$$
+
+Thus every tangent functional $P_v$ is automatically **$\otimes$-additive** and satisfies an *ordinary-sum upper bound* with weight $W(S) + \lambda$—distinct from the sharper *direct-sum equalities* ($\operatorname{soft}_{W(S) + \lambda/2}$ at $\infty$, $\operatorname{soft}_{W(S)}$ at finite places) established next.
+
+### Step 2: Shared-Bit Archimedean Gain and Hahn–Banach Simultaneous Selection
+
+Why does Lemma 3 force the weighted envelope inequality
+
+$$
+\sum_v n_v\bigl(p_v(T) - H(T)\bigr) \;\ge\; 0\,?
+$$
+
+Given any short decomposition of $T^m$ approaching $r_v(T^m)$, split its summands into those with $H/m < H(T) - 2\delta$ (summed as $Z_v$) and the remainder (summed as $E_v$); if the weighted sum above were strictly negative, the resulting $(E_v, Z_v)$ would directly violate Lemma 3.
+
+Next, why do Archimedean places sharpen from $W(S) + \lambda$ to $\operatorname{soft}_{W(S) + \lambda/2}$ while finite places sharpen to $\operatorname{soft}_{W(S)}$ (`lem:Alabels`, [OpenAI, 2026c](#ref-openai-2026c))? Take any nonzero placed tensor $T$ carrying $k$ shared binary label factors (such as $D_S(2)^k$ or $T' \otimes D_S(2)^k$). Arrange $M$ copies of $T$ at **spatially shifted (tiled) positions** and contract them internally via $k$-bit parity checks into a single parity-checked tensor $U$. As a $1$-line prototype, chaining $M$ copies of $I_2$ end-to-end across $[0, M]$ yields one stretched wire of length $M$, keeping $H(U) = M\ln 2$ from geometric length while collapsing its Frobenius norm to $\|U\|_F = \sqrt{2} = 2^{-(M - 1)/2}\|I_2\|_F^M$. Generally, spatial tiling preserves $H(U) = M H(T)$, whereas random sign and bit-flip averaging applies Section 2's Gram-identity factor $2^{-k/2}$ per interior contraction on short-decomposition terms **relative to $T^{\otimes M}$**, shrinking the Archimedean Frobenius norm by $2^{-Mk/2 + o(M)}$ while ultrametric submultiplicativity preserves $p_v(U) \le M p_v(T)$ at every finite place. At every Archimedean place,
+
+$$
+\begin{aligned}
+p_v(U) &\;\le\; M p_v(T) - \tfrac{1}{2}Mk\lambda\ln 2 + o(M) \qquad (v \mid \infty), \\[4pt]
+0 &\;\le\; \sum_v n_v\bigl(p_v(U) - H(U)\bigr) \qquad \Bigl(\sum_{v \mid \infty} n_v = 1\Bigr).
+\end{aligned}
+$$
+
+Substituting these bounds together with $H(U) = M H(T)$ into the second line, dividing by $M$, and sending $M \to \infty$ flips the sign to produce the nontrivial **lower bound**
+
+$$
+\begin{aligned}
+\sum_v n_v\bigl(p_v(T) - H(T)\bigr) &\;\ge\; \frac{1}{2}k\lambda\ln 2, \\[4pt]
+\sum_v n_v\,\lambda\ln F_v\bigl(D_S(2)^k\bigr) &\;=\; \frac{1}{2}k\lambda\ln 2.
+\end{aligned}
+$$
+
+On $T = D_S(2)^k$, the real Frobenius norm is $2^{k/2}$ while every non-Archimedean max-norm is $1$. Because the Archimedean local degrees $n_v$ sum to $1$, the trivial upper bound on the second line matches the first-line lower bound identically. Writing $w_v := W(S) + \lambda/2$ at $v \mid \infty$ and $w_v := W(S)$ at finite $v$, this pins $p_v(D_S(M))$—and hence every realization $P_v$ in the Hahn–Banach law below—to $P_v(D_S(M)) = w_v\ln M$. For any direct sum $A \oplus B$ on $S$, expanding
+
+$$
+(A \oplus B)^{\otimes N} = \bigoplus_{j=0}^N D_S\Bigl(\binom{N}{j}\Bigr) \otimes A^{\otimes j} \otimes B^{\otimes(N-j)}
+$$
+
+turns the pinned diagonal cost $P_v(D_S(M)) = w_v\ln M$ into both the coordinate-projection lower bound and the $(N + 1)$-term sum upper bound
+
+$$
+\begin{aligned}
+P_v(A \oplus B) &\;=\; \max_{t \in [0, 1]}\bigl\{t P_v(A) + (1 - t)P_v(B) + w_v\,h(t)\bigr\} \\[4pt]
+&\;=\; \operatorname{soft}_{w_v}\bigl(P_v(A), P_v(B)\bigr),
+\end{aligned}
+$$
+
+forcing the sharp direct-sum equalities.
+
+Feeding these bounds into **Hahn–Banach separation** over the compact convex space of local functionals yields the fixed-field **Adelic Comparison Theorem** (`thm:Aprices`, [OpenAI, 2026c](#ref-openai-2026c)). For each place $v$ of $K$ and scale $\lambda > 0$, there exists a translation-invariant Borel probability distribution on local functionals $P_v$ satisfying four properties simultaneously for *every* nonzero placed tensor $T$ over $K$:
+
+- **Scalar normalization**: $P_v(c) = \lambda\ln|c|_v$ for every $c \in K^\times$;
+- **Direct-sum equalities**: $\operatorname{soft}_{W(S) + \lambda/2}$ at Archimedean places and $\operatorname{soft}_{W(S)}$ at finite places;
+- **Pointwise support bound**: $P_v(T) \le H(T) + \lambda\ln F_v(T)$ across the entire support;
+- **Global comparison**:
+
+  $$
+  \sum_v n_v\Bigl(\mathbb{E}\bigl[P_v(T)\bigr] - H(T)\Bigr) \;\ge\; 0.
+  $$
+
+Defining the logarithmic height $h_{\log}(T)$ immediately yields the general nonnegative-gap bound across all places, while substituting $P_v(T) \le H(T) + \lambda\ln F_v(T)$ at every Archimedean place specializes for integral $T$ (where $F_v(T) \le 1$ at finite places) directly to the Archimedean ceiling:
+
+$$
+\begin{aligned}
+h_{\log}(T) &\;:=\; \sum_v n_v \ln F_v(T), \\[4pt]
+\sum_v n_v\,\mathbb{E}\bigl[H(T) + \lambda\ln F_v(T) - P_v(T)\bigr] &\;\le\; \lambda\,h_{\log}(T), \\[4pt]
+\sum_{v \nmid \infty} n_v\,\mathbb{E}\bigl[H(T) - P_v(T)\bigr] &\;\le\; \lambda\,h_\infty(T).
+\end{aligned}
+$$
+
+### Step 3: Prokhorov Compactness over $\overline{\mathbb{Q}}$ and $\lambda$-Dilation
+
+The fixed-field Adelic Comparison Theorem (`thm:Aprices`) still constructs separate laws for each number field $K$ and each scale $\lambda > 0$. [OpenAI (2026d)](#ref-openai-2026d) removes both dependencies cleanly:
+
+- **Tower limit over $\overline{\mathbb{Q}}$**: Exhaust $\overline{\mathbb{Q}}$ by an ascending tower of totally imaginary Galois number fields $K_1 \subset K_2 \subset \dots \nearrow \overline{\mathbb{Q}}$. Equipping the space of local functionals with the pointwise convergence topology makes the sequence of local laws tight (pointwise bounds and countable rational placements make the product of pair spaces compact metrizable). By **Prokhorov compactness** ([Prokhorov, 1956](#ref-prokhorov-1956)), tightness of probability measures implies weak-$*$ sequential compactness, so a subsequence converges weak-$*$ to a Borel probability law on pairs $(v, P_1)$. Here $v \mid p$ extends $|\cdot|_p$ to $\overline{\mathbb{Q}}$ (recovering the local-degree weights $(n_w)_{w \mid p}$ on every finite $K$), and $P_1$ is a scale-$1$ local functional. Because $P_1(T) \le H(T)$ for integral $T$ defines a closed condition, it survives across the entire support of the limit law.
+- **Simultaneous $\lambda$-dilation (`thm:A3`)**: Write $\mathbf{x}$ for the placement vector of site coordinates of $T$. Rather than re-solving for every $\lambda > 0$, the **Simultaneous Adelic Comparison Theorem** (`thm:A3`) generates *all* scales deterministically from the single scale-$1$ realization $P_1$ via uniform coordinate dilation:
+
+  $$
+  P_\lambda(T; \mathbf{x}) := \lambda\,P_1(T; \mathbf{x}/\lambda) \qquad (\lambda > 0).
+  $$
+
+  A two-line check confirms every scale-$\lambda$ axiom. For all $a, b \in \mathbb{R}$, degree-$1$ homogeneity of $W(\cdot)$ and $H(T; \mathbf{x})$ gives
+
+  $$
+  \begin{aligned}
+  \lambda\,\operatorname{soft}_{W(\mathbf{x}/\lambda)}(a/\lambda, b/\lambda)
+    &\;=\; \operatorname{soft}_{W(\mathbf{x})}(a, b), \\[4pt]
+  H(T; \mathbf{x}) - P_\lambda(T; \mathbf{x})
+    &\;=\; \lambda\bigl[H(T; \mathbf{x}/\lambda) - P_1(T; \mathbf{x}/\lambda)\bigr].
+  \end{aligned}
+  $$
+
+  The first identity preserves $\operatorname{soft}_{W(\mathbf{x})}$ at finite places (while the $+1/2$ shift at scale $1$ scales to $+\lambda/2$ at $\infty$), scalar normalization yields $\lambda\,P_1(c) = \lambda\ln|c|_v$, and $h_\infty(T)$ is placement-independent. Writing $\mathbb{E}_{\lambda, p}$ for expectation under the $p$-adic limiting law for $(v, P_\lambda)$ and multiplying the scale-$1$ comparison at $\mathbf{x}/\lambda$ by $\lambda$, every nonzero integral placed tensor $T$ over $\overline{\mathbb{Q}}$ and *every* $\lambda > 0$ satisfy $P_\lambda(T) \le H(T)$ pointwise across the support and
+
+  $$
+  \sum_p \mathbb{E}_{\lambda, p}\bigl[H(T) - P_\lambda(T)\bigr] \;\le\; \lambda\,h_\infty(T).
+  $$
+
+### Step 4: Joint Convexity, First-Order Loss, and the $T_{24}$ Check
+
+Every realization in the support obeys joint convexity of $\mathbf{x} \mapsto P_1(T; \mathbf{x})$ (`lem:A-convex`, [OpenAI, 2026d](#ref-openai-2026d)). For any $\lambda = s\lambda_1 + (1 - s)\lambda_2$ ($s \in [0, 1]$), writing the rescaled placement as the convex combination
+
+$$
+\begin{aligned}
+\frac{\mathbf{x}}{\lambda}
+&\;=\; \frac{s\lambda_1}{\lambda}\left(\frac{\mathbf{x}}{\lambda_1}\right) \\[4pt]
+&\qquad {} + \frac{(1 - s)\lambda_2}{\lambda}\left(\frac{\mathbf{x}}{\lambda_2}\right)
+\end{aligned}
+$$
+
+proves that $\lambda \mapsto P_\lambda(T)$ is convex. Consequently, the local spectral loss $L_T(\lambda) := H(T) - P_\lambda(T)$ is concave on $(0, \infty)$; because $P_\lambda(T) \le H(T)$ makes $L_T(\lambda) \ge 0$ for integral $T$, concavity forces $L_T(\lambda)$ to be **nondecreasing** and its secant slope $L_T(\lambda)/\lambda$ to be **nonincreasing** in $\lambda$. Dividing the simultaneous inequality by $\lambda$ and applying the monotone convergence theorem under the single scale-$1$ limiting law $\mathbb{E}_{1, p}$ yields the **First-Order Loss Corollary** (`cor:A-first`, [OpenAI, 2026d](#ref-openai-2026d)):
+
+$$
+\begin{aligned}
+D_T &\;:=\; \lim_{\lambda \downarrow 0} \frac{H(T) - P_\lambda(T)}{\lambda} \;\in\; [0, +\infty], \\[4pt]
+\sum_p \mathbb{E}_{1, p}\bigl[D_T\bigr] &\;\le\; h_\infty(T).
+\end{aligned}
+$$
+
+**Closing the loop on $T_{24}$.** On the unit equilateral triangle $S$ ($W(S) = 3/2$), the two orthogonal direct summands $e_0 \otimes e_0 \otimes e_0$ and $24\,(e_1 \otimes e_1 \otimes e_1)$ of $T_{24}$ combine under the finite-place rule $\operatorname{soft}_{3/2}$ with scalar values $0$ and $\lambda\ln |24|_p$. These axioms pin $P_{\lambda, p}(T_{24})$ identically across the entire support of the $p$-adic limiting law, fixing every prime loss $L_p(\lambda) := H(T_{24}) - P_{\lambda, p}(T_{24})$ exactly:
+
+$$
+\begin{aligned}
+P_{\lambda, p}(T_{24}) &\;=\; \frac{3}{2}\ln\bigl(1 + |24|_p^{2\lambda/3}\bigr), \\[6pt]
+L_2(\lambda) &\;=\; \frac{3}{2}\ln\frac{2}{1 + 2^{-2\lambda}}, \\[4pt]
+L_3(\lambda) &\;=\; \frac{3}{2}\ln\frac{2}{1 + 3^{-2\lambda/3}}, \qquad L_p(\lambda) = 0 \;\;(p \ge 5).
+\end{aligned}
+$$
+
+<AdelicUnificationFigure lang="en" />
+
+All three regimes match the curves in the figure above:
+
+- **Scale $\lambda = 1$**: $L_2(1) \approx 0.7050$ and $L_3(1) \approx 0.4509$, summing to $1.1559 \le h_\infty(T_{24}) = (1/2)\ln 577 \approx 3.1789$.
+- **First-order slope ($\lambda \downarrow 0$)**: Differentiating at $\lambda = 0$ yields $D_{T_{24}, 2} = (3/2)\ln 2 \approx 1.0397$ and $D_{T_{24}, 3} = (1/2)\ln 3 \approx 0.5493$, whose sum $(1/2)\ln 24 \approx 1.5890$ again lies cleanly below $h_\infty(T_{24}) \approx 3.1789$.
+- **Saturation ($\lambda \to \infty$)**: Both $L_2(\lambda)$ and $L_3(\lambda)$ saturate at $H(T_{24}) = (3/2)\ln 2 \approx 1.0397$ (total $3\ln 2 \approx 2.0794$), corresponding to complete erasure of the scaled second summand modulo high powers of $2$ and $3$.
+
+**Bridge ahead.** The Simultaneous Adelic Comparison Theorem (`thm:A3`) resolves our opening quest: one real $L_2$ height $h_\infty(T)$ bounds the entire concave prime-loss ledger across every prime $p$ and every scale $\lambda > 0$. What remains is to make $P_\lambda$ *computable* on concrete arithmetic objects—replacing abstract local functionals with explicit valued spectral geometry, **record costs**, and **Witt jets** across Bruhat–Tits buildings, which we develop in the companion note [Valued Spectral Geometry: Curvature $-\infty$ Disk Trees for $\omega = 9/4$ and Finite-Precision Witt Jets](/notes/valued-spectral-trees-witt-jets).
+
+<div class="sidenote">
+<strong>Epistemic Status and Formal Verification Boundary.</strong>
+This note builds on peer-reviewed foundations: Dirichlet's Unit Theorem, the Chinese Remainder Theorem, Strassen's asymptotic spectrum ([1988](#ref-strassen-1988)), Prokhorov compactness ([1956](#ref-prokhorov-1956)), $\mathrm{CAT}(0)$ Kirszbraun extension ([Lang and Schroeder, 1997](#ref-ls-1997); [Alexander, Kapovitch, and Petrunin, 2011](#ref-akp-2011)), Forney normal graphs ([2001](#ref-forney-2001)), and Coppersmith–Winograd tensors ([1990](#ref-cw-1990)). By contrast, the core results proved here—the Matrix Minor Squeeze (`thm:robust-cut-rank`), Two-Error Integrality on Spectral $k$-Flats (`modular:thm:modular-hyper`), Height Estimate Lemma (`lem:Aheight`), Adelic Comparison Theorem (`thm:Aprices`), Simultaneous Adelic Comparison Theorem (`thm:A3`), and First-Order Loss Corollary (`cor:A-first`)—originate in the unrefereed December 2026 preprints [OpenAI (2026b)](#ref-openai-2026b)–[(2026d)](#ref-openai-2026d). None of them has completed peer review. They are also **not** covered by the Lean 4 formalizations catalogued in `lean/docs/382.md` and `lean/docs/385.md` inside the `openai/math` repository, nor by the independent multi-kernel audit logs hosted on [Sutherland's MIT homepage (2026)](#ref-sutherland-2026), which verify separate downstream challenge bundles.
+</div>
+
+[^entropy-zero]: By the standard continuity conventions $0\log_2 0 := 0$ and $K_0 := 0$, boundary cases such as $B = 0$ ($\beta = 0$), $\epsilon = 0$ ($\alpha = 0$), or $G = 0$ contribute zero entropy and zero excess.
+
+## References
+
+### Classical and Peer-Reviewed Foundations
+1. <span id="ref-prokhorov-1956" class="scroll-mt-20"></span>**Prokhorov (1956).** Yu. V. Prokhorov, "Convergence of Random Processes and Limit Theorems in Probability Theory," *Theory Probab. Appl.* **1**(2), 157–214 (1956).
+2. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+3. <span id="ref-cw-1990" class="scroll-mt-20"></span>**Coppersmith and Winograd (1990).** D. Coppersmith and S. Winograd, "Matrix Multiplication via Arithmetic Progressions," *J. Symbolic Comput.* **9**(3), 251–280 (1990).
+4. <span id="ref-ls-1997" class="scroll-mt-20"></span>**Lang and Schroeder (1997).** U. Lang and V. Schroeder, "Kirszbraun's Theorem and Metric Spaces of Bounded Curvature," *Geom. Funct. Anal.* **7**, 535–560 (1997).
+5. <span id="ref-forney-2001" class="scroll-mt-20"></span>**Forney (2001).** G. D. Forney, Jr., "Codes on Graphs: Normal Realizations," *IEEE Trans. Inform. Theory* **47**(2), 520–548 (2001).
+6. <span id="ref-akp-2011" class="scroll-mt-20"></span>**Alexander, Kapovitch, and Petrunin (2011).** S. Alexander, V. Kapovitch, and A. Petrunin, "Alexandrov Meets Kirszbraun," *Proc. Gökova Geometry-Topology Conf.* **2010**, 88–109 (2011). [arXiv:1012.5636](https://arxiv.org/abs/1012.5636)
+
+### 2026 Preprints and Verification Audits
+7. <span id="ref-openai-2026b" class="scroll-mt-20"></span>**OpenAI (2026b).** OpenAI (`openai/math`), *Arithmetic Tensor Geometry*, unrefereed preprint (Family 382), December 11, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026)
+8. <span id="ref-openai-2026c" class="scroll-mt-20"></span>**OpenAI (2026c).** OpenAI (`openai/math`), *Adelic Comparison for Tensors and Hodge Filtrations*, unrefereed preprint (Family 382), December 11, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026)
+9. <span id="ref-openai-2026d" class="scroll-mt-20"></span>**OpenAI (2026d).** OpenAI (`openai/math`), *Simultaneous Adelic Comparison and Arithmetic Tensor Geometry*, unrefereed preprint (Family 385), December 14, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026)
+10. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs*, MIT technical audit pages, December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)

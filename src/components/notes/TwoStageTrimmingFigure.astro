@@ -1,0 +1,247 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number, w: number, h: number) =>
+  `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%;`;
+
+const kGFrob = k('\\|G\\|_F = 10^{100}');
+const kSplit1 = k('Y = (Z + G) + L');
+const kBound1 = k('\\|Z + G\\|_F = \\|Y - L\\|_F \\le (1 + \\epsilon)\\|Y\\|_F');
+const kDropL = k('p_L > \\alpha = \\log_2(1 + 3\\epsilon)');
+const kDropG = k('p_G > \\beta = B / (B + Q)');
+const kCore = k('p_Z \\ge \\theta = 1 - \\alpha - \\beta');
+const kEnt = k('\\Delta(S)\\,\\mathsf{h}(\\theta, \\alpha, \\beta)');
+const kShares = k('(p_Z, p_L, p_G)');
+
+const kPL = k('p_L');
+const kPG = k('p_G');
+const kAlpha = k('\\alpha');
+const kBeta = k('\\beta');
+const kZero = k('0');
+const kOne = k('1');
+const kCorner = k('(\\beta, \\alpha)');
+const kHyp = k('p_G + p_L = 1');
+const kReg1 = k('p_L > \\alpha');
+const kReg2 = k('p_G > \\beta');
+const kReg3 = k('p_Z \\ge \\theta');
+const kSpecLine1 = k('B = 1,\\; Q = 9,\\; \\epsilon = 10^{-3}');
+const kSpecLine2 = k('\\alpha \\approx 0.004,\\; \\beta = 0.10,\\; \\theta \\approx 0.896');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 tst-fig">
+  <div class="mb-3.5 rounded-md border px-3 py-2 text-[0.81rem] leading-snug tst-warn">
+    <span class="font-semibold tst-tag-crimson">
+      {isZh ? '为何不能直接展开' : 'Why naive expansion fails'}
+    </span>
+    <span class="text-[var(--ink)]">
+      {isZh
+        ? <>：若在裁剪 <span set:html={k('L')} /> 之前就在 tensor power 中拆开 <span set:html={k('Z + G')} />，巨大的 <span set:html={kGFrob} /> 会瞬间炸毁每一项的 <span set:html={k('L_2')} /> 误差界。</>
+        : <>: opening <span set:html={k('Z + G')} /> across tensor powers before trimming <span set:html={k('L')} /> exposes <span set:html={kGFrob} /> and explodes every <span set:html={k('L_2')} /> tail bound.</>}
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+    <!-- Left Column: Two-Stage Pipeline -->
+    <div class="lg:col-span-7 flex flex-col justify-between gap-0">
+      <div class="rounded-md border px-3 py-2.5 tst-card-crimson">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+          <span class="text-[0.74rem] font-semibold uppercase tracking-wide tst-tag-crimson">
+            {isZh
+              ? <>阶段 1 · 先按 <span set:html={k('L_2')} /> 裁剪（暂不拆开 <span set:html={k('Z + G')} />）</>
+              : <>Stage 1 · <span set:html={k('L_2')} /> Norm Trimming (Keep <span set:html={k('Z + G')} /> Bundled)</>}
+          </span>
+          <span class="text-[0.75rem] font-medium tst-tag-crimson" set:html={kDropL} />
+        </div>
+        <p class="text-[0.79rem] text-[var(--ink)] leading-snug">
+          {isZh
+            ? <>保持 <span set:html={kSplit1} /> 打包不动，利用 <span set:html={kBound1} />；在大 tensor power 上，随机符号抵消会压扁高 <span set:html={k('L')} /> 尾部（<span set:html={kReg1} />）的 <span set:html={k('L_2')} /> norm，全程无需看见 <span set:html={k('\\|G\\|_F')} />。</>
+            : <>Keep <span set:html={kSplit1} /> bundled so <span set:html={kBound1} />. Across large tensor powers, random sign cancellations collapse the high-<span set:html={k('L')} /> tail (<span set:html={kReg1} />) in <span set:html={k('L_2')} /> norm without ever seeing <span set:html={k('\\|G\\|_F')} />.</>}
+        </p>
+      </div>
+
+      <div class="flex justify-center">
+        <svg viewBox="0 0 24 20" class="w-6 h-4 shrink-0" aria-hidden="true">
+          <line x1="12" y1="0" x2="12" y2="14" class="tst-arrow-stroke" />
+          <polygon points="12,20 7,12 17,12" class="tst-arrow-fill" />
+        </svg>
+      </div>
+
+      <div class="rounded-md border px-3 py-2.5 tst-card-amber">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+          <span class="text-[0.74rem] font-semibold uppercase tracking-wide tst-tag-amber">
+            {isZh
+              ? <>阶段 2 · 展开 <span set:html={k('Z + G')} /> 并按 <span set:html={k('D')} />-adic 整除裁剪</>
+              : <>Stage 2 · Open <span set:html={k('Z + G')} /> &amp; <span set:html={k('D')} />-adic Trimming</>}
+          </span>
+          <span class="text-[0.75rem] font-medium tst-tag-amber" set:html={kDropG} />
+        </div>
+        <p class="text-[0.79rem] text-[var(--ink)] leading-snug">
+          {isZh
+            ? <>待 <span set:html={k('L_2')} /> 尾部丢弃后再展开剩余的 <span set:html={k('Z + G')} />：<span set:html={k('Z')} /> 与 <span set:html={k('L')} /> 最多带分母 <span set:html={k('D^{-B}')} /> 而 <span set:html={k('G')} /> 携带因子 <span set:html={k('D^Q')} />，凡 <span set:html={k('G')} />-占比 <span set:html={kReg2} /> 的项均带正 <span set:html={k('D')} />-幂，模掉高次幂后自动消去。</>
+            : <>Only after the <span set:html={k('L_2')} /> tail is gone, expand remaining <span set:html={k('Z + G')} /> factors: since <span set:html={k('Z')} /> and <span set:html={k('L')} /> cost denominator at most <span set:html={k('D^{-B}')} /> while <span set:html={k('G')} /> brings divisibility <span set:html={k('D^Q')} />, every term with <span set:html={kReg2} /> carries net positive <span set:html={k('D')} />-power and drops out modulo a high power of <span set:html={k('D')} />.</>}
+        </p>
+      </div>
+
+      <div class="flex justify-center">
+        <svg viewBox="0 0 24 20" class="w-6 h-4 shrink-0" aria-hidden="true">
+          <line x1="12" y1="0" x2="12" y2="14" class="tst-arrow-stroke" />
+          <polygon points="12,20 7,12 17,12" class="tst-arrow-fill" />
+        </svg>
+      </div>
+
+      <div class="rounded-md border px-3 py-2.5 tst-card-teal">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+          <span class="text-[0.74rem] font-semibold uppercase tracking-wide tst-tag-teal">
+            {isZh ? '存活核 · 局部 selector 计数与熵罚项' : 'Protected Core · Local Selector & Entropy Cost'}
+          </span>
+          <span class="text-[0.75rem] font-medium tst-tag-teal" set:html={kCore} />
+        </div>
+        <p class="text-[0.79rem] text-[var(--ink)] leading-snug">
+          {isZh
+            ? <>全部存活项落在矩形 <span set:html={k('[0, \\beta] \\times [0, \\alpha]')} /> 内（<span set:html={kReg3} />）；<span set:html={k('\\mathsf{h}')} /> 的 concavity 将各中心合并为均值，而比值的 monotonicity 将上界推至角点 <span set:html={kCorner} />，付出 ternary entropy 成本 <span set:html={kEnt} />。</>
+            : <>Every surviving term lies in <span set:html={k('[0, \\beta] \\times [0, \\alpha]')} /> (<span set:html={kReg3} />); concavity of <span set:html={k('\\mathsf{h}')} /> averages local centers while monotonicity of the ratio pushes the bound to the corner <span set:html={kCorner} />, paying ternary entropy cost <span set:html={kEnt} />.</>}
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Column: 2D Composition Simplex -->
+    <div class="lg:col-span-5 rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 flex flex-col justify-between gap-2">
+      <div class="text-center text-[0.78rem] font-semibold text-[var(--ink)]">
+        {isZh
+          ? <><span set:html={kShares} /> tile 占比 simplex 上的两阶段裁剪</>
+          : <>Two-Stage Cuts on the <span set:html={kShares} /> Tile-Share Simplex</>}
+      </div>
+
+      <div class="tst-stage w-full max-w-[320px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 320 / 260;">
+        <svg viewBox="0 0 320 260" class="block w-full h-auto" role="img" aria-label={isZh ? '三项占比 simplex 上依次裁去高 L 尾部与高 G 尾部并保留左下角存活核' : 'Two-stage trimming on the composition simplex dropping the high-L band first and the high-G wedge second, leaving the surviving core'}>
+          <!-- Stage 1 dropped: p_L > alpha -->
+          <polygon points="48,40 48,166.7 217.9,166.7" class="tst-fill-crimson" />
+          <!-- Stage 2 dropped: p_L <= alpha, p_G > beta -->
+          <polygon points="128.2,166.7 217.9,166.7 284,216 128.2,216" class="tst-fill-amber" />
+          <!-- Surviving Core: p_L <= alpha, p_G <= beta -->
+          <rect x="48" y="166.7" width="80.2" height="49.3" class="tst-fill-teal" />
+
+          <!-- Simplex outer boundary -->
+          <polygon points="48,40 48,216 284,216" fill="none" class="tst-axis" />
+          <!-- Cut lines -->
+          <line x1="48" y1="166.7" x2="217.9" y2="166.7" class="tst-cut-crimson" />
+          <line x1="128.2" y1="166.7" x2="128.2" y2="216" class="tst-cut-amber" />
+          <!-- Leader line to corner maximizer -->
+          <line x1="133" y1="162" x2="204" y2="129" class="tst-leader" />
+          <circle cx="128.2" cy="166.7" r="4.5" class="tst-dot-teal" />
+          <!-- Ticks -->
+          <line x1="43" y1="166.7" x2="48" y2="166.7" class="tst-axis" />
+          <line x1="43" y1="40" x2="48" y2="40" class="tst-axis" />
+          <line x1="128.2" y1="216" x2="128.2" y2="219" class="tst-axis" />
+          <line x1="284" y1="216" x2="284" y2="219" class="tst-axis" />
+        </svg>
+        <div class="tst-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="tst-math tst-c tst-ax text-[var(--ink-muted)]" style={pos(28, 40, 320, 260)} set:html={kOne} />
+          <span class="tst-math tst-c tst-ax tst-tag-crimson font-semibold" style={pos(28, 166.7, 320, 260)} set:html={kAlpha} />
+          <span class="tst-math tst-c tst-ax text-[var(--ink)] font-semibold" style={pos(20, 104, 320, 260)} set:html={kPL} />
+          <span class="tst-math tst-c tst-ax text-[var(--ink-muted)]" style={pos(48, 232, 320, 260)} set:html={kZero} />
+          <span class="tst-math tst-c tst-ax tst-tag-amber font-semibold" style={pos(128.2, 232, 320, 260)} set:html={kBeta} />
+          <span class="tst-math tst-c tst-ax text-[var(--ink-muted)]" style={pos(284, 232, 320, 260)} set:html={kOne} />
+          <span class="tst-math tst-c tst-ax text-[var(--ink)] font-semibold" style={pos(166, 246, 320, 260)} set:html={kPG} />
+          <span class="tst-math tst-c tst-sm text-[var(--ink-muted)]" style={pos(188, 92, 320, 260)} set:html={kHyp} />
+          <span class="tst-math tst-c tst-reg tst-tag-crimson font-semibold" style={pos(98, 118, 320, 260)} set:html={kReg1} />
+          <span class="tst-math tst-c tst-reg tst-tag-amber font-semibold" style={pos(192, 193, 320, 260)} set:html={kReg2} />
+          <span class="tst-math tst-c tst-reg tst-tag-teal font-semibold" style={pos(88, 192, 320, 260)} set:html={kReg3} />
+          <span class="tst-math tst-c tst-pill tst-tag-teal font-semibold" style={pos(232, 126, 320, 260)} set:html={kCorner} />
+        </div>
+      </div>
+
+      <div class="rounded bg-[var(--surface)] px-2.5 py-1.5 text-center text-[0.72rem] leading-snug text-[var(--ink)]">
+        <div>
+          <span set:html={kSpecLine1} />
+          <span class="ml-1 text-[var(--ink-muted)]">{isZh ? '（示意比例）' : '(schematic)'}</span>
+        </div>
+        <div class="mt-0.5" set:html={kSpecLine2} />
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3.5 text-[0.82rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>两阶段按序裁剪（<a href="#ref-openai-2026b" class="underline decoration-dotted underline-offset-2">OpenAI, 2026b</a>，<code>modular:thm:modular-hyper</code>），其中 <span set:html={kShares} /> 为 <span set:html={k('(Z, L, G)')} /> 的 tile 占比坐标。左栏显示为何必须先沿红虚线 <span set:html={k('p_L = \\alpha')} /> 裁去 <span set:html={k('L_2')} /> 尾部，再沿琥珀虚线 <span set:html={k('p_G = \\beta')} /> 裁去 <span set:html={k('D')} />-adic 尾部；右栏 simplex 将存活矩形标为左下青绿区域 <span set:html={k('[0, \\beta] \\times [0, \\alpha]')} />（此处 <span set:html={kReg3} />），并以白心圆点标出比值上界取极值的角点 <span set:html={kCorner} />。</>
+      : <>Order-of-operations two-stage trimming (<a href="#ref-openai-2026b" class="underline decoration-dotted underline-offset-2">OpenAI, 2026b</a>, <code>modular:thm:modular-hyper</code>), where <span set:html={kShares} /> record the tile shares of <span set:html={k('(Z, L, G)')} />. Left: why the crimson <span set:html={k('L_2')} /> cut (<span set:html={k('p_L = \\alpha')} />) must precede the amber <span set:html={k('D')} />-adic cut (<span set:html={k('p_G = \\beta')} />); right: the composition simplex isolates the teal surviving rectangle <span set:html={k('[0, \\beta] \\times [0, \\alpha]')} /> (where <span set:html={kReg3} />), with the hollow dot marking the worst-case ratio corner <span set:html={kCorner} />.</>}
+  </figcaption>
+</figure>
+
+<style>
+  .tst-fig {
+    --tst-crimson: #b91c1c;
+    --tst-amber: #b45309;
+    --tst-teal: #0f766e;
+    --tst-axis: #64748b;
+  }
+  :global(html.dark) .tst-fig,
+  :global(html[data-theme="dark"]) .tst-fig {
+    --tst-crimson: #fca5a5;
+    --tst-amber: #fbbf24;
+    --tst-teal: #5eead4;
+    --tst-axis: #94a3b8;
+  }
+  .tst-warn {
+    background: color-mix(in srgb, var(--tst-crimson) 7%, var(--bg));
+    border-color: color-mix(in srgb, var(--tst-crimson) 38%, transparent);
+  }
+  .tst-card-crimson {
+    background: color-mix(in srgb, var(--tst-crimson) 6%, var(--bg));
+    border-color: color-mix(in srgb, var(--tst-crimson) 36%, transparent);
+  }
+  .tst-card-amber {
+    background: color-mix(in srgb, var(--tst-amber) 7%, var(--bg));
+    border-color: color-mix(in srgb, var(--tst-amber) 38%, transparent);
+  }
+  .tst-card-teal {
+    background: color-mix(in srgb, var(--tst-teal) 7%, var(--bg));
+    border-color: color-mix(in srgb, var(--tst-teal) 38%, transparent);
+  }
+  .tst-tag-crimson { color: var(--tst-crimson); }
+  .tst-tag-amber { color: var(--tst-amber); }
+  .tst-tag-teal { color: var(--tst-teal); }
+
+  .tst-arrow-stroke { stroke: var(--tst-axis); stroke-width: 1.8; }
+  .tst-arrow-fill { fill: var(--tst-axis); }
+  .tst-axis { stroke: var(--tst-axis); stroke-width: 1.5; }
+  .tst-leader { stroke: var(--tst-teal); stroke-width: 1.3; stroke-dasharray: 3 2.5; }
+  .tst-cut-crimson { stroke: var(--tst-crimson); stroke-width: 2; stroke-dasharray: 5 3; }
+  .tst-cut-amber { stroke: var(--tst-amber); stroke-width: 2; stroke-dasharray: 5 3; }
+  .tst-dot-teal { fill: var(--bg); stroke: var(--tst-teal); stroke-width: 2.4; }
+
+  .tst-fill-crimson { fill: color-mix(in srgb, var(--tst-crimson) 13%, transparent); }
+  .tst-fill-amber { fill: color-mix(in srgb, var(--tst-amber) 14%, transparent); }
+  .tst-fill-teal { fill: color-mix(in srgb, var(--tst-teal) 17%, transparent); }
+
+  .tst-stage { position: relative; container-type: inline-size; }
+  .tst-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .tst-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .tst-math :global(.katex) { font-size: 1em; line-height: 1; }
+  .tst-c { transform: translate(-50%, -50%); }
+  .tst-ax { font-size: 3.9cqw; }
+  .tst-sm { font-size: 3.3cqw; }
+  .tst-reg { font-size: 3.7cqw; }
+  .tst-pill {
+    font-size: 3.4cqw;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tst-teal) 40%, transparent);
+  }
+</style>

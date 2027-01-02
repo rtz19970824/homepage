@@ -1,0 +1,525 @@
+---
+title: '从 Two-Error Integrality 到 Simultaneous Adelic Comparison：单个 $L_2$ height 如何锁住全部素数'
+date: 2027-01-01
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 8
+summary: '单个实 $L_2$ height 如何在每个 valuation scale $\lambda > 0$ 上同时锁住全部素数 $p$ 的 $p$-adic 谱损失？本文循着完整证明链，从 $2 \times 2$ 矩阵的 minor 夹逼与严格分序的两阶段裁剪出发，经由 Dirichlet unit 对齐、平面方格网格放大、随机代数整数提升与 field trace、Chinese Remainder Theorem 粘合以及 $\overline{\mathbb{Q}}$ 上的 Prokhorov compactness，走通全部关键环节。'
+---
+
+import TwoStageTrimmingFigure from '../../../components/notes/TwoStageTrimmingFigure.astro';
+import AdelicUnificationFigure from '../../../components/notes/AdelicUnificationFigure.astro';
+
+*本文与 Gemini Neon 协作撰写。*
+
+取数域上的一个整系数 placed tensor $T$——例如放在单位正三角形三个顶点上的 $T_{24} = e_0 \otimes e_0 \otimes e_0 + 24\,(e_1 \otimes e_1 \otimes e_1)$，其中 $\{e_0, e_1\}$ 是 $\mathbb{R}^2$ 的标准基。把 $T_{24}$ 模 $2^3$ 或模 $3$ 约化，第二项立刻归零，局部秩随之塌缩，而它的实系数在 Euclidean ($L_2$) norm 下依然有限。这一反差引出 arithmetic tensor geometry 的核心追问：**对每个 valuation scale $\lambda > 0$，由单个实 $L_2$ height $h_\infty(T)$ 决定的上限 $\lambda h_\infty(T)$，究竟如何同时封顶全部素数 $p$ 上的 $p$-adic 谱损失总和——哪怕对手同时把误差藏进任意巨大的素数幂倍数与微小的实数舍入噪声里？**
+
+这篇证明详解分四个紧密衔接的阶段，拆解 [OpenAI (2026b)](#ref-openai-2026b)–[(2026d)](#ref-openai-2026d) 的核心引擎：
+
+- **第 1 节**：先用三步 minor 夹逼在矩阵上检验 two-error 保护，再看清 3-tensor 为何同时击穿矩阵 minor 与直接三项展开。
+- **第 2 节**：在 Forney normal graph 盒构造内，把 norm 裁剪严格排在模展开之前，完成 modular spectral flat 上的完整 two-error 定理证明。
+- **第 3 节**：结合 Dirichlet unit 对齐、网格面积与周长放大、随机 field-trace 提升以及 Chinese Remainder Theorem 粘合，从单个模数跃升至有限素位集。
+- **第 4 节**：对正则化分解包络求导提取局部泛函，借助 Prokhorov compactness 沿数域塔提升，并在贯穿标本上验算精确损失曲线。
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">快速回顾：核心构件与前置基础（点击展开）</summary>
+
+本文承接 [为什么 3-张量击穿了线性代数：Border Rank、Asymptotic Spectrum 与 Effective Rank](/notes/zh/why-3-tensors-break-linear-algebra)、[Spectral Spaces、Gaussian Mean Width，以及为什么矩阵乘法需要负曲率](/notes/zh/shadow-prices-mean-width-cat0)、[从 $p$-adic Norm 到曲率 $-\infty$ 的树：数论如何接入张量几何](/notes/zh/padic-norms-bruhat-tits-trees)，以及平坦几何系列的四篇基础证明：[从 Shifted Crossing 到 $\mathrm{CAT}(0)$ Curvature 与 $L_2$ Rigidity](/notes/zh/cat0-curvature-crossing-rigidity)、[Strassen 谱中的 Behrend Packing、两层 Laurent Degeneration 与 Submodularity](/notes/zh/behrend-packing-laurent-submodularity)、[Spectral Flat 上的强制 Gaussian Mean Width 律](/notes/zh/forced-gaussian-mean-width-law) 与 [欧氏 Spectral Flat 为何必然存在——以及随机 Gaussian frame 如何将其提升至 Hilbert space](/notes/zh/spectral-flat-existence-hilbert-lift)：
+
+- **Placed tensor、binary wire 与 diagonal cost**：placed tensor 将每条 leg 锚定在 $\mathbb{R}^k$ 的一个 site 上。有限集 $I \subset \mathbb{R}^k$ 上的 $d$ 维 diagonal tensor $D_I(d)$（在常数元组 $(j, \dots, j)$、$0 \le j < d$ 上取 $1$，其余取 $0$）对应的 Gaussian mean width 代价为 $\Delta(I)\log_2 d$ 比特，其中在 $\mathbb{R}^2$ 中 $\Delta(I) = W(I)$ 恰为 $\operatorname{conv}(I)$ 的半周长。特别地，连接两点 $x, y \in \mathbb{R}^k$ 的 binary wire 即 2-tensor $D_{\{x, y\}}(2) = e_0 \otimes e_0 + e_1 \otimes e_1$，其平坦代价等于 Euclidean distance $\|x - y\|_2$。
+- **Ordinary 与 modular spectral $k$-flat**：ordinary spectral $k$-flat 为 $F \in \{\mathbb{R}, \mathbb{C}\}$ 上的 placed tensor 赋予满足 $\otimes$-additivity 与 restriction monotonicity 的对数代价 $H$，并以 Euclidean length 给 binary wire 定价；$\mathcal{P}_k(T)$ 表示 $H(T)$ 在全体 ordinary $k$-flat 上的上确界。*Modular* spectral $k$-flat（[OpenAI, 2026b](#ref-openai-2026b)）进一步将这一结构延拓至模素数幂的整系数张量，是第 2 节的目标几何舞台。
+- **Adelic absolute value 与 Product Formula**：任意非零有理数 $x \in \mathbb{Q}^\times$ 通过 Product Formula 将实大小 $|x|_\infty$ 与全部 ultrametric 的 $p$-adic absolute value $|x|_p$（由 $p$-adic valuation $v_p(x)$ 决定）锁在一起。在数域 $K/\mathbb{Q}$ 上，每个位于有理位点 $v_0$ 之上的位点 $v$ 携带归一化局部次数 $n_v := [K_v : \mathbb{Q}_{v_0}]/[K : \mathbb{Q}]$，使局部对数大小恒满足
+
+  $$
+  \begin{aligned}
+  \prod_{v_0} |x|_{v_0} &\;=\; 1 \qquad (x \in \mathbb{Q}^\times), \\[4pt]
+  \sum_v n_v \ln |x|_v &\;=\; 0 \qquad (x \in K^\times).
+  \end{aligned}
+  $$
+
+</details>
+
+## 1. 矩阵 Minor 夹逼——以及 3-tensor 在哪里击碎它
+
+在迎战多方张量之前，我们先在最熟悉的基准——普通矩阵上检验稳定性问题。假设对手试图用一个低秩半整数矩阵 $Z$（$b = 1$，元素落在 $2^{-1}\mathbb{Z}$）冒充 $2 \times 2$ 单位阵 $I_2$。为了掩盖误差，对手将其同时藏进两处盲区：一个任意巨大的 $2^9 = 512$ 倍数矩阵 $G$（元素落在 $512\mathbb{Z}$，哪怕 $\|G\|_F = 10^{100}$）加上相对 Frobenius norm 仅为 $\epsilon = 10^{-3}$ 的微小实数噪声 $E$。一个秩 $1$ 矩阵 $Z$ 能否瞒天过海？
+
+答案是否定的。精确障碍来自把单个 minor 上的 **dyadic divisibility** 与 **singular value** 正面夹逼（`thm:robust-cut-rank`，[OpenAI, 2026b](#ref-openai-2026b)）。
+
+**定理 1（矩阵 Minor 夹逼）。** *设 $Y$ 为若干标准 $\{0, 1\}$-diagonal tensor $D_{P_\nu}(q_\nu)$ 的 tensor product，按元素分解为*
+
+$$
+Y = Z + G + E, \qquad \|E\|_F \le \epsilon \|Y\|_F,
+$$
+
+*其中 $Z$ 的每个元素落在 $2^{-b}\mathbb{Z}$（$b \ge 0$），$G$ 的每个元素落在 $2^q\mathbb{Z}$（$q \ge 1$），且 $0 \le \epsilon < 1$。固定任意 leg bipartition（cut），记 $r$ 与 $R$ 分别为 $Y$ 与 $Z$ 跨该 cut 的 flattening rank，则*
+
+$$
+R \;\ge\; (1 - \epsilon^2)\,r \cdot \frac{q - \log_2\!\bigl(1 + \epsilon/\sqrt{1 - \epsilon^2}\bigr)}{q + b}
+$$
+
+*（当分子非正时，因 $R \ge 0$ 该不等式自动成立）。*
+
+**标本检验（$I_2$）。** 对 $Y = I_2$（$r = 2$）取 $b = 1$、$q = 9$、$\epsilon = 10^{-3}$，右端直接给出
+
+$$
+\begin{aligned}
+R &\;\ge\; (1 - 10^{-6}) \cdot 2 \cdot \frac{9 - \log_2(1 + 10^{-3}/\sqrt{1 - 10^{-6}})}{10} \\[4pt]
+  &\;\approx\; 1.7997 \;>\; 1,
+\end{aligned}
+$$
+
+无论 $\|G\|_F$ 是 $512$ 还是 $10^{100}$，都刚性迫使 $R = 2$。
+
+**三步证明。** 由于 $Y$ 是标准 $\{0, 1\}$-diagonal tensor 的 tensor product，沿任意 cut 作 flattening 后（在行列置换意义下）恰为由 $N_A \times N_B$ 全 $1$ 矩阵 $J_{N_A \times N_B}$ 构成的 Kronecker block grid $J_{N_A \times N_B} \otimes I_r$，其余位置补零行与零列。该 flattening 矩阵由 $N_{\mathrm{blk}} = N_A N_B$ 个互不相交的 $r \times r$ 单位块 $I_r$ 排成，秩恰为 $r$，Frobenius norm 平方为 $\|Y\|_F^2 = r N_{\mathrm{blk}}$：
+
+- **分块平均**：误差 $E$ 限制在这 $N_{\mathrm{blk}}$ 个互不相交的 $I_r$ 块上的 Frobenius norm 平方和至多为 $\epsilon^2 r N_{\mathrm{blk}}$，故必有一块满足 $\|E_0\|_F^2 \le \epsilon^2 r$。该块上 $B := Z_0 + G_0 = I_r - E_0$ 的秩记为 $s := \operatorname{rank} B$；由于 $E_0$ 在 $\ker B$ 上充当 identity operator，将 $\ker B$ 的 orthonormal basis 补成全空间 orthonormal basis 可得 $r - s \le \|E_0\|_F^2 \le \epsilon^2 r$，从而 $s \ge (1 - \epsilon^2)r > 0$。
+- **整除下界**：取 $B$ 的任意非零 $s \times s$ minor $\mu_s := \det B_s$，其中 $B_s = Z_s + G_s$。若 $R \ge s$ 则结论已成立；否则按 $s$ 行的 multilinearity 展开 $\det(Z_s + G_s)$，每项从 $Z_s$ 取 $j$ 行、从 $G_s$ 取 $s - j$ 行。因 $\operatorname{rank} Z_s \le R$，凡 $j > R$ 的项全部为零。从每个 $Z_s$ 行提出 $2^{-b}$、每个 $G_s$ 行提出 $2^q$，可知每个存活项都是 $2^{q(s - R) - bR}$ 的整数倍；又因 $\mu_s \neq 0$，立得
+
+  $$
+  |\mu_s| \;\ge\; 2^{q(s - R) - bR}.
+  $$
+
+- **AM–GM singular value 上界**：写作 $B_s = (I_r)_s - E_s$，则 $(I_r)_s$ 的 Frobenius norm 至多为 $\sqrt{s}$ 且 $\|E_s\|_F \le \epsilon\sqrt{r}$。由 triangle inequality 得 $\|B_s\|_F \le \sqrt{s} + \epsilon\sqrt{r}$。对 $B_s$ 的 singular value 的平方 $\sigma_1^2, \dots, \sigma_s^2$ 施用 AM–GM 不等式，立得
+
+  $$
+  \begin{aligned}
+  |\mu_s| \;=\; \prod_{i=1}^s \sigma_i
+  &\;\le\; \left(\frac{\|B_s\|_F^2}{s}\right)^{s/2} \\[4pt]
+  &\;\le\; \left(1 + \epsilon\sqrt{\frac{r}{s}}\right)^s.
+  \end{aligned}
+  $$
+
+联立 $|\mu_s|$ 的上下界，取 $\log_2$ 并代入 $s \ge (1 - \epsilon^2)r$，即得定理 1。
+
+### 为何 3-tensor 同时击碎 Minor 与直接 Tensor Power
+
+现在把最小标本从 $I_2$ 升维到单位正三角形 $S = \{x_1, x_2, x_3\} \subset \mathbb{R}^2$（半周长 $\Delta(S) = 3/2$）。其上的二元 3-tensor $Y = D_S(2) = e_0 \otimes e_0 \otimes e_0 + e_1 \otimes e_1 \otimes e_1$ 携带 diagonal cost $w(Y) = 3/2$ 比特与 Frobenius norm $\|Y\|_F = \sqrt{2}$。两堵高墙立刻拦住了定理 1 的路线：
+
+- **Minor 与 Smith normal form 看不见真正的多方几何**：在 $S$ 上对比 $d$ 维 diagonal tensor $D_S(d)$（$d \ge 2$）与 little Coppersmith–Winograd tensor $T_{\mathrm{CW}}(d)$（[Coppersmith and Winograd, 1990](#ref-cw-1990)）：
+
+  $$
+  \begin{aligned}
+  T_{\mathrm{CW}}(d) &\;:=\; \sum_{j=1}^{d-1}\bigl(e_j \otimes e_j \otimes e_0 + e_j \otimes e_0 \otimes e_j \\
+  &\qquad\qquad {} + e_0 \otimes e_j \otimes e_j\bigr).
+  \end{aligned}
+  $$
+
+  跨任意 $1$-对-$2$ bipartition，二者的矩阵 cut-rank 完全相等，均为 $d$，因此无论是 minor 还是 Smith normal form（整数矩阵在 $\mathbb{Z}$ 上的 invariant-factor diagonalization）都无法区分它们。但在任意平面 spectral flat 上，$\mathcal{P}_2(D_S(d)) = (3/2)\log_2 d$。相比之下，$T_{\mathrm{CW}}(d)$ 可写成三条单位边上 $d - 1$ 维 diagonal term 之和 $A_1 + A_2 + A_3$，每项满足 $H(A_i) = \log_2(d - 1)$。用 $S$ 上代价为 $\Delta(S)\log_2 M$ 的 $M$-值 diagonal selector $D_S(M)$ 实现求和 $A_1 + \dots + A_M$，便得一般 $M$-项 selector 上界
+
+  $$
+  H(A_1 + \dots + A_M) \;\le\; \max_i H(A_i) + \Delta(S)\log_2 M.
+  $$
+
+  取 $M = 3$ 即将 $\mathcal{P}_2(T_{\mathrm{CW}}(d))$ 封顶在 $\log_2(d - 1) + (3/2)\log_2 3$，拉开了发散的谱间隙 $(1/2)\log_2 d - O(1)$。
+- **直接展开 tensor power 会在 $G$ 上爆炸**：为与 [OpenAI (2026b)](#ref-openai-2026b) 记号一致，将实误差从 $E$ 改记为 $L$。即便只看 $Y = D_S(2)$，若 $Y = Z + G + L$ 且 $G$ 的元素落在 $512\mathbb{Z}$、$\|G\|_F = 10^{100}$，一旦在裁剪之前就把 $Y^{\otimes N} = (Z + G + L)^{\otimes N}$ 按三项式直接展开，混入 $G$ 与 $L$ 的交叉项立刻继承天文级的 $\|G\|_F = 10^{100}$，所有 $L_2$ 尾部估计瞬间失效。
+
+为了守护真正的多方谱复杂度 $\mathcal{P}_k(Z)$，我们必须用 **spectral flat 几何**替代行列式，并彻底反转操作顺序，让 $L_2$ 裁剪从头到尾都见不到 $\|G\|_F$。
+
+## 2. 拆开 Two-Error 黑箱
+
+不借助行列式、也不让 $\|G\|_F$ 污染 $L_2$ norm，我们如何锁住多方分解 $Y = Z + L + G$？[OpenAI (2026b)](#ref-openai-2026b) 的证明先依托该文第三部分建立的核心几何前提：**modular spectral $k$-flat** 的存在性（`modular:thm:flat`），它在 $\mathbb{R}^k$ 上构造出能识别模偶数 $D$ 高次幂的 asymptotic spectral functional。在此基础上，两条桥梁引理将 ordinary flat 与 boundary flux 衔接起来：
+
+- **Wire Probes 引理**（`modular:lem:transfer-probes`）：设 $S \subset \mathbb{R}^k$ 上的非零张量 $Z$ 在所有 ordinary $k$-flat 上满足 $\mathcal{P}_k(Z) \le b$。对任意裕度 $b' > b$ 与原点 $o \in \mathbb{R}^k$，存在有限超集 $U \supseteq S \cup \{o\}$ 及 $U$ 上的 binary wire 乘积 $W'$（其总 Euclidean wire length 为 $w(W')$），满足如下一致上界。这里，$F$ 上的 ordinary spectral space 指一般可嵌入 $\mathrm{CAT}(0)$ 的 spectral-point metric space，而 nonexpansive 映射指不放大距离、允许缩短距离的映射；对 $U$ 映入此类空间的**每个** nonexpansive 映射，均有
+
+  $$
+  H(Z) + H(W') \;\le\; b' + w(W').
+  $$
+
+  *机制要点*：在 $\mathbb{R}^k$ 递增稠密网的每对点间放置 $j$ 份 binary wire，会对任意距离缩减 $\delta$ 施加 $j\delta$ 惩罚。若上界对任意大的 $j$ 仍遭破坏，沿 $o$ 的像点取 pointed ultralimit（以基点为中心的度量极限）就会复原出整张等距平坦空间 $\mathbb{R}^k$，并在其上得到 $H(Z) \ge b' > b$，与 $\mathcal{P}_k(Z) \le b$ 矛盾。
+- **Boundary Flux 引理**（`modular:lem:flux`）：固定非空有限终端集 $S_0 \subset \mathbb{R}^k$ 及有限张过原点的超平面。在尺度 $N \to \infty$ 下，向点 $x_j \in S_0$ 放置维数为 $d_j$ 的 leg（比特数 $r_j := \log_2 d_j$，总和为 $O(N)$）。设 $\{0, \pm 1\}$-张量 $\mathcal{B}$ 的 support（所有非零下标元组组成的集合）在每个避开上述超平面的 generic direction $g \in \mathbb{S}^{k-1}$ 下，均经由 bijective projection 映到入边 leg 集合 $I_g$ 的全部输入字（且 $I_g$ 在上述超平面切出的每个开室上保持常值）。将 $\mathcal{B}$ 复制到远端解码极点、与 pole diagonal 做中点插值、复制入边 leg 并解码出一个大 diagonal，即可推出精确的 boundary flux 下界。具体而言，设逼近张量 $\mathcal{B}'$ 在 $S_0$ 的每个 nonexpansive 像上均满足一致上界 $H(\mathcal{B}') \le C$，且 $\mathcal{B} - \mathcal{B}'$ 拆成一个 $D^{-\omega(N)}$ max-norm 尾部 $E$（清分母指数 $h$ 使 $D^h E$ 为整张量，且 $\log_2(2 + h) = o(N)$）加上一个可被 $D^{\omega(N)}$ 整除的尾部。那么必有 $C \ge F_{\mathcal{B}} - o(N)$，其中
+
+  $$
+  \begin{aligned}
+  F_{\mathcal{B}} &\;=\; \int \sum_{j \in I_g} r_j\,(x_j \cdot g)\,d\sigma(g), \\[4pt]
+  \Delta(P) &\;=\; \int \max_{x \in P}(x \cdot g)\,d\sigma(g),
+  \end{aligned}
+  $$
+
+  其中 $d\sigma(g)$ 是 $\mathbb{S}^{k-1}$ 上的旋转不变测度，由第二式对每个非空有限集 $P \subset \mathbb{R}^k$ 归一化。当可整除尾部消失时，同一下界直接适用于 $F$ 上纯 $2^{-\omega(N)}$ max-norm 误差，无需清分母指数。从操作意义上看，**boundary flux** $F_{\mathcal{B}}$ 是各方向上入边 leg 按比特数加权位置的平均，对单个 shared label $D_P(q)$ 恰退化为 $\Delta(P)\log_2 q$。
+
+备齐这两座桥梁后，我们即可陈述完整的 two-error 定理（`modular:thm:modular-hyper`，[OpenAI, 2026b](#ref-openai-2026b)）。
+
+**定理 2（Spectral $k$-Flat 上的 Two-Error Integrality）。** *假定存在 modular spectral $k$-flat，设 $Y$ 为有限集 $S \subset \mathbb{R}^k$ 上若干标准 $\{0, 1\}$-diagonal tensor 的 tensor product，其几何代价为 $w(Y)$：*
+
+$$
+Y := \bigotimes_\nu D_{P_\nu}(q_\nu), \qquad w(Y) := \sum_\nu \Delta(P_\nu)\log_2 q_\nu.
+$$
+
+*固定偶数 $D \ge 2$、整数 $B \ge 0$ 与 $Q \ge 1$，以及按元素分解 $Y = Z + L + G$，其中 $Z$ 的元素落在 $D^{-B}\mathbb{Z}$、$G$ 的元素落在 $D^Q\mathbb{Z}$。令*
+
+$$
+\begin{aligned}
+\epsilon &\;:=\; \frac{\|L\|_F}{\|Y\|_F}, &
+\alpha &\;:=\; \log_2(1 + 3\epsilon), \\[4pt]
+\beta &\;:=\; \frac{B}{B + Q}, &
+\theta &\;:=\; 1 - \alpha - \beta.
+\end{aligned}
+$$
+
+*若 $\theta > 0$，则对 $F \in \{\mathbb{R}, \mathbb{C}\}$ 与非负超额 $K_A := (\mathcal{P}_k(A) - w(Y))_+$ 有*
+
+$$
+\begin{aligned}
+\theta\bigl(w(Y) - \mathcal{P}_k(Z)\bigr)
+  &\;\le\; \alpha K_L + \beta K_G + \Delta(S)\,\mathsf{h}(\theta, \alpha, \beta), \\[4pt]
+\mathsf{h}(\theta, \alpha, \beta)
+  &\;:=\; -\theta\log_2\theta - \alpha\log_2\alpha - \beta\log_2\beta
+\end{aligned}
+$$
+
+*为 ternary Shannon entropy。[^entropy-zero] 特别地，当 $G = 0$ 时，同一不等式在 $\beta = 0$、$\theta = 1 - \alpha > 0$ 下对 $F$ 上任意 $Z, L$ 成立。*
+
+<TwoStageTrimmingFigure lang="zh" />
+
+### 证明的五个关键铰链
+
+采用反证法，假设定理 2 失效且缺口 $d := w(Y) - \mathcal{P}_k(Z) > 0$。固定极小裕度 $\delta > 0$ 以及满足 $l > \alpha$、$u > \beta$ 且 $1 - l - u > 0$ 的裁剪阈值。
+
+1. **Wire probe 扩增**：对 $Z, L, G$ 同时施用 Wire Probes 引理得到公共 wire probe $P$，另对 binary diagonal selector $D_S(2)$ 施用该引理得到 wire probe $P_0$（即便 nonexpansive 映射扭曲了 $S$，也能锁住 selector 代价）。用 $P \otimes P_0 \otimes P_0$ 扩增基础 tile $Y$，使其总平坦代价变为 $w_* := w(Y) + w(P) + 2w(P_0)$；展开时仅把 $Y$ 拆成 $Z + L + G$，wire probe 保持原封不动。每块 tile 附带**两份** $P_0$ 正是对齐 ternary entropy 上限。由于每个三元概率向量 $p$ 都满足 $\mathsf{h}(p) \le \log_2 3 < 2$，每块 tile 附带两份 $P_0$ 即足以支撑第 5 步中任意一批并行 tile 上的局部 selector。
+2. **格点盒与 Forney normal graph 校验**：为让 boundary flux $N w_*$ 压倒单 tile 误差、同时把全局 tile 计数向量的总数压到可忽略的量级，我们在每个格点中心叠放 $t = R^3$ 份并行 tile 构成校验盒。此时总 tile 数 $n := t R^r = R N$ 远超边界尺度 $N := t R^{r-1}$，而全局计数向量总数 $(t + 1)^{3R^r} = 2^{o(N)}$ 在 $N$ 中仍为亚指数级。形式上，记扩增后 tile 的互异 site 数为 $r$，引入抽象整数格点 $\mathbb{Z}^r$（每个 site $x$ 对应一个基生成元 $e_x$）以及满足 $e_x \mapsto x$ 的 linear projection $\pi: \mathbb{Z}^r \to \mathbb{R}^k$。在每个中心 $o \in [R]^r$ 处叠放 $t = R^3$ 份并行 tile，并将每块 tile 的 leg（端口）$(\nu, x)$ 放置在格点 $o + e_x$（物理位置 $\pi(o + e_x)$）。在被第 $\nu$ 组端口触及的每个格点 $y$ 处放置零代价的同位校验张量，强制约束
+
+   $$
+   \sum_{x \in P_\nu} s_{y, x} \equiv 0 \pmod{q_\nu},
+   $$
+
+   其中 $s_{y, x}$ 是 tile $y - e_x$ 提供的端口符号，悬空端口留作外部边界 leg——构成编码论中的 **Forney normal graph**（[Forney, 2001](#ref-forney-2001)）。将全部坐标除以 $R$ 缩回单位尺度。对任意 generic direction $g$，把每组中使 $g \cdot x$ 最大的端口 $x_\nu$ 指向 tile 内部，即得沿 **$g \cdot \pi$ 严格递减序**的有向无环扫掠。具体而言，对每个同组端口 $x \in P_\nu \setminus \{x_\nu\}$ 均有 $g \cdot \pi(y - e_x) > g \cdot \pi(y - e_{x_\nu})$，故 tile $y - e_x$ 严格早于 $y - e_{x_\nu}$ 被处理。于是 $I_g$ 上的任意入边赋值都唯一延拓，给出的理想张量系数落在 $\{0, 1\}$（在第 3 步乘以 signed permutation 后落在 $\{0, \pm 1\}$）。其入边比特容量 $A = O(N)$（即入边输入字数的 $\log_2$）与方向 $g$ 无关，从全部校验端口扣除内部端口后正好得到未舍入的 boundary flux $N w_*$。
+3. **阶段 1——在展开 $Z + G$ 之前先做 norm 裁剪**：把每块 tile 写成 $Y = (Z + G) + L$，**切忌此刻拆开 $Z + G$**。由于 $Z + G = Y - L$，triangle inequality 保证无论 $\|G\|_F$ 多大，始终有 $\|Z + G\|_F \le (1 + \epsilon)\|Y\|_F$。若不引入随机化，逐层扫掠中的误差可能相干叠加并使 norm 指数放大；为使交叉项在二阶矩中相互抵消，我们对每块 tile 与每个校验张量的每条内部和边界 leg 独立乘以均匀随机的 **signed permutation**。对任意输入维数为 $d_{\mathrm{in}}$ 的矩阵 $V$，将其输入与输出 leg 分别乘以独立 signed permutation 所得的 $\widetilde{V}$ 满足精确 Gram identity
+
+   $$
+   \mathbb{E}\bigl[\widetilde{V}^*\widetilde{V}\bigr] \;=\; \frac{\|V\|_F^2}{d_{\mathrm{in}}}\,I.
+   $$
+
+   由于每块理想 tile $Y$ 对全部 $d_{\mathrm{in}}$ 个输入中的每一个都恰有唯一的 $\{0, 1\}$ 输出补全（每个校验张量亦然），故 $\|Y\|_F^2 = d_{\mathrm{in}}$。从 $2^A$ 个入边输入字上的 identity 出发（其 Frobenius norm 为 $2^{A/2}$），沿无环扫掠逐层递推，含 $j$ 份 $L$ 的单项其均方根（RMS）Frobenius norm 至多为 $2^{A/2}(1 + \epsilon)^{n - j}\epsilon^j$。丢弃所有 $j > ln$ 的项，对每项乘以因子 $2^{j - ln} > 1$ 再用二项式定理，即得被弃尾部 $E$ 的估计：
+
+   $$
+   \begin{aligned}
+   \|E\|_{\mathrm{RMS}}
+   &\;\le\; 2^{A/2} \sum_{j > ln} \binom{n}{j} (1 + \epsilon)^{n - j} \epsilon^j \\[4pt]
+   &\;\le\; 2^{A/2}\bigl[(1 + 3\epsilon)2^{-l}\bigr]^n.
+   \end{aligned}
+   $$
+
+   这里常数 $3$ 的来历一览无遗：它正是 $(1 + \epsilon) + 2\epsilon = 1 + 3\epsilon$！因为 $l > \alpha = \log_2(1 + 3\epsilon)$，而 $A = O(N)$、$n = RN$，固定一组达到该 RMS 上界的随机实现便强制 $\|E\|_\infty \le \|E\|_F \le \|E\|_{\mathrm{RMS}} = 2^{-\omega(N)}$。
+4. **阶段 2——待 norm 尾部清零后再做 $D$-adic 裁剪**：因为 $Y$ 与 $G$ 整系数、$Z$ 的元素落在 $D^{-B}\mathbb{Z}$，故 $L = Y - Z - G$ 与 $Z + G$ 的分母均整除 $D^B$，从而 $D^{Bn} E$ 是整系数张量。由 $n = RN$ 与 $t = R^3$ 可知其清分母指数满足 $\log_2(2 + Bn) = O(\log N) = o(N)$。此时再展开剩余的 $(Z + G)$ 因子：每出现一份 $G$ 贡献因子 $D^Q$，每出现一份 $Z$ 或 $L$ 至多引入分母 $D^B$，故凡含超过 $un$ 份 $G$ 的项必被
+
+   $$
+   D^{\lceil (uQ - (1 - u)B)n \rceil} \;=\; D^{\Omega(n)}
+   $$
+
+   整除（因 $u > \beta = B/(B + Q)$）。由于 $n = RN$ 且 $R \to \infty$，该因子 $D^{\Omega(n)}$ 自动增长为 $D^{\omega(N)}$。于是理想边界张量与保留和之差恰好拆为 $E$ 加一个可被 $D^{\omega(N)}$ 整除的张量，完全满足 Boundary Flux 引理的两项前提。
+5. **局部 selector 合并与 boundary flux 矛盾**：在每个格点中心 $o \in [R]^r$ 处，先固定其 $t$ 份并行 tile 中 $Z, L, G$ 的局部占比 $p(o) = (p_Z(o), p_L(o), p_G(o))$（对应 $M \le 2^{t\mathsf{h}(p(o))}$ 种排列），再用共享 selector $D_S(M)$ 配合附带的 $2t$ 份 $P_0$ 在局部求和。对全部 $R^r$ 个中心取平均，定义满足 $p_L \le l$ 与 $p_G \le u$ 的全盒平均占比 $p = (p_Z, p_L, p_G)$，并利用 $\mathsf{h}$ 的 concavity，单 tile 谱代价不超过
+
+   $$
+   \begin{aligned}
+   p &\;:=\; R^{-r}\sum_{o \in [R]^r} p(o), \\[4pt]
+   w_* - p_Z d + p_L K_L &+ p_G K_G + \Delta(S)\,\mathsf{h}(p) + 3\delta,
+   \end{aligned}
+   $$
+
+   其中裕度 $3\delta$ 来自 $P$（$\delta$）与两份 $P_0$（$2\delta$）。在上图 simplex 的存活矩形区域内，**比值** $[p_L K_L + p_G K_G + \Delta(S)\,\mathsf{h}(p)] / p_Z$ 关于 $p_G$ 与 $p_L$ 均单调不减，因此在角点 $(p_G, p_L) = (u, l)$ 处取得极大（当 $u \downarrow \beta$、$l \downarrow \alpha$ 时逼近 $(\beta, \alpha)$）。由于反证假设使该比值在 $(u, l)$ 处严格小于 $d$，取充分小的 $\delta > 0$ 即可在整个存活矩形上把缩放前的单 tile 上界压至 $w_* - \eta$（$\eta > 0$ 为固定裕度）。因为这一单 tile 上界是在第 2 步的 $1/R$ 坐标缩放之前计算的，将其乘以全部 $n = RN$ 块 tile 再把位置按 $1/R$ 缩放，即得整盒上界 $N(w_* - \eta)$。接着，用短 binary wire 经 contraction 将外部 leg 移至固定细终端网格 $S_0$（使一致上界与 boundary flux 的变动都不超过裕度的一小部分）。为把每块 tile 上的一致上界跨内部 contraction 传递出去，借助 $\mathrm{CAT}(0)$ **Kirszbraun extension 定理**（[Lang and Schroeder, 1997](#ref-ls-1997)；[Alexander, Kapovitch, and Petrunin, 2011](#ref-akp-2011)），将 $S_0$ 上的任意 nonexpansive 映射以 nonexpansive 方式延拓至所有内部格点。最后，对至多 $(t + 1)^{3R^r}$ 个计数向量求和仅增加 $O(R^r\log(t + 1)) = o(N)$（因 $t = R^3$），所得一致上界以 $\Omega(N)$ 压低 $N w_*$，与 `modular:lem:flux` 矛盾。$\square$
+
+### 推论收获：Correlation Stability 与单一平均测度
+
+令定理 2 中的 $G = 0$，立刻导出 **correlation stability**（`modular:thm:hyperedge`，[OpenAI, 2026b](#ref-openai-2026b)）：对任意与 $Y$ 的 inner product 相关性达到 $\gamma := |\langle X, Y \rangle| / (\|X\|_F \|Y\|_F) > 0$ 的非零张量 $X$，均有
+
+$$
+\mathcal{P}_k(X) + \Delta(S)\log_2(\gamma^{-2}) \;\ge\; w(Y).
+$$
+
+即便 $\gamma$ 很小、单次 orthogonal projection 的相对残差 $\sqrt{1 - \gamma^2}$ 远超 $1/3$，该界为何依然成立？先提升至 tensor power $X^{\otimes m}$（与 $Y^{\otimes m}$ 的相关性为 $\gamma^m$）并固定任意 $0 < \epsilon < 1/3$，使 $\theta = 1 - \log_2(1 + 3\epsilon) > 0$。对随机 diagonal-sign 与置换共轭取平均会给出 $X^{\otimes m}$ 到 $\operatorname{span}(Y^{\otimes m})$ 上的 orthogonal projection；因此先将 $X^{\otimes m}$ 按 $\|Y\|_F^{2m} / \langle X^{\otimes m}, Y^{\otimes m}\rangle$ 缩放，便使每份随机共轭的期望恰为 **$Y^{\otimes m}$ 本身**、平方 Frobenius norm 为 $\gamma^{-2m}\|Y\|_F^{2m}$。再将 $N_{\mathrm{avg}} = \lceil \epsilon^{-2}\gamma^{-2m}\rceil$ 份独立抽样求平均记为 $Z$，方差缩减便把相对 Frobenius residual $\|Y^{\otimes m} - Z\|_F / \|Y^{\otimes m}\|_F$ 压低至 $\epsilon$ 以下；与此同时，$N_{\mathrm{avg}}$ 项求和在每个 ordinary $k$-flat $H$ 中满足 $H(Z) \le m H(X) + \Delta(S)\log_2 N_{\mathrm{avg}}$。记 $L := Y^{\otimes m} - Z$，可通过两路分类对 $K_L$ 给出与 $m$ 无关的一致上界：若 $\mathcal{P}_k(Z) \ge m w(Y)$，结论立即成立；否则由二项和上界得 $\mathcal{P}_k(L) \le m w(Y) + \Delta(S)$，从而 $K_L \le \Delta(S)$。对 $Y^{\otimes m} = Z + L$ 施用 $G = 0$ 情形的定理 2，两端同除以 $m$ 并令 $m \to \infty$，即可消去 $O(1)$ 开销，精确还原 $\Delta(S)\log_2(1/\gamma^2)$ 惩罚项。
+
+更深远的是，$\mathcal{P}_k(X)$ 本是全体 ordinary spectral $k$-flat 上的上确界，原则上允许不同 witness $X$ 取用不同 flat。借助 **Hahn–Banach separation**，可将 correlation stability（`modular:thm:hyperedge`）——而非直接从定理 2——升级为 ordinary $k$-flat 上的**单一 Radon probability measure** $\mu$（`modular:cor:averaged`，[OpenAI, 2026b](#ref-openai-2026b)）。给定任意有限组检验 $(X_i, Y_i)$（位于 site 集 $S_i$、余弦相关性为 $\gamma_i$，$i = 1, \dots, m$），先取每个 ordinary flat $H$ 对应的逐项缺陷向量（第 $i$ 坐标为 $H(X_i) - w(Y_i) + 2\Delta(S_i)\log_2(1/\gamma_i)$）并生成其 compact convex hull。为排除任意将该 compact convex hull 与非负象限 $\mathbb{R}_{\ge 0}^m$ 分离的超平面（即任意非零非负分离向量），我们先检验不全为零的**非负整数**重数 $(p_1, \dots, p_m)$。对每个 $b$ 次 tensor power $X_i^b$ 分别执行常误差（$1/2$）平均步骤以构造 $Z_i$：这仅支付单个 site 集宽度 $\Delta(S_i)$，而非并集宽度 $\Delta(S_1 \cup \dots \cup S_m)$，并与 $Y_i^b$ 达到至少 $\sqrt{3}/2$ 的余弦相关性。随后对混合张量对
+
+$$
+\begin{aligned}
+Z_{\mathbf{p}} &\;:=\; \bigotimes_{i=1}^m Z_i^{\otimes p_i}, \\[4pt]
+Y_{\mathbf{p}} &\;:=\; \bigotimes_{i=1}^m Y_i^{\otimes b p_i}
+\end{aligned}
+$$
+
+施用 correlation stability，两端同除以 $b$ 并令 $b \to \infty$，即排除了全部非负整数向量 $(p_1, \dots, p_m)$。再借齐次性与连续性将该性质延拓至全体非负实分离向量后施用 Hahn–Banach separation，最后跨有限检验表取 weak-$*$ 极限，便得同时支配一切 witness 的单一平均谱律。
+
+## 3. 同步锁住全部素数而不放大交叉误差
+
+定理 2 用单个实 $L_2$ norm 守住了单个模数 $D^Q$。然而一个算术张量完全可能同时在**数十个**素数上谱值轻微下降——模 $2$、模 $3$、模 $5$ 各掉一点——使任意单素数都不触发单模界，但全部素数的损失**之和**却企图突破实 $L_2$ height。如果我们直接把各位点分解 $T = E_v + Z_v$ 按 $v \in \Sigma$ 相乘，不同素数的误差便会交叉相乘并彻底失控。[OpenAI (2026c)](#ref-openai-2026c) 如何把 $\Sigma$ 中的全部位点锁进同一条全局比较？
+
+**对数单位从比特切换为 nats。** 为与 Arakelov geometry 及 [OpenAI (2026c)](#ref-openai-2026c)–[(2026d)](#ref-openai-2026d) 保持一致，下文起我们将底数为 $2$ 的对数（$\log_2$，比特）切换为自然对数（$\ln$，nats）。对权重 $w > 0$，定义平滑 direct-sum 合成算子 $\operatorname{soft}_w$，并对于数域 $K/\mathbb{Q}$ 上的非零 placed tensor $T$ 定义其 Archimedean $L_2$ height $h_\infty(T)$：
+
+$$
+\begin{aligned}
+\operatorname{soft}_w(a_1, \dots, a_m) &\;:=\; w\ln\sum_{j=1}^m e^{a_j/w}, \\[4pt]
+h_\infty(T) &\;:=\; \frac{1}{[K : \mathbb{Q}]}\sum_{\sigma : K \hookrightarrow \mathbb{C}} \ln \|\sigma T\|_F,
+\end{aligned}
+$$
+
+其中 $\sigma T$ 表示将复嵌入 $\sigma: K \hookrightarrow \mathbb{C}$ 逐元素作用于 $T$。对 $K$ 上位于有理位点 $v_0$ 之上的每个位点 $v$，记 $F_v(T)$ 为 $T$ 的局部 norm（Archimedean 位点取 Frobenius norm，有限素位取逐元素最大 $|\cdot|_v$-norm），记 $n_v := [K_v : \mathbb{Q}_{v_0}]/[K : \mathbb{Q}]$ 为归一化局部次数。
+
+固定一个 **modular** 平面几何谱泛函 $H$（沿用第 2 节的 modular spectral $2$-flat，现改以 nats 计）：对非零标量 $c$ 满足 $H(c) = 0$，在 tensor product 上 $\otimes$-additive，在 direct sum 上按 $\operatorname{soft}_{W(S)}$ 合成，且关于 site 位置呈 $1$ 次齐次。由于 $H$ 是 modular 泛函，其限制 $H|_B$ 落在 modular 边界谱上，并保持下文引入的 blocked modular preorder $\preceq$。
+
+**算术贯穿标本（$T_{24}$）。** 我们携带 $24 = 2^3 \cdot 3$ 在单位正三角形 $S$（$W(S) = 3/2$）上的直接 3-tensor 提升：
+
+$$
+\begin{aligned}
+T_{24} &\;:=\; e_0^{\otimes 3} \oplus \bigl(24\,e_1^{\otimes 3}\bigr), \qquad
+H(T_{24}) = \frac{3}{2}\ln 2 \approx 1.039721, \\[4pt]
+h_\infty(T_{24}) &\;=\; \frac{1}{2}\ln(1^2 + 24^2) = \frac{1}{2}\ln 577 \approx 3.178921.
+\end{aligned}
+$$
+
+模 $2^3$ 或模 $3$ 时第二项归零，$T_{24}$ 在 $p = 2$ 与 $p = 3$ 处同时丧失复杂度。
+
+记 $T_0^m$ 为 $T_0$ 的 $m$ 次 tensor power，奠基性的多素位障碍由 **Height Estimate 引理**（`lem:Aheight`，[OpenAI, 2026c](#ref-openai-2026c)）给出，它排除了在 $\Sigma$ 上处处压低 $H(T_0)$ 同时在局部 norm 上打破 Product Formula 的同步逼近：
+
+**引理 3（多素位 Height Estimate）。** *设 $K$ 为 totally imaginary number field（没有实嵌入的数域，如 $\mathbb{Q}(i)$），$T_0 \neq 0$ 为 $K$ 上的 placed tensor，$\Sigma$ 为包含全部 Archimedean 位点、$2$ 之上的全部素位以及 $T_0$ 全部非整位点的有限位点集。假设 $\delta > 0$ 且实数组 $(a_v)_{v \in \Sigma}$ 满足*
+
+$$
+\sum_{v \in \Sigma} n_v a_v \;<\; 0.
+$$
+
+*则对一切充分大的 $m$，不可能对每个 $v \in \Sigma$ 各自存在 $K$ 上分解 $T_0^m = E_v + Z_v$ 同时满足*
+
+$$
+H(Z_v) \;\le\; m\bigl(H(T_0) - \delta\bigr), \qquad \ln F_v(E_v) \;\le\; m a_v \qquad (\forall\, v \in \Sigma).
+$$
+
+### 多素位锁定的四个核心铰链
+
+假设反证：存在任意大的 $m$ 使上述逐位点分解同时成立。先将 site 微调为有理坐标并放缩为整点位置，随后四个引擎将彼此独立的各位点分解熔铸成单一矛盾：
+
+1. **Dirichlet $\Sigma$-unit 同步对齐**：定义严格为正的裕度
+
+   $$
+   2\eta := -\frac{\sum_{v \in \Sigma} n_v a_v}{\sum_{v \in \Sigma} n_v} \;>\; 0.
+   $$
+
+   所谓 **$\Sigma$-unit**，是指在 $\Sigma$ 之外每个有限素位处均为可逆元（unit）的 $K^\times$ 元素。根据 **Dirichlet's Unit Theorem** 与 ideal class group（分式理想模去主理想构成的有限群）的有限性，$\Sigma$-unit 的对数绝对值在 Product Formula 超平面中构成 full lattice。用同一个对数大小为 $-m(a_v + 2\eta) + O(1)$ 的全局 $\Sigma$-unit $u$ 同时乘以所有分解 $T_0^m = E_v + Z_v$，即可在零跨素数放大的前提下，令全部 $v \in \Sigma$ 同步满足 $\ln F_v(u E_v) \le -\eta m$，同时保持 $\ln F_v(u Z_v) \le O(m)$ 且在 $\Sigma$ 之外维持整性。下文沿用 $E_v, Z_v$ 记这些放缩后的分项 $u E_v, u Z_v$，并构造大 tile $T := u T_0^m$。先选取足够小的有理数 $\alpha > 0$ 使 $(1 - \alpha)(-\eta m) + \alpha O(m) \le -(\eta/2)m$，再取充分大的 $m$，即可同时锁死两套尺度。此时，$Z_v$ 占比 $t \le \alpha$ 的乘积每 tile 平均对数 norm $\le -100$，而 $t \ge \alpha$ 的乘积每 tile 的 $H$ 值至少下降 $\alpha\delta m$——足以压倒 tile 自身的固定几何与熵尺度，在第二个铰链中撑开 $(N - 10)J$ 缺口。
+2. **$J \times J$ 网格放大（面积压倒周长）**：此处重置第 1–2 节的记号以适配平面网格构造。将每块 tile 按 $1/J$ 缩放（在每个网格单元 $x$ 处放置 $x + S/J$），铺满 $J \times J$ planar square grid $G_J$（共 $O(J^2)$ 块缩小 tile）。将这些 tile 耦合到约 $2J$ 条单位长度的横纵格线骨架上，使骨架端点落在覆盖闭单位正方形（含内部锚点）的固定 $O(1)$ 尺度 dyadic mesh $B$ 上。每条格线骨架的字母表对数规模为 $A$，故在 $B$ 上的总边界对数维数仅为 $O(J)$。由 $H$ 的 $1$ 次齐次性，$J^2$ 块缩小 tile 贡献 $J^2 \cdot (H(T)/J) = H(T)J$，加上 $2J$ 条格线骨架的 $2AJ$，正好对齐 $NJ = (2A + H(T))J$（其中 $N := 2A + H(T)$）。
+
+   第 2–4 个铰链的总目标，是在 $B$ 上构造固定边界张量 $D, Y$ 满足 $H(Y) < H(D)$，并经由中间复合网格张量 $R$（由 $G_J$ 与辅助边界张量 $C$ 的幂乘积构成，见下文）证明 $D \preceq Y$，从而迫出矛盾 $H(D) \le H(Y)$。为此，先记 $X_1 \preceq X_2$ 为 **blocked modular comparison**（`def:Ablocked`）：对任意目标精度 $c \ge 1$、速率 $\epsilon > 0$、种子划分上界 $b \ge 1$ 以及将 $[n]$ 划分为大小 $\le b$ 的种子的任意分划，所有充分大的幂次 $n$ 均存在分解 $X_1^n = P + E_{\mathrm{high}} + E_{\mathrm{low}}$。其中 $E_{\mathrm{high}}$ 的每个元素落在 $2^{cn}\mathcal{O}_K$（$\mathcal{O}_K$ 为 $K$ 的代数整数环），而在每个 Archimedean 位点均有 $\|E_{\mathrm{low}}\|_\infty \le 2^{-cn}$。主项 $P$ 是来自 $X_2^n$ 的 **blocked restriction**——即至多 $e^{\epsilon n}$ 项之和，每项的整系数 linear map 跨粗化这些种子的有界长度块分解，并各带一个 $\mathcal{O}_K[1/2]$ 中的二进标量（分母整除 $2^{O(n)}$，Archimedean 大小不超过 $e^{O(n)}$）。$B$ 上的每个 **modular** 边界谱泛函 $\varphi$ 均保持这一偏序（因为 ordinary functional 无法控制 $E_{\mathrm{high}}$），特别地 $X_1 \preceq X_2 \implies H(X_1) \le H(X_2)$。局部 $\mathrm{CAT}(0)$ geodesic 平滑估计（`lem:Asquare`）刻画出 $H|_B$ 的一个小谱邻域 $\mathcal{U}$，并给出双向延拓缺口。在 $\mathcal{U}$ 上，每个从 $\varphi$ 延拓到隐藏格点的 **modular full extension** $\tilde{\varphi}$ 均满足 $\tilde{\varphi}(G_J) \ge (N - 1)J$。反过来，对每个 $\varphi \in \mathcal{U}$ 都**存在**一个 **ordinary full extension**，将高 $Z_v$ 占比网格项上的骨架与 tile 压在 $(N - 10)J$ 以下；而在 $\mathcal{U}$ 外，对每个 $\varphi$ 也**存在**一个 ordinary full extension 将它们压在 $MJ$ 以下（$M > N$ 为固定常数）。
+
+   利用连续谱截断（`lem:Aboundary`），我们在 $B$ 上**独立于 $J$** 构造非零整系数边界张量 $C, D, Y$ 与整数 $m_0 \ge 1$，并组成复合张量及其长度-$l$ 次幂
+
+   $$
+   R := G_J^{m_0} C^J, \qquad R^l = G_J^{m_0 l} C^{Jl}.
+   $$
+
+   这里需要区分 **chunk** 与 **closure**：**chunk** 是 $R^l$ 中长度为 $l$ 的高 $Z_v$ 占比项类型和，而 **closure** 则是缩并掉全部隐藏网格 leg、仅保留 $B$ 上边界 leg 的 $K$-线性张量 restriction。由上述 ordinary full extension 上界，任意总长度为 $L_{\mathrm{tot}}$ 的非负权 closure 乘积在 $\mathcal{U}$ 上满足 $\varphi(\cdot) \le J L_{\mathrm{tot}}\bigl(\varphi(C) + m_0(N - 10)\bigr)$，在 $\mathcal{U}$ 外满足 $\varphi(\cdot) \le J L_{\mathrm{tot}}\bigl(\varphi(C) + m_0 M\bigr)$。注意这一机制恰与延拓缺口中的量词不对称相呼应：下文确立 $D^J \preceq R$ 必须越过**每个** modular full extension，而凭借 restriction monotonicity，仅凭**单个** ordinary full extension $\tilde{\varphi}$ 就足以给出 $\varphi(\text{closure}) = \tilde{\varphi}(\text{closure})$ 的上界。对照这一上下尺度，截断张量 $C, D, Y$ 对 $B$ 上每个 modular 边界谱泛函 $\varphi$ 同时保证三条性质：
+   - 在 $H|_B$ 处有 $H(Y) < H(D)$；
+   - 在边界谱上处处有 $(\varphi(D) - \varphi(C))/m_0 < N - 1$，且在 $\mathcal{U}$ 外严格小于 $0$（从而在 $\varphi \in \mathcal{U}$ 的每个 modular full extension 上有 $J\varphi(D) < J\varphi(C) + m_0\tilde{\varphi}(G_J)$，而在 $\mathcal{U}$ 外仅凭 $C^J$ 即可压过 $D^J$，借 `lem:Asquare` 对一切充分大的 $J$ 迫出 $D^J \preceq R$）；
+   - 在边界谱上处处有 $(\varphi(Y) - \varphi(C))/m_0 > N - 10$，且在 $\mathcal{U}$ 外严格大于 $M$，从而 $J L_{\mathrm{tot}}\varphi(Y)$ 严格压过上述 closure 上界（特别地，取 $L_{\mathrm{tot}} = n$ 时，$Y^{Jn}$ 严格压过 $Z_v$ 高占比核心的每个非负权 closure 乘积，保证第 4 个铰链中的精确模拟）。
+
+   要对任意预设目标精度 $c \ge 1$ 与速率 $\epsilon > 0$ 证明 $D \preceq Y$，先令 $h := (c + 4)J$ 且 $\tau := \epsilon/100$。由于 $(C, D, Y, m_0)$ 独立于 $J$，我们可在固定 $c$ **之后**再选取 $J$ 使 $J^2 \gg h$，并在精度 $2h$ 与速率 $\tau$ 下实例化 $D^J \preceq R$：
+
+   $$
+   \begin{aligned}
+   R &\;=\; G_J^{m_0} C^J, \qquad (D^J)^n \;=\; P + E_{\mathrm{high}} + E_{\mathrm{low}}, \\[4pt]
+   R^n &\;=\; \mathcal{F}_v + \mathcal{C}_v, \qquad F_v(\mathcal{F}_v) \;\le\; e^{-10 J^2 n}.
+   \end{aligned}
+   $$
+
+   此处按 tile 权重划分——给 $Z_v$ 赋权 $1 - \alpha$、给 $E_v$ 赋权 $-\alpha$——将小 norm 尾部 $\mathcal{F}_v$（总权重 $< 0$，即 $Z_v$ 占比 $< \alpha$）与非负权核心 $\mathcal{C}_v$（$Z_v$ 占比 $\ge \alpha$）彻底分离。正因为 $P$ 中的整系数 linear map 跨有界长度块分解，第 3 个铰链才能逐块提升元素。决定胜负的是纯粹的几何尺度分离：由于局部对数 norm 与 placement 无关，被弃尾部 $\mathcal{F}_v$ 依然累积完整的**面积**衰减（$e^{-10 J^2 n}$），而 $1/J$ 缩放使边界对数维数、总 $H$-代价 $NJ$ 与所需精度 $h n$ 仅按**周长**线性增长（$J n$）。
+3. **随机代数整数提升与 field trace**：$P$ 中的整系数 block map 与清分母标量在 Archimedean 位点上可能取值极大、足以淹没 $\mathcal{F}_v$。为此，我们将固定有界长度 $l$ 上的每个 block map 元素以及每个长度 $n$ 的清分母二进标量，各自随机提升为有限扩张 $L/K$ 中的代数整数。固定目标精度指数 $B_{\mathrm{lift}} > 0$ 与共轭尺度容差 $\delta_{\mathrm{lift}} > 0$，选取充分大的有限扩张 $L/K$ 满足 $([L : K] - 1)\delta_{\mathrm{lift}} > B_{\mathrm{lift}}$。这使预设对数容差的加权平均严格为正。于是 $L$ 上的 Dirichlet's Unit Theorem 配合无偏随机格点舍入，可产出同时具备两条性质的代数整数提升：
+   - 在每个 $K$ 嵌入之上的唯一选定 Archimedean 提升处，提升值与原值高度逼近：对分块元素误差不超过 $\exp(-B_{\mathrm{lift}} l)$，对清分母标量不超过 $\exp(-B_{\mathrm{lift}} n)$；
+   - 在其余 $[L : K] - 1$ 个共轭提升处，随机提升**均值为零**，且绝对值对分块元素不超过 $\exp(\delta_{\mathrm{lift}} l)$，对清分母标量不超过 $\exp(\delta_{\mathrm{lift}} n)$，从而交叉项在二阶矩中精确抵消，方差仅按输入平方 norm 缩放。
+
+   若直接把所有 block map 替换为提升后的映射，只能获得固定单块误差 $\exp(-B_{\mathrm{lift}} l)$，达不到全局 $2^{-2hn}$ 精度。为此，先将每块的原映射写成提升映射加小差值，跨块展开并仅保留差值块总长度满足 $L_{\mathrm{diff}} \le \theta_{\mathrm{ch}} n$（$\theta_{\mathrm{ch}} \in (0, 1)$）的项。再把每个保留差值拆回原整系数 block map 与提升 block map 之差，将所得 $L$ 上的带符号和记为 **$P'$**。施加未归一化的 field trace $U := \operatorname{Tr}_{L/K} P'$ 将 $P'$ 落回基域 $K$，它在每个 Archimedean 位点 $v \mid \infty$ 上借由清晰的两路不对称性完成收口：
+   - 在 $v$ 之上的**选定**嵌入处，我们**从不**用 $\mathcal{C}_v$ 替换 $R^n$；所有被丢弃项均满足 $L_{\mathrm{diff}} > \theta_{\mathrm{ch}} n$，因此 $P'$ 直接在完整 $R^n$ 上以 $\exp(-B_{\mathrm{lift}}\theta_{\mathrm{ch}} n) \ll 2^{-2hn}$ 的误差复原 $P$；
+   - 在其余 $[L : K] - 1$ 个**共轭**嵌入处，$P'$ 的每一项至多在 $\theta_{\mathrm{ch}}$ 比例的长度上使用尺度巨大的原 block map，其余部分全由微小（$\le \exp(\delta_{\mathrm{lift}} l)$）的提升块构成；取小 $\theta_{\mathrm{ch}}$ 与 $\delta_{\mathrm{lift}}$ 即可让 $\mathcal{F}_v$ 的 $e^{-10 J^2 n}$ 面积衰减将共轭处的 $\mathcal{F}_v$ 误差吸收到 $e^{-3J^2 n} \ll 2^{-2hn}$ 以内，仅余下 $\mathcal{C}_v$ 上的共轭 restriction。
+
+   这些 $\mathcal{C}_v$ 上的共轭 restriction 之和记为 $A_v$（由 $Y^{Jn}$ 以受控规模模拟），合起来即得 $U = P + A_v + O(2^{-hn})$。
+4. **Chinese Remainder Theorem 粘合**：在 $Z_v$ 赋权 $1 - \alpha$、$E_v$ 赋权 $-\alpha$ 下，非负权块重数构成一个 finitely generated monoid。因此，对每个有限素位 $v \in \Sigma_{\mathrm{fin}}$（$\Sigma$ 中的有限素位），把 $U = \operatorname{Tr}_{L/K} P'$ 中的 $R^n$ 替换为核心 $\mathcal{C}_v$ 所得张量都能被 $Y^{Jn}$ 的有限套有界块 restriction 之和 $V_v$ 精确模拟。跨越 $\Sigma_{\mathrm{fin}}$ 中互异的 prime ideal 施用 **Chinese Remainder Theorem**，即可将所有 $V_v$ 粘合成 $K$ 上的**单个**分块张量 $V$，使其在每个 $v \in \Sigma_{\mathrm{fin}}$（包括所有 $v \mid 2$）处以 $2^{-2hn}$ 精度匹配 $V_v$，并在其余额外分母素位处满足同余条件以在 $\Sigma$ 之外保持整性。将这一 $2^{-2hn}$ 同余估计与 $F_v(\mathcal{F}_v) \le e^{-10 J^2 n} \ll 2^{-hn}$ 结合，立得 $U - V$ 的每个元素都落在 $2^{hn}\mathcal{O}_K$ 中。把 $P = (U - V) + (V - A_v) + O(2^{-hn})$ 代入 $(D^J)^n = P + E_{\mathrm{high}} + E_{\mathrm{low}}$，即可将 $U - V$ 吸收进 $2^{hn}\mathcal{O}_K$ 高误差。第 3 个铰链在每个 Archimedean 位点各构造了一份模拟 $A_v$；要将它们与 $V$ 融合成单个全局 $K$-张量，只需把每个 $A_v$ 的标量元组在其余 Archimedean 位点补零。随后取定一个充分大的固定整数 $a$，将合并后的标量元组同步舍入进细 dyadic lattice $2^{-an}\mathcal{O}_K \subset K \otimes_{\mathbb{Q}} \mathbb{R}$，使舍入误差始终留在 $O(2^{-hn})$ 之内。由于 $h = (c + 4)J$，这就给出了用 $Y^{Jn}$ 逼近 $(D^J)^n$ 的精度-$(c + 1)J$ 分块模检验；再按分批归约（`lem:Acomparison`）对任意目标 $(c, \epsilon)$ 验证 $D \preceq Y$，迫出 $H(D) \le H(Y)$，直接与 $H(Y) < H(D)$ 矛盾，引理 3 证毕。$\square$
+
+## 4. 从包络函数到 $\overline{\mathbb{Q}}$ 与全部 $\lambda > 0$ 的 Simultaneous Adelic Comparison
+
+引理 3 排除了打破 Product Formula 的多素位同步分解，但它目前只针对单个固定数域 $K$ 上分解 $T_0^m = E_v + Z_v$ 的存在性。为了把这条障碍升级为同时覆盖 $\overline{\mathbb{Q}}$ 与**一切**尺度 $\lambda > 0$ 的统一局部谱泛函 $P_\lambda$，[OpenAI (2026c)](#ref-openai-2026c)–[(2026d)](#ref-openai-2026d) 走出了四步清晰的分析推进。
+
+### 第 1 步：正则化分解包络与求导提取 $\operatorname{soft}_w$
+
+固定 $K$ 的位点 $v$ 与尺度 $\lambda > 0$。对 site 集为 $S$ 的 placed tensor $T$，定义带惩罚代价 $c(T) := H(T) + \lambda\ln F_v(T)$ 与权重 $w := W(S) + \lambda$（`lem:Aenvelope`，[OpenAI, 2026c](#ref-openai-2026c)）——这一权重恰因为 $M$ 个等代价项求和时，$H$ 至多上升 $W(S)\ln M$，而 $\lambda\ln F_v$ 由 triangle inequality 至多上升 $\lambda\ln M$。在将 $T$ 拆为有限项 $T_i$ 之和的一切分解上定义单份包络 $r_v(T)$，再沿 tensor power 作渐近正则化：
+
+$$
+\begin{aligned}
+r_v(T) &\;:=\; \inf_{T = \sum_i T_i} \operatorname{soft}_w\bigl(c(T_i)\bigr), \\[4pt]
+p_v(T) &\;:=\; \lim_{n \to \infty} \frac{r_v(T^{\otimes n})}{n}.
+\end{aligned}
+$$
+
+起初 $p_v$ 在 tensor product 上只是 subadditive，而非 additive。限制在非零基张量 $A_1, \dots, A_m$ 的混合 tensor product 上，subadditivity 结合 positive homogeneity 与 Lipschitz continuity 将 $p_v$ 延拓为非负指数象限 $x \in \mathbb{R}_{\ge 0}^m$ 上的 convex Lipschitz function（从而几乎处处可微）。记 $[A]$ 为基张量 $A$ 的单位坐标向量，取共享 site 集 $S$ 的非零张量 $A, B, A + B \in \{A_1, \dots, A_m\}$，对 $u \ge 0$ 考察 $x$ 沿 $u[A + B]$ 方向的扰动。将 $(A + B)^{\otimes N}$ 展开为 $t N$ 份 $A$ 与 $(1 - t)N$ 份 $B$ 会带来 binomial entropy $w\,h(t)$（其中 $h(t) := -t\ln t - (1 - t)\ln(1 - t)$ 为 binary entropy），于是
+
+$$
+\begin{aligned}
+p_v\bigl(x + u[A + B]\bigr)
+&\;\le\; \max_{0 \le t \le 1}\Bigl\{p_v\bigl(x + u t[A] + u(1 - t)[B]\bigr) \\[4pt]
+&\qquad\qquad\quad {} + w u\,h(t)\Bigr\}.
+\end{aligned}
+$$
+
+在 $p_v$ 的任意 differentiability point $x$ 处，记梯度 $\nabla p_v(x)$ 给出的 tangent functional 为 $P_v$，并设 $a := \nabla p_v(x)\cdot[A]$、$b := \nabla p_v(x)\cdot[B]$。令 $u \downarrow 0$ 取右导数，binary entropy 的 convex conjugate 直接化为平滑的 **Log-Sum-Exp** 上界：
+
+$$
+\begin{aligned}
+P_v(A + B)
+&\;\le\; \max_{0 \le t \le 1}\bigl\{t a + (1 - t)b + w\,h(t)\bigr\} \\[4pt]
+&\;=\; w\ln\bigl(e^{a/w} + e^{b/w}\bigr) \;=\; \operatorname{soft}_{W(S) + \lambda}\bigl(P_v(A), P_v(B)\bigr).
+\end{aligned}
+$$
+
+因此每个 tangent functional $P_v$ 都自动满足 **$\otimes$-additivity** 以及权重为 $W(S) + \lambda$ 的**普通加法上界**——这有别于下文即将证明的更锐利的 **direct-sum equality**（Archimedean 位点 $\operatorname{soft}_{W(S) + \lambda/2}$，有限素位 $\operatorname{soft}_{W(S)}$）。
+
+### 第 2 步：共享比特的 Archimedean 增益与 Hahn–Banach 同步选取
+
+为何引理 3 必然导出如下加权包络不等式？
+
+$$
+\sum_v n_v\bigl(p_v(T) - H(T)\bigr) \;\ge\; 0.
+$$
+
+取任意逼近 $r_v(T^m)$ 的短分解，将各项按 $H/m < H(T) - 2\delta$ 拆入 $Z_v$、其余项合并为 $E_v$；若上述加权和严格为负，所得 $(E_v, Z_v)$ 便直接违背引理 3。
+
+接着，为何 Archimedean 位点从 $W(S) + \lambda$ 锐化为 $\operatorname{soft}_{W(S) + \lambda/2}$，而有限素位锐化为 $\operatorname{soft}_{W(S)}$（`lem:Alabels`，[OpenAI, 2026c](#ref-openai-2026c)）？任取非零 placed tensor $T$，假设它携带 $k$ 个 shared binary label 因子（如 $D_S(2)^k$ 或 $T' \otimes D_S(2)^k$）。将 $M$ 份 $T$ 排布在**空间平移的拼接位置**（tiled positions）上，并在内部通过 $k$-比特校验约束缩并为单个 parity-checked tensor $U$。作为一行原型，把 $M$ 份 $I_2$ 首尾相接跨接在 $[0, M]$ 上，合成一条长为 $M$ 的拉长导线，其几何长度仍给出 $H(U) = M\ln 2$，而 Frobenius norm 则骤降至 $\|U\|_F = \sqrt{2} = 2^{-(M - 1)/2}\|I_2\|_F^M$。一般情形下，空间拼接同样保持 $H(U) = M H(T)$；与此同时，随机符号与比特翻转平均在短分解各项上对每次内部 contraction 施加第 2 节的 Gram identity 因子 $2^{-k/2}$（**相对于 $T^{\otimes M}$**），使 Archimedean Frobenius norm 压缩 $2^{-Mk/2 + o(M)}$ 倍，而 ultrametric submultiplicativity 在每个有限素位仍保持 $p_v(U) \le M p_v(T)$。于是在每个 Archimedean 位点均有
+
+$$
+\begin{aligned}
+p_v(U) &\;\le\; M p_v(T) - \tfrac{1}{2}Mk\lambda\ln 2 + o(M) \qquad (v \mid \infty), \\[4pt]
+0 &\;\le\; \sum_v n_v\bigl(p_v(U) - H(U)\bigr) \qquad \Bigl(\sum_{v \mid \infty} n_v = 1\Bigr).
+\end{aligned}
+$$
+
+将这些界与 $H(U) = M H(T)$ 代入第二行，两端同除以 $M$ 再令 $M \to \infty$，符号随即翻转，给出非平凡的**下界**
+
+$$
+\begin{aligned}
+\sum_v n_v\bigl(p_v(T) - H(T)\bigr) &\;\ge\; \frac{1}{2}k\lambda\ln 2, \\[4pt]
+\sum_v n_v\,\lambda\ln F_v\bigl(D_S(2)^k\bigr) &\;=\; \frac{1}{2}k\lambda\ln 2.
+\end{aligned}
+$$
+
+取 $T = D_S(2)^k$ 时，它的实 Frobenius norm 为 $2^{k/2}$，而所有 non-Archimedean max-norm 均为 $1$。因为 Archimedean 局部次数 $n_v$ 之和等于 $1$，第二行的平凡上界与第一行下界精确重合。记 Archimedean 位点 $v \mid \infty$ 处 $w_v := W(S) + \lambda/2$、有限素位 $v$ 处 $w_v := W(S)$，这便把 $p_v(D_S(M))$——进而把下文 Hahn–Banach 律中的每个实现 $P_v$——刚性钉死在 $P_v(D_S(M)) = w_v\ln M$。对 $S$ 上任意 direct sum $A \oplus B$，将高次幂展开为
+
+$$
+(A \oplus B)^{\otimes N} = \bigoplus_{j=0}^N D_S\Bigl(\binom{N}{j}\Bigr) \otimes A^{\otimes j} \otimes B^{\otimes(N-j)}
+$$
+
+即可把钉死的 diagonal cost $P_v(D_S(M)) = w_v\ln M$ 同时转化为 coordinate projection 下界与 $(N + 1)$-项求和上界
+
+$$
+\begin{aligned}
+P_v(A \oplus B) &\;=\; \max_{t \in [0, 1]}\bigl\{t P_v(A) + (1 - t)P_v(B) + w_v\,h(t)\bigr\} \\[4pt]
+&\;=\; \operatorname{soft}_{w_v}\bigl(P_v(A), P_v(B)\bigr),
+\end{aligned}
+$$
+
+从而迫出锐利的 direct-sum equality。
+
+将这些界送入局部泛函 compact convex space 上的 **Hahn–Banach separation**，即得固定数域上的 **Adelic Comparison 定理**（`thm:Aprices`，[OpenAI, 2026c](#ref-openai-2026c)）。对 $K$ 的每个位点 $v$ 与尺度 $\lambda > 0$，存在局部泛函 $P_v$ 的 translation-invariant Borel probability distribution，对 $K$ 上**任意**非零 placed tensor $T$ 同步满足以下四条性质：
+
+- **标量归一化**：对任意 $c \in K^\times$，$P_v(c) = \lambda\ln|c|_v$；
+- **Direct-sum equality**：Archimedean 位点遵循 $\operatorname{soft}_{W(S) + \lambda/2}$，有限素位遵循 $\operatorname{soft}_{W(S)}$；
+- **Support 逐点上界**：在 support 上处处满足 $P_v(T) \le H(T) + \lambda\ln F_v(T)$；
+- **全局比较**：
+
+  $$
+  \sum_v n_v\Bigl(\mathbb{E}\bigl[P_v(T)\bigr] - H(T)\Bigr) \;\ge\; 0.
+  $$
+
+定义 logarithmic height $h_{\log}(T)$ 即可立刻得到覆盖全部位点的一般非负间隙上界；在每个 Archimedean 位点代入 $P_v(T) \le H(T) + \lambda\ln F_v(T)$，对整系数张量 $T$（有限素位处 $F_v(T) \le 1$）则直接特化为 Archimedean 上限：
+
+$$
+\begin{aligned}
+h_{\log}(T) &\;:=\; \sum_v n_v \ln F_v(T), \\[4pt]
+\sum_v n_v\,\mathbb{E}\bigl[H(T) + \lambda\ln F_v(T) - P_v(T)\bigr] &\;\le\; \lambda\,h_{\log}(T), \\[4pt]
+\sum_{v \nmid \infty} n_v\,\mathbb{E}\bigl[H(T) - P_v(T)\bigr] &\;\le\; \lambda\,h_\infty(T).
+\end{aligned}
+$$
+
+### 第 3 步：$\overline{\mathbb{Q}}$ 上的 Prokhorov Compactness 与 $\lambda$-缩放
+
+固定数域上的 Adelic Comparison 定理（`thm:Aprices`）仍按数域 $K$ 与尺度 $\lambda > 0$ 分别构造测度。[OpenAI (2026d)](#ref-openai-2026d) 干净地消除了这两重依赖：
+
+- **沿数域塔极限至 $\overline{\mathbb{Q}}$**：用递增的 totally imaginary Galois tower $K_1 \subset K_2 \subset \dots \nearrow \overline{\mathbb{Q}}$ 穷竭 $\overline{\mathbb{Q}}$。赋予局部泛函空间 pointwise convergence topology 后，局部测度序列满足 tightness（逐点界与可数有理 placement 使序对空间的乘积成为 compact metrizable space）。由 **Prokhorov compactness**（[Prokhorov, 1956](#ref-prokhorov-1956)），概率测度族的 tightness 蕴含 weak-$*$ sequential compactness，因此可抽出子列 weak-$*$ 收敛至序对 $(v, P_1)$ 上的 Borel probability law。其中 $v \mid p$ 是将 $|\cdot|_p$ 延拓至 $\overline{\mathbb{Q}}$ 的位点（在任意有限数域 $K$ 上精确还原局部次数权 $(n_w)_{w \mid p}$），而 $P_1$ 为尺度 $1$ 的局部泛函。由于整系数张量满足 $P_1(T) \le H(T)$ 刻画的是闭条件，该不等式在极限测度的整个 support 上完好保留。
+- **全尺度同步 $\lambda$-缩放**（`thm:A3`）：记 $\mathbf{x}$ 为 $T$ 的 site 坐标 placement vector。**Simultaneous Adelic Comparison 定理**（`thm:A3`）不再对每个 $\lambda > 0$ 重新求解，而是用均匀坐标放缩从同一个尺度 $1$ 实现 $P_1$ 确定性地生成**全部**尺度：
+
+  $$
+  P_\lambda(T; \mathbf{x}) := \lambda\,P_1(T; \mathbf{x}/\lambda) \qquad (\lambda > 0).
+  $$
+
+  两行代数即可验证全部尺度-$\lambda$ 公理。对任意 $a, b \in \mathbb{R}$，$W(\cdot)$ 与 $H(T; \mathbf{x})$ 的 $1$ 次齐次性给出
+
+  $$
+  \begin{aligned}
+  \lambda\,\operatorname{soft}_{W(\mathbf{x}/\lambda)}(a/\lambda, b/\lambda)
+    &\;=\; \operatorname{soft}_{W(\mathbf{x})}(a, b), \\[4pt]
+  H(T; \mathbf{x}) - P_\lambda(T; \mathbf{x})
+    &\;=\; \lambda\bigl[H(T; \mathbf{x}/\lambda) - P_1(T; \mathbf{x}/\lambda)\bigr].
+  \end{aligned}
+  $$
+
+  第一式在有限素位处保持 $\operatorname{soft}_{W(\mathbf{x})}$（$v \mid \infty$ 处尺度 $1$ 的 $+1/2$ 偏移同步放缩为 $+\lambda/2$），标量归一化给出 $\lambda\,P_1(c) = \lambda\ln|c|_v$，而 $h_\infty(T)$ 与 placement 无关。记 $\mathbb{E}_{\lambda, p}$ 为 $(v, P_\lambda)$ 在 $p$-adic 极限律下的期望，将 $\mathbf{x}/\lambda$ 处的尺度-$1$ 比较不等式两边同乘以 $\lambda$：对 $\overline{\mathbb{Q}}$ 上任意非零整系数 placed tensor $T$ 与**任意** $\lambda > 0$，不等式 $P_\lambda(T) \le H(T)$ 在 support 上逐点成立，且全部素数的累积谱损失满足
+
+  $$
+  \sum_p \mathbb{E}_{\lambda, p}\bigl[H(T) - P_\lambda(T)\bigr] \;\le\; \lambda\,h_\infty(T).
+  $$
+
+### 第 4 步：Joint Convexity、一阶损失与 $T_{24}$ 验算
+
+support 上的每个实现都满足 $\mathbf{x} \mapsto P_1(T; \mathbf{x})$ 的 joint convexity（`lem:A-convex`，[OpenAI, 2026d](#ref-openai-2026d)）。对任意 $\lambda = s\lambda_1 + (1 - s)\lambda_2$（$s \in [0, 1]$），将缩放后的 placement 写成 convex combination
+
+$$
+\begin{aligned}
+\frac{\mathbf{x}}{\lambda}
+&\;=\; \frac{s\lambda_1}{\lambda}\left(\frac{\mathbf{x}}{\lambda_1}\right) \\[4pt]
+&\qquad {} + \frac{(1 - s)\lambda_2}{\lambda}\left(\frac{\mathbf{x}}{\lambda_2}\right)
+\end{aligned}
+$$
+
+即证 $\lambda \mapsto P_\lambda(T)$ 为 convex。由此，局部谱损失 $L_T(\lambda) := H(T) - P_\lambda(T)$ 在 $(0, \infty)$ 上为 concave，且对整系数张量因 $P_\lambda(T) \le H(T)$ 而满足 $L_T(\lambda) \ge 0$。结合 concavity，这自动推出 $L_T(\lambda)$ **单调不减**，其割线斜率 $L_T(\lambda)/\lambda$ 随 $\lambda$ **单调不增**。将同步比较不等式两端同除以 $\lambda$，并在单一尺度-$1$ 极限律 $\mathbb{E}_{1, p}$ 下施用 monotone convergence theorem，即得 **First-Order Loss 推论**（`cor:A-first`，[OpenAI, 2026d](#ref-openai-2026d)）：
+
+$$
+\begin{aligned}
+D_T &\;:=\; \lim_{\lambda \downarrow 0} \frac{H(T) - P_\lambda(T)}{\lambda} \;\in\; [0, +\infty], \\[4pt]
+\sum_p \mathbb{E}_{1, p}\bigl[D_T\bigr] &\;\le\; h_\infty(T).
+\end{aligned}
+$$
+
+**在 $T_{24}$ 上完成闭环验算。** 在单位正三角形 $S$（$W(S) = 3/2$）上，$T_{24}$ 的两项 orthogonal direct summand $e_0 \otimes e_0 \otimes e_0$ 与 $24\,(e_1 \otimes e_1 \otimes e_1)$ 在有限素位规则 $\operatorname{soft}_{3/2}$ 下分别携带标量值 $0$ 与 $\lambda\ln |24|_p$。这些公理在 $p$-adic 极限律的整个 support 上将 $P_{\lambda, p}(T_{24})$ 唯一锁定，从而精确给出每个素数的损失 $L_p(\lambda) := H(T_{24}) - P_{\lambda, p}(T_{24})$：
+
+$$
+\begin{aligned}
+P_{\lambda, p}(T_{24}) &\;=\; \frac{3}{2}\ln\bigl(1 + |24|_p^{2\lambda/3}\bigr), \\[6pt]
+L_2(\lambda) &\;=\; \frac{3}{2}\ln\frac{2}{1 + 2^{-2\lambda}}, \\[4pt]
+L_3(\lambda) &\;=\; \frac{3}{2}\ln\frac{2}{1 + 3^{-2\lambda/3}}, \qquad L_p(\lambda) = 0 \;\;(p \ge 5).
+\end{aligned}
+$$
+
+<AdelicUnificationFigure lang="zh" />
+
+三个关键区间与上图曲线严丝合缝：
+
+- **尺度 $\lambda = 1$**：$L_2(1) \approx 0.7050$ 与 $L_3(1) \approx 0.4509$，总和 $1.1559 \le h_\infty(T_{24}) = (1/2)\ln 577 \approx 3.1789$。
+- **一阶斜率（$\lambda \downarrow 0$）**：在 $\lambda = 0$ 处求导得 $D_{T_{24}, 2} = (3/2)\ln 2 \approx 1.0397$ 与 $D_{T_{24}, 3} = (1/2)\ln 3 \approx 0.5493$，两者之和 $(1/2)\ln 24 \approx 1.5890$ 同样稳稳低于 $h_\infty(T_{24}) \approx 3.1789$。
+- **渐近饱和（$\lambda \to \infty$）**：$L_2(\lambda)$ 与 $L_3(\lambda)$ 均饱和于 $H(T_{24}) = (3/2)\ln 2 \approx 1.0397$（总和 $3\ln 2 \approx 2.0794$），对应高次模 $2$ 与模 $3$ 下第二项被彻底抹去。
+
+**通往下一程的桥梁。** Simultaneous Adelic Comparison 定理（`thm:A3`）回答了开篇之问：单个实 $L_2$ height $h_\infty(T)$ 同时封顶全部素数 $p$ 与全部尺度 $\lambda > 0$ 的整本凹损失账簿。下一步要解决的是如何让 $P_\lambda$ 在具体算术对象上**可计算**——将抽象局部泛函落地为 Bruhat–Tits building 上显式的 valued spectral geometry、**record cost** 与 **Witt jet**，这将在姊妹篇 [Valued Spectral Geometry：驱动 $\omega = 9/4$ 的曲率 $-\infty$ Disk Tree 与有限精度 Witt Jets](/notes/zh/valued-spectral-trees-witt-jets) 中展开。
+
+<div class="sidenote">
+<strong>认识论边界与形式化验证范围。</strong>
+本文建立在经过同行评审的既有基石之上：Dirichlet's Unit Theorem、Chinese Remainder Theorem、Strassen 的 asymptotic spectrum（[1988](#ref-strassen-1988)）、Prokhorov compactness（[1956](#ref-prokhorov-1956)）、$\mathrm{CAT}(0)$ Kirszbraun extension（[Lang and Schroeder, 1997](#ref-ls-1997)；[Alexander, Kapovitch, and Petrunin, 2011](#ref-akp-2011)）、Forney normal graph（[2001](#ref-forney-2001)）与 Coppersmith–Winograd tensor（[1990](#ref-cw-1990)）。与之相对，本文拆解的核心定理——矩阵 Minor 夹逼（`thm:robust-cut-rank`）、Spectral $k$-Flat 上的 Two-Error Integrality（`modular:thm:modular-hyper`）、Height Estimate 引理（`lem:Aheight`）、Adelic Comparison 定理（`thm:Aprices`）、Simultaneous Adelic Comparison 定理（`thm:A3`）与 First-Order Loss 推论（`cor:A-first`）——均出自尚未经过同行评审的 2026 年 12 月预印本 [OpenAI (2026b)](#ref-openai-2026b)–[(2026d)](#ref-openai-2026d)。它们亦**不在** `openai/math` 仓库中 `lean/docs/382.md` 与 `lean/docs/385.md` 所列 Lean 4 形式化的覆盖范围内，也不在 [Sutherland 的 MIT 主页（2026）](#ref-sutherland-2026) 托管的独立多核审计日志覆盖范围内；后者验证的是独立的下游数论挑战包。
+</div>
+
+[^entropy-zero]: 按标准连续性约定 $0\log_2 0 := 0$ 与 $K_0 := 0$，诸如 $B = 0$（$\beta = 0$）、$\epsilon = 0$（$\alpha = 0$）或 $G = 0$ 等边界情形均贡献零熵与零超额。
+
+## 参考文献
+
+### 经典同行评审基础
+1. <span id="ref-prokhorov-1956" class="scroll-mt-20"></span>**Prokhorov (1956).** Yu. V. Prokhorov, "Convergence of Random Processes and Limit Theorems in Probability Theory," *Theory Probab. Appl.* **1**(2), 157–214 (1956).
+2. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen (1988).** V. Strassen, "The Asymptotic Spectrum of Tensors," *J. Reine Angew. Math.* **384**, 102–152 (1988). [EuDML](https://eudml.org/doc/153001)
+3. <span id="ref-cw-1990" class="scroll-mt-20"></span>**Coppersmith and Winograd (1990).** D. Coppersmith and S. Winograd, "Matrix Multiplication via Arithmetic Progressions," *J. Symbolic Comput.* **9**(3), 251–280 (1990).
+4. <span id="ref-ls-1997" class="scroll-mt-20"></span>**Lang and Schroeder (1997).** U. Lang and V. Schroeder, "Kirszbraun's Theorem and Metric Spaces of Bounded Curvature," *Geom. Funct. Anal.* **7**, 535–560 (1997).
+5. <span id="ref-forney-2001" class="scroll-mt-20"></span>**Forney (2001).** G. D. Forney, Jr., "Codes on Graphs: Normal Realizations," *IEEE Trans. Inform. Theory* **47**(2), 520–548 (2001).
+6. <span id="ref-akp-2011" class="scroll-mt-20"></span>**Alexander, Kapovitch, and Petrunin (2011).** S. Alexander, V. Kapovitch, and A. Petrunin, "Alexandrov Meets Kirszbraun," *Proc. Gökova Geometry-Topology Conf.* **2010**, 88–109 (2011). [arXiv:1012.5636](https://arxiv.org/abs/1012.5636)
+
+### 2026 年预印本与形式化审计
+7. <span id="ref-openai-2026b" class="scroll-mt-20"></span>**OpenAI (2026b).** OpenAI (`openai/math`), *Arithmetic Tensor Geometry*, unrefereed preprint (Family 382), December 11, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026)
+8. <span id="ref-openai-2026c" class="scroll-mt-20"></span>**OpenAI (2026c).** OpenAI (`openai/math`), *Adelic Comparison for Tensors and Hodge Filtrations*, unrefereed preprint (Family 382), December 11, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026)
+9. <span id="ref-openai-2026d" class="scroll-mt-20"></span>**OpenAI (2026d).** OpenAI (`openai/math`), *Simultaneous Adelic Comparison and Arithmetic Tensor Geometry*, unrefereed preprint (Family 385), December 14, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026)
+10. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland (2026).** A. V. Sutherland, *Independent Multi-Kernel Lean 4 Export Audit Logs*, MIT technical audit pages, December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)

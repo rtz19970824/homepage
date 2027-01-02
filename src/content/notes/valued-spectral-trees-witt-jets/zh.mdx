@@ -1,0 +1,489 @@
+---
+title: 'Valued Spectral Geometry：驱动 $\omega = 9/4$ 的曲率 $-\infty$ Disk Tree 与有限精度 Witt Jets'
+date: 2027-01-01
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 9
+summary: '普通的 Strassen spectral point 看不见 valuation 与素数幂，欧氏 spectral flat 下界也因此止步于矩阵乘法指数 $\omega \ge 2$。本文拆解逃离平坦几何的两套截然不同的 non-Archimedean 引擎：其一是驱动任意域 $F$ 上 $\omega_F = 9/4$ 的等特征 Puiseux Gauss lift 与曲率 $-\infty$ disk tree；其二是借助混合特征 truncated Witt vector 与有限精度 Fontaine map 构造精确容量 Witt jet 的算术机制。'
+---
+
+import DiskTreeTripodFigure from '../../../components/notes/DiskTreeTripodFigure.astro';
+import WittJetBridgeFigure from '../../../components/notes/WittJetBridgeFigure.astro';
+
+*本文与 Gemini Neon 协作撰写。*
+
+普通的 Strassen spectral point 只在裸域 $F$ 上评估张量：它对 valuation、素数幂和 ultrametric 深度一无所知。更棘手的是，正如 [Spectral Flat 上的强制 Gaussian Mean Width 律](/notes/zh/forced-gaussian-mean-width-law) 所确立的，任何平坦的欧氏 spectral space 都会把任意三 site diagonal tensor 定价为速率 $\mathrm{Per}/2$（即三角形半周长），从而把平坦欧氏谱下界锁死在 $\omega \ge 2$（参见 [Spectral Spaces、Gaussian Mean Width，以及为什么矩阵乘法需要负曲率](/notes/zh/shadow-prices-mean-width-cat0)）。要想越过 $\omega = 2$，或者解析比模 $p$ 更深的 $p$-adic 数位，谱代价必须告别零曲率，进入 **non-Archimedean valued ring**。我们该如何把张量谱代价提升到 valued ring 上？曲率 $-\infty$ 的 ultrametric 几何究竟能证明什么？
+
+在展开推导之前，我们先划清一条锋利的**认识论与数学边界**。近期 valued tensor geometry 实际上动用了**两套截然不同的 non-Archimedean 引擎**——它们共享同一套 ultrametric 直觉，但运转在不同的环、不同的证明路线以及不同的形式化验证状态之上：
+
+- **等特征（equal-characteristic）valued geometry**（[OpenAI, 2026b](#ref-openai-2026b)）：工作在有理指数 Puiseux polynomial 的 fraction field 上，而*不是* $\mathbb{Z}_p$ 或 Witt vector。它依靠 Gauss lift、Berkovich 风格的 star submean inequality（参见 [Baker–Rumely, 2010](#ref-br-2010)）与曲率 $-\infty$ disk tree 导出 **4-site 碰撞上界**，并与来自 polynomial-multiplication profile bound 的独立普适 **Tripod Rate Floor** 相配合，共同驱动 $\omega_F \le 9/4$ 的三行 AM–HM 推导以及 $\omega_F \ge 9/4$ 背后的 analytic-motion rigidity 障碍。
+- **混合特征（mixed-characteristic）算术几何**（[OpenAI, 2026c](#ref-openai-2026c)）：工作在 **truncated Witt vector** 与映往模 $p^L$ quotient ring 的**有限精度 Fontaine map** 之上。该映射将 [从 $p$-adic Norm 到曲率 $-\infty$ 的树](/notes/zh/padic-norms-bruhat-tits-trees) 中的无穷 Fontaine tilt 落地至有限素数幂深度，并利用素数 $p$ 的两种不同 lift 构造出精确容量的 **order-$j$ Witt jet**，穿透模 $p$ 的首位数字屏障。
+
+本文分四节拆解这两套引擎：
+
+- **第 1 节**：在有理指数多项式环上建立等特征 Gauss lift（借助行列式为 $1$ 的整数二项式矩阵，对任意特征均成立），再通过 $\mathcal{O}$-系数 Lagrange 插值与 Chinese Remainder Theorem 证明 non-Archimedean star submean 不等式。
+- **第 2 节**：对位移 kink 做重标度，将其放大为精确的曲率 $-\infty$ disk tree；进而推出 4-site 五臂碰撞界与普适 Tripod Rate Floor，并展示 $\omega_F = 9/4$ 的上下界如何共同从 tripod 几何中浮现。
+- **第 3 节**：转入混合特征，在 truncated Witt vector 环上构造有限精度 Fontaine map，并借助 truncated binomial complement 恒等式证明精确的 order-$j$ Witt jet 容量夹逼。
+- **第 4 节**：并排对照两套引擎，接回 Bruhat–Tits midpoint convexity（[Bruhat–Tits, 1972](#ref-bt-1972)）与 [从 Two-Error Integrality 到 Simultaneous Adelic Comparison](/notes/zh/two-error-integrality-simultaneous-adelic-comparison)，并记录完整的 Lean 4 验证台账。
+
+在第 1 节与第 2 节中，对数张量代价 $H$ 均取自然对数 $\ln$（与 [OpenAI, 2026b](#ref-openai-2026b) 一致）；诸如周长与 diagonal rate 之比 $\mathrm{Per}/D = 9/4$ 这类无量纲比值与对数底数无关。
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">快速回顾：本文沿用的前序工具（点击展开）</summary>
+
+以下四项工具承接自 [为什么 3-张量击穿了线性代数](/notes/zh/why-3-tensors-break-linear-algebra)、[从 Shifted Crossing 到 $\mathrm{CAT}(0)$ Curvature 与 $L_2$ Rigidity](/notes/zh/cat0-curvature-crossing-rigidity)、[Strassen 谱中的 Behrend Packing、两层 Laurent Degeneration 与 Submodularity](/notes/zh/behrend-packing-laurent-submodularity) 与 [从 $p$-adic Norm 到曲率 $-\infty$ 的树](/notes/zh/padic-norms-bruhat-tits-trees)：
+
+- **Spectral space $(X, d, H)$**：metric space $(X, d)$ 配上一个对局部 restriction 单调且对 $\otimes$ 可加的对数张量代价 $H$。它在 $q$ 维 identity operator $E_{ab}(q)$ 上以 $H(E_{ab}(q)) = d(a,b)\ln q$（自然对数）标定，在每个有限子集上归一化后均为一个 Strassen spectral point（[Strassen, 1988](#ref-strassen-1988)）。
+- **$\mathrm{CAT}(0)$ convexity 与 pointed ultralimit**：在 complete geodesic $\mathrm{CAT}(0)$ spectral space 中，代价 $H(T; x)$ 沿 geodesic 联合凸。沿非主 ultrafilter $\mathcal{F}$ 取重标度后的 pointed ultralimit，同时保持 $\mathrm{CAT}(0)$ 几何与全部谱公理。
+- **Ultrametric valuation 与曲率 $-\infty$ 树**：non-Archimedean valuation $\nu$ 满足 $\nu(x+y) \ge \nu(x) \wedge \nu(y)$（$x \wedge y$ 表示两者较小值，且当 $\nu(x) \ne \nu(y)$ 时取等号）。它诱导出曲率 $-\infty$ 的 Bruhat–Tits building（[Bruhat–Tits, 1972](#ref-bt-1972)）与 Berkovich disk space（[Baker–Rumely, 2010](#ref-br-2010)），使每个三角形都坍缩为三臂 tripod。
+- **Fontaine tilt $R^\flat$ 与 two-error 框架**：在混合特征下，$R^\flat$ 是 $R/pR$ 沿 Frobenius $x \mapsto x^p$ 的 inverse limit，经由 Fontaine map $\theta_{\mathrm{Fon}}$ 提升模 $p^L$ 算术。下文在有限深度记为 $\theta_R$，以避免与 [从 Two-Error Integrality 到 Simultaneous Adelic Comparison](/notes/zh/two-error-integrality-simultaneous-adelic-comparison) 中的 protected core $\theta = 1 - \alpha - \beta$ 撞号。
+
+</details>
+
+## 1. 等特征 Valued Geometry：Gauss Lift 与 Star Submean 理论
+
+我们的首要任务是走出裸域，让谱代价 $H$ 能够感知 non-Archimedean valuation。为此，我们先在任意特征下构造 $H$ 的 valuation-sensitive **Gauss lift**，再确立刻画该提升代价在嵌套 ultrametric 圆盘间如何平衡的 **Star Submean 不等式**。固定任意域 $E$、有限 site 集合 $S$，以及 $E$ 上有限维 $S$-site 张量空间 $V$ 的普通谱代价 $H$。记 $\Delta_S(q)$ 为秩 $q$ 的 $S$-site diagonal tensor（在 $S$ 各 site 上由 $q$ 个基张量 $e_j \otimes \dots \otimes e_j$ 求和而成），其严格为正的 diagonal scale 为 $D := H(\Delta_S(q))/\ln q > 0$（与整数 $q \ge 2$ 无关），归一化 Strassen spectral point 为 $\phi := \exp(H/D)$。随后构造有理指数（Puiseux）多项式环 $E[t^{\mathbb{Q}}]$——由有理次幂 $t^r$（$r \in \mathbb{Q}$，包括负指数）构成的有限 $E$-线性组合——及其 fraction field $K_0 := \operatorname{Frac}(E[t^{\mathbb{Q}}])$（即以 $t$ 的有理次幂构成的有理函数域，而非形式 Puiseux 级数），并赋予最低次数 valuation $\nu(t^r) = r$ 与对应的 valuation ring $\mathcal{O} := \{\nu \ge 0\}$。[^val-zero]
+
+如何把 $E$ 上的裸域谱代价 $H$ 提升为 $E[t^{\mathbb{Q}}]$ 上感知 valuation 的代价 $p$？Laurent polynomial $f(t)$ 的经典 **Gauss norm** 是在各项 $t^j$ 的系数 $c_j$ 间取 $|c_j| e^{-j}$ 的最大值；在张量上，**Gauss Lift 定理**（[OpenAI, 2026b](#ref-openai-2026b)）对张量幂执行同一正则化：
+
+$$
+p(T) \;:=\; \lim_{n \to \infty} \frac{1}{n} \max_{j \in \mathbb{Q}} \Bigl(H\bigl([t^j] T^{\otimes n}\bigr) - j\Bigr),
+$$
+
+其中 $[t^j]A$ 表示 $A \in E[t^{\mathbb{Q}}] \otimes_E V$ 中 $t^j$ 的系数张量。立即拿标量 Laurent polynomial $f(t) = t^2 + t^5$ 检验：每个非零标量系数的普通代价都是 $H = 0$，因此 $f(t)^n$ 的最低次数 $2n$ 在每一步最大化中都胜出，给出 $p(f) = -2 = -\nu(f)$（对任意非零标量 $f$ 皆有 $p(f) = -\nu(f)$）。一般地，把张量在 valuation 方向推深 $k$ 层（$T \mapsto t^k T$）会让 $p(T)$ 减去 $k$，常系数 $E$-张量则保持 $p(T) = H(T)$；借助乘法性，我们通过 $p(A/f) = p(A) + \nu(f)$ 把 $p$ 延拓到 $K_0$ 上的所有分式。
+
+为什么 $p$ 确实是一个合法且对 $\otimes$ 可加的谱代价——特别是在像 $\mathbb{F}_p$ 这样普通 Taylor 导数会坍缩的正特征域上？证明由两套代数机制共同支撑：
+
+- **加权正则化与 Log-Sum-Exp 定律**：为 $T$ 中出现的所有 $t$-指数取公分母 $m$，重标度为整指数变量 $x = t^{1/m}$。对任意斜率 $b > 0$，定义加权系数和及其正则化：
+
+$$
+\begin{gathered}
+N_b(A) \;:=\; \sum_{i} e^{-b i / D}\,\phi\bigl([x^i] A\bigr), \\[6pt]
+p_b(T) \;:=\; \lim_{n \to \infty} \frac{D}{n} \ln N_b\bigl(T^{\otimes n}\bigr).
+\end{gathered}
+$$
+
+由于 $T^{\otimes n}$ 仅含 $O(n)$ 个互异 $x$-指数，这个加权和与其中最大单项仅差一个多项式因子 $O(n)$，因此 $p_b(T)$ 恰好等于 $H([x^i]T^{\otimes n}) - b i$ 的渐近最大值（由此 $b \mapsto p_b(T)$ 是凸且 Lipschitz 的函数）。令 **$b = 1/m$** 即可复原 $p(T)$，且结果与公分母 $m$ 的选取无关。结合 $\phi$ 的 subadditivity 与 Cauchy product，立刻推出 submultiplicativity $p_b(T \otimes U) \le p_b(T) + p_b(U)$；再对 $(T+U)^{\otimes n}$ 作二项展开，即得 **Log-Sum-Exp 加法律**：
+
+$$
+\exp\!\bigl(p(T + U)/D\bigr) \;\le\; \exp\!\bigl(p(T)/D\bigr) + \exp\!\bigl(p(U)/D\bigr),
+$$
+
+且在 direct sum $T \oplus U$ 上取等号（对应 $\phi(T \oplus U) = \phi(T) + \phi(U)$）。另一方面，**integral** local restriction（即在 valuation ring $\mathcal{O}$ 内取值、满足 $\nu \ge 0$，而非仅限 $\mathbb{Z}$-整数）下的 monotonicity 同样成立：只需在每个 site 清掉分母并消去分母中的最低 $t$-次幂，即可使分母具有 $0$ 阶 valuation 且所有分子只含非负 $t$-次幂。
+
+- **借助行列式为 $1$ 的二项式矩阵，在任意特征下证明乘法性**：反向不等式 $p_b(T \otimes U) \ge p_b(T) + p_b(U)$ 颇为棘手，因为 $(T \otimes U)^{\otimes n}$ 中总 $x$-次数相同的交叉项可能彼此抵消。特征 $p$ 下阶乘分母模 $p$ 为零，直接求导或 Vandermonde 提取都会失效。给 $T, U$ 乘以 $x$ 的幂只会让 $p_b$ 产生加性平移，因此可先把 Laurent polynomial 归约为 $E[x]$ 中的普通多项式，保证 $T((1+w)x)$ 关于 $w$ 的次数为 $d = \deg T$ 且所有指标均非负。固定凸函数 $b \mapsto p_b(T)$ 的一个可微点 $b$（这类点在 $\mathbb{R}_{>0}$ 中稠密，再由连续性延拓至全体 $b$），并固定 $0 < \eta < 1/4$。取 $T^{\otimes n}, U^{\otimes n}$ 的极大化指标 $j, r$ 并记总次数 $k = j + r$，再取以 $j$ 为中心、半径 $\eta n / 3$ 的连续指标窗口 $I_n$（长度 $m_n := |I_n| \le \eta n + 1$）。由 $b$ 处的可微性，$I_n$ 之外的任意指标 $h$ 都会在加权代价上遭受一致的指数级亏损。仅对 $T$ 作变量替换 $x \mapsto (1 + w)x$，读出形式系数
+
+$$
+\begin{aligned}
+C_s &\;:=\; [x^k w^s]\Bigl(T\bigl((1 + w)x\bigr)^{\otimes n} \otimes U(x)^{\otimes n}\Bigr) \\[6pt]
+&\;=\; \sum_{h} \binom{h}{s}\,[x^h]T^{\otimes n} \otimes [x^{k - h}]U^{\otimes n}.
+\end{aligned}
+$$
+
+将行限制在 $0 \le s < m_n$、列限制在 $h \in I_n$，便得到 $m_n \times m_n$ 的整数二项式子矩阵 $M$，同时展开移位乘积即可隔离低移位项：
+
+$$
+\begin{gathered}
+M_{s,h} \;:=\; \binom{h}{s} \quad (0 \le s < m_n,\; h \in I_n), \\[6pt]
+T\bigl((1 + w)x\bigr) \otimes U(x) \;=\; \sum_{\ell=0}^d w^\ell B_\ell(x),
+\end{gathered}
+$$
+
+其中 $B_0 = T \otimes U$。$M$ 的各列对应从 $I_n$ 左端点 $a$ 起、按次数 $m_n$ 截断的连续幂次 $(1+w)^h$。在次数 $< m_n$ 的单项式基下，乘以 $(1+w)^a$ 是 lower unitriangular 变换，而按次数 $m_n$ 截断的基幂 $(1+w)^s$（$0 \le s < m_n$）是 upper unitriangular 变换，两者在 $\mathbb{Z}$ 上的行列式均为 $1$；因此 $\det(M) = 1$，$M^{-1}$ 在**任意特征下均为整系数矩阵**。又因为 $E$ 中任意非零标量乘子都携带零谱代价，用 $M^{-1}$ 的整数元素线性组合 $C_0, \dots, C_{m_n - 1}$ 时绝不会放大 $I_n$ 之外指数级微小的尾项，从而精确分离出 $[x^j]T^{\otimes n} \otimes [x^r]U^{\otimes n}$。在上界一侧，对 $C_s$ 有贡献的每一项至多包含 $s \le \eta n$ 个移位因子（$\ell \ge 1$），其余至少 $n - s$ 个未移位因子全为 $B_0 = T \otimes U$。对不超过 $\eta n$ 个移位位置求和仅引入 $O_d(n\eta \ln(1/\eta))$ 的对数开销；令 $n \to \infty$ 后再令 $\eta \downarrow 0$，即迫使 $p_b(T \otimes U) \ge p_b(T) + p_b(U)$。
+
+握住真正感知 valuation 的谱代价 $p$ 之后，我们现特化至 $E := F(\mathcal{U})$，其中 $F$ 为代数闭域，$\mathcal{U}$ 是 $F$ 上一个不可数的独立不定元集合（保证总能取到不在任意可数族中的新不定元）。在定义域上的所有 $F$ 值特化间取上确界，可把 $F$ 上的普通谱代价 $H$ 延拓为 $E$ 上一致且置换不变的谱代价，进而得到 $K_0 = \operatorname{Frac}(E[t^{\mathbb{Q}}])$ 上的 Gauss lift $p$。考察任意一条**非零** $d$ 次多项式族 $T(c) \in \mathcal{O}[c] \otimes_E V$。类比经典圆盘上调和函数在每个内部支点处的径向斜率平衡，在嵌套圆盘的 Gauss 点上评估 $p$ 便得到 **Star Submean 不等式**（[OpenAI, 2026b](#ref-openai-2026b)，沿袭 [Baker–Rumely (2010)](#ref-br-2010) 的 Berkovich potential theory）。任取中心 $c_1, \dots, c_K \in \mathcal{O}$，使其模极大理想 $\mathfrak{m} = \{\nu > 0\}$ 具有 **distinct residues**（即对 $j \ne k$ 满足 $\nu(c_j - c_k) = 0$），再取 **valuation 长度** $r_1, \dots, r_K, r_\infty \in \mathbb{Q}_{>0}$ 与一个 valuation 为 $0$ 的新不定元 $u \in \mathcal{U}$（不出现在任何待比较数据中）。这里更大的 $r_j$ 会收缩内盘 $\{w : \nu(w - c_j) \ge r_j\}$，而更大的 $r_\infty$ 会扩张外盘 $\{w : \nu(w) \ge -r_\infty\}$：
+
+$$
+\begin{gathered}
+P_* := p(T(u)), \quad
+P_j := p(T(c_j + t^{r_j} u)), \quad
+P_\infty := p(T(t^{-r_\infty} u)), \\[6pt]
+\sum_{j=1}^K \frac{P_* - P_j}{r_j} \;\le\; \frac{P_\infty - P_*}{r_\infty} \;\le\; d.
+\end{gathered}
+$$
+
+在展开证明之前，先拿**具体检验** $T(c) = c(c - 1)^2$（$d = 3$）在 $\mathcal{O}$ 上验算：取中心 $c_1 = 0$、$c_2 = 1$（具有 distinct residues $0 \ne 1$）以及 valuation 长度 $r_1 = r_2 = r_\infty = 1$，算得
+
+$$
+P_* = 0, \qquad
+P_1 = -1, \qquad
+P_2 = -2, \qquad
+P_\infty = 3,
+$$
+
+恰好同时打满两个不等号：$(0 - (-1))/1 + (0 - (-2))/1 = 3 = (3 - 0)/1 = d$。
+
+为什么 Star Submean 不等式对任意非零多方张量 $T(c)$ 都成立？记 $Q(c) := T(c)^{\otimes n}$（次数 $\le nd$）。在 $\mathcal{O}$ 上任取 $nd + 1$ 个新节点作 $\mathcal{O}$-系数 Lagrange / Vandermonde 插值，立刻控制每个圆盘上的系数，从而既得到 $P_\infty - P_* \le d r_\infty$，也得到内外 jet 界：
+
+$$
+\begin{gathered}
+p\bigl([v^\ell] Q(c_j + v)\bigr) \;\le\; n P_j + r_j \ell + D \ln(nd + 1), \\[6pt]
+p\bigl([c^\ell] Q(c)\bigr) \;\le\; n P_\infty - r_\infty \ell + D \ln(nd + 1).
+\end{gathered}
+$$
+
+接下来用**反证法**收束。嵌套圆盘上的特化已给出 $P_j \le P_*$ 对所有 $j$ 成立。假设 Star Submean 不等式不成立。在满足 $P_* > P_j$ 的支臂上选取有理阈值 $0 < a_j < (P_* - P_j)/r_j$（在 $P_* = P_j$ 的支臂上取 $a_j = 0$），同时取 $\beta > (P_\infty - P_*)/r_\infty$，并令 $N_0 := \lceil n \beta \rceil$、$N_j := \lfloor n a_j \rfloor$，使所有足够大的 $n$ 同时满足：
+
+$$
+\begin{gathered}
+\sum_{j=1}^K \frac{P_* - P_j}{r_j} \;>\; \frac{P_\infty - P_*}{r_\infty}, \qquad
+\sum_{j=1}^K a_j \;>\; \beta, \\[6pt]
+\sum_{j=1}^K N_j \;\ge\; N_0, \qquad
+q_j(c) \;:=\; (c - c_j)^{N_j}.
+\end{gathered}
+$$
+
+对某个固定余量 $\epsilon > 0$，上述两式说明每一项高次系数 $[c^\ell]Q(c)$（$\ell \ge N_0$）以及每一项低阶内 Taylor jet $[v^\ell]Q(c_j + v)$（$\ell < N_j$）的代价都不超过 $n(P_* - \epsilon)$。先从 $Q(c)$ 中**减去高次尾项**（$\ell \ge N_0$）。余下的多项式次数严格低于 $N_0$（从而低于各模多项式 $q_j$ 的总次数 $N_1 + \dots + N_K$），而且它阶数 $< N_j$ 的内 Taylor jet 都是 $Q$ 自身内 jet 与被减高次系数的 $\mathcal{O}$-线性组合。因为 distinct residues 保证了每个 $c_j - c_k$ 都是 $\mathcal{O}^\times$ 中的 unit（可逆元），模多项式 $q_j(c)$ 在 $\mathcal{O}[c]$ 中两两 comaximal（对所有 $j \ne k$ 满足 $v_j q_j + v_k q_k = 1$）。因此 $\mathcal{O}[c]$ 上的 **$\mathcal{O}$-系数 Chinese Remainder Theorem** 可以由这 $O(n)$ 项低代价内 Taylor jet **零误差重构**该低次余部。再加回此前减去的高次尾项，就把 $Q(u)$ 表成了 $O(n)$ 项的 $\mathcal{O}$-线性组合（每项代价均 $\le n(P_* - \epsilon)$），迫使 $n P_* = p(Q(u)) \le n(P_* - \epsilon) + O(\ln n) < n P_*$——矛盾！
+
+至此，我们已经为 valued tensor 建立起一套完整的 ultrametric potential theory 工具。在第 2 节，我们将把这条星形不等式送入位移 kink 附近的几何放缩极限之中，亲眼看一座曲率 $-\infty$ disk tree 成形，并将 $\omega_F = 9/4$ 彻底锁死。
+
+## 2. 曲率 $-\infty$ Disk Tree、Tripod Rate Floor 与 $\omega_F = 9/4$
+
+平坦的欧氏 spectral flat 迫使任意三 site diagonal cost 等于半周长（$D = \mathrm{Per}/2$），把平坦下界封死在 $\omega \ge 2$。为了冲破 $2$，[OpenAI (2026b)](#ref-openai-2026b) 将第 1 节的 valued potential theory 工具转化为 $K_0$ 上 asymptotic spectrum 内的一座显式**曲率 $-\infty$ 的 metric tree**，并为其配上一条对所有三臂 tripod 成立的普适下界。令人惊叹的是，单凭这条 **Tripod Rate Floor**，既能用三行推导证明 $\omega_F \le 9/4$，又提供了驱动 $\omega_F \ge 9/4$ 反证法的 analytic-motion rigidity 障碍。
+
+### 第 1 步：Kink 重标度生成精确的曲率 $-\infty$ Disk Tree
+
+一个 valued spectral space 如何生长出 ultrametric 树？经由 [OpenAI (2026b)](#ref-openai-2026b) 的同步化构造，含参张量在完备 $\mathrm{CAT}(0)$ spectral space 中的最优放置会生成一族非常数移动 site $\{x_z\}_{z \in J}$（这里 $J := \{z \in K_0 : \nu(z) > 0\}$）。承接第 1 节的特化与 star submean 界，记 $P(c)$ 为任意固定张量在仿射变化的 site $x_{a_i + b_i c}$（其中 $a_i, b_i \in J$）处的代价。对任意具有 distinct residues 的中心 $c_1, \dots, c_K \in \mathcal{O}$、正有理 valuation 长度 $s_1, \dots, s_K, s_\infty \in \mathbb{Q}_{>0}$ 以及满足 $\nu(b_i) > s_\infty$ 的新不定元 $u \in \mathcal{U}$（从而外端 site 仍留在 $J$ 内），把第 1 节的不等式移至同侧便得 site 级仿射 Star Submean 不等式：
+
+$$
+\begin{gathered}
+a_i,\; b_i,\; a_i + b_i t^{-s_\infty} u \;\in\; J, \\[6pt]
+\sum_{j=1}^K \frac{P(c_j + t^{s_j} u) - P(u)}{s_j} \;+\; \frac{P(t^{-s_\infty} u) - P(u)}{s_\infty} \;\ge\; 0.
+\end{gathered}
+$$
+
+这族点还具备平移对称性 $g_w : x_z \mapsto x_{z + w}$（$w \in J$）、$\mathcal{U}$ 上的置换对称性以及无穷远连续性 $d(x_0, x_z) \to 0$（$\nu(z) \to +\infty$）。必要时先做缩放 $x_z \mapsto x_{t^b z}$ 使点族有界，再取其 bounded closed convex hull $X$，每个平移 $g_w$ 都在 $X$ 上作为 cost-preserving isometry 作用。对任意 $A \in X$ 与有理深度 $r \in \mathbb{Q}_{>0}$，定义 displacement profile
+
+$$
+R(A, r) \;:=\; \sup_{\nu(w) \ge r} d(A, g_w A) \;=\; d\bigl(A,\, g_{t^r u} A\bigr),
+$$
+
+其中 $u \in \mathcal{U}$ 相对 $A$ 为新不定元，并由 convexity 连续延拓至全体实数 $r > 0$。利用 geodesic convexity 把单内端 Star Submean 不等式延拓到整个 $X$，即可保证 $r \mapsto R(A, r)$ 既凸又非增。记 $X_r := \{A \in X : R(A, r) = 0\}$ 为所有深度 $\ge r$ 平移的闭凸不动点集，并令 $f(r) := d(x_0, X_r)$。因为 $f$ 非增、局部 Lipschitz 且从正值降至 $0$，取一个满足 $f'(r_*) < 0$ 的深度 $r_*$，令 $A$ 为 $x_0$ 在 $X_{r_*}$ 上的唯一投影。于是 $R(A, r)$ 在 $r \ge r_*$ 上恒为零。对 $h > 0$，$A$ 在深度 $r_* - h$ 平移群下的轨道 circumcenter 落在 $X_{r_* - h}$ 中且距 $A$ 不超过 $R(A, r_* - h)$。由 triangle inequality 立刻推出以下不等式链，从而迫使 $R(A, \cdot)$ 在 $r_*$ 处的**左侧**斜率严格为负（$-k < 0$）：
+
+$$
+\begin{gathered}
+0 \;\le\; f(r_* - h) - f(r_*) \;\le\; d(A, X_{r_* - h}) \;\le\; R(A, r_* - h) - R(A, r_*), \\[6pt]
+R(A, r_* + h) \;=\; k(-h)_+ + o(|h|).
+\end{gathered}
+$$
+
+现在对准这个 kink 做放大。取有理数 $\varepsilon \downarrow 0$ 与有理中心 $\rho = r_* - \varepsilon + o(\varepsilon)$，将距离与代价同时乘以 $2/(k\varepsilon)$，并在基点 $A$ 处取 pointed ultralimit。每个 $z \in K_0$ 对应一条由 $g_{w_z} A$ 代表的叶节点 $L_z = P(z, 1)$，其中 $w_z := t^\rho z(t^\varepsilon)$，而 $z(t^\varepsilon)$ 在固定 $F(\mathcal{U})$ 下作替换 $t \mapsto t^\varepsilon$。对任意 $\ell \le 1$，取足够远的叶节点 $L_{z'}$，定义树点 $P(z, \ell)$ 为 geodesic $[L_z, L_{z'}]$ 上距 $L_z$ 为 $1 - \ell$ 的点。只要 $d(L_z, L_{z'}) \ge 2(1 - \ell)$，该点便与 $z'$ 无关，因此 $P(z, \ell)$ 仅依赖于圆盘 $B(z, \ell) := \{y \in K_0 : \nu(y - z) \ge \ell\}$。它们的两两距离恰好坍缩为**精确的曲率 $-\infty$ disk-tree metric**：
+
+$$
+d\bigl(P(z, \ell),\, P(z', \ell')\bigr) \;=\; \ell + \ell' - 2\min\bigl\{\ell,\, \ell',\, \nu(z - z')\bigr\}.
+$$
+
+在这座重标度后的树里，任意三个圆盘都坐落在一条三臂 tripod 上，其分支点正是三者最深的公共 ultrametric 祖先——不再残存一丝欧氏平坦性。
+
+### 第 2 步：4-Site 五臂碰撞平衡迫使 $\underline{D} \le 3/2$
+
+在从下方钳住三 site tripod 之前（第 3 步），我们先在这座 disk tree 上导出**四 site** diagonal tensor 渐近速率的一个**上界**——第 4 步将沿着一条碰撞路径用 convexity 把它桥接回三 site。固定三个互异中心 $z_1 = 0, z_2 = 1, z_3 \in F \setminus \{0, 1\}$，并令 $z_4 = u$ 为新不定元。把 4-site diagonal tensor $\Delta_{[4]}(q)$（由 $q$ 个基张量 $e_j \otimes e_j \otimes e_j \otimes e_j$ 求和而成，$q \ge 2$）安放在四个等深端点 $P(z_i, \ell)$（$0 < \ell \le 1/2$，两两距离均为 $2\ell$）上。记其归一化代价为 $D_\ell := H(\Delta_{[4]}(q))/\ln q$。四条在 $P(0, 0)$ 交汇、长度为 $\ell$ 的 identity-operator factor 立刻给出 $D_\ell \le 4\ell$；由于 $\ell \mapsto D_\ell$ 为凸函数且 $D_0 = 0$，$D_\ell / (2\ell)$ 在 $\ell \downarrow 0$ 时的单侧极限 $\underline{D} \le 2$ 必然存在。
+
+为了击穿平凡上界 $2$，我们让 $z_4 = c$ 沿以 $u$ 为中心的五臂星形运动：
+
+- **三条碰撞臂（$z_1, z_2, z_3$，长度 $2\ell$）**：沿 $c = z_i + t^r u$（$0 \le r \le 2\ell$），将点对 $(i, 4)$ 同步加深 $r/2$，同时把互补点对同步抬高 $r/2$。到达 $r = 2\ell$ 时，**两组点对同时重合**，$\Delta_{[4]}(q)$ 彻底坍缩成一条长度为 $2\ell$ 的 2-site **identity-operator factor** $E_{12}(q)$（精确速率为 $2\ell$）。
+- **两条平衡臂（长度 $\ell$）**：内部点 $P(z, \ell)$ 位于 $L_z$ 通往远端叶节点的 geodesic 上、距 $L_z$ 为 $1 - \ell$ 的仿射位置；因此只要深度 $\ell$ 在整个星形上调和，$\mathrm{CAT}(0)$ geodesic convexity 便能把 Star Submean 从叶节点 $L_z$ 传递到内部点。所谓调和，是指在每个 site 处，各支臂的外向深度斜率 $(\Delta\text{depth})/\text{arm-length}$ 之和为零。为此，加入一条未使用的有限臂 $c_{\mathrm{free}} \in F \setminus \{z_1, z_2, z_3\}$，把全部四个 site 同时加深 $\ell/2$ 至 $3\ell/2$（端点上界 $D_{3\ell/2}$）。再配以沿 $c = t^{-r} u$ 的外臂 $\infty$，将 site $4$ 移至 $P(0, -\ell)$（端点上界 $D_\ell^-$），同时保持 site $1, 2, 3$ 停留在深度 $\ell$。由此在 site $1, 2, 3$ 处精确实现斜率平衡 $-1/2 + 1/2 + 0 = 0$，在 site $4$ 处实现 $+3/2 + 1/2 - 2 = 0$；同时 radial contraction 保证当 $\ell \downarrow 0$ 时，$D_\ell^- / (2\ell)$ 的上极限不超过 $\underline{D}$。
+
+把 Star Submean 不等式作用到全部五条支臂上并在 $\ell \downarrow 0$ 时取上极限（结合 $D_{3\ell/2}/(3\ell) \to \underline{D}$），直接得到
+
+$$
+\begin{aligned}
+0 &\;\le\; \limsup_{\ell \downarrow 0}\!\Bigl(3\,\frac{2\ell - D_\ell}{2\ell} + \frac{D_\ell^- - D_\ell}{\ell} \\[6pt]
+  &\qquad\qquad {}+ \frac{D_{3\ell/2} - D_\ell}{\ell}\Bigr) \\[6pt]
+  &\;\le\; 3(1 - \underline{D}) + 0 + (3\underline{D} - 2\underline{D}) \;=\; 3 - 2\underline{D},
+\end{aligned}
+$$
+
+从而迫使 $\underline{D} \le 3/2$。
+
+### 第 3 步：普适 Tripod Rate Floor $D_*(a)$ 与 $\omega_F \le 9/4$ 的三行推论
+
+第 2 步给出了 4-site 树斜率的*上界*，而第 3 步则为*每一个*三 site 谱配置确立一条**普适下界**。对任意三个两两距离为 $d_{12}, d_{23}, d_{13}$ 的 site，triangle inequality 保证了 Gromov-product 臂长
+
+$$
+a_i \;:=\; \frac{1}{2}(d_{ij} + d_{ik} - d_{jk}) \;\ge\; 0
+\qquad (\{i, j, k\} = \{1, 2, 3\})
+$$
+
+满足 $d_{ij} = a_i + a_j$，因此任意三 site 谱度量都是一条周长为 $\mathrm{Per} := 2(a_1 + a_2 + a_3)$ 的 metric tripod。通过比较任意代数闭域 $F$ 上两条显式 polynomial-multiplication profile bound（[OpenAI, 2026b](#ref-openai-2026b)），三 site diagonal rate $D(a)$ 必服从普适的 **Tripod Rate Floor**：
+
+$$
+D(a) \;\ge\; D_*(a) \;:=\; \sum_{i=1}^3 a_i \;-\; \left(\sum_{i=1}^3 a_i^{-1}\right)^{-1},
+$$
+
+其中约定只要有任意 $a_i = 0$，调和倒数项即取 $0$。
+
+立即在**具体检验** $a = (1, 1, 1)$（从而 $d_{ij} = 2$、$\mathrm{Per} = 6$）上测试这条公式：
+
+$$
+D_*(1, 1, 1) = 3 - \frac{1}{3} = \frac{8}{3},
+\qquad
+\frac{\mathrm{Per}}{D_*(1, 1, 1)} = \frac{6}{8/3} = \frac{9}{4}.
+$$
+
+现在将*任意* Strassen spectral point $\phi$ 按 $D(a) = 1$ 归一化，并记 $S := a_1 + a_2 + a_3$。当所有臂长严格为正（$a_i > 0$）时，算术–调和平均不等式（**AM–HM**）给出 $1/a_1 + 1/a_2 + 1/a_3 \ge 9/S$，三行便将周长 $\mathrm{Per} = 2S$ 锁定在 $9/4$ 以内：
+
+$$
+\begin{aligned}
+1 = D(a) \ge D_*(a) &= S - \left(\sum_{i=1}^3 a_i^{-1}\right)^{-1} \ge S - \frac{S}{9} = \frac{8}{9} S \\[6pt]
+&\Longrightarrow\quad \mathrm{Per} = 2S \le \frac{9}{4}.
+\end{aligned}
+$$
+
+在存在某个 $a_i = 0$ 的退化情形下，$D_*(a)$ 的约定直接把 $1 \ge D_*(a)$ 化简为 $S \le 1$，从而已经给出 $\mathrm{Per} = 2S \le 2 < 9/4$。等号**唯一**取在对称 tripod $a_1 = a_2 = a_3 = 3/8$（$d_{ij} = 3/4$）处，此时方阵乘法张量 $T_n := \langle n, n, n \rangle$ 估值为 $n^{9/4}$，而矩形张量 $T_{n_1, n_2, n_3} := \langle n_1, n_2, n_3 \rangle$ 估值为 $(n_1 n_2 n_3) ^{3/4}$。上界 $\omega_F \le 9/4$ 最初由 OpenAI（2026 年 10 月）在 $\mathbb{C}$ 上确立，并经 Lü 与 Amanov–van den Berg–Zuiddam 推广至任意域（如 [OpenAI, 2026b](#ref-openai-2026b) 所引）。经由 Strassen duality（[Strassen, 1988](#ref-strassen-1988)——该对偶将 $T_n$ 的 asymptotic rank 等同于 $\phi(T_n)$ 在全体归一化 spectral point $\phi$ 上的上确界），这三行 AM–HM 不等式先在代数闭包上给出 $\omega_{\overline{F}} \le 9/4$。这一上界随即自然下降回任意基域 $F$，因为沿 $d$ 次有限扩张取基展开时，跨 tensor power 至多只引入常数因子 $d^3$。与此同时，[OpenAI (2026b)](#ref-openai-2026b) 的主定理进一步证出了匹配的下界 $\omega_F \ge 9/4$。
+
+同一条 Tripod Rate Floor $D(a) \ge D_*(a)$ 还能通过 **AM–GM** 在一行内导出对偶矩阵乘法指数界 $\alpha(F) \ge 1/2$——即 $\langle N^{1/2}, N^{1/4}, N^{1/2} \rangle$ 的 asymptotic rank 为 $N^{1+o(1)}$。令边 $(2, 3)$ 携带维度 $N^{1/4}$、边 $(1, 2), (1, 3)$ 携带维度 $N^{1/2}$，任意归一化 spectral point（$D(a) = 1$）赋予 $\langle N^{1/2}, N^{1/4}, N^{1/2} \rangle$ 的以 $N$ 为底对数代价为
+
+$$
+a_1 + \frac{3}{4}(a_2 + a_3) \;\le\; a_1 + a_2 + a_3 - \frac{a_2 a_3}{a_2 + a_3} \;\le\; D_*(a) \;\le\; 1.
+$$
+
+此处在 $a_i > 0$ 时，第一步用到 $(a_2 + a_3)^2 \ge 4 a_2 a_3$，第二步用到 $1/(1/a_1 + 1/a_2 + 1/a_3) \le 1/(1/a_2 + 1/a_3) = a_2 a_3 / (a_2 + a_3)$（若某个 $a_i = 0$，由于 $D_*(a) = a_1 + a_2 + a_3$，不等式平凡成立）。经由 Strassen duality 与相同的降域步骤，这便将 $\langle N^{1/2}, N^{1/4}, N^{1/2} \rangle$ 的 asymptotic rank 锁定在 $N^{1+o(1)}$。
+
+为了导出匹配下界，我们顺便评估**非对称 tripod** $(1, 1, b)$ 在第三臂拉长（$b \to \infty$）时的 $D_*$：
+
+$$
+D_*(1, 1, b) \;=\; (2 + b) - \frac{1}{2 + 1/b} \;=\; b + \frac{3}{2} + \frac{1}{4b + 2}.
+$$
+
+其首项常数偏移 $3/2$ 与第 2 步的 4-site 碰撞天花板 $\underline{D} \le 3/2$ 严丝合缝！
+
+<DiskTreeTripodFigure lang="zh" />
+
+### 第 4 步：无穷远接触、Analytic-Motion Rigidity 与为何 $\omega_F \ge 9/4$
+
+第 2 步的 4-site 天花板 $\underline{D} \le 3/2$ 如何把 3-site tripod 牢牢钉在 $D_*(a)$ 上，并迫使 $\omega_F \ge 9/4$？
+
+- **以碰撞 convexity 与矩形复制把 4 site 桥接回 3 site**：固定 $\epsilon > 0$。沿着 site $4$ 逼近 site $3$ 的碰撞路径（把 site $1, 2, 3, 4$ 重标为 $A, B, C, D'$），设 $L := 2\ell$、$h := L - r \in (0, L)$。利用 4-site 速率 $D_\ell(h)$ 在 $D_\ell(0) = L$ 与 $D_\ell(L) = D_\ell$ 之间的 convexity，再代入第 2 步的界 $\underline{D} \le 3/2$，可得
+
+$$
+D_\ell(h) \;\le\; L + \frac{h}{L}(D_\ell - L) \;\le\; L + \bigl(\tfrac{1}{2} + o_{\ell \downarrow 0}(1)\bigr) h.
+$$
+
+接着取矩形矩阵乘法张量 $\langle N^{1/2}, N^{1/4}, N^{1/2} \rangle$（由第 3 步的 $\alpha(F) \ge 1/2$ 界知其 asymptotic rank 为 $N^{1+o(1)}$），把它的 $N$ 元输出同时复制到 $A$ 与 $B$，并将它的两个输入分别放在 $C$ 与 $D'$。在由此得到的 4-site 张量 $U_N$ 中，$N^{1/4}$ 维内部指标落在**短边 $CD'$**（长度 $h$）上，而两个 $N^{1/2}$ 维外部指标分别构成三元组 $(A, B, C)$ 与 $(A, B, D')$ 上的共享 diagonal index——两者各自都是臂长为 $(h/2, h/2, L - h/2)$ 的 tripod。当 $h/L$ 足够小（即 $b := 2L/h - 1$ 足够大）时，对 $U_N$ 做短行 / 低秩分解（[OpenAI, 2026b](#ref-openai-2026b)）并扣去第 3 步 Tripod Rate Floor 在 $(A, B, D')$ 上的下界，即可分离出 $D_{ABC}$：
+
+$$
+\begin{gathered}
+\frac{D_{ABC} + D_{ABD'}}{2} + \frac{h}{4} \;\le\; D_\ell(h) + \epsilon h, \\[6pt]
+D_{ABD'} \;\ge\; D_*(h/2, h/2, L - h/2) \;\ge\; L + \frac{h}{4}, \\[6pt]
+\Longrightarrow\quad D_{ABC} \;\le\; L + \frac{h}{4} + \bigl(2\epsilon + o_{\ell \downarrow 0}(1)\bigr) h.
+\end{gathered}
+$$
+
+将两侧除以 $s = h/2$（利用 $2L/h = b + 1$），并沿 $s \downarrow 0$ 取 pointed spectral ultralimit 过渡到 **tangent tripod** 后，极限代价化为径向齐次且 $o_{\ell \downarrow 0}(1) \to 0$，从而给出 $D(1, 1, b) \le b + 3/2 + 4\epsilon$。于是对任意 $\epsilon > 0$ 均有
+
+$$
+\begin{gathered}
+\limsup_{b \to \infty}\bigl(D(1, 1, b) - D_*(1, 1, b)\bigr) \;\le\; 4\epsilon \\[6pt]
+\Longrightarrow\quad \lim_{b \to \infty}\bigl(D(1, 1, b) - D_*(1, 1, b)\bigr) \;=\; 0.
+\end{gathered}
+$$
+
+- **Tripod Principle 将接触传播至 $(1, 1, 1)$**：由于亏损量 $D(a) - D_*(a)$ 在任意径向齐次 tripod 上服从严格的刚性原理（[OpenAI, 2026b](#ref-openai-2026b)），$b \to \infty$ 时的渐近零亏损会迫使**处处精确取等**——特别地有 $D(1, 1, 1) = D_*(1, 1, 1) = 8/3$。在这条 tripod 上，$n \times n$ 矩阵乘法张量 $T_n$ 携带三条长度为 $2$ 的两两 identity-operator factor（总代价 $6 \ln n$），从而迫使其张量秩满足
+
+$$
+\operatorname{rank}(T_n) \;\ge\; n^{6 / D(1, 1, 1)} \;=\; n^{6 / (8/3)} \;=\; n^{9/4}.
+$$
+
+- **收束 $\omega_F \ge 9/4$ 的全局反证**：反设某个域 $F$ 上满足 $\omega_F < 9/4$。有限域特化引理（[OpenAI, 2026b](#ref-openai-2026b)）将其归约到某个**有限域 $k$** 上的 $\omega_k < 9/4$，从而排除 $\overline{k}$ 上的一切非平凡 analytic motion（否则上述 disk tree 将立刻迫使秩 $\ge n^{9/4}$）。没有 analytic motion 后，张量代价在各个有限球面上同步化；[OpenAI (2026b)](#ref-openai-2026b) 的后续部分把这些同步球面代价转化为批处理计算加速，从而击穿 batched list distinctness（同时判定多组输入列表是否各自元素互异）的初等计数下界——矛盾！因此对任意域 $F$ 皆有 $\omega_F = 9/4$。
+
+第 1 节与第 2 节的全部内容都驻留在**等特征**世界中，那里的 valuation 来自形式不定元 $t$。如果我们切入**混合特征**——在 $\mathbb{Q}_p$ 中 $p \ne 0$，但在 $\mathbb{F}_p$ 中 $p = 0$——并试图分辨模 $p^L$ 的各层数位，会发生什么？这需要一套截然不同的代数引擎：truncated Witt vector 与有限精度 Fontaine map。
+
+## 3. 混合特征算术：有限精度 Fontaine Map 与 Order-$j$ Witt Jets
+
+现在，我们从等特征（$K_0 = \operatorname{Frac}(E[t^{\mathbb{Q}}])$）跨入**混合特征**——即 [从 $p$-adic Norm 到曲率 $-\infty$ 的树](/notes/zh/padic-norms-bruhat-tits-trees) 与 [从 Two-Error Integrality 到 Simultaneous Adelic Comparison](/notes/zh/two-error-integrality-simultaneous-adelic-comparison) 所处的算术舞台。*本节符号重置*：$p$ 此处表示素数（而非 Gauss-lifted 代价），$F$ 表示 Witt rectangle 探针，$P$ 表示 $p$ 之方根的 Teichmüller lift，$X$ 表示 Fontaine kernel 生成元，$D$ 表示半径区间。相应地，$c$ 表示单带容量，$\omega(I)$ 表示扇区权重，$\sigma$ 表示 Frobenius 映射 $x \mapsto x^p$，$t$ 表示探针矩形位于下界 $a$ 之上的顶高度。目标环是有限精度 quotient ring $Z := \mathcal{O}_q / p^L \mathcal{O}_q$，其中 $\mathcal{O}_q$ 是 residue field 为 $\mathbb{F}_q$（$q = p^f$）的 unramified complete DVR（discrete valuation ring），深度为 $L \ge 1$（当 $q = p$ 时，即 $\mathcal{O}_p = \mathbb{Z}_p$ 与 $Z = \mathbb{Z}/p^L\mathbb{Z}$）。与 $Z$ 并行，我们固定一个配备嵌入 $\mathbb{F}_q \hookrightarrow R/pR$ 的外围交换环 $R$。
+
+为什么普通的特征 $p$ 谱 window 在 $Z = \mathcal{O}_q / p^L \mathcal{O}_q$ 上会撞上一道硬天花板？将模 $p^L$ 元素约化到模 $p$ 只会读出它的**第 $0$ 位数字**。取 $p$ 次幂只会通过 $\sigma$ 把第 $0$ 位折回自身，因为 $p$ 进制进位以非线性方式混杂更高数位；而如果把各位数字拆成独立的模 $p$ 数组，又会彻底破坏环乘法。为了在模 $p^L$ 精度下维持**精确的环同态**，同时把全部 $L$ 层数位暴露给特征 $p$ 谱探针，[OpenAI (2026c)](#ref-openai-2026c) 引入了 **truncated Witt vector**（[Witt, 1937](#ref-witt-1937)）与**有限精度 Fontaine map**。
+
+### Truncated Witt Vectors 与进位代数
+
+对任意交换环 $A$ 与长度 $L \ge 1$，长度为 $L$ 的 **truncated Witt vector** 环 $W_L(A)$ 以 $A^L$ 为底层集合。其加法与乘法由一组**通用 Witt 多项式**给出：先要求全部 **ghost component**（$0 \le h \le L - 1$）成为环同态以唯一确定这组多项式（对所有交换环函子一致，其整系数存在性由 Dwork 引理保证，见 [Hesselholt, 2015](#ref-hesselholt-2015)），随后再从 $\mathbb{Z}$ 特化到 $A$ 上。这种在 $\mathbb{Z}$ 上的通用性必不可少：一旦落在特征 $p$ 环 $A$ 上，ghost 映射 $g_h(x)$ 就会坍缩为 $x_0$ 的 $p^h$ 次幂，只能看见第 $0$ 坐标：
+
+$$
+g_h(x_0, \dots, x_{L-1}) \;:=\; \sum_{i=0}^{h} p^i\, x_i^{\,p^{h-i}}.
+$$
+
+后续全部机制都由两条结构性质驱动：
+
+- **加权齐次性**：赋予坐标 $x_i$ 权重 $p^i$ 后，$g_h$ 的每一项都是 $p^h$ 次加权齐次的；因此第 $h$ 个通用 Witt 加法多项式具有总加权次数 $p^h$，而第 $h$ 个 Witt 乘法多项式分别关于 $x$ 和 $y$ 各自具有加权次数 $p^h$。
+- **特征 $p$ 移位恒等式（$p = V \circ \sigma$）**：每当 $pA = 0$（例如 $A = R/pR$），在 $W_L(A)$ 中乘以整数 $p$ 等价于先对各坐标施加 Frobenius $\sigma$ 再右移一格（即把 **Verschiebung** $V$ 与 $\sigma$ 复合）：
+
+$$
+p \cdot (x_0, x_1, \dots, x_{L-1}) \;=\; V\bigl(\sigma(x)\bigr) \;=\; \bigl(0,\, x_0^p,\, \dots,\, x_{L-2}^p\bigr),
+$$
+
+这立刻迫使 $p^L W_L(A) = 0$。
+
+让我们把这两条性质落在 **$W_2(\mathbb{F}_2)$ 进位的具体检验**（$p = 2, L = 2$）上。它的两个 ghost component 是 $g_0(x) = x_0$ 与 $g_1(x) = x_0^2 + 2x_1$；在 $\mathbb{Z}$ 上解 $g_1(x + y) = g_1(x) + g_1(y)$ 得 $(x + y)_0 = x_0 + y_0$ 与 $(x + y)_1 = x_1 + y_1 - x_0 y_0$。在 $W_2(\mathbb{F}_2)$ 中模 $2$ 约化，即得
+
+$$
+(1, 0) + (1, 0) \;=\; (0, 1),
+\qquad
+2 \cdot (x_0, x_1) \;=\; (0, x_0^2),
+$$
+
+仅凭特征 $2$ 多项式代数便精确捕获了第 $1$ 坐标位的二进制进位；更高长度 $L$ 的进位代数则通过 ghost 方程逐层递推生成。
+
+### 有限精度 Fontaine Map $\theta_R$ 与素数 $p$ 的两种 lift
+
+在 [从 $p$-adic Norm 到曲率 $-\infty$ 的树](/notes/zh/padic-norms-bruhat-tits-trees) 中，我们见过了经典的 Fontaine map $\theta_{\mathrm{Fon}} : W_L(R^\flat) \twoheadrightarrow R/p^L R$（[Fontaine, 1994](#ref-fontaine-1994)；[Bhatt–Morrow–Scholze, 2018](#ref-bms-2018)），它依赖无穷 inverse limit 构成的 Fontaine tilt $R^\flat$。为了在**有限精度**下直接运转而无需取无穷极限，[OpenAI (2026c)](#ref-openai-2026c) 固定一个有限 ghost 指标 $m \ge L - 1$。对*任意*交换环 $S$ 与任意 $z = (z_0, \dots, z_{L-1}) \in W_L(S/pS)$，任取 $z_i \in S/pS$ 在 $S$ 中的 lift $\tilde{z}_i \in S$，在模 $p^L S$ 意义下求第 $m$ 个高阶 ghost component：
+
+$$
+\theta_S(z) \;:=\; \sum_{i=0}^{L-1} p^i\, \tilde{z}_i^{\,p^{m-i}} \pmod{p^L S}.
+$$
+
+由 high-ghost congruence lemma（[OpenAI, 2026c](#ref-openai-2026c)），对任意 $u \in S$ 均有如下二项式同余，从而保证 $\theta_S$ 与 lift $\tilde{z}_i$ 的选取无关：
+
+$$
+\begin{gathered}
+(\tilde{z}_i + p u)^{p^{m-i}} \;\equiv\; \tilde{z}_i^{\,p^{m-i}} \pmod{p^{m-i+1} S} \\[6pt]
+\Longrightarrow\quad p^i (\tilde{z}_i + p u)^{p^{m-i}} \;\equiv\; p^i \tilde{z}_i^{\,p^{m-i}} \pmod{p^{m+1} S}.
+\end{gathered}
+$$
+
+由于 $m \ge L - 1$，全部偏移在模 $p^L S$ 下归零，故 $\theta_S : W_L(S/pS) \to S/p^L S$ 是一个典范**环同态**。现在要求 residue degree 满足 $f \mid m$（从而在 $\mathbb{F}_q$ 上 $\sigma^m = \mathrm{id}$）：$\theta_{\mathcal{O}_q}$ 把 Witt bracket $[\alpha] := (\alpha, 0, \dots, 0)$ 映到 Teichmüller digit（满足 $x^q = x$ 的唯一乘法 lift），给出环同构 $\theta_{\mathcal{O}_q} : W_L(\mathbb{F}_q) \xrightarrow{\sim} Z$。记 $B := W_L(R/pR)$，将 $\theta_{\mathcal{O}_q}$ 的逆与逐坐标嵌入 $W_L(\mathbb{F}_q) \hookrightarrow B$ 复合即得 $\iota : Z \hookrightarrow B$，使该算术嵌入经由 $B$ 分解：
+
+$$
+Z = \mathcal{O}_q / p^L \mathcal{O}_q \xrightarrow{\;\iota\;} B = W_L(R/pR) \xrightarrow{\;\theta_R\;} R/p^L R.
+$$
+
+现进一步假设 $R$ 中含有一个 $p$ 的 $p^m$ 次根 $\varpi := p^{1/p^m}$。此时在 $B = W_L(R/pR)$（$L \ge 2$）内部，$R/p^L R$ 中的素数 $p$ 拥有**两种截然不同但 $\theta_R$-像完全相同的 lift**：
+
+- **Integer shift lift**：$p \cdot 1_B = (V \circ \sigma)(1, 0, \dots, 0) = (0, 1, 0, \dots, 0) \in B$，它满足 $\theta_R(p \cdot 1_B) = p \cdot 1^{p^{m-1}} = p \pmod{p^L R}$ 以及 $B$ 中的 $p^L = 0$。
+- **Teichmüller lift**：$P := [\varpi \bmod pR] = (\varpi \bmod pR,\, 0, \dots, 0) \in B$，其高阶 ghost 估值为 $\theta_R(P) = \varpi^{p^m} = p \pmod{p^L R}$。
+
+两者的差生成 Fontaine kernel 中的一个特异元素：
+
+$$
+X \;:=\; p - P \;\in\; \ker \theta_R.
+$$
+
+尽管 $p^L = 0$ 在深度 $L$ 处消去了 integer shift lift，幂次 $X^j$ 在 $B$ 内部却保留了丰富的代数结构——恰好充当模 $\ker \theta_R$ 意义下的混合特征 Taylor jet 坐标。
+
+### 加权 Witt 查询与精确 Order-$j$ Jet 容量夹逼
+
+如何把 $X = p - P \in \ker \theta_R$ 转化为 $Z = \mathcal{O}_q / p^L \mathcal{O}_q$ 上以*精确*容量读取模 $p^j$ 信息的谱探针？我们把 [OpenAI (2026c)](#ref-openai-2026c) 的探针演算视作一套由四条规则构成的 probe-lattice 黑盒接口：
+
+- **探针偏序与 pullback**：探针 $F$ 是 **floor tap** $T_a$（高度 $a$ 处的基线读取约束）之上的 supply predicate $F[z]$，以“$F_2$ 蕴含 $F_1$”（即 $F_2[z] \implies F_1[z]$）定义偏序 $F_1 \le F_2$，并配有 pullback $(\alpha^* F)[z] \Leftrightarrow F[\alpha z]$。
+- **容量与唯一性**：每个探针携带 $T_a$ 之上的非负容量 $|F|_a$，对偏序 $\le$ 单调；且两个可比且等容量的探针必然重合（$F_1 \le F_2$ 且 $|F_1|_a = |F_2|_a \implies F_1 = F_2$）。
+- **Temperature、energy 与 valuation-kill 规则**：在权重为 $\omega(I)$ 的扇区 $I$ 上，**temperature** $t \ge a$ 设定下界 $a$ 之上的高度上限，**energy** $D_+(t - a)$ 界定其在半径区间 $D = [D_-, D_+]$ 上的加权跨度。每当移位指数 $s \ge 1$ 满足 $s v \ge D_+(t - a)$（其中 $v > 0$ 是赋予 $P$ 的 valuation）时，乘以 $P^s$ 会将该矩形压回基线：$(P^s)^* F = T_a$——也就是说，对任意 floor-tapped 元素 $w$ 均有 $F[P^s w]$。特别地，在 small slab $D_+(t - a) \le v$ 上有 $P^* F = T_a$。
+- **Witt-scalar 封闭性与可加性**：Witt rectangle $F$ 对 Witt scalar 乘法封闭——对任意 $\alpha \in B$，皆有 $F[w] \implies F[\alpha w]$（等价地，$\alpha^* F \le F$）——并且对加法封闭（$F[w_1]$ 与 $F[w_2]$ 蕴含 $F[w_1 + w_2]$）。
+
+现在固定目标 jet 阶数上限 $k \ge 1$、能量上限 $E > 0$、素数 $p$ 的重标度 valuation $v > 0$ 以及精度余量 **$L > k + E/v$**（从而对每个 $1 \le j \le k$ 均有 $(L - j + 1)v > E$）。为保证 Witt rectangle descent，再取满足 $f \mid m$ 与 $p^{m - L} v > E$ 的 ghost 指标 $m > L + f$。$I$ 与 $a$ 上的容许矩形 $(D, t)$ 要求 **$0 < D_- \le D_+ < \infty$**、**$D_+ / D_- \le q$**（将对数宽度 $\|D\| := \ln(D_+/D_-)$ 控制在单个 $q$-周期内，避免 pullback 至 $Z$ 时饱和），同时满足 $D_+(t - a) \le E$。赋予 Witt 坐标 $x_i$（$0 \le i < L$）查询权重 $w_i = p^{i - m}$，即可把 $g_m$ 中第 $i$ 项（$x_i$ 的 $p^{m - i}$ 次幂）归一化为 $1$ 次。由于乘以 $P$ 会把坐标 $x_i$ 缩放 $\varpi$ 的 $p^i$ 次幂倍，这一权重赋予 $P$ 在全部 $L$ 个坐标位上一致的重标度 valuation $v$，并在 $B$ 上定义出 **Witt rectangle** $F := F_L(D, t)$：
+
+$$
+\begin{gathered}
+w_i \;:=\; p^{i - m}, \qquad
+\varpi^{p^i} \;=\; p^{p^{i - m}} \;=\; p^{w_i}, \\[6pt]
+c \;:=\; \omega(I)\|D\|(t - a), \qquad
+|F_L(D, t)|_a \;=\; L c,
+\end{gathered}
+$$
+
+其中 $c$ 恰好是单条普通模 $p$ window 的单带容量。
+
+对每一阶 **$1 \le j \le k$**，在 $B$ 上定义 **order-$j$ witness probe** $G_j := G_j(D, t)$，再沿 $\iota : Z \hookrightarrow B$ 做 pullback，即得 $Z$ 上的 **order-$j$ Witt jet** $J_j(D, t)$：
+
+$$
+\begin{gathered}
+G_j[z] \;\Longleftrightarrow\; \exists\, y \in B:\; T_a[y] \;\text{ and }\; F[z - X^j y], \\[6pt]
+J_j(D, t) \;:=\; \iota^* G_j(D, t).
+\end{gathered}
+$$
+
+在操作意义上，$G_j$ 检测 $z \in B$ 在减去一个可被 $X^j$ 整除的 floor-tapped 扰动后是否落入 $F$——也就是在模 $X^j$ 下读取 $z$，正如 $j$ 阶 Taylor jet 在模 $x^j$ 下记录函数。对 $F$ 商去这一 floor-tapped $X^j$-扰动服从 witness-quotient 容量律 $|G_j|_a = |F|_a - |(X^j)^* F|_a$。为把 $|G_j|_a$ 钉死在 $j c$，我们需要一个满足 $X^j Y_j \in P^{L - j + 1} B$ 的 Witt scalar $Y_j \in B$，以便用 $Y_j$ 乘以 $z - X^j y$ 时在全局消去 $X^j y$ 扰动并推出 $Y_j^* F \le G_j$。将 $(1 - P/p)^{-j}$ 的形式二项级数截断至次数 $L - j$ 并清掉分母 $p^{L - j}$，恰好给出这一 **truncated binomial complement**（[OpenAI, 2026c](#ref-openai-2026c)）：
+
+$$
+\begin{gathered}
+Y_j \;:=\; \sum_{i=0}^{L-j} \binom{j + i - 1}{i}\, p^{L - j - i}\, P^i, \\[6pt]
+X^j Y_j \;\equiv\; p^L \;=\; 0 \pmod{P^{L - j + 1}}.
+\end{gathered}
+$$
+
+我们在 **$L = 3$ 的具体检验** $B = W_3(R/pR)$（其中 $p^3 = 0$、$X = p - P$）中核验这一代数相消：
+
+$$
+\begin{aligned}
+j = 1: &\quad Y_1 = p^2 + p P + P^2, && X Y_1 = p^3 - P^3 = -P^3, \\
+j = 2: &\quad Y_2 = p + 2P, && X^2 Y_2 = P^2(2P - 3p).
+\end{aligned}
+$$
+
+在满足 $D_+(t - a) \le v$ 的 **small slab** 上（此时 $P^* F = T_a$），$X^2$ 模 $P$ 约化为 $p^2$（将坐标右移 $2$ 位，剩余容量 $c$），而 $Y_2$ 约化为 $p$（右移 $1$ 位，剩余容量 $2c$）。用 $Y_2$ 乘以 $z - X^2 y$ 在模 $P^2$ 下消去 $X^2 y$，给出 probe-lattice inequality $Y_2^* F \le G_2$，从而把容量钉死在 $|G_2|_a = 2c$。
+
+一般地，对任意阶数 $1 \le j \le k$，证明干净地拆成两步：
+
+1. **所有容许矩形上的全局探针比较**：由于 $L > k + E/v$ 保证了 $(L - j + 1)v > E \ge D_+(t - a)$，可将乘积分解为 $X^j Y_j = P^{L - j + 1}\beta$（其中 $\beta \in B$）。对任意 floor-tapped 元素 $y \in B$，先由 valuation-kill 规则得到 $F[P^{L - j + 1} y]$，再由 Witt-scalar 封闭性乘以 $\beta$，即可在**全部容许矩形** $(D, t)$ 上全局得到 $F[X^j Y_j y]$。给定任意满足 $F[z - X^j y]$ 的 witness $y$，先乘以 $Y_j$ 得到 $F[Y_j(z - X^j y)] = F[Y_j z - X^j Y_j y]$，再与 $F[X^j Y_j y]$ 相加即得 $F[Y_j z]$——从而无需 small slab 假设便在全局证得 $Y_j^* F \le G_j$。
+2. **Small slab 下界经由对 $t$ 的 convexity 延拓**：在 small slab 上，$P^* F = T_a$ 将 $X^j$ 与 $Y_j$ 在模 $P$ 下分别约化为 $p^j$ 与 $p^{L - j}$。把 $Z \hookrightarrow B$ 上乘以 $p^u$（取 $u \in \{j, L - j\}$）的操作经截断、$\sigma^u$ 与 $V^u$ 分解，即得 $|(X^j)^* F|_a \ge (L - j)c$ 与 $|Y_j^* F|_a \ge j c$。对 $\alpha \in \{X^j, Y_j\}$，容量 $|\alpha^* F|_a$ 关于 $t$ **为凸函数**且在 $t = a$ 处为零。因此它与 $t - a$ 之比单调非减，从而将两条下界从 small slab 延拓到全体容许 $(D, t)$。
+
+将 $Y_j^* F \le G_j$ 与 witness-quotient 容量律 $|G_j|_a = L c - |(X^j)^* F|_a$ 结合后，整条容量链被夹在 $j c$ 与 $L c - (L - j)c = j c$ 之间，迫使全部不等号坍缩为等号，并由可比等容量唯一性得出 $G_j = Y_j^* F$。由于单周期条件 $D_+/D_- \le q$ 防止沿 $\iota : Z \hookrightarrow B$ 发生饱和，第 2 步的下界在 pullback 后依然成立，从而给出 $|J_j(D, t)|_a = j c$：
+
+$$
+\begin{gathered}
+j c \;\le\; |Y_j^* F|_a \;\le\; |G_j|_a \;=\; L c - |(X^j)^* F|_a \;\le\; j c \\[6pt]
+\Longrightarrow\quad G_j \;=\; Y_j^* F, \qquad |J_j(D, t)|_a \;=\; j c.
+\end{gathered}
+$$
+
+<WittJetBridgeFigure lang="zh" />
+
+这条精确容量恒等式带来四项算术回报（[OpenAI, 2026c](#ref-openai-2026c)）：
+
+- **一阶复原**：当 $j = 1$ 时，$J_1(D, t)$ 通过 $\theta_R$ 精确复原容量为 $c$ 的普通模 $p$ 谱 window。
+- **Small slab 上的精确模 $p^j$ 数位**：在 small slab（$D_+(t - a) \le v$）内的完整 $q$-周期（$D_+/D_- = q$）上，$Y_j$ 的作用等同于 $p^{L - j}$，于是 $J_j(D, t)$ 以精确容量 $j c$ 读出模 $p^j$ 的全部 $j$ 个最低 $\mathbb{F}_q$-数位（当 $q = p$ 时即 $p$ 进制数位）。
+- **$X$-adic jet 乘法**：沿 $X$-filtration 将低阶 jet 相乘可自然汇入高阶 jet，形成跨深度的 ring-compatible probe calculus。
+- **借助 Frobenius 碰撞击穿模 $p$ 屏障**：每当 $d \ge 1$ 且 floor-tapped 元素 $x, y \in Z$ 模 $p$ 满足 Frobenius 碰撞 $\bar{y} = \bar{x}^{p^d}$ 时，只要 $y$ 满足 $J_j(D, t)$，就会在 $x$ 上于缩放半径 $r / p^d$（$r \in D$）处诱导出普通 window，其精确截顶高度为
+
+$$
+a + \min\!\left\{t - a,\; \frac{\min\{j,\, p^d\}\, v}{r}\right\}
+\qquad (r \in D),
+$$
+
+无需离开特征 $p$ 谱几何即可暴露更深层的 $p$-adic 数位。
+
+## 4. 并排综合、Bruhat–Tits 桥梁与验证台账
+
+退后一步俯瞰，两套引擎以迥然不同的代数机制，共同回答了开篇提出的问题——如何把张量谱代价从平坦欧氏几何提升到曲率 $-\infty$ 的 non-Archimedean 空间：
+
+| 维度 | 等特征 Disk Tree（[OpenAI, 2026b](#ref-openai-2026b)） | 混合特征 Witt Jets（[OpenAI, 2026c](#ref-openai-2026c)） |
+| :--- | :--- | :--- |
+| **背景环 / 域** | 有理指数 Puiseux field $K_0 = \operatorname{Frac}(F(\mathcal{U})[t^{\mathbb{Q}}])$ | 映往 $R/p^L R$ 的 truncated Witt vector $B = W_L(R/pR)$ |
+| **Valuation 来源** | 形式参数 $t$ 中的零点阶数 $\nu(t^r) = r$ | 由两种 lift $p \cdot 1_B$ 与 $P = [\varpi \bmod pR]$ 桥接的素数幂 $p^L$ |
+| **几何对象** | 经 kink 重标度得到的 Berkovich disk tree $P(z, \ell)$ | $W_L(R/pR)$ 上的 Witt-vector probe lattice（耦合至局部 Bruhat–Tits $p$-adic norm building） |
+| **代数探针工具** | 行列式为 $1$ 的二项式矩阵与 $\mathcal{O}$-系数 CRT star submean | 有限深度 Witt jet filtration 与 $X^j Y_j \equiv 0 \pmod{P^{L-j+1}}$ |
+| **核心结论** | Tripod Rate Floor $D_*(a)$ $\implies$ 对任意域 $F$ 有 $\omega_F = 9/4$ | 精确容量的 order-$j$ Witt jet $|J_j(D, t)|_a = j c$ |
+| **Lean 4 状态** | 未同行评审预印本；已形式化 $\omega_F = 9/4$、$\omega(F; a, b, c)$、$\alpha(F) = 1/2$ 与精确双线性化（`379.md`） | **未经**同行评审，且**未在** Lean 4 中形式化（`385.md`） |
+
+这两座曲率 $-\infty$ 的世界为何会在 [从 Two-Error Integrality 到 Simultaneous Adelic Comparison](/notes/zh/two-error-integrality-simultaneous-adelic-comparison) 中重新汇合？在每一个有限素数 $p$ 处，vector space 上全体 $p$-adic norm 构成一座 non-Archimedean **Bruhat–Tits building**（[Bruhat–Tits, 1972](#ref-bt-1972)；[从 $p$-adic Norm 到曲率 $-\infty$ 的树](/notes/zh/padic-norms-bruhat-tits-trees)）。它的度量几何满足精确的 **midpoint convexity**，既契合 [Boucksom 与 Eriksson (2021)](#ref-be-2021) 的 pluripotential convexity 框架，也呼应 [Fargues 与 Fontaine (2018)](#ref-ff-2018) 的混合特征几何。把局部 Bruhat–Tits convexity 与第 3 节的有限精度 Witt jet 耦合之后，模 $p^L$ 探针便能跨全部有限素数汇总，并与单一 Archimedean $L_2$ height 并账对比——由此将 valued disk tree 一路闭环至 simultaneous adelic comparison。
+
+<div class="sidenote">
+
+**认识论边界与 Lean 4 验证台账。** 古典基础文献均已经过同行评审：Witt vector（[Witt, 1937](#ref-witt-1937)）、Bruhat–Tits building（[Bruhat–Tits, 1972](#ref-bt-1972)）、Strassen 的 asymptotic spectrum（[1988](#ref-strassen-1988)）、Fontaine 的 period ring map（[Fontaine, 1994](#ref-fontaine-1994)）、Berkovich potential theory（[Baker–Rumely, 2010](#ref-br-2010)）、de Rham–Witt 理论与 Dwork 引理（[Hesselholt, 2015](#ref-hesselholt-2015)）、integral $p$-adic Hodge theory（[Bhatt–Morrow–Scholze, 2018](#ref-bms-2018)；[Fargues–Fontaine, 2018](#ref-ff-2018)）以及 non-Archimedean norm convexity（[Boucksom–Eriksson, 2021](#ref-be-2021)）。而在尚未经过同行评审的 2026 年预印本之中：
+
+- **等特征 $\omega_F = 9/4$**（[OpenAI, 2026b](#ref-openai-2026b)；独立审计见 [Sutherland, 2026](#ref-sutherland-2026)）：在标准公理下完成的 Lean 4 形式化（`lean/docs/379.md`）覆盖了 $\omega_F = 9/4$、矩形指数 $\omega(F; a, b, c)$、对偶指数 $\alpha(F) = 1/2$ 以及精确有限尺寸双线性化下界（计算 $T_n$ 的任意算术电路至少需要 $\operatorname{rank}_{\overline{F}}(T_n)/2$ 个乘除法门）。将该下界与 $\operatorname{rank}_{\overline{F}}(T_n) \ge n^{9/4}$ 结合以推出 $\lceil n^{9/4}/2 \rceil$ 个门，以及 [OpenAI (2026a)](#ref-openai-2026a) 的无穷维 Hilbert space lift，目前仍未在 Lean 中形式化。
+- **混合特征 Witt jet 与 simultaneous adelic comparison**（[OpenAI, 2026c](#ref-openai-2026c)；`lean/docs/385.md`，以及记录在 `lean/docs/382.md` 中的 12 月 11 日姊妹预印本）：无论有限精度 Witt jet 构造还是核心的 simultaneous adelic comparison 定理，均未完成同行评审，且**均未在 Lean 4 中形式化**。
+
+</div>
+
+## 参考文献
+
+### 古典与同行评审基础文献
+
+1. <span id="ref-witt-1937" class="scroll-mt-20"></span>**Witt, E. (1937).** Zyklische Körper und Algebren der Charakteristik $p$ vom Grad $p^n$. *Journal für die reine und angewandte Mathematik* **176**, 126–140. [EuDML](https://eudml.org/doc/149985)
+2. <span id="ref-bt-1972" class="scroll-mt-20"></span>**Bruhat, F. and Tits, J. (1972).** Groupes réductifs sur un corps local : I. Données radicielles valuées. *Publications Mathématiques de l'IHÉS* **41**, 5–251. [Numdam](https://www.numdam.org/item/PMIHES_1972__41__5_0/)
+3. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen, V. (1988).** The Asymptotic Spectrum of Tensors. *Journal für die reine und angewandte Mathematik* **384**, 102–152. [EuDML](https://eudml.org/doc/153001)
+4. <span id="ref-fontaine-1994" class="scroll-mt-20"></span>**Fontaine, J.-M. (1994).** Le corps des périodes $p$-adiques. *Astérisque* **223**, 59–101. [Numdam](https://www.numdam.org/item/AST_1994__223__59_0/)
+5. <span id="ref-br-2010" class="scroll-mt-20"></span>**Baker, M. and Rumely, R. (2010).** *Potential Theory and Dynamics on the Berkovich Projective Line*. Mathematical Surveys and Monographs **159**, American Mathematical Society.
+6. <span id="ref-hesselholt-2015" class="scroll-mt-20"></span>**Hesselholt, L. (2015).** The Big de Rham–Witt Complex. *Acta Mathematica* **214**(1), 135–207. [arXiv](https://arxiv.org/abs/1006.3125)
+7. <span id="ref-bms-2018" class="scroll-mt-20"></span>**Bhatt, B., Morrow, M., and Scholze, P. (2018).** Integral $p$-adic Hodge Theory. *Publications Mathématiques de l'IHÉS* **128**, 219–397. [arXiv](https://arxiv.org/abs/1602.03148)
+8. <span id="ref-ff-2018" class="scroll-mt-20"></span>**Fargues, L. and Fontaine, J.-M. (2018).** *Courbes et fibrés vectoriels en théorie de Hodge $p$-adique*. Astérisque **406**, Société Mathématique de France.
+9. <span id="ref-be-2021" class="scroll-mt-20"></span>**Boucksom, S. and Eriksson, D. (2021).** Spaces of Norms, Determinant of Cohomology and Fekete Points in Non-Archimedean Geometry. *Advances in Mathematics* **378**, 107501.
+
+### 2026 年预印本与形式化验证审计
+
+10. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** *Euclidean Geometry in the Asymptotic Spectrum of Tensors*. Unrefereed preprint and Lean 4 formalization (`openai/math`, Family 379), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+11. <span id="ref-openai-2026b" class="scroll-mt-20"></span>**OpenAI (2026b).** *The Matrix Multiplication Exponent Is Nine Fourths*. Unrefereed preprint and Lean 4 formalization (`openai/math`, Family 379), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+12. <span id="ref-openai-2026c" class="scroll-mt-20"></span>**OpenAI (2026c).** *Simultaneous Adelic Comparison and Arithmetic Tensor Geometry*. Unrefereed preprint (`openai/math`, Family 385), December 14, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026) · [Lean 4 docs (385)](https://github.com/openai/math/blob/main/lean/docs/385.md) · [Sister Lean 4 docs (382)](https://github.com/openai/math/blob/main/lean/docs/382.md)
+13. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland, A. V. (2026).** *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math`*. MIT technical audit logs, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)
+
+[^val-zero]: 约定 $\nu(0) := +\infty$ 且 $H(0) := -\infty$，因此零系数会自动退出对 $j \in \mathbb{Q}$ 的每一次最大化。

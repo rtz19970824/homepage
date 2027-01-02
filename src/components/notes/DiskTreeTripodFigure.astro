@@ -1,0 +1,224 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number, w: number, h: number) =>
+  `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%;`;
+
+const kBadgeLeft = k('\\underline{D} \\le 3/2');
+const kBadgeRight = k('\\mathrm{Per} / D_* = 9/4');
+const kNineFourths = k('9/4');
+
+const kInf = k('\\infty');
+const kRoot = k('P(0, 0)');
+const kDepth0 = k('\\ell = 0');
+const kDepthL = k('\\ell');
+const kZ1 = k('z_1');
+const kZ2 = k('z_2');
+const kZ3 = k('z_3');
+const kArmFree = k('c_{\\mathrm{free}}');
+const kSite4 = k('4 \\to z_i');
+
+const kTreeMetric = k('d(P(z,\\ell), P(z\',\\ell\')) = \\ell + \\ell\' - 2\\min\\{\\ell,\\ell\',\\nu(z-z\')\\}');
+const kBalanceEq = k('\\underline{D} := \\lim_{\\ell \\downarrow 0} \\tfrac{D_\\ell}{2\\ell} \\le \\tfrac{3}{2}');
+
+const kA1 = k('a_1');
+const kA2 = k('a_2');
+const kA3 = k('a_3');
+const kCenter = k('o');
+const kV1 = k('v_1');
+const kV2 = k('v_2');
+const kV3 = k('v_3');
+const kDij = k('d_{ij} = a_i + a_j');
+const kTripodFloor = k('D_*(a) = \\sum_{i=1}^3 a_i - \\bigl(\\sum_{i=1}^3 a_i^{-1}\\bigr)^{-1}');
+const kUnitCheck = k('a = (1,1,1) \\Rightarrow D_* = 8/3,\\; \\mathrm{Per}/D_* = 9/4');
+const kCurv = k('-\\infty');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 dtt-fig">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Left Card: Curvature -infty Disk Tree & 4-Site 5-Arm Collision Balance -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col justify-between gap-2.5">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2 mb-2.5">
+          <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+            {isZh ? <>曲率 <span set:html={kCurv} /> Disk Tree 与 4-Site 五臂碰撞平衡</> : <>Curvature <span set:html={kCurv} /> Disk Tree &amp; 4-Site 5-Arm Balance</>}
+          </span>
+          <span class="shrink-0 whitespace-nowrap rounded px-2 py-0.5 text-[0.75rem] font-semibold dtt-badge-teal" set:html={kBadgeLeft} />
+        </div>
+
+        <div class="dtt-stage w-full max-w-[330px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 330 / 215;">
+          <svg viewBox="0 0 330 215" class="block w-full h-auto" role="img" aria-label={isZh ? '曲率负无穷 disk tree，展示 4-site 碰撞中的无穷远外臂、三个深度碰撞端点与空闲有限臂' : 'Curvature minus infinity disk tree showing 4-site collision with outer infinity arm, three depth-l collision tips, and an unused finite arm'}>
+            <!-- Depth guide lines -->
+            <line x1="48" y1="74" x2="296" y2="74" class="dtt-guide" />
+            <line x1="48" y1="176" x2="296" y2="176" class="dtt-guide" />
+            <!-- Outer arm to infinity -->
+            <line x1="165" y1="74" x2="165" y2="26" class="dtt-edge-muted" />
+            <polygon points="165,18 160,29 170,29" class="dtt-fill-muted" />
+            <!-- Three collision branches + fourth unused finite arm -->
+            <line x1="165" y1="74" x2="72" y2="176" class="dtt-edge-teal" />
+            <line x1="165" y1="74" x2="140" y2="176" class="dtt-edge-teal" />
+            <line x1="165" y1="74" x2="208" y2="176" class="dtt-edge-teal" />
+            <line x1="165" y1="74" x2="274" y2="152" class="dtt-edge-amber" />
+            <!-- Short dashed arrow from 4 -> z_i pill toward z_1 collision tip -->
+            <line x1="63" y1="130" x2="68" y2="158" class="dtt-arrow-teal" />
+            <polygon points="69,163 64,155 72,154" class="dtt-fill-teal" />
+            <!-- Collision ring highlights -->
+            <circle cx="72" cy="176" r="10" class="dtt-halo-teal" />
+            <circle cx="140" cy="176" r="10" class="dtt-halo-teal" />
+            <circle cx="208" cy="176" r="10" class="dtt-halo-teal" />
+            <!-- Nodes -->
+            <circle cx="165" cy="74" r="5.5" class="dtt-node-ink" />
+            <circle cx="72" cy="176" r="4.8" class="dtt-node-teal" />
+            <circle cx="140" cy="176" r="4.8" class="dtt-node-teal" />
+            <circle cx="208" cy="176" r="4.8" class="dtt-node-teal" />
+            <circle cx="274" cy="152" r="4.8" class="dtt-node-amber" />
+          </svg>
+          <div class="dtt-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+            <span class="dtt-math dtt-c dtt-sm text-[var(--ink-muted)]" style={pos(187, 25, 330, 215)} set:html={kInf} />
+            <span class="dtt-math dtt-c dtt-xs text-[var(--ink-muted)]" style={pos(24, 74, 330, 215)} set:html={kDepth0} />
+            <span class="dtt-math dtt-c dtt-xs text-[var(--ink-muted)]" style={pos(24, 176, 330, 215)} set:html={kDepthL} />
+            <span class="dtt-math dtt-c dtt-xs dtt-pill-ink text-[var(--ink)]" style={pos(212, 54, 330, 215)} set:html={kRoot} />
+            <span class="dtt-math dtt-c dtt-sm dtt-text-teal font-semibold" style={pos(72, 200, 330, 215)} set:html={kZ1} />
+            <span class="dtt-math dtt-c dtt-sm dtt-text-teal font-semibold" style={pos(140, 200, 330, 215)} set:html={kZ2} />
+            <span class="dtt-math dtt-c dtt-sm dtt-text-teal font-semibold" style={pos(208, 200, 330, 215)} set:html={kZ3} />
+            <span class="dtt-math dtt-c dtt-xs dtt-text-amber font-semibold" style={pos(302, 152, 330, 215)} set:html={kArmFree} />
+            <span class="dtt-math dtt-c dtt-xs dtt-pill-teal dtt-text-teal" style={pos(62, 118, 330, 215)} set:html={kSite4} />
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="rounded bg-[var(--surface)] px-2 py-1.5 text-center text-[0.68rem] sm:text-[0.71rem] text-[var(--ink)] overflow-x-auto" set:html={kTreeMetric} />
+        <div class="pt-1 border-t border-[var(--border)] text-center text-[0.74rem] dtt-text-teal font-medium overflow-x-auto" set:html={kBalanceEq} />
+      </div>
+    </div>
+
+    <!-- Right Card: Tripod Rate Floor D_*(a) & 9/4 Saturation -->
+    <div class="rounded-md border border-[var(--border)] bg-[var(--bg)] p-3.5 flex flex-col justify-between gap-2.5">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2 mb-2.5">
+          <span class="text-[0.88rem] font-semibold text-[var(--ink)]">
+            {isZh ? <>Tripod Rate Floor 与 <span set:html={kNineFourths} /> 饱和点</> : <>Tripod Rate Floor &amp; <span set:html={kNineFourths} /> Saturation</>}
+          </span>
+          <span class="shrink-0 whitespace-nowrap rounded px-2 py-0.5 text-[0.75rem] font-semibold dtt-badge-indigo" set:html={kBadgeRight} />
+        </div>
+
+        <div class="dtt-stage w-full max-w-[330px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 330 / 215;">
+          <svg viewBox="0 0 330 215" class="block w-full h-auto" role="img" aria-label={isZh ? '三条臂长为 a1, a2, a3 的 tripod 在中心点交汇，周长与 tripod rate floor 之比在对称点达到 9/4' : 'A tripod with arm lengths a1, a2, a3 meeting at the center; the ratio of perimeter to tripod rate floor reaches 9/4 at symmetry'}>
+            <!-- Flat Euclidean dashed triangle for visual contrast -->
+            <polygon points="165,36 74,174 256,174" class="dtt-tri-ghost" />
+            <!-- Pinched curvature -infty tripod arms -->
+            <line x1="165" y1="118" x2="165" y2="36" class="dtt-edge-indigo" />
+            <line x1="165" y1="118" x2="74" y2="174" class="dtt-edge-indigo" />
+            <line x1="165" y1="118" x2="256" y2="174" class="dtt-edge-indigo" />
+            <!-- Nodes -->
+            <circle cx="165" cy="118" r="5.5" class="dtt-node-ink" />
+            <circle cx="165" cy="36" r="5.2" class="dtt-node-indigo" />
+            <circle cx="74" cy="174" r="5.2" class="dtt-node-indigo" />
+            <circle cx="256" cy="174" r="5.2" class="dtt-node-indigo" />
+          </svg>
+          <div class="dtt-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+            <span class="dtt-math dtt-c dtt-sm dtt-text-indigo font-semibold" style={pos(165, 16, 330, 215)} set:html={kV1} />
+            <span class="dtt-math dtt-c dtt-sm dtt-text-indigo font-semibold" style={pos(54, 182, 330, 215)} set:html={kV2} />
+            <span class="dtt-math dtt-c dtt-sm dtt-text-indigo font-semibold" style={pos(276, 182, 330, 215)} set:html={kV3} />
+            <span class="dtt-math dtt-c dtt-xs text-[var(--ink-muted)]" style={pos(165, 138, 330, 215)} set:html={kCenter} />
+            <span class="dtt-math dtt-c dtt-sm text-[var(--ink)]" style={pos(180, 90, 330, 215)} set:html={kA1} />
+            <span class="dtt-math dtt-c dtt-sm text-[var(--ink)]" style={pos(131, 160, 330, 215)} set:html={kA2} />
+            <span class="dtt-math dtt-c dtt-sm text-[var(--ink)]" style={pos(199, 160, 330, 215)} set:html={kA3} />
+            <span class="dtt-math dtt-c dtt-xs dtt-pill-muted text-[var(--ink-muted)]" style={pos(165, 194, 330, 215)} set:html={kDij} />
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="rounded bg-[var(--surface)] px-2 py-1.5 text-center text-[0.72rem] sm:text-[0.74rem] text-[var(--ink)] overflow-x-auto" set:html={kTripodFloor} />
+        <div class="pt-1 border-t border-[var(--border)] text-center text-[0.72rem] sm:text-[0.74rem] dtt-text-indigo font-medium overflow-x-auto" set:html={kUnitCheck} />
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3 text-[0.82rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>左图：曲率 <span set:html={kCurv} /> disk tree 上的 4-site 五臂碰撞。第 4 个 site 依次向深度 <span set:html={kDepthL} /> 的三个端点 <span set:html={kZ1} />、<span set:html={kZ2} />、<span set:html={kZ3} /> 靠拢，将两对端点同时合为单条长为 <span set:html={k('2\\ell')} /> 的边；与空闲有限臂 <span set:html={kArmFree} /> 和无穷远外臂 <span set:html={kInf} /> 配平星形斜率后，迫使 <span set:html={kBadgeLeft} />。右图：内收 tripod（实线）对比平坦三角形（虚线）；universal tripod rate floor <span set:html={k('D_*(a)')} /> 在对称点被 AM–HM 唯一饱和，精确锁死 <span set:html={kBadgeRight} />。</>
+      : <>Left: 4-site five-arm collision on the curvature <span set:html={kCurv} /> disk tree. Sending site 4 toward three depth-<span set:html={kDepthL} /> tips <span set:html={kZ1} />, <span set:html={kZ2} />, <span set:html={kZ3} /> merges both pairs into one edge of length <span set:html={k('2\\ell')} />; balancing against <span set:html={kArmFree} /> and <span set:html={kInf} /> forces <span set:html={kBadgeLeft} />. Right: pinched tripod (solid) versus flat triangle (dashed); the universal tripod rate floor <span set:html={k('D_*(a)')} /> is uniquely saturated at symmetry by AM–HM, locking <span set:html={kBadgeRight} />.</>}
+  </figcaption>
+</figure>
+
+<style>
+  .dtt-fig {
+    --dtt-teal: #0F766E;
+    --dtt-indigo: #4338CA;
+    --dtt-amber: #B45309;
+    --dtt-muted: #64748B;
+  }
+  :global(html.dark) .dtt-fig,
+  :global(html[data-theme="dark"]) .dtt-fig {
+    --dtt-teal: #5EEAD4;
+    --dtt-indigo: #A5B4FC;
+    --dtt-amber: #FBBF24;
+    --dtt-muted: #94A3B8;
+  }
+  .dtt-text-teal { color: var(--dtt-teal); }
+  .dtt-text-indigo { color: var(--dtt-indigo); }
+  .dtt-text-amber { color: var(--dtt-amber); }
+  .dtt-badge-teal { color: var(--dtt-teal); background: color-mix(in srgb, var(--dtt-teal) 12%, transparent); }
+  .dtt-badge-indigo { color: var(--dtt-indigo); background: color-mix(in srgb, var(--dtt-indigo) 12%, transparent); }
+
+  .dtt-stage { position: relative; container-type: inline-size; }
+  .dtt-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .dtt-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .dtt-fig :global(.katex) { font-size: 1em; }
+  .dtt-math :global(.katex) { line-height: 1; }
+  .dtt-c { transform: translate(-50%, -50%); }
+  .dtt-xs { font-size: 3.35cqw; }
+  .dtt-sm { font-size: 3.95cqw; }
+
+  .dtt-pill-ink {
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    border: 1px solid var(--border);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .dtt-pill-teal {
+    background: color-mix(in srgb, var(--dtt-teal) 10%, color-mix(in srgb, var(--bg) 90%, transparent));
+    border: 1px solid color-mix(in srgb, var(--dtt-teal) 32%, transparent);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .dtt-pill-muted {
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .dtt-guide { stroke: var(--border); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .dtt-tri-ghost { fill: none; stroke: var(--border); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .dtt-edge-muted { stroke: var(--dtt-muted); stroke-width: 2; }
+  .dtt-fill-muted { fill: var(--dtt-muted); }
+  .dtt-edge-teal { stroke: var(--dtt-teal); stroke-width: 2.3; stroke-linecap: round; }
+  .dtt-arrow-teal { stroke: var(--dtt-teal); stroke-width: 1.5; stroke-dasharray: 3 2.5; stroke-linecap: round; }
+  .dtt-fill-teal { fill: var(--dtt-teal); }
+  .dtt-edge-amber { stroke: var(--dtt-amber); stroke-width: 2.1; stroke-linecap: round; stroke-dasharray: 5 3; }
+  .dtt-edge-indigo { stroke: var(--dtt-indigo); stroke-width: 2.5; stroke-linecap: round; }
+  .dtt-halo-teal { fill: color-mix(in srgb, var(--dtt-teal) 14%, transparent); stroke: none; }
+  .dtt-node-ink { fill: var(--bg); stroke: var(--ink); stroke-width: 2.2; }
+  .dtt-node-teal { fill: var(--bg); stroke: var(--dtt-teal); stroke-width: 2.2; }
+  .dtt-node-amber { fill: var(--bg); stroke: var(--dtt-amber); stroke-width: 2.2; }
+  .dtt-node-indigo { fill: var(--bg); stroke: var(--dtt-indigo); stroke-width: 2.2; }
+</style>

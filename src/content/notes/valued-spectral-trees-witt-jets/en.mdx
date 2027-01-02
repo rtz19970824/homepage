@@ -1,0 +1,489 @@
+---
+title: 'Valued Spectral Geometry: Curvature $-\infty$ Disk Trees for $\omega = 9/4$ and Finite-Precision Witt Jets'
+date: 2027-01-01
+tags: ["Mathematics", "Tensor Geometry", "Proof Deep-Dive"]
+draft: false
+order: 9
+summary: 'Ordinary Strassen spectral points cannot see valuations or prime powers, capping Euclidean-flat lower bounds on the matrix-multiplication exponent at $\omega \ge 2$. We unpack the two distinct non-Archimedean engines that escape flat geometry: equal-characteristic Puiseux Gauss lifts and curvature $-\infty$ disk trees driving $\omega_F = 9/4$ over every field $F$, alongside mixed-characteristic truncated Witt vectors and finite-precision Fontaine maps constructing exact-capacity Witt jets.'
+---
+
+import DiskTreeTripodFigure from '../../../components/notes/DiskTreeTripodFigure.astro';
+import WittJetBridgeFigure from '../../../components/notes/WittJetBridgeFigure.astro';
+
+*Written in collaboration with Gemini Neon.*
+
+Ordinary Strassen spectral points evaluate tensors over a bare field $F$: they are blind to valuations, prime powers, and ultrametric depth. Worse, as [The Forced Gaussian Mean-Width Law on Spectral Flats](/notes/forced-gaussian-mean-width-law) established, every flat Euclidean spectral space prices any three-site diagonal tensor at rate $\mathrm{Per}/2$ (half the triangle's perimeter), capping Euclidean-flat spectral lower bounds at $\omega \ge 2$ (see [Spectral Spaces, Gaussian Mean Width, and Why Matrix Multiplication Needs Negative Curvature](/notes/shadow-prices-mean-width-cat0)). To break past $\omega = 2$—or to resolve $p$-adic digits deeper than modulo $p$—spectral prices must leave zero curvature behind and live over **non-Archimedean valued rings**. How do we lift tensor spectral prices into valued rings, and what can curvature $-\infty$ ultrametric geometry actually prove?
+
+Before starting the derivations, we draw one sharp **epistemic and mathematical boundary**. Recent work in valued tensor geometry deploys **two distinct non-Archimedean engines**—sharing the same ultrametric intuition yet running on different rings, different proofs, and different formal-verification statuses:
+
+- **Equal-characteristic valued geometry** ([OpenAI, 2026b](#ref-openai-2026b)): Works over a rational-exponent Puiseux polynomial fraction field—*not* over $\mathbb{Z}_p$ or Witt vectors. Its Gauss lift, Berkovich-style star submean inequality (cf. [Baker–Rumely, 2010](#ref-br-2010)), and curvature $-\infty$ disk trees yield a **4-site collision upper bound**, which pairs with an independent universal **Tripod Rate Floor** (from polynomial-multiplication profile bounds) to drive both a 3-line AM–HM derivation of $\omega_F \le 9/4$ and the analytic-motion rigidity obstruction behind $\omega_F \ge 9/4$.
+- **Mixed-characteristic arithmetic geometry** ([OpenAI, 2026c](#ref-openai-2026c)): Works over **truncated Witt vectors** paired with a **finite-precision Fontaine map** into mod-$p^L$ quotients. This map brings the infinite Fontaine tilt of [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees) down to finite prime-power depth, where two distinct lifts of $p$ generate exact-capacity **order-$j$ Witt jets** that pierce past the mod-$p$ digit barrier.
+
+This note unpacks both engines across four sections:
+
+- **Section 1**: Builds the equal-characteristic Gauss lift over rational-exponent polynomials (valid in every characteristic via a determinant-$1$ integer binomial matrix) and proves the non-Archimedean star submean inequality via $\mathcal{O}$-integral Lagrange interpolation and the Chinese Remainder Theorem.
+- **Section 2**: Rescales a displacement kink into an exact curvature $-\infty$ disk tree, derives a 4-site five-arm collision bound together with the universal Tripod Rate Floor, and shows how both sides of $\omega_F = 9/4$ emerge from tripod geometry.
+- **Section 3**: Switches to mixed characteristic, constructs the finite-precision Fontaine map on truncated Witt vectors, and proves the exact order-$j$ Witt jet capacity squeeze via a truncated binomial complement identity.
+- **Section 4**: Contrasts both engines side by side, connects back to Bruhat–Tits midpoint convexity ([Bruhat–Tits, 1972](#ref-bt-1972)) and [From Two-Error Integrality to Simultaneous Adelic Comparison](/notes/two-error-integrality-simultaneous-adelic-comparison), and records the Lean 4 verification ledger.
+
+Throughout Sections 1 and 2, logarithmic tensor costs $H$ use the natural logarithm $\ln$ (matching [OpenAI, 2026b](#ref-openai-2026b)); dimensionless ratios such as the perimeter-to-diagonal-rate ratio $\mathrm{Per}/D = 9/4$ are base-independent.
+
+<details class="my-5 rounded-lg border border-black/10 dark:border-white/15 px-4 py-3 text-sm">
+<summary class="cursor-pointer font-medium select-none">Quick Recap: Primitives Carried Forward (click to expand)</summary>
+
+Four tools carry over from [Why 3-Tensors Break Linear Algebra](/notes/why-3-tensors-break-linear-algebra), [From Shifted Crossing to $\mathrm{CAT}(0)$ Curvature and $L_2$ Rigidity](/notes/cat0-curvature-crossing-rigidity), [Behrend Packing, Two-Layer Laurent Degeneration, and Submodularity](/notes/behrend-packing-laurent-submodularity), and [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees):
+
+- **Spectral space $(X, d, H)$**: A metric space $(X, d)$ paired with a restriction-monotone, $\otimes$-additive logarithmic tensor price $H$ calibrated on $q$-dimensional identity operators $E_{ab}(q)$ by $H(E_{ab}(q)) = d(a,b)\ln q$ (in natural log), whose normalization on each finite subset is a Strassen spectral point ([Strassen, 1988](#ref-strassen-1988)).
+- **$\mathrm{CAT}(0)$ convexity & pointed ultralimits**: In a complete geodesic $\mathrm{CAT}(0)$ spectral space, prices $H(T; x)$ are jointly convex along geodesics. Rescaled pointed ultralimits along a non-principal ultrafilter $\mathcal{F}$ preserve both $\mathrm{CAT}(0)$ geometry and the spectral axioms.
+- **Ultrametric valuation & curvature $-\infty$ trees**: A non-Archimedean valuation $\nu$ satisfies $\nu(x+y) \ge \nu(x) \wedge \nu(y)$ (where $x \wedge y$ denotes the smaller value, with equality when $\nu(x) \ne \nu(y)$). Its Bruhat–Tits buildings ([Bruhat–Tits, 1972](#ref-bt-1972)) and Berkovich disk spaces ([Baker–Rumely, 2010](#ref-br-2010)) have curvature $-\infty$, collapsing every triangle to a three-arm tripod.
+- **Fontaine tilt $R^\flat$ & two-error framework**: In mixed characteristic, $R^\flat$ is the inverse limit of $R/pR$ under Frobenius $x \mapsto x^p$, lifting mod-$p^L$ arithmetic via Fontaine's map $\theta_{\mathrm{Fon}}$. Below, we write $\theta_R$ at finite depth to avoid colliding with the protected core $\theta = 1 - \alpha - \beta$ of [From Two-Error Integrality to Simultaneous Adelic Comparison](/notes/two-error-integrality-simultaneous-adelic-comparison).
+
+</details>
+
+## 1. Equal-Characteristic Valued Geometry: The Gauss Lift and Star Submean Theory
+
+Our first task is to leave bare fields behind and make a spectral price $H$ sensitive to a non-Archimedean valuation. To do so, we construct a valuation-sensitive **Gauss lift** of $H$ in every characteristic, and then establish a **Star Submean Inequality** governing how that lifted price balances across nested ultrametric disks. Fix an arbitrary field $E$, a finite site set $S$, and an ordinary spectral price $H$ on finite-dimensional $S$-site tensor spaces $V$ over $E$. Write $\Delta_S(q)$ for the $S$-site diagonal tensor of rank $q$ (the sum of $q$ basis tensors $e_j \otimes \dots \otimes e_j$ across $S$), with strictly positive diagonal scale $D := H(\Delta_S(q))/\ln q > 0$ (independent of integer $q \ge 2$) and normalized Strassen spectral point $\phi := \exp(H/D)$. Form the rational-exponent (Puiseux) polynomial ring $E[t^{\mathbb{Q}}]$—finite $E$-linear combinations of rational powers $t^r$ ($r \in \mathbb{Q}$, including negative exponents)—and its fraction field $K_0 := \operatorname{Frac}(E[t^{\mathbb{Q}}])$ (rational functions in fractional powers of $t$, not formal Puiseux series), equipped with the lowest-exponent valuation $\nu(t^r) = r$ and valuation ring $\mathcal{O} := \{\nu \ge 0\}$.[^val-zero]
+
+How does one lift a bare-field spectral price $H$ on $E$ to a valuation-sensitive price $p$ on $E[t^{\mathbb{Q}}]$? The classical **Gauss norm** of a Laurent polynomial $f(t)$ maximizes $|c_j| e^{-j}$ across its coefficients $c_j$ of $t^j$; on tensors, the **Gauss Lift Theorem** ([OpenAI, 2026b](#ref-openai-2026b)) regularizes this same principle across tensor powers:
+
+$$
+p(T) \;:=\; \lim_{n \to \infty} \frac{1}{n} \max_{j \in \mathbb{Q}} \Bigl(H\bigl([t^j] T^{\otimes n}\bigr) - j\Bigr),
+$$
+
+where $[t^j]A$ denotes the coefficient tensor of $t^j$ in $A \in E[t^{\mathbb{Q}}] \otimes_E V$. Check this immediately on a scalar Laurent polynomial $f(t) = t^2 + t^5$: every nonzero scalar coefficient has ordinary price $H = 0$, so the lowest exponent $2n$ of $f(t)^n$ wins every maximum, giving $p(f) = -2 = -\nu(f)$ (and $p(f) = -\nu(f)$ for every nonzero scalar $f$). In general, shifting a tensor deeper in the valuation ($T \mapsto t^k T$) subtracts $k$ from $p(T)$, while constant $E$-tensors keep $p(T) = H(T)$, and multiplicativity extends $p$ to fractions in $K_0$ via $p(A/f) = p(A) + \nu(f)$.
+
+Why is $p$ actually a valid, $\otimes$-additive spectral price—especially over positive-characteristic fields like $\mathbb{F}_p$ where ordinary Taylor derivatives vanish? Two algebraic mechanisms carry the proof:
+
+- **Weighted regularization & the Log-Sum-Exp law**: Choose a common denominator $m$ for all $t$-exponents of $T$ and rescale to integer powers $x = t^{1/m}$. For any slope $b > 0$, define the weighted coefficient sum and its regularization:
+
+$$
+\begin{gathered}
+N_b(A) \;:=\; \sum_{i} e^{-b i / D}\,\phi\bigl([x^i] A\bigr), \\[6pt]
+p_b(T) \;:=\; \lim_{n \to \infty} \frac{D}{n} \ln N_b\bigl(T^{\otimes n}\bigr).
+\end{gathered}
+$$
+
+Because $T^{\otimes n}$ has only $O(n)$ distinct $x$-exponents, the weighted sum collapses within a polynomial factor $O(n)$ to its single largest term, so $p_b(T)$ equals the asymptotic maximum of $H([x^i]T^{\otimes n}) - b i$ (making $b \mapsto p_b(T)$ convex and Lipschitz). Setting **$b = 1/m$** recovers $p(T)$, independently of the common denominator $m$. Subadditivity of $\phi$ and the Cauchy product immediately yield submultiplicativity $p_b(T \otimes U) \le p_b(T) + p_b(U)$ and, via binomial expansion of $(T+U)^{\otimes n}$, the **Log-Sum-Exp sum law**:
+
+$$
+\exp\!\bigl(p(T + U)/D\bigr) \;\le\; \exp\!\bigl(p(T)/D\bigr) + \exp\!\bigl(p(U)/D\bigr),
+$$
+
+with equality on direct sums $T \oplus U$ (matching $\phi(T \oplus U) = \phi(T) + \phi(U)$). Separately, monotonicity under every **integral** local restriction (meaning $\mathcal{O}$-valued with $\nu \ge 0$, not merely $\mathbb{Z}$-integer) follows by clearing denominators at each site and canceling each denominator's lowest $t$-power, leaving a valuation-$0$ denominator and nonnegative $t$-powers in every numerator.
+
+- **Multiplicativity in every characteristic via a determinant-$1$ binomial matrix**: Proving $p_b(T \otimes U) \ge p_b(T) + p_b(U)$ is subtle because cross-terms in $(T \otimes U)^{\otimes n}$ of the same $x$-degree can cancel. Naive differentiation or Vandermonde extraction fails in characteristic $p$, where factorial denominators vanish. Multiplying $T$ and $U$ by powers of $x$ shifts $p_b$ additively, reducing Laurent polynomials to ordinary polynomials in $E[x]$ so $T((1+w)x)$ has degree $d = \deg T$ in $w$ and all indices are nonnegative. Fix a differentiability point $b$ of the convex map $b \mapsto p_b(T)$ (dense in $\mathbb{R}_{>0}$, closing to all $b$ by continuity), and fix $0 < \eta < 1/4$. Let $j, r$ be maximizing indices of $T^{\otimes n}, U^{\otimes n}$ at total degree $k = j + r$, and let $I_n$ be the window of $m_n := |I_n| \le \eta n + 1$ consecutive indices within $\eta n / 3$ of $j$. By differentiability at $b$, every index $h \notin I_n$ incurs a uniform exponential deficit. Substituting $x \mapsto (1 + w)x$ in $T$ alone yields formal coefficients
+
+$$
+\begin{aligned}
+C_s &\;:=\; [x^k w^s]\Bigl(T\bigl((1 + w)x\bigr)^{\otimes n} \otimes U(x)^{\otimes n}\Bigr) \\[6pt]
+&\;=\; \sum_{h} \binom{h}{s}\,[x^h]T^{\otimes n} \otimes [x^{k - h}]U^{\otimes n}.
+\end{aligned}
+$$
+
+Restricting to $0 \le s < m_n$ and columns $h \in I_n$ produces the $m_n \times m_n$ integer binomial submatrix $M$, while expanding the shifted product isolates low-shift terms:
+
+$$
+\begin{gathered}
+M_{s,h} \;:=\; \binom{h}{s} \quad (0 \le s < m_n,\; h \in I_n), \\[6pt]
+T\bigl((1 + w)x\bigr) \otimes U(x) \;=\; \sum_{\ell=0}^d w^\ell B_\ell(x),
+\end{gathered}
+$$
+
+where $B_0 = T \otimes U$. The columns of $M$ are consecutive powers $(1+w)^h$ truncated modulo degree $m_n$ starting at the left endpoint $a$ of $I_n$. In the monomial basis of degree $< m_n$, multiplication by $(1+w)^a$ is lower unitriangular while the truncated base powers $(1+w)^s$ ($0 \le s < m_n$) are upper unitriangular over $\mathbb{Z}$, so both have determinant $1$ over $\mathbb{Z}$; hence $\det(M) = 1$ over $\mathbb{Z}$, and $M^{-1}$ has **integer entries** in every characteristic. Because nonzero scalar multipliers in $E$ carry zero spectral cost, combining $C_0, \dots, C_{m_n - 1}$ with the integer entries of $M^{-1}$ isolates $[x^j]T^{\otimes n} \otimes [x^r]U^{\otimes n}$ without amplifying the exponentially small tail outside $I_n$. On the upper-bound side, every term contributing to $C_s$ uses at most $s \le \eta n$ shifted factors ($\ell \ge 1$), with the remaining $\ge n - s$ unshifted factors all equal to $B_0 = T \otimes U$. Summing over at most $\eta n$ shifted positions incurs only $O_d(n\eta \ln(1/\eta))$ logarithmic overhead; taking $n \to \infty$ and $\eta \downarrow 0$ forces $p_b(T \otimes U) \ge p_b(T) + p_b(U)$.
+
+With a genuine valuation-sensitive spectral price $p$ in hand, we now specialize to $E := F(\mathcal{U})$, where $F$ is an algebraically closed field and $\mathcal{U}$ is an uncountable set of independent indeterminates over $F$ (guaranteeing fresh indeterminates outside any countable family). Extending an ordinary spectral price $H$ from $F$ to $E$ by taking the supremum over $F$-valued specializations on its domain of definition yields a consistent, permutation-invariant spectral price on $E$ and hence a Gauss lift $p$ over $K_0 = \operatorname{Frac}(E[t^{\mathbb{Q}}])$. Consider any **nonzero** degree-$d$ polynomial family $T(c) \in \mathcal{O}[c] \otimes_E V$. Analogous to harmonic functions on a classical disk—whose radial slopes balance around every interior branch point—evaluating $p$ at the Gauss point of nested disks yields the **Star Submean Inequality** ([OpenAI, 2026b](#ref-openai-2026b), following Berkovich potential theory as in [Baker–Rumely, 2010](#ref-br-2010)). Choose centers $c_1, \dots, c_K \in \mathcal{O}$ with **distinct residues** modulo $\mathfrak{m} = \{\nu > 0\}$ (equivalently $\nu(c_j - c_k) = 0$ for $j \ne k$), **valuation lengths** $r_1, \dots, r_K, r_\infty \in \mathbb{Q}_{>0}$, and a fresh indeterminate $u \in \mathcal{U}$ of valuation $0$ (occurring in none of the compared data). Here larger $r_j$ shrinks the inner disk $\{w : \nu(w - c_j) \ge r_j\}$, whereas larger $r_\infty$ expands the outer disk $\{w : \nu(w) \ge -r_\infty\}$:
+
+$$
+\begin{gathered}
+P_* := p(T(u)), \quad
+P_j := p(T(c_j + t^{r_j} u)), \quad
+P_\infty := p(T(t^{-r_\infty} u)), \\[6pt]
+\sum_{j=1}^K \frac{P_* - P_j}{r_j} \;\le\; \frac{P_\infty - P_*}{r_\infty} \;\le\; d.
+\end{gathered}
+$$
+
+Before proving this bound, test it on the **concrete check** $T(c) = c(c - 1)^2$ ($d = 3$) over $\mathcal{O}$, with centers $c_1 = 0$, $c_2 = 1$ (distinct residues $0 \ne 1$) and valuation lengths $r_1 = r_2 = r_\infty = 1$:
+
+$$
+P_* = 0, \qquad
+P_1 = -1, \qquad
+P_2 = -2, \qquad
+P_\infty = 3,
+$$
+
+saturating both inequalities simultaneously: $(0 - (-1))/1 + (0 - (-2))/1 = 3 = (3 - 0)/1 = d$.
+
+Why does the Star Submean Inequality hold for arbitrary nonzero multi-party tensors $T(c)$? Put $Q(c) := T(c)^{\otimes n}$ (degree $\le nd$). Integral ($\mathcal{O}$-valued) Lagrange / Vandermonde interpolation at $nd + 1$ fresh nodes over $\mathcal{O}$ immediately controls coefficients on every disk, yielding both $P_\infty - P_* \le d r_\infty$ and the inner/outer jet bounds:
+
+$$
+\begin{gathered}
+p\bigl([v^\ell] Q(c_j + v)\bigr) \;\le\; n P_j + r_j \ell + D \ln(nd + 1), \\[6pt]
+p\bigl([c^\ell] Q(c)\bigr) \;\le\; n P_\infty - r_\infty \ell + D \ln(nd + 1).
+\end{gathered}
+$$
+
+Now argue **by contradiction**. Specialization on nested disks already gives $P_j \le P_*$ for every $j$. Suppose the Star Submean Inequality fails. Choose rational thresholds $0 < a_j < (P_* - P_j)/r_j$ on every arm with $P_* > P_j$ (and $a_j = 0$ on arms with $P_* = P_j$) alongside $\beta > (P_\infty - P_*)/r_\infty$, and set $N_0 := \lceil n \beta \rceil$ and $N_j := \lfloor n a_j \rfloor$ so that for all large $n$:
+
+$$
+\begin{gathered}
+\sum_{j=1}^K \frac{P_* - P_j}{r_j} \;>\; \frac{P_\infty - P_*}{r_\infty}, \qquad
+\sum_{j=1}^K a_j \;>\; \beta, \\[6pt]
+\sum_{j=1}^K N_j \;\ge\; N_0, \qquad
+q_j(c) \;:=\; (c - c_j)^{N_j}.
+\end{gathered}
+$$
+
+For a fixed margin $\epsilon > 0$, the displayed jet bounds show that every high-degree term $[c^\ell]Q(c)$ ($\ell \ge N_0$) and every low-order inner Taylor jet $[v^\ell]Q(c_j + v)$ ($\ell < N_j$) has price at most $n(P_* - \epsilon)$. First **subtract the high-degree tail** ($\ell \ge N_0$) from $Q(c)$. The remaining polynomial has degree strictly below $N_0$ (hence below the combined degree $N_1 + \dots + N_K$ of the moduli $q_j$), and its inner Taylor jets of order $< N_j$ are $\mathcal{O}$-linear combinations of $Q$'s own inner jets and the subtracted high-degree coefficients. Because distinct residues make every $c_j - c_k$ a unit in $\mathcal{O}^\times$, the moduli $q_j(c)$ are pairwise comaximal ($v_j q_j + v_k q_k = 1$ in $\mathcal{O}[c]$ for all $j \ne k$). The **$\mathcal{O}$-integral Chinese Remainder Theorem** over $\mathcal{O}[c]$ therefore reconstructs this low-degree remainder **with zero error** from its $O(n)$ low-price inner Taylor jets. Adding back the subtracted tail expresses $Q(u)$ as an $\mathcal{O}$-linear combination of $O(n)$ terms of price $\le n(P_* - \epsilon)$, forcing $n P_* = p(Q(u)) \le n(P_* - \epsilon) + O(\ln n) < n P_*$—a contradiction!
+
+We now possess an ultrametric potential theory for valued tensors. In Section 2, we feed this star inequality into a geometric blow-up around a displacement kink—watching a curvature $-\infty$ disk tree materialize and lock down $\omega_F = 9/4$.
+
+## 2. Curvature $-\infty$ Disk Trees, the Tripod Rate Floor, and $\omega_F = 9/4$
+
+Flat Euclidean spectral flats force every three-site diagonal cost to equal half the perimeter ($D = \mathrm{Per}/2$), capping flat lower bounds at $\omega \ge 2$. To break past $2$, [OpenAI (2026b)](#ref-openai-2026b) turns Section 1's valued potential theory into an explicit **curvature $-\infty$ metric tree** inside the asymptotic spectrum over $K_0$, and pairs it with a universal lower bound on every three-arm tripod. Remarkably, that single **Tripod Rate Floor** yields both a 3-line spectral proof of $\omega_F \le 9/4$ and the analytic-motion rigidity obstruction driving the contradiction proof of $\omega_F \ge 9/4$.
+
+### Step 1: Kink Rescaling Produces an Exact Curvature $-\infty$ Disk Tree
+
+How does a valued spectral space give birth to an ultrametric tree? Via the synchronization setup of [OpenAI (2026b)](#ref-openai-2026b), optimal placements of parameter-dependent tensors inside a complete $\mathrm{CAT}(0)$ spectral space yield a nonconstant moving family of sites $\{x_z\}_{z \in J}$ (where $J := \{z \in K_0 : \nu(z) > 0\}$). Inheriting Section 1's specialization and star submean bounds, let $P(c)$ denote the price of any fixed tensor evaluated at affinely varying sites $x_{a_i + b_i c}$ with $a_i, b_i \in J$. For distinct-residue centers $c_1, \dots, c_K \in \mathcal{O}$, positive rational valuation lengths $s_1, \dots, s_K, s_\infty \in \mathbb{Q}_{>0}$, and a fresh $u \in \mathcal{U}$ with $\nu(b_i) > s_\infty$ (so the outer sites stay inside $J$), rearranging Section 1's inequality onto one side gives the site-level affine Star Submean inequality:
+
+$$
+\begin{gathered}
+a_i,\; b_i,\; a_i + b_i t^{-s_\infty} u \;\in\; J, \\[6pt]
+\sum_{j=1}^K \frac{P(c_j + t^{s_j} u) - P(u)}{s_j} \;+\; \frac{P(t^{-s_\infty} u) - P(u)}{s_\infty} \;\ge\; 0.
+\end{gathered}
+$$
+
+The family $\{x_z\}_{z \in J}$ also carries translation symmetry $g_w : x_z \mapsto x_{z + w}$ ($w \in J$), permutation symmetry on $\mathcal{U}$, and continuity at infinity $d(x_0, x_z) \to 0$ as $\nu(z) \to +\infty$. Shrinking via $x_z \mapsto x_{t^b z}$ if needed to make the family bounded, pass to its bounded closed convex hull $X$, where every translation $g_w$ acts by a price-preserving isometry. For any $A \in X$ and rational depth $r \in \mathbb{Q}_{>0}$, define the displacement profile
+
+$$
+R(A, r) \;:=\; \sup_{\nu(w) \ge r} d(A, g_w A) \;=\; d\bigl(A,\, g_{t^r u} A\bigr),
+$$
+
+with $u \in \mathcal{U}$ fresh for $A$, and extend $r \mapsto R(A, r)$ continuously by convexity to all real $r > 0$. Extending the one-inner-end Star Submean Inequality across $X$ by geodesic convexity makes $r \mapsto R(A, r)$ convex and nonincreasing. Let $X_r := \{A \in X : R(A, r) = 0\}$ be the closed convex fixed-point set of translations of depth $\ge r$, and let $f(r) := d(x_0, X_r)$. Because $f$ is nonincreasing, locally Lipschitz, and drops from positive values to $0$, pick a depth $r_*$ with $f'(r_*) < 0$ and take $A$ to be the unique projection of $x_0$ onto $X_{r_*}$. Then $R(A, r)$ vanishes identically for $r \ge r_*$. For $h > 0$, the circumcenter of $A$'s depth-$(r_* - h)$ translation orbit lies in $X_{r_* - h}$ within distance $R(A, r_* - h)$ of $A$. Applying the triangle inequality forces the **left-hand** slope of $R(A, \cdot)$ at $r_*$ to be strictly negative ($-k < 0$):
+
+$$
+\begin{gathered}
+0 \;\le\; f(r_* - h) - f(r_*) \;\le\; d(A, X_{r_* - h}) \;\le\; R(A, r_* - h) - R(A, r_*), \\[6pt]
+R(A, r_* + h) \;=\; k(-h)_+ + o(|h|).
+\end{gathered}
+$$
+
+Now zoom in on that kink. Take rational $\varepsilon \downarrow 0$ and a rational center $\rho = r_* - \varepsilon + o(\varepsilon)$, rescale distances and prices by $2/(k\varepsilon)$, and pass to the pointed ultralimit at $A$. Each $z \in K_0$ defines a leaf $L_z = P(z, 1)$ represented by $g_{w_z} A$, where $w_z := t^\rho z(t^\varepsilon)$ and $z(t^\varepsilon)$ substitutes $t \mapsto t^\varepsilon$ while fixing $F(\mathcal{U})$. For any $\ell \le 1$, define the tree point $P(z, \ell)$ as the point on the geodesic $[L_z, L_{z'}]$ at distance $1 - \ell$ from $L_z$ for any sufficiently distant leaf $L_{z'}$. This point is independent of $z'$ once $d(L_z, L_{z'}) \ge 2(1 - \ell)$, so $P(z, \ell)$ depends only on the disk $B(z, \ell) := \{y \in K_0 : \nu(y - z) \ge \ell\}$. Their pairwise distance collapses to the **exact curvature $-\infty$ disk-tree metric**:
+
+$$
+d\bigl(P(z, \ell),\, P(z', \ell')\bigr) \;=\; \ell + \ell' - 2\min\bigl\{\ell,\, \ell',\, \nu(z - z')\bigr\}.
+$$
+
+In this rescaled tree, every triple of disks sits on a three-arm tripod whose branch point is their deepest common ultrametric ancestor—zero Euclidean flatness survives.
+
+### Step 2: Four-Site Five-Arm Collision Balance Forces $\underline{D} \le 3/2$
+
+Before bounding three-site tripods from below (Step 3), we derive an **upper bound** on the asymptotic rate of a **four-site** diagonal tensor on this disk tree—which Step 4 will bridge back to three sites via convexity along a collision path. Fix three distinct centers $z_1 = 0, z_2 = 1, z_3 \in F \setminus \{0, 1\}$ and let $z_4 = u$ be fresh. Place the 4-site diagonal tensor $\Delta_{[4]}(q)$ (the sum of $q$ basis tensors $e_j \otimes e_j \otimes e_j \otimes e_j$, $q \ge 2$) on four equal depth-$\ell$ tips $P(z_i, \ell)$ ($0 < \ell \le 1/2$, pairwise distance $2\ell$). Write $D_\ell := H(\Delta_{[4]}(q))/\ln q$ for its normalized price. Four identity-operator factors of length $\ell$ meeting at $P(0, 0)$ give $D_\ell \le 4\ell$; because $\ell \mapsto D_\ell$ is convex with $D_0 = 0$, the one-sided limit $\underline{D} \le 2$ of $D_\ell / (2\ell)$ as $\ell \downarrow 0$ exists.
+
+To beat the trivial bound $2$, vary $z_4 = c$ across a five-arm star centered at $u$:
+
+- **Three collision arms ($z_1, z_2, z_3$, length $2\ell$)**: Along $c = z_i + t^r u$ ($0 \le r \le 2\ell$), deepen sites $(i, 4)$ by $r/2$ while raising the complementary pair by $r/2$. At $r = 2\ell$, **both pairs merge simultaneously**, collapsing $\Delta_{[4]}(q)$ into a single 2-site **identity-operator factor** $E_{12}(q)$ of length $2\ell$ (exact rate $2\ell$).
+- **Two balancing arms (length $\ell$)**: Each interior point $P(z, \ell)$ sits at affine distance $1 - \ell$ along the geodesic from $L_z$ to a far leaf, so harmonicity of $\ell$ across the star lets $\mathrm{CAT}(0)$ geodesic convexity carry Star Submean from leaves $L_z$ to interior points. Here harmonicity means that at every site, the outgoing depth-slopes $(\Delta\text{depth})/\text{arm-length}$ sum to zero. Add an unused finite arm $c_{\mathrm{free}} \in F \setminus \{z_1, z_2, z_3\}$ that deepens all four sites by $\ell/2$ to $3\ell/2$ (end bound $D_{3\ell/2}$). Pair it with the outer arm $\infty$ along $c = t^{-r} u$ that moves site 4 to $P(0, -\ell)$ (end bound $D_\ell^-$) while keeping sites $1, 2, 3$ fixed at depth $\ell$. This achieves exact slope balance $-1/2 + 1/2 + 0 = 0$ at each of sites $1, 2, 3$ and $+3/2 + 1/2 - 2 = 0$ at site $4$; radial contraction ensures $D_\ell^- / (2\ell)$ stays bounded above by $\underline{D}$ in the upper limit as $\ell \downarrow 0$.
+
+Applying the Star Submean Inequality across all five arms and taking the upper limit as $\ell \downarrow 0$ (using $D_{3\ell/2}/(3\ell) \to \underline{D}$) directly yields
+
+$$
+\begin{aligned}
+0 &\;\le\; \limsup_{\ell \downarrow 0}\!\Bigl(3\,\frac{2\ell - D_\ell}{2\ell} + \frac{D_\ell^- - D_\ell}{\ell} \\[6pt]
+  &\qquad\qquad {}+ \frac{D_{3\ell/2} - D_\ell}{\ell}\Bigr) \\[6pt]
+  &\;\le\; 3(1 - \underline{D}) + 0 + (3\underline{D} - 2\underline{D}) \;=\; 3 - 2\underline{D},
+\end{aligned}
+$$
+
+forcing $\underline{D} \le 3/2$.
+
+### Step 3: The Universal Tripod Rate Floor $D_*(a)$ and a Three-Line Corollary for $\omega_F \le 9/4$
+
+Whereas Step 2 gives an *upper bound* on the 4-site tree slope, Step 3 gives a **universal lower bound** on *every* three-site spectral configuration. For any three sites with pairwise distances $d_{12}, d_{23}, d_{13}$, the triangle inequality guarantees that the Gromov-product arm lengths
+
+$$
+a_i \;:=\; \frac{1}{2}(d_{ij} + d_{ik} - d_{jk}) \;\ge\; 0
+\qquad (\{i, j, k\} = \{1, 2, 3\})
+$$
+
+satisfy $d_{ij} = a_i + a_j$, so every three-site spectral metric is a metric tripod with perimeter $\mathrm{Per} := 2(a_1 + a_2 + a_3)$. By comparing two explicit polynomial-multiplication profile bounds over any algebraically closed field $F$ ([OpenAI, 2026b](#ref-openai-2026b)), the three-site diagonal rate $D(a)$ obeys the universal **Tripod Rate Floor**:
+
+$$
+D(a) \;\ge\; D_*(a) \;:=\; \sum_{i=1}^3 a_i \;-\; \left(\sum_{i=1}^3 a_i^{-1}\right)^{-1},
+$$
+
+with the convention that the harmonic-sum term vanishes whenever any $a_i = 0$.
+
+Test this formula immediately on the **concrete check** $a = (1, 1, 1)$ (so $d_{ij} = 2$ and $\mathrm{Per} = 6$):
+
+$$
+D_*(1, 1, 1) = 3 - \frac{1}{3} = \frac{8}{3},
+\qquad
+\frac{\mathrm{Per}}{D_*(1, 1, 1)} = \frac{6}{8/3} = \frac{9}{4}.
+$$
+
+Now normalize *any* Strassen spectral point $\phi$ so that $D(a) = 1$, and set $S := a_1 + a_2 + a_3$. For strictly positive arms $a_i > 0$, the arithmetic–harmonic mean inequality (**AM–HM**) gives $1/a_1 + 1/a_2 + 1/a_3 \ge 9/S$, locking the perimeter $\mathrm{Per} = 2S$ at or below $9/4$ in three lines:
+
+$$
+\begin{aligned}
+1 = D(a) \ge D_*(a) &= S - \left(\sum_{i=1}^3 a_i^{-1}\right)^{-1} \ge S - \frac{S}{9} = \frac{8}{9} S \\[6pt]
+&\Longrightarrow\quad \mathrm{Per} = 2S \le \frac{9}{4}.
+\end{aligned}
+$$
+
+In the degenerate case where some $a_i = 0$, the convention on $D_*(a)$ reduces $1 \ge D_*(a)$ to $S \le 1$, which already gives $\mathrm{Per} = 2S \le 2 < 9/4$. Equality holds **uniquely** at the symmetric tripod $a_1 = a_2 = a_3 = 3/8$ ($d_{ij} = 3/4$), where the square matrix-multiplication tensor $T_n := \langle n, n, n \rangle$ evaluates to $n^{9/4}$ and the rectangular tensor $T_{n_1, n_2, n_3} := \langle n_1, n_2, n_3 \rangle$ evaluates to $(n_1 n_2 n_3) ^{3/4}$. The upper bound $\omega_F \le 9/4$ was originally established over $\mathbb{C}$ by OpenAI (October 2026) and extended to arbitrary fields via Lü and Amanov–van den Berg–Zuiddam (as cited in [OpenAI, 2026b](#ref-openai-2026b)). Through Strassen's duality ([Strassen, 1988](#ref-strassen-1988))—which equates the asymptotic rank of $T_n$ with the supremum of $\phi(T_n)$ over all normalized spectral points $\phi$—this three-line AM–HM inequality reproduces $\omega_{\overline{F}} \le 9/4$ over the algebraic closure. The bound then descends to any base field $F$, because expanding a finite degree-$d$ extension in a basis adds only a constant factor $d^3$ across tensor powers. Meanwhile, the main theorem of [OpenAI (2026b)](#ref-openai-2026b) proves the matching lower bound $\omega_F \ge 9/4$.
+
+The exact same Tripod Rate Floor $D(a) \ge D_*(a)$ also yields the dual matrix-multiplication exponent bound $\alpha(F) \ge 1/2$—meaning $\langle N^{1/2}, N^{1/4}, N^{1/2} \rangle$ has asymptotic rank $N^{1+o(1)}$—in one line via **AM–GM**. With edge $(2, 3)$ carrying dimension $N^{1/4}$ and edges $(1, 2), (1, 3)$ carrying dimension $N^{1/2}$, any normalized spectral point ($D(a) = 1$) assigns $\langle N^{1/2}, N^{1/4}, N^{1/2} \rangle$ base-$N$ log-price
+
+$$
+a_1 + \frac{3}{4}(a_2 + a_3) \;\le\; a_1 + a_2 + a_3 - \frac{a_2 a_3}{a_2 + a_3} \;\le\; D_*(a) \;\le\; 1.
+$$
+
+Here, for $a_i > 0$, the first step uses $(a_2 + a_3)^2 \ge 4 a_2 a_3$ and the second uses $1/(1/a_1 + 1/a_2 + 1/a_3) \le 1/(1/a_2 + 1/a_3) = a_2 a_3 / (a_2 + a_3)$ (with the degenerate $a_i = 0$ case immediate since $D_*(a) = a_1 + a_2 + a_3$). By Strassen's duality and the same field-descent step, this pins the asymptotic rank of $\langle N^{1/2}, N^{1/4}, N^{1/2} \rangle$ at $N^{1+o(1)}$.
+
+For the matching lower bound, also evaluate $D_*$ on the **asymmetric tripod** $(1, 1, b)$ as the third arm stretches ($b \to \infty$):
+
+$$
+D_*(1, 1, b) \;=\; (2 + b) - \frac{1}{2 + 1/b} \;=\; b + \frac{3}{2} + \frac{1}{4b + 2}.
+$$
+
+The leading offset $3/2$ matches Step 2's 4-site collision ceiling $\underline{D} \le 3/2$ on the nose!
+
+<DiskTreeTripodFigure lang="en" />
+
+### Step 4: Contact at Infinity, Analytic-Motion Rigidity, and Why $\omega_F \ge 9/4$
+
+How does Step 2's 4-site ceiling $\underline{D} \le 3/2$ lock the 3-site tripod onto $D_*(a)$ and force $\omega_F \ge 9/4$?
+
+- **Bridging 4 sites to 3 sites via collision convexity & rectangular duplication**: Fix $\epsilon > 0$. Along the collision where site $4$ approaches site $3$ (relabeling sites $1, 2, 3, 4$ as $A, B, C, D'$), put $L := 2\ell$ and $h := L - r \in (0, L)$. Convexity of the 4-site rate $D_\ell(h)$ between $D_\ell(0) = L$ and $D_\ell(L) = D_\ell$, combined with Step 2's bound $\underline{D} \le 3/2$, gives
+
+$$
+D_\ell(h) \;\le\; L + \frac{h}{L}(D_\ell - L) \;\le\; L + \bigl(\tfrac{1}{2} + o_{\ell \downarrow 0}(1)\bigr) h.
+$$
+
+Now take the rectangular matrix-multiplication tensor $\langle N^{1/2}, N^{1/4}, N^{1/2} \rangle$ (asymptotic rank $N^{1+o(1)}$ by Step 3's $\alpha(F) \ge 1/2$ bound), duplicate its $N$-entry output across $A$ and $B$, and leave its two inputs at $C$ and $D'$. In the resulting 4-site tensor $U_N$, the $N^{1/4}$ inner index sits on the **short edge $CD'$** (length $h$), while the two $N^{1/2}$ outer indices form shared diagonal indices across the two triples $(A, B, C)$ and $(A, B, D')$—each a tripod of arms $(h/2, h/2, L - h/2)$. Decoding $U_N$ with a short-row / low-rank decomposition ([OpenAI, 2026b](#ref-openai-2026b)) for sufficiently small $h/L$ (equivalently large $b := 2L/h - 1$) and subtracting Step 3's Tripod Rate Floor on $(A, B, D')$ isolates $D_{ABC}$:
+
+$$
+\begin{gathered}
+\frac{D_{ABC} + D_{ABD'}}{2} + \frac{h}{4} \;\le\; D_\ell(h) + \epsilon h, \\[6pt]
+D_{ABD'} \;\ge\; D_*(h/2, h/2, L - h/2) \;\ge\; L + \frac{h}{4}, \\[6pt]
+\Longrightarrow\quad D_{ABC} \;\le\; L + \frac{h}{4} + \bigl(2\epsilon + o_{\ell \downarrow 0}(1)\bigr) h.
+\end{gathered}
+$$
+
+Dividing by $s = h/2$ (with $2L/h = b + 1$) and passing to the **tangent tripod** as $s \downarrow 0$ in a pointed spectral ultralimit makes limiting prices radially homogeneous and sends $o_{\ell \downarrow 0}(1) \to 0$, yielding $D(1, 1, b) \le b + 3/2 + 4\epsilon$. Hence, for every $\epsilon > 0$,
+
+$$
+\begin{gathered}
+\limsup_{b \to \infty}\bigl(D(1, 1, b) - D_*(1, 1, b)\bigr) \;\le\; 4\epsilon \\[6pt]
+\Longrightarrow\quad \lim_{b \to \infty}\bigl(D(1, 1, b) - D_*(1, 1, b)\bigr) \;=\; 0.
+\end{gathered}
+$$
+
+- **The Tripod Principle propagates contact to $(1, 1, 1)$**: Because the defect $D(a) - D_*(a)$ obeys a strict rigidity principle on any radially homogeneous tripod ([OpenAI, 2026b](#ref-openai-2026b)), vanishing defect as $b \to \infty$ forces **exact equality everywhere**—in particular $D(1, 1, 1) = D_*(1, 1, 1) = 8/3$. On that tripod, the $n \times n$ matrix-multiplication tensor $T_n$ carries three pairwise identity-operator factors of length $2$ (total price $6 \ln n$), forcing its tensor rank to satisfy
+
+$$
+\operatorname{rank}(T_n) \;\ge\; n^{6 / D(1, 1, 1)} \;=\; n^{6 / (8/3)} \;=\; n^{9/4}.
+$$
+
+- **Closing the global contradiction for $\omega_F \ge 9/4$**: Suppose for contradiction that $\omega_F < 9/4$ over some field $F$. A finite-field specialization lemma ([OpenAI, 2026b](#ref-openai-2026b)) reduces this to $\omega_k < 9/4$ over a **finite field $k$**, ruling out every nontrivial analytic motion over $\overline{k}$ (otherwise the disk tree above would force rank $\ge n^{9/4}$). Without analytic motion, tensor prices synchronize across finite spheres; the remainder of [OpenAI (2026b)](#ref-openai-2026b) turns those synchronized sphere prices into a batched computation speedup that breaks an elementary counting lower bound on batched list distinctness (testing simultaneously whether multiple input lists have all-distinct entries)—a contradiction. Thus $\omega_F = 9/4$ over every field $F$.
+
+Everything in Sections 1 and 2 lived in **equal characteristic**, where the valuation came from a formal indeterminate $t$. What happens when we switch to **mixed characteristic**, where $p \ne 0$ in $\mathbb{Q}_p$ yet $p = 0$ in $\mathbb{F}_p$, and try to resolve digits modulo $p^L$? That requires an entirely different algebraic engine: truncated Witt vectors and finite-precision Fontaine maps.
+
+## 3. Mixed-Characteristic Arithmetic: Finite-Precision Fontaine Maps and Order-$j$ Witt Jets
+
+Now cross from equal characteristic ($K_0 = \operatorname{Frac}(E[t^{\mathbb{Q}}])$) into **mixed characteristic**—the arithmetic setting of [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees) and [From Two-Error Integrality to Simultaneous Adelic Comparison](/notes/two-error-integrality-simultaneous-adelic-comparison). *Notation reset for this section:* $p$ now denotes a prime (not the Gauss-lifted price), $F$ a Witt-rectangle probe, $P$ the Teichmüller lift of a root of $p$, $X$ a Fontaine-kernel generator, and $D$ a radius interval. Likewise, $c$ denotes a single-band capacity, $\omega(I)$ a sector weight, $\sigma$ the Frobenius map $x \mapsto x^p$, and $t$ the top height of a probe rectangle above a floor $a$. Our target ring is the finite-precision quotient $Z := \mathcal{O}_q / p^L \mathcal{O}_q$, where $\mathcal{O}_q$ is the unramified complete discrete valuation ring with residue field $\mathbb{F}_q$ ($q = p^f$) and depth $L \ge 1$ (for $q = p$, simply $\mathcal{O}_p = \mathbb{Z}_p$ and $Z = \mathbb{Z}/p^L\mathbb{Z}$). Alongside $Z$, we fix an ambient commutative ring $R$ equipped with $\mathbb{F}_q \hookrightarrow R/pR$.
+
+Why do ordinary characteristic-$p$ spectral windows hit a hard ceiling over $Z = \mathcal{O}_q / p^L \mathcal{O}_q$? Reducing a mod-$p^L$ element modulo $p$ extracts only its **digit $0$**. Taking $p$-th powers merely folds digit $0$ back onto itself via $\sigma$, because base-$p$ carries mix higher digits nonlinearly, while lifting digits as separate mod-$p$ arrays breaks ring multiplication. To preserve **exact ring homomorphisms** modulo $p^L$ while exposing all $L$ digits to characteristic-$p$ spectral probes, [OpenAI (2026c)](#ref-openai-2026c) invokes **truncated Witt vectors** ([Witt, 1937](#ref-witt-1937)) and a **finite-precision Fontaine map**.
+
+### Truncated Witt Vectors and Carry Algebra
+
+For any commutative ring $A$ and length $L \ge 1$, the ring of length-$L$ **truncated Witt vectors** $W_L(A)$ has underlying set $A^L$. Its addition and multiplication are given by the **universal Witt polynomials**—uniquely determined (functorially across all commutative rings) by requiring the **ghost components** ($0 \le h \le L - 1$) to be ring homomorphisms, and certified to have integer coefficients by Dwork's lemma ([Hesselholt, 2015](#ref-hesselholt-2015))—and then specialized from $\mathbb{Z}$ to $A$. This universality over $\mathbb{Z}$ is essential: over a characteristic-$p$ ring $A$, the ghost map $g_h(x)$ collapses to the $p^h$-th power of $x_0$ and sees only coordinate $0$:
+
+$$
+g_h(x_0, \dots, x_{L-1}) \;:=\; \sum_{i=0}^{h} p^i\, x_i^{\,p^{h-i}}.
+$$
+
+Two structural properties drive everything that follows:
+
+- **Weighted homogeneity**: Assigning coordinate $x_i$ weight $p^i$ makes every term in $g_h$ homogeneous of degree $p^h$; consequently, the $h$-th universal Witt addition polynomial has total weighted degree $p^h$, and the $h$-th Witt multiplication polynomial has weighted degree $p^h$ **separately** in $x$ and in $y$.
+- **Characteristic-$p$ shift identity ($p = V \circ \sigma$)**: Whenever $pA = 0$ (such as $A = R/pR$), multiplying by the integer $p$ inside $W_L(A)$ shifts every coordinate right by one slot while applying Frobenius $\sigma$ (composing **Verschiebung** $V$ with $\sigma$):
+
+$$
+p \cdot (x_0, x_1, \dots, x_{L-1}) \;=\; V\bigl(\sigma(x)\bigr) \;=\; \bigl(0,\, x_0^p,\, \dots,\, x_{L-2}^p\bigr),
+$$
+
+which immediately forces $p^L W_L(A) = 0$.
+
+Land this on the **concrete $W_2(\mathbb{F}_2)$ carry check** ($p = 2, L = 2$). The ghost components are $g_0(x) = x_0$ and $g_1(x) = x_0^2 + 2x_1$, so solving $g_1(x + y) = g_1(x) + g_1(y)$ over $\mathbb{Z}$ gives $(x + y)_0 = x_0 + y_0$ and $(x + y)_1 = x_1 + y_1 - x_0 y_0$. Reducing modulo $2$ inside $W_2(\mathbb{F}_2)$ yields
+
+$$
+(1, 0) + (1, 0) \;=\; (0, 1),
+\qquad
+2 \cdot (x_0, x_1) \;=\; (0, x_0^2),
+$$
+
+capturing the exact binary carry into slot $1$ using only characteristic-$2$ polynomial algebra; higher lengths $L$ iterate this carry algebra recursively through the ghost equations.
+
+### The Finite-Precision Fontaine Map $\theta_R$ and Two Lifts of $p$
+
+In [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees), we met Fontaine's classical map $\theta_{\mathrm{Fon}} : W_L(R^\flat) \twoheadrightarrow R/p^L R$ ([Fontaine, 1994](#ref-fontaine-1994); [Bhatt–Morrow–Scholze, 2018](#ref-bms-2018)), which requires the infinite inverse-limit tilt $R^\flat$. To work at **finite precision** without passing to an infinite limit, [OpenAI (2026c)](#ref-openai-2026c) fixes a finite ghost index $m \ge L - 1$. For *any* commutative ring $S$ and any $z = (z_0, \dots, z_{L-1}) \in W_L(S/pS)$, pick arbitrary lifts $\tilde{z}_i \in S$ of $z_i \in S/pS$ and evaluate the $m$-th high ghost component modulo $p^L S$:
+
+$$
+\theta_S(z) \;:=\; \sum_{i=0}^{L-1} p^i\, \tilde{z}_i^{\,p^{m-i}} \pmod{p^L S}.
+$$
+
+By the high-ghost congruence lemma ([OpenAI, 2026c](#ref-openai-2026c)), $\theta_S$ is independent of the chosen lifts $\tilde{z}_i$ via the binomial congruence for every $u \in S$:
+
+$$
+\begin{gathered}
+(\tilde{z}_i + p u)^{p^{m-i}} \;\equiv\; \tilde{z}_i^{\,p^{m-i}} \pmod{p^{m-i+1} S} \\[6pt]
+\Longrightarrow\quad p^i (\tilde{z}_i + p u)^{p^{m-i}} \;\equiv\; p^i \tilde{z}_i^{\,p^{m-i}} \pmod{p^{m+1} S}.
+\end{gathered}
+$$
+
+Because $m \ge L - 1$, every shift vanishes modulo $p^L S$, so $\theta_S : W_L(S/pS) \to S/p^L S$ is a canonical **ring homomorphism**. Now require $f \mid m$ (so $\sigma^m = \mathrm{id}$ on $\mathbb{F}_q$): applying $\theta_{\mathcal{O}_q}$ sends Witt brackets $[\alpha] := (\alpha, 0, \dots, 0)$ to Teichmüller digits (the unique multiplicative lifts satisfying $x^q = x$), giving a ring isomorphism $\theta_{\mathcal{O}_q} : W_L(\mathbb{F}_q) \xrightarrow{\sim} Z$. Setting $B := W_L(R/pR)$ and composing the inverse of $\theta_{\mathcal{O}_q}$ with the coordinatewise inclusion $W_L(\mathbb{F}_q) \hookrightarrow B$ defines $\iota : Z \hookrightarrow B$, factoring the arithmetic embedding cleanly through $B$:
+
+$$
+Z = \mathcal{O}_q / p^L \mathcal{O}_q \xrightarrow{\;\iota\;} B = W_L(R/pR) \xrightarrow{\;\theta_R\;} R/p^L R.
+$$
+
+Now assume $R$ contains a $p^m$-th root $\varpi := p^{1/p^m}$ of $p$. Inside $B = W_L(R/pR)$ (for $L \ge 2$), the prime $p \in R/p^L R$ then possesses **two completely distinct lifts** with the same image under $\theta_R$:
+
+- **The integer shift lift**: $p \cdot 1_B = (V \circ \sigma)(1, 0, \dots, 0) = (0, 1, 0, \dots, 0) \in B$, which obeys $\theta_R(p \cdot 1_B) = p \cdot 1^{p^{m-1}} = p \pmod{p^L R}$ and $p^L = 0$ in $B$.
+- **The Teichmüller lift**: $P := [\varpi \bmod pR] = (\varpi \bmod pR,\, 0, \dots, 0) \in B$, whose high-ghost evaluation is $\theta_R(P) = \varpi^{p^m} = p \pmod{p^L R}$.
+
+Their difference generates a distinguished element of the Fontaine kernel:
+
+$$
+X \;:=\; p - P \;\in\; \ker \theta_R.
+$$
+
+Whereas $p^L = 0$ kills the integer shift lift at depth $L$, powers $X^j$ remain algebraically rich inside $B$—serving as the mixed-characteristic Taylor-jet coordinate modulo $\ker \theta_R$.
+
+### Weighted Witt Queries and the Exact Order-$j$ Jet Capacity Squeeze
+
+How do we turn $X = p - P \in \ker \theta_R$ into spectral probes on $Z = \mathcal{O}_q / p^L \mathcal{O}_q$ that read mod-$p^j$ information with *exact* capacity? We treat the probe calculus of [OpenAI (2026c)](#ref-openai-2026c) as a black-box lattice interface built from four rules:
+
+- **Probe order & pullback**: A probe $F$ is a supply predicate $F[z]$ above a **floor tap** $T_a$ (the baseline reading constraint at height $a$), ordered by $F_1 \le F_2$ whenever $F_2[z] \implies F_1[z]$, with pullback $(\alpha^* F)[z] \Leftrightarrow F[\alpha z]$.
+- **Capacity & uniqueness**: Each probe carries a nonnegative capacity $|F|_a$ above $T_a$, monotone under $\le$, and comparable probes of equal capacity coincide ($F_1 \le F_2$ and $|F_1|_a = |F_2|_a \implies F_1 = F_2$).
+- **Temperature, energy & valuation-kill rule**: On a sector $I$ of weight $\omega(I)$, the **temperature** $t \ge a$ sets the height ceiling above $a$, and the **energy** $D_+(t - a)$ bounds its weighted span across a radius interval $D = [D_-, D_+]$. Whenever a shift exponent $s \ge 1$ satisfies $s v \ge D_+(t - a)$ (where $v > 0$ is $P$'s assigned valuation), multiplication by $P^s$ kills the rectangle to the floor, $(P^s)^* F = T_a$—so $F[P^s w]$ holds for every floor-tapped element $w$. In particular, $P^* F = T_a$ on any small slab $D_+(t - a) \le v$.
+- **Witt-scalar closure & additivity**: The Witt rectangle $F$ is closed (supply-preserving) under Witt-scalar multiplication—for every $\alpha \in B$, $F[w] \implies F[\alpha w]$ (i.e., $\alpha^* F \le F$)—and closed under addition ($F[w_1]$ and $F[w_2]$ imply $F[w_1 + w_2]$).
+
+Now fix a target jet order cap $k \ge 1$, an energy cap $E > 0$, the rescaled valuation $v > 0$ of $p$, and precision headroom **$L > k + E/v$** (so $(L - j + 1)v > E$ for every $1 \le j \le k$). For Witt-rectangle descent, choose a ghost index $m > L + f$ with $f \mid m$ and $p^{m - L} v > E$. An admissible rectangle $(D, t)$ over $I$ and $a$ requires **$0 < D_- \le D_+ < \infty$**, **$D_+ / D_- \le q$** (keeping the log-width $\|D\| := \ln(D_+/D_-)$ within one $q$-period so pullback to $Z$ does not saturate), and $D_+(t - a) \le E$. Assign Witt coordinate $x_i$ ($0 \le i < L$) the query weight $w_i = p^{i - m}$, which normalizes the $i$-th term of $g_m$ (raising $x_i$ to the $p^{m - i}$-th power) to degree $1$. Because multiplication by $P$ scales coordinate $x_i$ by $\varpi$ raised to the $p^i$-th power, this weight gives $P$ uniform assigned rescaled valuation $v$ across all $L$ slots and defines the **Witt rectangle** $F := F_L(D, t)$ on $B$:
+
+$$
+\begin{gathered}
+w_i \;:=\; p^{i - m}, \qquad
+\varpi^{p^i} \;=\; p^{p^{i - m}} \;=\; p^{w_i}, \\[6pt]
+c \;:=\; \omega(I)\|D\|(t - a), \qquad
+|F_L(D, t)|_a \;=\; L c,
+\end{gathered}
+$$
+
+where $c$ is the single-band capacity of one ordinary mod-$p$ window.
+
+For each order **$1 \le j \le k$**, define the **order-$j$ witness probe** $G_j := G_j(D, t)$ on $B$ and pull it back along $\iota : Z \hookrightarrow B$ to form the **order-$j$ Witt jet** $J_j(D, t)$ on $Z$:
+
+$$
+\begin{gathered}
+G_j[z] \;\Longleftrightarrow\; \exists\, y \in B:\; T_a[y] \;\text{ and }\; F[z - X^j y], \\[6pt]
+J_j(D, t) \;:=\; \iota^* G_j(D, t).
+\end{gathered}
+$$
+
+Operationally, $G_j$ tests whether $z \in B$ lands inside $F$ after subtracting a floor-tapped perturbation divisible by $X^j$—seeing $z$ modulo $X^j$, just as an order-$j$ Taylor jet records a function modulo $x^j$. Quotienting $F$ by this floor-tapped $X^j$-perturbation obeys the witness-quotient capacity law $|G_j|_a = |F|_a - |(X^j)^* F|_a$. To pin $|G_j|_a$ to $j c$, we seek a Witt scalar $Y_j \in B$ with $X^j Y_j \in P^{L - j + 1} B$, so multiplying $z - X^j y$ by $Y_j$ kills the $X^j y$ perturbation globally and yields $Y_j^* F \le G_j$. Truncating the formal binomial series of $(1 - P/p)^{-j}$ at degree $L - j$ and clearing the denominator $p^{L - j}$ gives this **truncated binomial complement** ([OpenAI, 2026c](#ref-openai-2026c)):
+
+$$
+\begin{gathered}
+Y_j \;:=\; \sum_{i=0}^{L-j} \binom{j + i - 1}{i}\, p^{L - j - i}\, P^i, \\[6pt]
+X^j Y_j \;\equiv\; p^L \;=\; 0 \pmod{P^{L - j + 1}}.
+\end{gathered}
+$$
+
+Verify this algebraic cancellation on the **concrete $L = 3$ check** inside $B = W_3(R/pR)$ (where $p^3 = 0$ and $X = p - P$):
+
+$$
+\begin{aligned}
+j = 1: &\quad Y_1 = p^2 + p P + P^2, && X Y_1 = p^3 - P^3 = -P^3, \\
+j = 2: &\quad Y_2 = p + 2P, && X^2 Y_2 = P^2(2P - 3p).
+\end{aligned}
+$$
+
+On a **small slab** where $D_+(t - a) \le v$ (so $P^* F = T_a$), $X^2$ reduces modulo $P$ to $p^2$ (shifting coordinates by $2$ slots, leaving capacity $c$), while $Y_2$ reduces to $p$ (shifting by $1$ slot, leaving capacity $2c$). Multiplying $z - X^2 y$ by $Y_2$ kills $X^2 y$ modulo $P^2$, giving the probe-lattice inequality $Y_2^* F \le G_2$ and pinning $|G_2|_a = 2c$.
+
+In general, for every order $1 \le j \le k$, the proof splits cleanly into two steps:
+
+1. **Global probe comparison on all admissible rectangles**: Since $L > k + E/v$ ensures $(L - j + 1)v > E \ge D_+(t - a)$, factor $X^j Y_j = P^{L - j + 1}\beta$ with $\beta \in B$. For any floor-tapped $y \in B$, applying the valuation-kill rule gives $F[P^{L - j + 1} y]$, and Witt-scalar closure by $\beta$ then yields $F[X^j Y_j y]$ across **every admissible rectangle** $(D, t)$. Given any witness $y$ with $F[z - X^j y]$, first scale by $Y_j$ to get $F[Y_j(z - X^j y)] = F[Y_j z - X^j Y_j y]$, then add $F[X^j Y_j y]$ to obtain $F[Y_j z]$—proving $Y_j^* F \le G_j$ without needing the small-slab hypothesis.
+2. **Small-slab lower bounds extended by convexity in $t$**: On a small slab, $P^* F = T_a$ reduces $X^j$ and $Y_j$ modulo $P$ to $p^j$ and $p^{L - j}$. Factoring multiplication by $p^u$ (for $u \in \{j, L - j\}$) on $Z \hookrightarrow B$ via truncation, $\sigma^u$, and $V^u$ then yields $|(X^j)^* F|_a \ge (L - j)c$ and $|Y_j^* F|_a \ge j c$. For $\alpha \in \{X^j, Y_j\}$, the capacity $|\alpha^* F|_a$ is **convex in $t$** and vanishes at $t = a$. Its ratio to $t - a$ is therefore nondecreasing, extending both lower bounds from small slabs to all admissible $(D, t)$.
+
+Combining $Y_j^* F \le G_j$ with the witness-quotient capacity law $|G_j|_a = L c - |(X^j)^* F|_a$ sandwiches the capacity chain between $j c$ and $L c - (L - j)c = j c$, forcing all inequalities to collapse to equality and—by comparable-equal-capacity uniqueness—yielding $G_j = Y_j^* F$. Because the one-period condition $D_+/D_- \le q$ prevents saturation along $\iota : Z \hookrightarrow B$, Step 2's lower bound persists on pullback and gives $|J_j(D, t)|_a = j c$:
+
+$$
+\begin{gathered}
+j c \;\le\; |Y_j^* F|_a \;\le\; |G_j|_a \;=\; L c - |(X^j)^* F|_a \;\le\; j c \\[6pt]
+\Longrightarrow\quad G_j \;=\; Y_j^* F, \qquad |J_j(D, t)|_a \;=\; j c.
+\end{gathered}
+$$
+
+<WittJetBridgeFigure lang="en" />
+
+This exact-capacity identity delivers four arithmetic payoffs ([OpenAI, 2026c](#ref-openai-2026c)):
+
+- **Order-$1$ recovery**: At $j = 1$, $J_1(D, t)$ recovers the ordinary mod-$p$ spectral window via $\theta_R$ with exact capacity $c$.
+- **Exact mod-$p^j$ digits on small slabs**: On a full $q$-period ($D_+/D_- = q$) inside a small slab ($D_+(t - a) \le v$), $Y_j$ acts like $p^{L - j}$, so $J_j(D, t)$ reads all $j$ lowest $\mathbb{F}_q$-digits modulo $p^j$ (base-$p$ digits when $q = p$) with exact capacity $j c$.
+- **$X$-adic jet multiplication**: Multiplying lower-order jets along the $X$-filtration feeds cleanly into higher-order jets, yielding a ring-compatible probe calculus across depths.
+- **Breaking the mod-$p$ barrier via Frobenius collisions**: Whenever $d \ge 1$ and floor-tapped elements $x, y \in Z$ satisfy a Frobenius collision $\bar{y} = \bar{x}^{p^d}$ modulo $p$, supplying $J_j(D, t)$ on $y$ produces on $x$ the ordinary window at shrunk radii $r / p^d$ ($r \in D$) with exact clipped height
+
+$$
+a + \min\!\left\{t - a,\; \frac{\min\{j,\, p^d\}\, v}{r}\right\}
+\qquad (r \in D),
+$$
+
+exposing deeper $p$-adic digits without leaving characteristic-$p$ spectral geometry.
+
+## 4. Side-by-Side Synthesis, Bruhat–Tits Bridge, and Verification Ledger
+
+Stepping back, both engines answer our opening quest—lifting tensor spectral prices out of flat Euclidean geometry into curvature $-\infty$ non-Archimedean spaces—through sharply distinct algebraic machinery:
+
+| Dimension | Equal-Characteristic Disk Trees ([OpenAI, 2026b](#ref-openai-2026b)) | Mixed-Characteristic Witt Jets ([OpenAI, 2026c](#ref-openai-2026c)) |
+| :--- | :--- | :--- |
+| **Ambient ring / field** | Puiseux rational-exponent field $K_0 = \operatorname{Frac}(F(\mathcal{U})[t^{\mathbb{Q}}])$ | Truncated Witt vectors $B = W_L(R/pR)$ mapping to $R/p^L R$ |
+| **Valuation source** | Order of vanishing $\nu(t^r) = r$ in a formal parameter $t$ | Prime power $p^L$ bridged by two lifts $p \cdot 1_B$ vs. $P = [\varpi \bmod pR]$ |
+| **Geometric object** | Kink-rescaled Berkovich disk tree $P(z, \ell)$ | Witt-vector probe lattice on $W_L(R/pR)$ (coupled to local Bruhat–Tits $p$-adic norm buildings) |
+| **Algebraic probe tool** | Determinant-$1$ binomial matrix & $\mathcal{O}$-integral CRT star submean | Finite-depth Witt jet filtration & $X^j Y_j \equiv 0 \pmod{P^{L-j+1}}$ |
+| **Headline result** | Tripod Rate Floor $D_*(a)$ $\implies$ $\omega_F = 9/4$ over every field $F$ | Exact-capacity order-$j$ Witt jets $|J_j(D, t)|_a = j c$ |
+| **Lean 4 status** | Unrefereed preprint; formalized for $\omega_F = 9/4$, $\omega(F; a, b, c)$, $\alpha(F) = 1/2$, & exact bilinearization (`379.md`) | **Not** peer-reviewed and **not** formalized in Lean 4 (`385.md`) |
+
+Why do these two curvature $-\infty$ worlds reunite inside [From Two-Error Integrality to Simultaneous Adelic Comparison](/notes/two-error-integrality-simultaneous-adelic-comparison)? At every finite prime $p$, the space of $p$-adic norms on a vector space forms a non-Archimedean **Bruhat–Tits building** ([Bruhat–Tits, 1972](#ref-bt-1972); [From $p$-adic Norms to Curvature $-\infty$ Trees](/notes/padic-norms-bruhat-tits-trees)). Its metric geometry obeys exact **midpoint convexity**, aligning with the pluripotential convexity framework of [Boucksom and Eriksson (2021)](#ref-be-2021) and the mixed-characteristic geometry of [Fargues and Fontaine (2018)](#ref-ff-2018). Coupling local Bruhat–Tits convexity with Section 3's finite-precision Witt jets lets mod-$p^L$ probes assemble across all finite primes against a single Archimedean $L_2$ height—closing the loop from valued disk trees to simultaneous adelic comparison.
+
+<div class="sidenote">
+
+**Epistemic Boundary and Lean 4 Verification Ledger.** The classical foundations are peer-reviewed literature: Witt vectors ([Witt, 1937](#ref-witt-1937)), Bruhat–Tits buildings ([Bruhat–Tits, 1972](#ref-bt-1972)), Strassen's asymptotic spectrum ([1988](#ref-strassen-1988)), Fontaine's period ring map ([Fontaine, 1994](#ref-fontaine-1994)), Berkovich tree potential theory ([Baker–Rumely, 2010](#ref-br-2010)), de Rham–Witt theory and Dwork's lemma ([Hesselholt, 2015](#ref-hesselholt-2015)), integral $p$-adic Hodge theory ([Bhatt–Morrow–Scholze, 2018](#ref-bms-2018); [Fargues–Fontaine, 2018](#ref-ff-2018)), and non-Archimedean norm convexity ([Boucksom–Eriksson, 2021](#ref-be-2021)). Among the unrefereed 2026 preprints:
+
+- **Equal-characteristic $\omega_F = 9/4$** ([OpenAI, 2026b](#ref-openai-2026b); audited in [Sutherland, 2026](#ref-sutherland-2026)): The Lean 4 formalization (`lean/docs/379.md`) under standard axioms covers $\omega_F = 9/4$, the rectangular exponent $\omega(F; a, b, c)$, the dual exponent $\alpha(F) = 1/2$, and the exact finite-size bilinearization bound (every arithmetic circuit for $T_n$ uses at least $\operatorname{rank}_{\overline{F}}(T_n)/2$ multiplication and division gates). Combining that bound with $\operatorname{rank}_{\overline{F}}(T_n) \ge n^{9/4}$ to obtain $\lceil n^{9/4}/2 \rceil$ gates, as well as the infinite-dimensional Hilbert-space lift of [OpenAI (2026a)](#ref-openai-2026a), remains unformalized in Lean.
+- **Mixed-characteristic Witt jets & simultaneous adelic comparison** ([OpenAI, 2026c](#ref-openai-2026c); `lean/docs/385.md`, alongside the December 11 sister preprints documented in `lean/docs/382.md`): Neither the finite-precision Witt-jet construction nor the core simultaneous adelic comparison theorems have completed peer review, and **neither is formalized in Lean 4**.
+
+</div>
+
+## References
+
+### Classical and Peer-Reviewed Foundations
+
+1. <span id="ref-witt-1937" class="scroll-mt-20"></span>**Witt, E. (1937).** Zyklische Körper und Algebren der Charakteristik $p$ vom Grad $p^n$. *Journal für die reine und angewandte Mathematik* **176**, 126–140. [EuDML](https://eudml.org/doc/149985)
+2. <span id="ref-bt-1972" class="scroll-mt-20"></span>**Bruhat, F. and Tits, J. (1972).** Groupes réductifs sur un corps local : I. Données radicielles valuées. *Publications Mathématiques de l'IHÉS* **41**, 5–251. [Numdam](https://www.numdam.org/item/PMIHES_1972__41__5_0/)
+3. <span id="ref-strassen-1988" class="scroll-mt-20"></span>**Strassen, V. (1988).** The Asymptotic Spectrum of Tensors. *Journal für die reine und angewandte Mathematik* **384**, 102–152. [EuDML](https://eudml.org/doc/153001)
+4. <span id="ref-fontaine-1994" class="scroll-mt-20"></span>**Fontaine, J.-M. (1994).** Le corps des périodes $p$-adiques. *Astérisque* **223**, 59–101. [Numdam](https://www.numdam.org/item/AST_1994__223__59_0/)
+5. <span id="ref-br-2010" class="scroll-mt-20"></span>**Baker, M. and Rumely, R. (2010).** *Potential Theory and Dynamics on the Berkovich Projective Line*. Mathematical Surveys and Monographs **159**, American Mathematical Society.
+6. <span id="ref-hesselholt-2015" class="scroll-mt-20"></span>**Hesselholt, L. (2015).** The Big de Rham–Witt Complex. *Acta Mathematica* **214**(1), 135–207. [arXiv](https://arxiv.org/abs/1006.3125)
+7. <span id="ref-bms-2018" class="scroll-mt-20"></span>**Bhatt, B., Morrow, M., and Scholze, P. (2018).** Integral $p$-adic Hodge Theory. *Publications Mathématiques de l'IHÉS* **128**, 219–397. [arXiv](https://arxiv.org/abs/1602.03148)
+8. <span id="ref-ff-2018" class="scroll-mt-20"></span>**Fargues, L. and Fontaine, J.-M. (2018).** *Courbes et fibrés vectoriels en théorie de Hodge $p$-adique*. Astérisque **406**, Société Mathématique de France.
+9. <span id="ref-be-2021" class="scroll-mt-20"></span>**Boucksom, S. and Eriksson, D. (2021).** Spaces of Norms, Determinant of Cohomology and Fekete Points in Non-Archimedean Geometry. *Advances in Mathematics* **378**, 107501.
+
+### 2026 Preprints and Formal Verification Audits
+
+10. <span id="ref-openai-2026a" class="scroll-mt-20"></span>**OpenAI (2026a).** *Euclidean Geometry in the Asymptotic Spectrum of Tensors*. Unrefereed preprint and Lean 4 formalization (`openai/math`, Family 379), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+11. <span id="ref-openai-2026b" class="scroll-mt-20"></span>**OpenAI (2026b).** *The Matrix Multiplication Exponent Is Nine Fourths*. Unrefereed preprint and Lean 4 formalization (`openai/math`, Family 379), November 24, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026) · [Lean 4 doc](https://github.com/openai/math/blob/main/lean/docs/379.md)
+12. <span id="ref-openai-2026c" class="scroll-mt-20"></span>**OpenAI (2026c).** *Simultaneous Adelic Comparison and Arithmetic Tensor Geometry*. Unrefereed preprint (`openai/math`, Family 385), December 14, 2026. [GitHub](https://github.com/openai/math/tree/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026) · [Lean 4 docs (385)](https://github.com/openai/math/blob/main/lean/docs/385.md) · [Sister Lean 4 docs (382)](https://github.com/openai/math/blob/main/lean/docs/382.md)
+13. <span id="ref-sutherland-2026" class="scroll-mt-20"></span>**Sutherland, A. V. (2026).** *Independent Multi-Kernel Lean 4 Export Audit Logs for OpenAI `openai/math`*. MIT technical audit logs, November–December 2026. [MIT Audit Pages](https://math.mit.edu/~drew/)
+
+[^val-zero]: By convention, $\nu(0) := +\infty$ and $H(0) := -\infty$, so zero coefficients drop out of every maximum over $j \in \mathbb{Q}$.

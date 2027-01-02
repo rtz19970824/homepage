@@ -1,0 +1,239 @@
+---
+import katex from 'katex';
+
+interface Props {
+  lang?: 'en' | 'zh';
+}
+
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+
+const k = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false });
+const pos = (x: number, y: number, w: number, h: number) =>
+  `left:${((x / w) * 100).toFixed(2)}%;top:${((y / h) * 100).toFixed(2)}%;`;
+
+const kStep1 = k('\\nabla p_v(x) \\implies \\operatorname{soft}_{W+\\lambda}');
+const kStep2 = k('\\sum_v n_v(\\mathbb{E}[P_v] - H) \\ge 0');
+const kStep3 = k('P_\\lambda(T;\\mathbf{x}) = \\lambda P_1(T;\\mathbf{x}/\\lambda)');
+const kStep4 = k('\\sum_p \\mathbb{E}_{1,p}[D_T] \\le h_\\infty(T)');
+const kT24 = k('T_{24} = e_0^{\\otimes 3} \\oplus (24\\,e_1^{\\otimes 3})');
+const kRay = k('\\lambda\\,h_\\infty(T_{24})');
+const kSumLbl = k('L_2(\\lambda) + L_3(\\lambda)');
+const kL2Lbl = k('L_2(\\lambda)');
+const kL3Lbl = k('L_3(\\lambda)');
+const kSat = k('3\\ln 2');
+const kLam = k('\\lambda');
+const kZero = k('0');
+const kOne = k('1');
+const kTwo = k('2');
+const kThree = k('3');
+const kFooter1 = k('D_{T_{24},2} + D_{T_{24},3} = \\tfrac{1}{2}\\ln 24 \\approx 1.589');
+const kFooter2 = k('\\le\\; h_\\infty(T_{24}) = \\tfrac{1}{2}\\ln 577 \\approx 3.179');
+---
+
+<figure class="my-7 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_52%,transparent)] p-4 sm:p-5 auf-fig">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+    <!-- Left Panel: Section 4 Analytical Progression -->
+    <div class="lg:col-span-6 flex flex-col justify-between gap-0">
+      <div class="rounded-md border px-3 py-2 auf-card-teal">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-0.5">
+          <span class="text-[0.73rem] font-semibold uppercase tracking-wide auf-tag-teal">
+            {isZh ? '第 1 步 · 正则化包络与求导' : 'Step 1 · Regularized Envelope & Derivative'}
+          </span>
+          <span class="text-[0.73rem] text-[var(--ink)]" set:html={kStep1} />
+        </div>
+        <p class="text-[0.77rem] text-[var(--ink-muted)] leading-snug">
+          {isZh
+            ? <>沿 mixed tensor exponent 求导，由 binary entropy 的 convex conjugate 导出普通和上界。</>
+            : <>Differentiating along mixed tensor exponents turns binary entropy into the ordinary-sum upper bound.</>}
+        </p>
+      </div>
+
+      <div class="flex justify-center">
+        <svg viewBox="0 0 24 16" class="w-5 h-3.5 shrink-0" aria-hidden="true">
+          <line x1="12" y1="0" x2="12" y2="11" class="auf-arrow-stroke" />
+          <polygon points="12,16 7.5,9.5 16.5,9.5" class="auf-arrow-fill" />
+        </svg>
+      </div>
+
+      <div class="rounded-md border px-3 py-2 auf-card-indigo">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-0.5">
+          <span class="text-[0.73rem] font-semibold uppercase tracking-wide auf-tag-indigo">
+            {isZh ? '第 2 步 · 共享比特增益与 Hahn–Banach' : 'Step 2 · Shared-Bit Gain & Hahn–Banach'}
+          </span>
+          <span class="text-[0.73rem] text-[var(--ink)]" set:html={kStep2} />
+        </div>
+        <p class="text-[0.77rem] text-[var(--ink-muted)] leading-snug">
+          {isZh
+            ? <>校验码压低实 Frobenius norm，分离出固定数域上的 probability law：<span set:html={k('v \\mid \\infty')} /> 处 <span set:html={k('\\operatorname{soft}_{W+\\lambda/2}')} />、有限素位 <span set:html={k('\\operatorname{soft}_W')} />。</>
+            : <>Parity averaging shrinks real Frobenius norm; separation yields one fixed-field probability law: <span set:html={k('\\operatorname{soft}_{W+\\lambda/2}')} /> at <span set:html={k('\\infty')} /> and <span set:html={k('\\operatorname{soft}_W')} /> at finite primes.</>}
+        </p>
+      </div>
+
+      <div class="flex justify-center">
+        <svg viewBox="0 0 24 16" class="w-5 h-3.5 shrink-0" aria-hidden="true">
+          <line x1="12" y1="0" x2="12" y2="11" class="auf-arrow-stroke" />
+          <polygon points="12,16 7.5,9.5 16.5,9.5" class="auf-arrow-fill" />
+        </svg>
+      </div>
+
+      <div class="rounded-md border px-3 py-2 auf-card-amber">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-0.5">
+          <span class="text-[0.73rem] font-semibold uppercase tracking-wide auf-tag-amber">
+            {isZh ? <>第 3 步 · Prokhorov 塔极限与 <span set:html={k('\\lambda')} />-缩放</> : <>Step 3 · Prokhorov Limit &amp; <span set:html={k('\\lambda')} />-Dilation</>}
+          </span>
+          <span class="text-[0.73rem] text-[var(--ink)]" set:html={kStep3} />
+        </div>
+        <p class="text-[0.77rem] text-[var(--ink-muted)] leading-snug">
+          {isZh
+            ? <>沿 Galois 塔抽出 <span set:html={k('\\overline{\\mathbb{Q}}')} /> 上的尺度-<span set:html={k('1')} /> 测度，再借坐标缩放确定性生成全部 <span set:html={k('\\lambda > 0')} />。</>
+            : <>Compactness lifts the scale-<span set:html={k('1')} /> law to <span set:html={k('\\overline{\\mathbb{Q}}')} />; uniform coordinate scaling generates every <span set:html={k('\\lambda > 0')} />.</>}
+        </p>
+      </div>
+
+      <div class="flex justify-center">
+        <svg viewBox="0 0 24 16" class="w-5 h-3.5 shrink-0" aria-hidden="true">
+          <line x1="12" y1="0" x2="12" y2="11" class="auf-arrow-stroke" />
+          <polygon points="12,16 7.5,9.5 16.5,9.5" class="auf-arrow-fill" />
+        </svg>
+      </div>
+
+      <div class="rounded-md border px-3 py-2 auf-card-rose">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-0.5">
+          <span class="text-[0.73rem] font-semibold uppercase tracking-wide auf-tag-rose">
+            {isZh ? '第 4 步 · Joint Convexity 与一阶损失' : 'Step 4 · Joint Convexity & First-Order Loss'}
+          </span>
+          <span class="text-[0.73rem] text-[var(--ink)]" set:html={kStep4} />
+        </div>
+        <p class="text-[0.77rem] text-[var(--ink-muted)] leading-snug">
+          {isZh
+            ? <>推出 <span set:html={k('L_T(\\lambda)')} /> 为 concave 且单调不减，取 <span set:html={k('\\lambda \\downarrow 0')} /> 割线极限锁定一阶损失 <span set:html={k('D_T')} />。</>
+            : <>Makes <span set:html={k('L_T(\\lambda)')} /> concave and nondecreasing, sending <span set:html={k('\\lambda \\downarrow 0')} /> to bound the derivative loss <span set:html={k('D_T')} />.</>}
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Panel: Exact T_24 Concave Loss Curves -->
+    <div class="lg:col-span-6 rounded-md border border-[var(--border)] bg-[var(--bg)] p-3 flex flex-col justify-between gap-2">
+      <div class="text-center text-[0.78rem] font-semibold text-[var(--ink)]">
+        {isZh
+          ? <>标本 <span set:html={kT24} /> 的凹损失曲线（nats）</>
+          : <>Concave Loss Curves of <span set:html={kT24} /> (nats)</>}
+      </div>
+
+      <div class="auf-stage w-full max-w-[340px] mx-auto" style="position: relative; container-type: inline-size; aspect-ratio: 340 / 260;">
+        <svg viewBox="0 0 340 260" class="block w-full h-auto" role="img" aria-label={isZh ? 'T_24 的素数 2、素数 3 及其总损失曲线始终位于线性天花板 lambda h_infty 下方' : 'Exact concave prime-2, prime-3, and total spectral loss curves for T_24 staying strictly below the linear Archimedean ceiling lambda h_infty'}>
+          <!-- Axes -->
+          <line x1="46" y1="28" x2="46" y2="214" class="auf-axis" />
+          <line x1="46" y1="214" x2="316" y2="214" class="auf-axis" />
+          <!-- Ticks -->
+          <line x1="41" y1="162.3" x2="46" y2="162.3" class="auf-axis" />
+          <line x1="41" y1="110.7" x2="46" y2="110.7" class="auf-axis" />
+          <line x1="41" y1="59.0" x2="46" y2="59.0" class="auf-axis" />
+          <line x1="136" y1="214" x2="136" y2="219" class="auf-axis" />
+          <line x1="226" y1="214" x2="226" y2="219" class="auf-axis" />
+          <line x1="316" y1="214" x2="316" y2="219" class="auf-axis" />
+          <!-- Asymptote 3 ln 2 and lambda = 1 vertical guide -->
+          <line x1="46" y1="106.6" x2="316" y2="106.6" class="auf-guide-amber" />
+          <line x1="136" y1="49.8" x2="136" y2="214" class="auf-guide-neutral" />
+          <!-- Archimedean ceiling ray -->
+          <polyline fill="none" class="auf-curve-rose" points="46.0,214.0 147.9,28.0" />
+          <!-- Total loss L2 + L3 -->
+          <polyline fill="none" class="auf-curve-amber" points="46.0,214.0 55.0,206.0 64.0,198.5 73.0,191.5 82.0,184.9 91.0,178.8 100.0,173.1 109.0,167.8 118.0,162.9 127.0,158.4 136.0,154.3 145.0,150.4 154.0,146.9 163.0,143.7 172.0,140.7 181.0,138.0 190.0,135.5 199.0,133.2 208.0,131.1 217.0,129.1 226.0,127.4 235.0,125.7 244.0,124.3 253.0,122.9 262.0,121.6 271.0,120.5 280.0,119.4 289.0,118.4 298.0,117.5 307.0,116.7 316.0,115.9" />
+          <!-- L2 curve -->
+          <polyline fill="none" class="auf-curve-teal" points="46.0,214.0 55.0,208.8 64.0,204.0 73.0,199.5 82.0,195.5 91.0,191.7 100.0,188.3 109.0,185.2 118.0,182.4 127.0,179.8 136.0,177.6 145.0,175.5 154.0,173.7 163.0,172.1 172.0,170.7 181.0,169.4 190.0,168.3 199.0,167.3 208.0,166.4 217.0,165.7 226.0,165.0 235.0,164.4 244.0,163.9 253.0,163.4 262.0,163.0 271.0,162.7 280.0,162.4 289.0,162.1 298.0,161.9 307.0,161.7 316.0,161.5" />
+          <!-- L3 curve -->
+          <polyline fill="none" class="auf-curve-indigo" points="46.0,214.0 55.0,211.2 64.0,208.5 73.0,206.0 82.0,203.5 91.0,201.1 100.0,198.8 109.0,196.7 118.0,194.6 127.0,192.6 136.0,190.7 145.0,188.9 154.0,187.2 163.0,185.6 172.0,184.0 181.0,182.6 190.0,181.2 199.0,179.9 208.0,178.7 217.0,177.5 226.0,176.4 235.0,175.4 244.0,174.4 253.0,173.5 262.0,172.6 271.0,171.8 280.0,171.0 289.0,170.3 298.0,169.7 307.0,169.0 316.0,168.4" />
+          <!-- Highlight points at lambda = 1 -->
+          <circle cx="136.0" cy="49.8" r="3.8" class="auf-dot-rose" />
+          <circle cx="136.0" cy="154.3" r="3.8" class="auf-dot-amber" />
+          <!-- Leader line from lifted L_2 + L_3 label to curve -->
+          <line x1="208" y1="99" x2="208" y2="128" class="auf-leader-amber" />
+        </svg>
+        <div class="auf-overlay" style="position: absolute; inset: 0; pointer-events: none;" aria-hidden="true">
+          <span class="auf-math auf-c auf-ax text-[var(--ink-muted)]" style={pos(30, 162.3, 340, 260)} set:html={kOne} />
+          <span class="auf-math auf-c auf-ax text-[var(--ink-muted)]" style={pos(30, 110.7, 340, 260)} set:html={kTwo} />
+          <span class="auf-math auf-c auf-ax text-[var(--ink-muted)]" style={pos(30, 59.0, 340, 260)} set:html={kThree} />
+          <span class="auf-math auf-c auf-ax text-[var(--ink-muted)]" style={pos(46, 231, 340, 260)} set:html={kZero} />
+          <span class="auf-math auf-c auf-ax text-[var(--ink)] font-semibold" style={pos(136, 231, 340, 260)} set:html={kOne} />
+          <span class="auf-math auf-c auf-ax text-[var(--ink-muted)]" style={pos(226, 231, 340, 260)} set:html={kTwo} />
+          <span class="auf-math auf-c auf-ax text-[var(--ink-muted)]" style={pos(316, 231, 340, 260)} set:html={kThree} />
+          <span class="auf-math auf-c auf-ax text-[var(--ink)] font-semibold" style={pos(181, 247, 340, 260)} set:html={kLam} />
+          <span class="auf-math auf-c auf-lbl auf-tag-rose font-semibold" style={pos(196, 48, 340, 260)} set:html={kRay} />
+          <span class="auf-math auf-c auf-sm auf-tag-amber" style={pos(290, 92, 340, 260)} set:html={kSat} />
+          <span class="auf-math auf-c auf-lbl auf-tag-amber font-semibold" style={pos(208, 86, 340, 260)} set:html={kSumLbl} />
+          <span class="auf-math auf-c auf-sm auf-tag-teal font-semibold" style={pos(268, 145, 340, 260)} set:html={kL2Lbl} />
+          <span class="auf-math auf-c auf-sm auf-tag-indigo font-semibold" style={pos(262, 193, 340, 260)} set:html={kL3Lbl} />
+        </div>
+      </div>
+
+      <div class="rounded bg-[var(--surface)] px-2.5 py-1.5 text-center text-[0.71rem] leading-snug text-[var(--ink)]">
+        <div set:html={kFooter1} />
+        <div class="mt-0.5" set:html={kFooter2} />
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-3.5 text-[0.82rem] leading-relaxed text-[var(--ink-muted)]">
+    {isZh
+      ? <>第 4 节四步分析推进（左）与单位正三角形上 <span set:html={k('T_{24}')} /> 的精确凹损失曲线（右，单位 nats；<a href="#ref-openai-2026c" class="underline decoration-dotted underline-offset-2">OpenAI, 2026c</a>；<a href="#ref-openai-2026d" class="underline decoration-dotted underline-offset-2">2026d</a>）。右图中玫瑰色虚线为线性天花板 <span set:html={kRay} />，琥珀色水平虚线标出渐近饱和值 <span set:html={kSat} />，竖直虚线标出 <span set:html={k('\\lambda = 1')} />（两处白心圆点对比总损失 <span set:html={k('1.16')} /> 与上限 <span set:html={k('3.18')} />）。</>
+      : <>Section 4's four-step analytical progression (left) paired with exact concave loss curves for <span set:html={k('T_{24}')} /> on the unit equilateral triangle (right, in nats; <a href="#ref-openai-2026c" class="underline decoration-dotted underline-offset-2">OpenAI, 2026c</a>; <a href="#ref-openai-2026d" class="underline decoration-dotted underline-offset-2">2026d</a>). Dashed guides mark the linear Archimedean ceiling <span set:html={kRay} />, the saturation asymptote <span set:html={kSat} />, and <span set:html={k('\\lambda = 1')} />, where the two hollow dots contrast the total loss (<span set:html={k('1.16')} />) against the ceiling (<span set:html={k('3.18')} />).</>}
+  </figcaption>
+</figure>
+
+<style>
+  .auf-fig {
+    --auf-teal: #0f766e;
+    --auf-indigo: #4338ca;
+    --auf-amber: #b45309;
+    --auf-rose: #be123c;
+    --auf-axis: #64748b;
+  }
+  :global(html.dark) .auf-fig,
+  :global(html[data-theme="dark"]) .auf-fig {
+    --auf-teal: #5eead4;
+    --auf-indigo: #a5b4fc;
+    --auf-amber: #fbbf24;
+    --auf-rose: #fda4af;
+    --auf-axis: #94a3b8;
+  }
+  .auf-card-teal { background: color-mix(in srgb, var(--auf-teal) 6%, var(--bg)); border-color: color-mix(in srgb, var(--auf-teal) 36%, transparent); }
+  .auf-card-indigo { background: color-mix(in srgb, var(--auf-indigo) 6%, var(--bg)); border-color: color-mix(in srgb, var(--auf-indigo) 36%, transparent); }
+  .auf-card-amber { background: color-mix(in srgb, var(--auf-amber) 7%, var(--bg)); border-color: color-mix(in srgb, var(--auf-amber) 38%, transparent); }
+  .auf-card-rose { background: color-mix(in srgb, var(--auf-rose) 6%, var(--bg)); border-color: color-mix(in srgb, var(--auf-rose) 38%, transparent); }
+
+  .auf-tag-teal { color: var(--auf-teal); }
+  .auf-tag-indigo { color: var(--auf-indigo); }
+  .auf-tag-amber { color: var(--auf-amber); }
+  .auf-tag-rose { color: var(--auf-rose); }
+
+  .auf-arrow-stroke { stroke: var(--auf-axis); stroke-width: 1.6; }
+  .auf-arrow-fill { fill: var(--auf-axis); }
+  .auf-axis { stroke: var(--auf-axis); stroke-width: 1.5; }
+  .auf-guide-amber { stroke: var(--auf-amber); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.72; }
+  .auf-leader-amber { stroke: var(--auf-amber); stroke-width: 1.25; stroke-dasharray: 3 2.5; opacity: 0.85; }
+  .auf-guide-neutral { stroke: var(--auf-axis); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: 0.65; }
+
+  .auf-curve-rose { stroke: var(--auf-rose); stroke-width: 2; stroke-dasharray: 6 3.5; }
+  .auf-curve-amber { stroke: var(--auf-amber); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .auf-curve-teal { stroke: var(--auf-teal); stroke-width: 2.0; stroke-linecap: round; stroke-linejoin: round; }
+  .auf-curve-indigo { stroke: var(--auf-indigo); stroke-width: 2.0; stroke-linecap: round; stroke-linejoin: round; }
+  .auf-dot-rose { fill: var(--bg); stroke: var(--auf-rose); stroke-width: 2.2; }
+  .auf-dot-amber { fill: var(--bg); stroke: var(--auf-amber); stroke-width: 2.2; }
+
+  .auf-stage { position: relative; container-type: inline-size; }
+  .auf-overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .auf-math {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .auf-math :global(.katex) { font-size: 1em; line-height: 1; }
+  .auf-c { transform: translate(-50%, -50%); }
+  .auf-ax { font-size: 3.7cqw; }
+  .auf-lbl { font-size: 3.55cqw; }
+  .auf-sm { font-size: 3.25cqw; }
+</style>
